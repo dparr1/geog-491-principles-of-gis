@@ -668,7 +668,7 @@
     canvas.width = w * dpr; canvas.height = h * dpr;
     canvas.style.width = w + "px"; canvas.style.height = h + "px";
     ctx.scale(dpr, dpr);
-    const colors = ["#4B9CD3", "#13294B", "#FFD340", "#E95550", "#13294B", "#2C5080"];
+    const colors = ["#4B9CD3", "#4E3C98", "#FFD340", "#E95550", "#9F237E", "#13294B"];
     const bits = Array.from({ length: 140 }, () => ({
       x: w / 2 + (Math.random() - 0.5) * 80, y: h * 0.32,
       vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 11 - 4,

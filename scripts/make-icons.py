@@ -1,5 +1,5 @@
 """Make the home-screen app icons in pwa/: the dragon surveyor from the book
-cover (images/cover.jpg) with a Navy "491" band across the bottom.
+cover (images/cover.jpg) with a Mountain Dusk "491" band across the bottom.
 
 Run from the repo root, then commit pwa/*.png:
     python3 scripts/make-icons.py path/to/AtkinsonHyperlegibleNext-ExtraBold.ttf
@@ -15,8 +15,8 @@ OUT = Path("pwa")
 # Square around the dragon on its maps, in cover pixels
 # (left, top, right, bottom); the cover is 1792 x 2400.
 CROP = (640, 960, 1500, 1820)
-NAVY = (0x13, 0x29, 0x4B)      # UNC Navy
-CAROLINA = (0x4B, 0x9C, 0xD3)  # UNC Carolina Blue
+DUSK = (0x4E, 0x3C, 0x98)      # UNC Mountain Dusk
+GINKGO = (0xFF, 0xD3, 0x40)    # UNC Ginkgo
 WHITE = (255, 255, 255)
 SIZE = 1024
 
@@ -40,14 +40,14 @@ def icon(font_path, scale=1.0):
     if scale == 1.0:
         band_h = 230
         band_top = SIZE - band_h
-        d.rectangle([0, band_top, SIZE, SIZE], fill=NAVY)
-        d.rectangle([0, band_top, SIZE, band_top + 14], fill=CAROLINA)
+        d.rectangle([0, band_top, SIZE, SIZE], fill=DUSK)
+        d.rectangle([0, band_top, SIZE, band_top + 14], fill=GINKGO)
         centered(d, "491", ImageFont.truetype(font_path, 190), c, band_top + band_h / 2 + 7, WHITE)
     else:
         # A pill well inside the safe circle (radius 40% of the icon).
         half_w, band_h, mid = 200, 184, c + 250
         d.rounded_rectangle([c - half_w, mid - band_h / 2, c + half_w, mid + band_h / 2],
-                            radius=band_h / 2, fill=NAVY)
+                            radius=band_h / 2, fill=DUSK)
         centered(d, "491", ImageFont.truetype(font_path, 150), c, mid, WHITE)
     return im
 

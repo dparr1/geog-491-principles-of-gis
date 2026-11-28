@@ -164,13 +164,13 @@ Readers get:
   geog215.org/admin/; pick GEOG 491 in its Course picker. It is copied only into the geog491.org
   build, never the public copy.
 - **Home-screen app.** geog491.org can be added to a phone's home screen, where it opens full screen
-  with its own icon (the cover's dragon with a Navy "491" band). `pwa/` holds the manifest, icons,
+  with its own icon (the cover's dragon with a Mountain Dusk "491" band). `pwa/` holds the manifest, icons,
   iPhone/iPad loading screens (made from `images/cover.jpg`), an offline page, and a service worker
   that saves pages a student has opened so they load offline. Supabase requests and `/admin/` are
   never cached. `assets/pwa-head.html` links them in (geog491 profile only), and the Cloudflare build
   copies them to the site root. After changing the cover, rerun `python3 scripts/make-splash.py` and
   `python3 scripts/make-icons.py path/to/AtkinsonHyperlegibleNext-ExtraBold.ttf`.
-- **Colors.** UNC Navy and Carolina Blue, to match the cover (`assets/unc-colors.scss`), so the
+- **Colors.** UNC Mountain Dusk, with Ginkgo and Carolina Blue accents (`assets/unc-colors.scss`), so the
   site looks different from GEOG 215 (Bolin Creek) and GEOG 370 (Piedmont Pine).
 
 ## Repository layout
@@ -218,7 +218,7 @@ merging publishes both sites.
 
 **November 28, 2026: the site is set up.** The structure, styling, build and deploy setup, sign-in,
 progress tracking, quizzes, questions, polls, glossary, references, admin page and home-screen app
-are copied from the GEOG 370 textbook (itself built from GEOG 215's), with a Navy and Carolina Blue
+are copied from the GEOG 370 textbook (itself built from GEOG 215's), with a Mountain Dusk
 look and app icons made from the new cover. Chapter 1, *Foundations of Geographic Information
 Science*, is added as a sample with its chapter quiz, glossary terms and references. The Welcome,
 Syllabus and Course resources pages are drafts until the GEOG 491 syllabus is set.
