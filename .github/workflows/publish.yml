@@ -51,6 +51,11 @@ jobs:
 
       - name: Set up Quarto and TinyTeX
         uses: quarto-dev/quarto-actions/setup@v2
+        # Quarto looks up the latest TinyTeX release on the GitHub API. Without
+        # a token that call is rate-limited per runner IP and can fail with a
+        # 403, so send the job's token with it.
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           tinytex: true
 
