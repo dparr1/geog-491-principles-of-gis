@@ -1,0 +1,140 @@
+name: Render and Publish Quarto Book
+
+# Every push to main renders the textbook (unit pages, chapters, glossary; not
+# the course pages, and no quizzes, which are only on geog491.org) with the
+# `textbook` profile (_quarto-textbook.yml) and commits it to
+# dparr1/daveparr.com under principles-of-gis/, which triggers Cloudflare's build of
+# daveparr.com (https://daveparr.com/principles-of-gis/).
+#
+# The gated copy for https://geog491.org is NOT built here: Cloudflare Workers
+# Builds, connected to this repo, renders and deploys it on the same push
+# (see wrangler.jsonc and scripts/cloudflare-build.sh).
+#
+# It also renders the PDF textbook (PrettyPDF, `textbook` profile) and
+# publishes it as an asset of this repo's `textbook-pdf` GitHub release:
+#   https://github.com/dparr1/geog-491-principles-of-gis/releases/download/textbook-pdf/Principles-of-GIS.pdf
+# The PDF is over Cloudflare's 25 MiB per-file limit, so it is NOT copied
+# into daveparr.com; the book's "Download PDF" links are rewritten to point
+# at the release instead (here, and for geog491.org in
+# scripts/cloudflare-build.sh). The PDF needs LaTeX (TinyTeX); the book has
+# no R or other executable code. If the PDF fails, the HTML is still
+# published and the release keeps the previous PDF.
+
+on:
+  push:
+    branches: [ main ]
+  # Pull requests only test the build: the HTML and PDF are rendered and the
+  # PDF is attached to the run (Summary > Artifacts), but nothing is published.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  # write: to create/update the `textbook-pdf` release.
+  contents: write
+
+concurrency:
+  group: publish-book-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    env:
+      PDF_NAME: Principles-of-GIS.pdf
+      # The daveparr.com copy is skipped until the DAVEPARR_DEPLOY_KEY secret
+      # is set (see README.md, "Setting up geog491.org").
+      HAS_DEPLOY_KEY: ${{ secrets.DAVEPARR_DEPLOY_KEY != '' }}
+      PDF_URL: https://github.com/${{ github.repository }}/releases/download/textbook-pdf/Principles-of-GIS.pdf
+    steps:
+      - name: Check out book
+        uses: actions/checkout@v4
+
+      - name: Set up Quarto and TinyTeX
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
+
+      # Rendered before the HTML because rendering the HTML book empties _book/.
+      # Quarto installs any missing LaTeX packages into TinyTeX as it goes.
+      - name: Render PDF textbook
+        id: pdf
+        continue-on-error: true
+        run: |
+          quarto render --to PrettyPDF-pdf --profile textbook
+          mkdir -p "${RUNNER_TEMP}/pdf"
+          mv _book/Principles-of-GIS.pdf "${RUNNER_TEMP}/pdf/"
+
+      # daveparr.com/principles-of-gis/ gets the textbook only (no Welcome, Syllabus,
+      # Course materials, or About pages; those are on geog491.org). A book
+      # must start at index.qmd, so the Preface becomes the home page here.
+      - name: Render textbook only
+        run: |
+          cp preface.qmd index.qmd
+          quarto render --to html --profile textbook
+
+      # The PDF lives on GitHub (it's too big for Cloudflare), so point every
+      # "Download PDF" link (./, ../, ../../ or bare) at the release asset.
+      - name: Point PDF links at the GitHub release
+        run: |
+          find _book -name '*.html' -print0 | xargs -0 sed -E -i \
+            "s#href=\"(\.\.?/)*${PDF_NAME//./\\.}\"#href=\"${PDF_URL}\"#g"
+          if grep -rlE "href=\"(\.\.?/)*${PDF_NAME//./\\.}\"" _book --include='*.html'; then
+            echo "::error::Some PDF links were not rewritten."; exit 1
+          fi
+
+      - name: Publish the PDF as a GitHub release asset
+        if: github.event_name != 'pull_request' && steps.pdf.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view textbook-pdf >/dev/null 2>&1; then
+            gh release create textbook-pdf --target "${GITHUB_SHA}" \
+              --title "Principles of GIS (PDF textbook)" \
+              --notes "The PDF edition of the open textbook *Principles of GIS* (GEOG 491), rebuilt on every push to main. Download: ${PDF_URL} . Read online: https://daveparr.com/principles-of-gis/"
+          fi
+          gh release upload textbook-pdf "${RUNNER_TEMP}/pdf/${PDF_NAME}" --clobber
+
+      - name: Warn when the PDF didn't build
+        if: github.event_name != 'pull_request' && steps.pdf.outcome != 'success'
+        run: echo "::warning::PDF render failed; the release keeps the previous PDF."
+
+      - name: Attach the PDF to this run
+        if: github.event_name == 'pull_request' && steps.pdf.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: textbook-pdf
+          path: ${{ runner.temp }}/pdf/Principles-of-GIS.pdf
+
+      - name: Fail a pull request whose PDF didn't build
+        if: github.event_name == 'pull_request' && steps.pdf.outcome != 'success'
+        run: |
+          echo "::error::The PDF textbook failed to render. See the 'Render PDF textbook' step."
+          exit 1
+
+      - name: Check out daveparr.com
+        if: github.event_name != 'pull_request' && env.HAS_DEPLOY_KEY == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: dparr1/daveparr.com
+          ref: main
+          path: daveparr.com
+          # Deploy key with write access to daveparr.com (repo Settings >
+          # Deploy keys); its private half is this repo's secret.
+          ssh-key: ${{ secrets.DAVEPARR_DEPLOY_KEY }}
+
+      - name: Copy book into daveparr.com/principles-of-gis
+        if: github.event_name != 'pull_request' && env.HAS_DEPLOY_KEY == 'true'
+        run: |
+          # _book/ has no PDF, so --delete also removes any old copy there.
+          rsync -a --delete _book/ daveparr.com/principles-of-gis/
+          cd daveparr.com
+          git add -A principles-of-gis
+          if git diff --cached --quiet; then
+            echo "Book unchanged on daveparr.com; nothing to push."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update GEOG 491 book from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push origin HEAD:main
+

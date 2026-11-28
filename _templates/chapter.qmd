@@ -1,0 +1,36 @@
+# Chapter Title
+
+<!--
+  Template for a chapter. Copy to chapters/<chapter-file>.qmd and add it to
+  its unit in _quarto-site.yml and _quarto-textbook.yml.
+  Key terms defined in glossary.yml get hover definitions automatically.
+-->
+
+## Learning objectives
+
+By the end of this chapter, you will be able to:
+
+- ...
+
+## First section
+
+...
+
+<!--
+  An interesting fact can go in a "Did you know..?" box (styled in
+  assets/unc-colors.scss):
+
+  ::: {.callout-note .did-you-know appearance="simple" icon=false}
+  ## Did you know..?
+
+  The fact.
+  :::
+-->
+
+## Check your understanding
+
+...
+
+## Summary
+
+...

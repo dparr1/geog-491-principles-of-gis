@@ -1,0 +1,33 @@
+# Quarto build output and cache
+/.quarto/
+/_book/
+/site_libs/
+**/*.quarto_ipynb
+
+# LaTeX intermediates (keep-tex output)
+*.tex
+*.aux
+*.log
+*.toc
+*.out
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.dropbox
+.vscode/
+
+**/*_files/
+
+# Wrangler (geog491.org deploy)
+.wrangler/
+node_modules/
+
+# ...but keep the LaTeX that the PDF format needs.
+!_extensions/**/*.tex
+!assets/pdf-*.tex
+!preamble.tex
+!front-pages.tex
+
+__pycache__/

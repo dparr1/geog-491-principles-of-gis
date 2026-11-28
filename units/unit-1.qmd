@@ -1,0 +1,13 @@
+---
+title: "Unit 1: Foundations"
+---
+
+This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run.
+
+## Chapter 1: [Foundations of Geographic Information Science](../chapters/giscience-foundations.qmd)
+
+Why do two careful analysts, with the same software, get different answers? This chapter introduces GIScience and the two properties that make spatial data special, spatial dependence (Tobler's First Law) and spatial heterogeneity. It compares the field and object views of the world and how they relate to raster and vector data. It untangles the two meanings of scale, shows how resolution changes measurements such as the length of a coastline, introduces the modifiable areal unit problem, and treats uncertainty as a property of all geographic data that must be measured and reported.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
+:::

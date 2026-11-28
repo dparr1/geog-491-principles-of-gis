@@ -1,0 +1,25 @@
+// Cloudflare Worker that serves the gated book at https://geog491.org.
+//
+// Cloudflare Workers Builds is connected to this repo: on every push to main
+// it runs `npx wrangler deploy`, which first runs build.command (installs
+// Quarto and renders the book with the `geog491` profile, adding the Supabase
+// sign-in gate), then uploads _book/.
+//
+// geog491.org is attached to this Worker in the dashboard
+// (Workers & Pages > geog-491-principles-of-gis > Settings > Domains & Routes).
+//
+// Not used for daveparr.com/principles-of-gis/: that public copy is rendered by the
+// GitHub Action and committed to the daveparr.com repo.
+{
+  "name": "geog-491-principles-of-gis",
+  "compatibility_date": "2026-10-01",
+  "build": {
+    "command": "bash scripts/cloudflare-build.sh"
+  },
+  "assets": {
+    "directory": "./_book"
+  },
+  // Required by `npx wrangler preview`, which Workers Builds runs for
+  // non-production branches. Empty means previews use the settings above.
+  "previews": {}
+}
