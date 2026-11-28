@@ -1,0 +1,556 @@
+<!--
+  GEOG 491 sign-in gate (email sign-in: a one-time code or link, no passwords).
+  Included in every HTML page's <head> only for geog491.org, by the `geog491`
+  profile (_quarto-geog491.yml); daveparr.com/principles-of-gis/ has no gate. Database
+  setup is in supabase/setup.sql (in the GEOG 215 repo) and the instructor steps (Resend, email
+  templates) are in supabase/README.md.
+
+  The student enters their email. Supabase emails them (through Resend) a
+  6-digit code and a link. They either type the code here, or open the link,
+  which brings them back to this page with #token_hash=... and a "Continue"
+  button. The button matters: UNC's mail scanner opens every link in an email,
+  so the link must not sign anyone in until a person clicks.
+
+  Only emails on the active roster (or the instructor list) can get an
+  account; the database refuses anyone else.
+
+  One Supabase database serves several classes. SDS_COURSE below is this
+  site's course code (a row in the courses table): the gate only lets in
+  students on that course's roster, and everything it records is filed under
+  that course. Another class's site uses a copy of this file with its own
+  code (see "Adding another class" in supabase/README.md).
+
+  This hides the page in the browser until an active student signs in. It is a
+  front door, not encryption: the page text is still in the HTML that is
+  downloaded.
+-->
+<style>
+  html.sds-locked body > :not(#sds-gate) { visibility: hidden !important; }
+  html.sds-locked body { overflow: hidden; }
+
+  #sds-gate {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: #f4f6f8;
+    font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  #sds-gate[hidden] { display: none; }
+  #sds-gate .sds-card {
+    width: 100%; max-width: 380px; padding: 28px 24px;
+    background: #fff; border: 1px solid #d9dee3; border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06); color: #1f2933;
+  }
+  #sds-gate h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  #sds-gate p { margin: 0 0 16px; font-size: 0.95rem; color: #52606d; }
+  #sds-gate label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  #sds-gate input {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 12px;
+    font-size: 1rem; border: 1px solid #bcc5ce; border-radius: 6px;
+  }
+  #sds-gate #sds-code { font-size: 1.3rem; letter-spacing: 0.25em; text-align: center; }
+  #sds-gate button {
+    width: 100%; padding: 10px 12px; font-size: 1rem; font-weight: 600;
+    color: #fff; background: #4E3C98; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  #sds-gate button:disabled { opacity: 0.6; cursor: wait; }
+  #sds-gate .sds-link {
+    display: block; width: auto; padding: 0; margin-top: 12px; background: none;
+    color: #4E3C98; font-weight: 400; font-size: 0.9rem; text-decoration: underline;
+  }
+  #sds-gate .sds-msg { min-height: 1.2em; margin: 12px 0 0; font-size: 0.9rem; }
+  #sds-gate .sds-msg.sds-error { color: #b42318; }
+
+  #sds-gate .sds-privacy {
+    margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #e4e7eb;
+    font-size: 0.8rem; color: #52606d;
+  }
+  #sds-gate .sds-privacy a { color: #4E3C98; }
+
+  /* Bottom-right corner: "My questions" (assets/questions.html) and Sign out. */
+  #sds-corner {
+    position: fixed; right: 12px; bottom: 12px; z-index: 9999;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center;
+    max-width: calc(100vw - 24px);
+  }
+  #sds-corner > button {
+    padding: 6px 10px; font-size: 0.8rem; color: #52606d;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #d9dee3;
+    border-radius: 6px; cursor: pointer; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Shown instead of Sign out when a saved page is read offline. */
+  #sds-offline {
+    padding: 6px 10px; font-size: 0.8rem; color: #2F2460;
+    background: #EFECF7; border: 1px solid #4E3C98; border-radius: 6px;
+  }
+</style>
+
+<!--
+  Public pages: anyone can read these without signing in. Paths are as served
+  on geog491.org, without ".html" or a trailing "index". Keep in step with the
+  navbar in _quarto-site.yml.
+-->
+<script>
+  window.SDS_PUBLIC_PAGE = (function () {
+    const PUBLIC_PAGES = ["/", "/syllabus", "/about", "/privacy", "/student-services"];
+    const path = location.pathname
+      .replace(/\.html$/, "")
+      .replace(/\/index$/, "/")
+      .replace(/(.)\/$/, "$1");
+    return PUBLIC_PAGES.includes(path);
+  })();
+</script>
+
+<!-- Lock first, so the page never flashes before the check runs. -->
+<script>
+  if (!window.SDS_PUBLIC_PAGE) document.documentElement.classList.add("sds-locked");
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const SUPABASE_URL = "https://liihdtyoqneslfbfgqml.supabase.co";
+  // Publishable key: safe to expose in frontend code (access is set by RLS).
+  const SUPABASE_KEY = "sb_publishable_HIAkOd2ci4DGcgGMRMj-vQ_Ttu6WFqb";
+  // This site's course code (public.courses in supabase/setup.sql in the GEOG 215 repo).
+  const SDS_COURSE = "geog491";
+
+  let sb = null;
+  let pendingEmail = "";
+  const $ = (id) => document.getElementById(id);
+  const normalizeEmail = (raw) => (raw || "").trim().toLowerCase();
+
+  // ---- Progress: self-check answers -----------------------------------------
+  // Page visits are recorded in unlock(). Self-check answers (webexercises) are
+  // recorded here, but only once unlock() has let an active student in. The
+  // database ignores instructors' answers, as it does their page visits.
+  let tracking = false;
+  let accessToken = "";
+
+  // Calls a record_* function in Supabase. A plain fetch with keepalive, so
+  // an answer given just before the student leaves the page is still saved.
+  // Every call says which course it's for; the database works out the term.
+  // Returns a promise that settles once the call is done (true if saved), or
+  // null when nothing is sent.
+  function callRpc(fn, args, keepalive) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      keepalive,
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + accessToken,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(Object.assign({}, args, { p_course: SDS_COURSE })),
+    });
+  }
+
+  function record(fn, args) {
+    if (!tracking || !accessToken) return null;
+    return callRpc(fn, args, true).then(
+      (res) => { if (!res.ok) console.warn("Progress not saved (" + fn + "):", res.status); return res.ok; },
+      () => false
+    );
+  }
+
+  // Reads from a function such as quiz_week_leaderboard. Resolves to its
+  // rows, or null when it can't (not a signed-in student, offline, or the
+  // function isn't in the database yet).
+  function read(fn, args) {
+    if (!tracking || !accessToken) return Promise.resolve(null);
+    return callRpc(fn, args, false).then(
+      (res) => (res.ok ? res.json() : null),
+      () => null
+    );
+  }
+
+  // The chapter quiz pages (assets/quiz/quiz.js) save results and read the
+  // weekly leaderboard through this. It does nothing until an active student
+  // is let in, and it doesn't exist at all on the public daveparr.com copy,
+  // which has no gate.
+  window.sdsProgress = { record, read };
+
+  const clean = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
+
+  // Short, stable id from text, so a question keeps its id when other
+  // questions are added or moved.
+  function shortHash(text) {
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
+  // Quiz questions from webexercises: mcq()/torf() are <select>s, fitb() is an
+  // <input>, longmcq() is a group of radio buttons.
+  const QUIZ = ".webex-select, .webex-solveme, .webex-radiogroup";
+  let quizIds = null;
+
+  function questionText(q) {
+    let text = "";
+    if (q.classList.contains("webex-radiogroup")) {
+      text = q.previousElementSibling ? q.previousElementSibling.textContent : "";
+    } else {
+      const box = q.closest("li, p, td, dd");
+      if (box) {
+        const copy = box.cloneNode(true);
+        copy.querySelectorAll("select, input, .webex-icon, .webex-radiogroup").forEach((n) => n.remove());
+        text = copy.textContent;
+      }
+    }
+    return clean(text, 500) || "Question";
+  }
+
+  function quizInfo(q) {
+    if (!quizIds) {
+      quizIds = new Map();
+      const seen = {};
+      document.querySelectorAll(QUIZ).forEach((el) => {
+        const label = questionText(el);
+        const base = shortHash(label);
+        seen[base] = (seen[base] || 0) + 1;
+        quizIds.set(el, { id: "q-" + base + (seen[base] > 1 ? "-" + seen[base] : ""), label });
+      });
+    }
+    return quizIds.get(q);
+  }
+
+  const lastAnswer = new Map();
+  const typingTimers = new Map();
+
+  function onQuizAnswer(q) {
+    const info = quizInfo(q);
+    if (!info) return;
+    let answer, correct;
+    if (q.classList.contains("webex-select")) {
+      // Options are value="blank" (nothing chosen), "answer" (right) or ""
+      // (wrong), so the answer itself is the option's text.
+      const opt = q.options[q.selectedIndex];
+      if (!opt || q.value === "blank") return;
+      answer = opt.text;
+      correct = q.value === "answer";
+    } else if (q.classList.contains("webex-radiogroup")) {
+      const picked = q.querySelector("input[type=radio]:checked");
+      if (!picked) return;
+      answer = picked.parentElement.textContent;
+      correct = picked.value === "answer";
+    } else {
+      answer = q.value;
+      // webex.js has already marked the box right or wrong by now.
+      correct = q.classList.contains("webex-correct");
+    }
+    answer = clean(answer, 500);
+    if (!answer || lastAnswer.get(q) === answer) return;   // same answer again
+    lastAnswer.set(q, answer);
+    record("record_quiz_answer", {
+      p_page: location.pathname, p_question: info.id, p_label: info.label,
+      p_answer: answer, p_correct: correct,
+    });
+  }
+
+  // Listening on document means webex.js's own handlers on the question have
+  // already run (and marked fill-in-the-blank answers) when these run.
+  document.addEventListener("change", (event) => {
+    const q = event.target.closest && event.target.closest(QUIZ);
+    if (!q) return;
+    clearTimeout(typingTimers.get(q));
+    onQuizAnswer(q);
+  });
+  // Fill-in-the-blank: also save once the student stops typing, in case they
+  // never leave the box.
+  document.addEventListener("input", (event) => {
+    const q = event.target;
+    if (!q.classList || !q.classList.contains("webex-solveme")) return;
+    clearTimeout(typingTimers.get(q));
+    typingTimers.set(q, setTimeout(() => onQuizAnswer(q), 2000));
+  });
+
+  // The sign-in link in the email ends in #token_hash=...&type=email (see the
+  // email templates in supabase/README.md). Read it, then remove it from the
+  // address bar so it isn't bookmarked or shared.
+  function takeLinkToken() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const tokenHash = params.get("token_hash");
+    if (!tokenHash) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    return { token_hash: tokenHash, type: params.get("type") || "email" };
+  }
+
+  function buildGate() {
+    const gate = document.createElement("div");
+    gate.id = "sds-gate";
+    gate.innerHTML = `
+      <div class="sds-card" role="dialog" aria-labelledby="sds-title">
+        <h1 id="sds-title">Principles of GIS</h1>
+
+        <form id="sds-email-step">
+          <p>GEOG 491 textbook. Enter your email and we'll send you a sign-in code.</p>
+          <label for="sds-email">Email</label>
+          <input id="sds-email" type="email" autocomplete="email" spellcheck="false" required>
+          <button type="submit">Email me a sign-in code</button>
+        </form>
+
+        <form id="sds-code-step" hidden>
+          <p id="sds-code-intro"></p>
+          <label for="sds-code">Sign-in code</label>
+          <input id="sds-code" inputmode="numeric" autocomplete="one-time-code"
+                 pattern="[0-9 ]{6,12}" spellcheck="false" required>
+          <button type="submit">Sign in</button>
+          <button type="button" class="sds-link" id="sds-resend">Send a new code</button>
+          <button type="button" class="sds-link" id="sds-change-email">Use a different email</button>
+        </form>
+
+        <form id="sds-link-step" hidden>
+          <p>Click Continue to finish signing in.</p>
+          <button type="submit">Continue</button>
+        </form>
+
+        <p class="sds-msg" id="sds-msg" role="status"></p>
+
+        <p class="sds-privacy">Signing in stores your name, email, and textbook
+          activity (never your grades). See the
+          <a href="/privacy.html">privacy policy</a>.</p>
+      </div>`;
+    document.body.appendChild(gate);
+
+    $("sds-email-step").addEventListener("submit", onSendCode);
+    $("sds-code-step").addEventListener("submit", onEnterCode);
+    $("sds-resend").addEventListener("click", () => sendCode(pendingEmail));
+    $("sds-change-email").addEventListener("click", () => { say(""); showStep("email"); });
+  }
+
+  function showStep(step) {
+    $("sds-gate").hidden = false;
+    ["email", "code", "link"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
+    const focus = { email: "sds-email", code: "sds-code" }[step];
+    if (focus) $(focus).focus();
+  }
+
+  function say(text, isError) {
+    const el = $("sds-msg");
+    el.textContent = text || "";
+    el.classList.toggle("sds-error", !!isError);
+  }
+
+  function busy(on) {
+    $("sds-gate").querySelectorAll("button, input").forEach((el) => (el.disabled = on));
+  }
+
+  function displayName(user) {
+    const name = user.user_metadata && user.user_metadata.student_name;
+    return name || user.email || "";
+  }
+
+  // ---- Offline reading (home-screen app, assets/pwa-head.html) ------------
+  // Pages a student opened before are saved on their device by /sw.js. With
+  // no connection, Supabase can't confirm their access, so a student who is
+  // already signed in on this device can read the saved page. Nothing is
+  // recorded, and questions and polls stay off until they're back online.
+  const SESSION_KEY = "sb-" + new URL(SUPABASE_URL).hostname.split(".")[0] + "-auth-token";
+
+  function storedUser() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      return saved && saved.user ? saved.user : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function looksOffline(e) {
+    return !navigator.onLine || e instanceof TypeError ||
+      /failed to fetch|network|load failed/i.test((e && e.message) || "");
+  }
+
+  // True if the page was opened offline by a student signed in here.
+  function unlockOffline() {
+    const user = storedUser();
+    if (!user) return false;
+    $("sds-gate").hidden = true;
+    document.documentElement.classList.remove("sds-locked");
+    if (!$("sds-corner")) {
+      const corner = document.createElement("div");
+      corner.id = "sds-corner";
+      corner.innerHTML = '<span id="sds-offline">Offline: answers aren\u2019t saved</span>';
+      document.body.appendChild(corner);
+    }
+    // Back online: reload once so the page signs in and records as usual.
+    window.addEventListener("online", function onOnline() {
+      if (!navigator.onLine) return;
+      window.removeEventListener("online", onOnline);
+      setTimeout(() => { if (navigator.onLine) location.reload(); }, 1000);
+    });
+    return true;
+  }
+
+  function unlock(user) {
+    $("sds-gate").hidden = true;
+    document.documentElement.classList.remove("sds-locked");
+    if (!$("sds-signout")) {
+      const corner = document.createElement("div");
+      corner.id = "sds-corner";
+      document.body.appendChild(corner);
+      const btn = document.createElement("button");
+      btn.id = "sds-signout";
+      btn.type = "button";
+      btn.textContent = "Sign out (" + displayName(user) + ")";
+      btn.addEventListener("click", async () => {
+        await sb.auth.signOut();
+        location.reload();
+      });
+      corner.appendChild(btn);
+    }
+    // Questions on highlighted text (assets/questions.html) start from here.
+    window.sdsAuth = { client: sb, course: SDS_COURSE, user };
+    document.dispatchEvent(new CustomEvent("sds:unlocked", { detail: window.sdsAuth }));
+    // Progress: note that this student opened this page, and start recording
+    // self-check and quiz answers. Never blocks reading.
+    tracking = true;
+    sb.rpc("record_page_visit", { p_page: location.pathname, p_course: SDS_COURSE }).then(
+      ({ error }) => { if (error) console.warn("Progress not saved:", error.message); },
+      () => {}
+    );
+  }
+
+  // Ask Supabase whether the signed-in user is still an active student in
+  // this course (or one of its instructors).
+  async function isApproved() {
+    const { data, error } = await sb.rpc("is_current_user_approved", { p_course: SDS_COURSE });
+    if (error) throw error;
+    return data === true;
+  }
+
+  async function admitOrReject(user) {
+    if (await isApproved()) {
+      unlock(user);
+    } else {
+      await sb.auth.signOut();
+      showStep("email");
+      say("Your access to this textbook is no longer active. Contact your instructor.", true);
+    }
+  }
+
+  // Email a code + link. The database refuses to create an account for an
+  // email that isn't on the roster; that refusal gets the same reply as a
+  // success, so this form can't be used to find out who is in the class.
+  async function sendCode(email) {
+    busy(true);
+    say("Sending…");
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+    });
+    busy(false);
+    if (error && !/database error/i.test(error.message || "")) {
+      say(error.status === 429
+        ? "Too many emails requested. Wait a minute, then try again."
+        : "Couldn't send the email: " + error.message, true);
+      return;
+    }
+    pendingEmail = email;
+    // In the home-screen app the email link opens the web browser, which
+    // signs in there instead of here, so ask for the code.
+    const inApp = window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    $("sds-code-intro").textContent =
+      "If " + email + " is on the class list, we've emailed it a sign-in code. " +
+      (inApp
+        ? "Type the code below. (The link in the email opens your web browser, not this app.)"
+        : "Enter the code below, or open the link in the email.");
+    $("sds-code").value = "";
+    showStep("code");
+    say("No email after a few minutes? Check your junk folder, and that this is the email your instructor has on file.");
+  }
+
+  async function onSendCode(event) {
+    event.preventDefault();
+    const email = normalizeEmail($("sds-email").value);
+    if (email) await sendCode(email);
+  }
+
+  async function onEnterCode(event) {
+    event.preventDefault();
+    const token = $("sds-code").value.replace(/\D/g, "");
+    if (!token || !pendingEmail) return;
+    busy(true);
+    say("Signing in…");
+    try {
+      const { data, error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: "email" });
+      if (error) {
+        say("That code didn't work. It may have expired, or a newer one was sent. " +
+            "Check it, or send a new code.", true);
+      } else {
+        say("");
+        await admitOrReject(data.user);
+      }
+    } catch (e) {
+      say("Signed in, but couldn't confirm your access: " + e.message, true);
+    }
+    busy(false);
+  }
+
+  function offerLinkSignIn(link) {
+    showStep("link");
+    $("sds-link-step").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      busy(true);
+      say("Signing in…");
+      try {
+        const { data, error } = await sb.auth.verifyOtp(link);
+        if (error) {
+          showStep("email");
+          say("That sign-in link has expired or was already used. Enter your email to get a new one.", true);
+        } else {
+          say("");
+          await admitOrReject(data.user);
+        }
+      } catch (e) {
+        say("Signed in, but couldn't confirm your access: " + e.message, true);
+      }
+      busy(false);
+    }, { once: true });
+  }
+
+  async function init() {
+    // Public pages (Welcome, Syllabus, About) need no sign-in.
+    if (window.SDS_PUBLIC_PAGE) return;
+    const link = takeLinkToken();
+    buildGate();
+    if (!navigator.onLine && !link && unlockOffline()) return;
+    if (!window.supabase || !window.supabase.createClient) {
+      if (unlockOffline()) return;
+      showStep("email");
+      busy(true);
+      say("Sign-in is unavailable right now (couldn't load Supabase). Try reloading.", true);
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Keep the current access token for record() (Supabase refreshes it).
+    sb.auth.onAuthStateChange((_event, session) => {
+      accessToken = session ? session.access_token : "";
+    });
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        await admitOrReject(session.user);
+      } else if (link) {
+        offerLinkSignIn(link);
+      } else {
+        showStep("email");
+      }
+    } catch (e) {
+      if (looksOffline(e) && unlockOffline()) return;
+      showStep("email");
+      say("Couldn't check your sign-in: " + e.message, true);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>

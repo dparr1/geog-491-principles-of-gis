@@ -1,0 +1,385 @@
+{
+  "id": "giscience-foundations",
+  "title": "Foundations of Geographic Information Science",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "giscience-coined",
+      "type": "choice",
+      "prompt": "Who coined the term \"geographic information science\" in 1992?",
+      "choices": [
+        "Michael Goodchild",
+        "Waldo Tobler",
+        "Benoit Mandelbrot",
+        "Stan Openshaw"
+      ],
+      "answer": 0,
+      "explain": "Goodchild argued that the hard problems of GIS were scientific questions, and named the field that studies them GIScience."
+    },
+    {
+      "id": "systems-vs-science",
+      "type": "choice",
+      "prompt": "Which of these is a GIScience question rather than a GISystems task?",
+      "choices": [
+        "How does the scale of a stream layer change the area inside a stream buffer?",
+        "Which parcels are within 100 m of a stream?",
+        "How do I export this map as a PDF?",
+        "Which layer should go on top of the map?"
+      ],
+      "answer": 0,
+      "explain": "GIScience asks how representation and method affect the truth of an answer. The others are practical tasks."
+    },
+    {
+      "id": "science-judged",
+      "type": "truefalse",
+      "prompt": "A GISystems project is mainly judged by whether its answer is true and how sure we are of it.",
+      "answer": false,
+      "explain": "That is how GIScience is judged. A GISystems project is judged by whether it solves the practical problem."
+    },
+    {
+      "id": "bolstad-components",
+      "type": "choice",
+      "prompt": "Which is NOT one of the five components of a GIS?",
+      "choices": [
+        "Projections",
+        "Data",
+        "People",
+        "Procedures"
+      ],
+      "answer": 0,
+      "explain": "The five components are data, hardware, software, people, and procedures."
+    },
+    {
+      "id": "tobler-law-fill",
+      "type": "fill",
+      "prompt": "Tobler's First Law: everything is related to everything else, but ___ things are more related than distant things.",
+      "answers": [
+        "near",
+        "nearby",
+        "close"
+      ],
+      "explain": "Near things are more related than distant things: this is spatial dependence.",
+      "ignoreCase": true,
+      "r": false
+    },
+    {
+      "id": "spatial-dependence-def",
+      "type": "choice",
+      "prompt": "\"Values at nearby locations tend to be similar\" describes:",
+      "choices": [
+        "Spatial dependence",
+        "Spatial heterogeneity",
+        "The modifiable areal unit problem",
+        "Vagueness"
+      ],
+      "answer": 0,
+      "explain": "Spatial dependence is the property Tobler's First Law describes."
+    },
+    {
+      "id": "autocorr-checkerboard",
+      "type": "choice",
+      "prompt": "A checkerboard of high and low values, where every cell's neighbors are unlike it, shows:",
+      "choices": [
+        "Negative spatial autocorrelation",
+        "Positive spatial autocorrelation",
+        "No spatial autocorrelation",
+        "Spatial heterogeneity"
+      ],
+      "answer": 0,
+      "explain": "Negative autocorrelation means unlike values sit next to each other."
+    },
+    {
+      "id": "autocorr-common",
+      "type": "choice",
+      "prompt": "Which kind of spatial autocorrelation is most common in the real world?",
+      "choices": [
+        "Positive",
+        "Negative",
+        "Zero",
+        "None of them; it never occurs"
+      ],
+      "answer": 0,
+      "explain": "Most geographic variables cluster: nearby places are similar."
+    },
+    {
+      "id": "independence",
+      "type": "truefalse",
+      "prompt": "Fifty neighboring census tracts give fifty fully independent pieces of evidence in a classical statistical test.",
+      "answer": false,
+      "explain": "Neighboring tracts are partly copies of each other (spatial dependence), so treating them as independent makes results look more certain than they are."
+    },
+    {
+      "id": "distance-decay",
+      "type": "choice",
+      "prompt": "As the distance between two sample points grows, the typical difference in their elevations:",
+      "choices": [
+        "Grows",
+        "Shrinks",
+        "Stays the same",
+        "Becomes zero"
+      ],
+      "answer": 0,
+      "explain": "This is distance decay: similarity falls off with distance."
+    },
+    {
+      "id": "dependence-gift",
+      "type": "choice",
+      "prompt": "Why does spatial dependence make interpolation possible?",
+      "choices": [
+        "Nearby known values are good guesses for an unknown location",
+        "It makes every location independent",
+        "It removes measurement error",
+        "It makes the data a field"
+      ],
+      "answer": 0,
+      "explain": "If nearby places weren't similar, neighbors would tell you nothing about an unsampled point."
+    },
+    {
+      "id": "heterogeneity-def",
+      "type": "choice",
+      "prompt": "Rainfall predicts crop yield well in western Kansas but poorly in irrigated California. This is an example of:",
+      "choices": [
+        "Spatial heterogeneity",
+        "Spatial dependence",
+        "Distance decay",
+        "False precision"
+      ],
+      "answer": 0,
+      "explain": "Spatial heterogeneity means a relationship can change from place to place."
+    },
+    {
+      "id": "heterogeneity-average",
+      "type": "truefalse",
+      "prompt": "A relationship that averages to zero across a whole state can still be strong in parts of the state.",
+      "answer": true,
+      "explain": "Positive and negative local effects can cancel out. One number for the whole area hides them."
+    },
+    {
+      "id": "field-example",
+      "type": "choice",
+      "prompt": "Which is best described as a field?",
+      "choices": [
+        "Air temperature",
+        "Building footprints",
+        "Fire hydrants",
+        "County boundaries"
+      ],
+      "answer": 0,
+      "explain": "Temperature has a value at every location, with no edges or individual things."
+    },
+    {
+      "id": "object-example",
+      "type": "choice",
+      "prompt": "Which is best described as a set of discrete objects?",
+      "choices": [
+        "Wells",
+        "Elevation",
+        "Soil moisture",
+        "Noise level"
+      ],
+      "answer": 0,
+      "explain": "Wells are individual things with identities and locations that can be counted."
+    },
+    {
+      "id": "field-vector",
+      "type": "truefalse",
+      "prompt": "A field can only be stored as a raster.",
+      "answer": false,
+      "explain": "Fields can also be stored as vector data: contour lines, a TIN, or sample points."
+    },
+    {
+      "id": "view-vs-model",
+      "type": "choice",
+      "prompt": "Which statement about fields, objects, rasters, and vectors is correct?",
+      "choices": [
+        "The view of the world comes first; raster or vector is a choice about how to store it",
+        "Fields are always rasters and objects are always vectors",
+        "Rasters can't store objects",
+        "Vector data can't store a continuous surface"
+      ],
+      "answer": 0,
+      "explain": "The match is loose: fields can be vectors (contours, TINs) and objects can be rasters (land-cover codes)."
+    },
+    {
+      "id": "ontology",
+      "type": "choice",
+      "prompt": "The study of what kinds of things exist in the geographic world, and how we categorize them, is called:",
+      "choices": [
+        "Ontology",
+        "Geodesy",
+        "Topology",
+        "Cartography"
+      ],
+      "answer": 0,
+      "explain": "Ontology asks what kinds of things there are, such as whether a forest is an object or a field."
+    },
+    {
+      "id": "large-scale-map",
+      "type": "choice",
+      "prompt": "Which map shows a smaller area in more detail?",
+      "choices": [
+        "1:24,000",
+        "1:250,000",
+        "1:1,000,000",
+        "1:10,000,000"
+      ],
+      "answer": 0,
+      "explain": "A large representative fraction (1:24,000) is a large-scale map: a small area in great detail."
+    },
+    {
+      "id": "large-scale-study",
+      "type": "truefalse",
+      "prompt": "To a cartographer, a large-scale map covers a large area such as a whole country.",
+      "answer": false,
+      "explain": "The opposite: a large-scale map has a large fraction, such as 1:24,000, and shows a small area in detail. A large-scale study, in the geographic sense, covers a large area."
+    },
+    {
+      "id": "representative-fraction",
+      "type": "fill",
+      "prompt": "A map scale written as a ratio, such as 1:24,000, is called a representative ___.",
+      "answers": [
+        "fraction"
+      ],
+      "explain": "A representative fraction compares a distance on the map with the same distance on the ground.",
+      "ignoreCase": true,
+      "r": false
+    },
+    {
+      "id": "resolution-raster",
+      "type": "choice",
+      "prompt": "For a raster, resolution is:",
+      "choices": [
+        "The cell size",
+        "The number of layers",
+        "The map's title",
+        "The projection"
+      ],
+      "answer": 0,
+      "explain": "A 10 m DEM can show features about 10 m across and nothing smaller."
+    },
+    {
+      "id": "cell-size-order",
+      "type": "order",
+      "r": false,
+      "prompt": "Put these cell sizes in order from finest to coarsest resolution.",
+      "answer": [
+        "200 m",
+        "1,000 m",
+        "2,500 m"
+      ],
+      "explain": "Smaller cells mean finer resolution: more cells over the same area."
+    },
+    {
+      "id": "coastline-ruler",
+      "type": "choice",
+      "prompt": "When you measure a jagged coastline with a shorter ruler, the measured length:",
+      "choices": [
+        "Gets longer",
+        "Gets shorter",
+        "Stays the same",
+        "Becomes the straight-line distance"
+      ],
+      "answer": 0,
+      "explain": "A shorter ruler follows more bays and headlands. This is the coastline paradox Mandelbrot described."
+    },
+    {
+      "id": "stream-buffer",
+      "type": "choice",
+      "prompt": "Two analysts buffer stream layers made at different scales and get 18% and 31% of a county within 100 m. The best explanation is:",
+      "choices": [
+        "The finer-scale layer has more and wigglier streams, so more stream length to buffer",
+        "One analyst pressed the wrong button",
+        "Buffers always give random results",
+        "The coarser layer is in the wrong projection"
+      ],
+      "answer": 0,
+      "explain": "Both answers are correct for their data. Length, and anything built on it, depends on scale."
+    },
+    {
+      "id": "maup-fill",
+      "type": "fill",
+      "prompt": "Results that change when the same data are grouped into different zones show the modifiable areal unit ___.",
+      "answers": [
+        "problem"
+      ],
+      "explain": "The MAUP (Openshaw 1984): counties versus tracts can give very different answers.",
+      "ignoreCase": true,
+      "r": false
+    },
+    {
+      "id": "maup-example",
+      "type": "choice",
+      "prompt": "A correlation between income and asthma is strong for census tracts but disappears for counties. This illustrates:",
+      "choices": [
+        "The modifiable areal unit problem",
+        "Tobler's First Law",
+        "Negative spatial autocorrelation",
+        "Vagueness"
+      ],
+      "answer": 0,
+      "explain": "Changing the zones changed the result: that is the MAUP."
+    },
+    {
+      "id": "uncertainty-flaw",
+      "type": "truefalse",
+      "prompt": "GIScience treats uncertainty as a mistake that careful analysts can remove completely.",
+      "answer": false,
+      "explain": "Uncertainty is part of all geographic data. The goal is to measure it and report it honestly."
+    },
+    {
+      "id": "vagueness",
+      "type": "choice",
+      "prompt": "Where exactly a forest ends and grassland begins is an example of:",
+      "choices": [
+        "Vagueness",
+        "Measurement error",
+        "Analysis error",
+        "False precision"
+      ],
+      "answer": 0,
+      "explain": "Some things have no sharp definition. Better measurement can't remove vagueness."
+    },
+    {
+      "id": "accuracy-precision",
+      "type": "choice",
+      "prompt": "A phone GPS reports a location to eight decimal places, but it's off by 10 m. The reading is:",
+      "choices": [
+        "Precise but not accurate",
+        "Accurate but not precise",
+        "Both accurate and precise",
+        "Neither accurate nor precise"
+      ],
+      "answer": 0,
+      "explain": "Precision is how finely it's reported; accuracy is how close it is to the truth."
+    },
+    {
+      "id": "uncertainty-steps",
+      "type": "order",
+      "r": false,
+      "prompt": "Put the steps where uncertainty enters, from the world to the result, in the order the chapter gives them.",
+      "answer": [
+        "Conception",
+        "Measurement",
+        "Representation",
+        "Analysis"
+      ],
+      "explain": "Uncertainty enters when we define a thing, measure it, choose how to store it, and analyze it.",
+      "extra": [
+        "Projection"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "type": "choice",
+      "prompt": "The best way to find out whether your result depends on the cell size you chose is to:",
+      "choices": [
+        "Run the analysis again with other cell sizes and compare",
+        "Report more decimal places",
+        "Use a nicer color scheme",
+        "Switch from QGIS to ArcGIS Pro"
+      ],
+      "answer": 0,
+      "explain": "A sensitivity test shows how much the answer changes. That change is part of your result."
+    }
+  ]
+}

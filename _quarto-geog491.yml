@@ -1,0 +1,28 @@
+# geog491.org profile: `quarto render --profile geog491` adds the Supabase
+# sign-in gate (emailed one-time codes; setup in supabase/README.md).
+# The default render, used for daveparr.com/principles-of-gis/, has no gate.
+format:
+  html:
+    include-in-header:
+      - assets/auth-gate.html
+      # Home-screen app: manifest, icons, iPhone tags, offline service worker.
+      - assets/pwa-head.html
+    # "Ask a question" on highlighted text, and "My questions" (needs the gate).
+    # Then polls and surveys (banner + "Polls"; uses the dialog styles above),
+    # and "Notifications" (announcements as push notifications).
+    include-after-body:
+      - assets/questions.html
+      - assets/polls.html
+      - assets/notifications.html
+
+book:
+  # GA4 for geog491.org only (daveparr.com/principles-of-gis/
+  # gets daveparr.com's own tag from that site's build, so this stays out of
+  # the default _quarto.yml). Turned off until GEOG 491 has its own GA4
+  # property: create one at analytics.google.com, then uncomment this line
+  # with its measurement ID. (G-E3QTGKCHDQ is GEOG 215's; don't reuse it.)
+  # google-analytics: "G-XXXXXXXXXX"
+
+  # Privacy policy link on every page (the sign-in screen links to it too).
+  page-footer:
+    center: "[Privacy policy](/privacy.html)"

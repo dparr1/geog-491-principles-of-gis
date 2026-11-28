@@ -1,0 +1,94 @@
+profile:
+  # Exactly one of these is active. `site` is used unless `--profile
+  # textbook` is given, so `quarto preview` and `--profile geog491` build the
+  # full site.
+  group:
+    - [site, textbook]
+
+project:
+  type: book
+  output-dir: _book
+  # Chapter quiz pages load these at run time (assets/quiz/quiz.js reads the
+  # question banks in quizzes/), so copy them into the site.
+  resources:
+    - quizzes/*.json
+    - assets/quiz/
+    # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
+    - assets/fonts/
+
+book:
+  title: "Principles of GIS"
+  subtitle: "The textbook for GEOG 491"
+  author: "David Parr"
+  date: last-modified
+  # Download button (sidebar) for the PDF textbook, which the GitHub Action
+  # builds and publishes (.github/workflows/publish.yml).
+  downloads: [pdf]
+  # The top menu and chapter list are in _quarto-site.yml (the full
+  # geog491.org site, the default) and _quarto-textbook.yml (textbook only,
+  # for daveparr.com/principles-of-gis/).
+
+bibliography: references.bib
+
+format:
+  html:
+    # Sandstone plus Atkinson Hyperlegible fonts (assets/fonts.scss) and UNC colors.
+    theme:
+      - sandstone
+      - assets/fonts.scss
+      # UNC brand colors (assets/unc-colors.scss).
+      - assets/unc-colors.scss
+    code-copy: true
+    code-overflow: wrap
+    toc-depth: 3
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    # webexercises (interactive self-check questions): its CSS and JS only,
+    # copied to include/ by hand. Chapters write the questions as plain HTML,
+    # so no R is needed.
+    css:
+      - include/webex.css
+      # Indents chapter quiz pages in the left sidebar.
+      - assets/sidebar.css
+      # Grade table row colors on the syllabus page.
+      - assets/grade-table.css
+      # Reader-chosen font and text size ("Aa" menu by search).
+      - assets/reader-settings.css
+    # Applies the saved font and text size before the page draws.
+    include-in-header:
+      - assets/reader-settings-head.html
+    include-after-body:
+      - include/webex.js
+      # Highlights the current page in the top menu.
+      - assets/navbar-active.html
+      # The "Aa" reading settings menu (font and text size).
+      - assets/reader-settings.html
+    # The Supabase sign-in gate is added only for geog491.org, by the
+    # `geog491` profile (_quarto-geog491.yml). daveparr.com stays public.
+
+
+  # The PDF textbook. Render it with the quiz-free textbook profile:
+  #   quarto render --to PrettyPDF-pdf --profile textbook
+  PrettyPDF-pdf:
+    toc: false
+    # Heading styles are in _extensions/nrennie/PrettyPDF/PrettyPDF.tex.
+    # Don't add titlesec or sectsty: they print a "0" before unnumbered
+    # chapters such as the Table of contents and the Preface.
+    include-in-header:
+      # Full-page cover (images/cover.jpg) before the title page.
+      - assets/pdf-cover.tex
+      # Font for characters the Ubuntu font lacks (filters/pdf-characters.lua).
+      - assets/pdf-unicode.tex
+    # Copyright, dedication, and table of contents pages.
+    include-before-body:
+      - assets/pdf-front-pages.tex
+    number-sections: true
+    keep-tex: true
+
+filters:
+  # Hover/tap definitions for the key terms in glossary.yml. Runs before
+  # Quarto's own processing so callout titles are still headings (and skipped).
+  - at: pre-ast
+    path: filters/glossary/glossary.lua
+  # PDF only: characters the PDF font lacks, such as ▸ in menu paths.
+  - filters/pdf-characters.lua

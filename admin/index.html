@@ -1,0 +1,2631 @@
+<!doctype html>
+<!--
+  GEOG 491 instructor admin page: https://geog491.org/admin/
+
+  Only the geog491.org build includes this page (scripts/cloudflare-build.sh
+  copies admin/ into _book/admin/ after Quarto renders the book). It is not
+  part of the Quarto book and is never published to daveparr.com.
+
+  Sign in with your instructor email: you're emailed a one-time code and link,
+  like students (see supabase/README.md).
+  Every action calls an admin_* function in Supabase (supabase/setup.sql in the GEOG 215 repo), and
+  each of those refuses to run unless you are signed in as an instructor, so
+  this page being public does not let anyone else see or change the roster.
+
+  One database serves several classes. The Course and Term pickers in the
+  header choose what every tab shows; you only see the courses you teach
+  (instructors.courses in supabase/setup.sql in the GEOG 215 repo).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GEOG 491 Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f4f6f8; --surface: #ffffff; --surface-2: #f8fafb;
+    --text: #1f2933; --muted: #52606d; --border: #d9dee3;
+    --accent: #4E3C98; --accent-text: #ffffff;
+    --ok: #1e7b4f; --ok-bg: #e6f4ec;
+    --warn: #8a5a00; --warn-bg: #fdf3dc;
+    --danger: #b42318; --danger-bg: #fdecea;
+    --neutral-bg: #eef1f4;
+    --bar: #9cb9d3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12171c; --surface: #1b2229; --surface-2: #212a32;
+      --text: #e4e9ee; --muted: #9aa6b2; --border: #33404c;
+      --accent: #6aa3d5; --accent-text: #0d1a26;
+      --ok: #6fd3a0; --ok-bg: #173327;
+      --warn: #f0c46b; --warn-bg: #3a2e12;
+      --danger: #ff8a7a; --danger-bg: #3d1d1a;
+      --neutral-bg: #26303a;
+      --bar: #3f6e96;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+
+  /* Sign-in */
+  .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .card {
+    width: 100%; max-width: 380px; padding: 28px 24px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .card h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .card p { margin: 0 0 16px; color: var(--muted); }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .card input { margin-bottom: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text);
+    font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn.secondary { background: transparent; color: var(--accent); }
+  .btn.small { padding: 4px 9px; font-size: 0.82rem; font-weight: 500; }
+  .btn.danger { border-color: var(--danger); background: transparent; color: var(--danger); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .card .btn { width: 100%; justify-content: center; }
+  .msg { min-height: 1.2em; margin: 12px 0 0; font-size: 0.9rem; }
+  .msg.error { color: var(--danger); }
+
+  /* Dashboard */
+  header {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 1.15rem; margin: 0; }
+  header .who { color: var(--muted); font-size: 0.85rem; }
+  header .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .scope { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .scope label { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .scope select { width: auto; min-width: 9em; padding: 5px 8px; font-size: 0.88rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  #banner { margin-bottom: 12px; padding: 10px 12px; border-radius: 6px; }
+  #banner.error { background: var(--danger-bg); color: var(--danger); }
+  #banner.ok { background: var(--ok-bg); color: var(--ok); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .stat .n { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: 0.85rem; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .tabs button {
+    padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: none;
+    color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .toolbar > div { flex: 1 1 200px; }
+  .toolbar > div.toolbar-action { flex: 0 0 auto; }
+  .hint { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 0.8rem; color: var(--muted); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.actions { white-space: nowrap; }
+  td.actions .btn { margin: 2px 0; }
+  code { font: 0.88rem ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0.03em; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
+  .empty { padding: 18px; text-align: center; color: var(--muted); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.danger { background: var(--danger-bg); color: var(--danger); }
+  .badge.neutral { background: var(--neutral-bg); color: var(--muted); }
+
+  .bar { position: relative; min-width: 120px; height: 8px; background: var(--neutral-bg); border-radius: 4px; }
+  .bar span { position: absolute; inset: 0 auto 0 0; background: var(--bar); border-radius: 4px; }
+  textarea { min-height: 180px; resize: vertical; }
+  td.wrap { min-width: 220px; max-width: 420px; }
+  .section-title { font-size: 0.95rem; margin: 18px 0 8px; }
+  .section-title:first-of-type { margin-top: 4px; }
+  tr.group td { background: var(--surface-2); font-weight: 600; }
+  /* Unit quizzes (unit-1 ... unit-5): shaded rows and leaderboard columns. */
+  tr.unit-quiz td, th.unit-quiz, td.unit-quiz { background: var(--neutral-bg); }
+  tr.unit-quiz td:first-child, tr.unit-quiz td:nth-child(2) { font-weight: 600; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover, th.sortable:focus-visible { color: var(--text, inherit); }
+  th.sortable::after { content: "\2195"; margin-left: 4px; opacity: 0.35; font-weight: 400; }
+  th.sortable[aria-sort="ascending"]::after { content: "\25B2"; opacity: 0.9; color: var(--accent); }
+  th.sortable[aria-sort="descending"]::after { content: "\25BC"; opacity: 0.9; color: var(--accent); }
+  details summary { cursor: pointer; color: var(--accent); white-space: nowrap; }
+  details pre {
+    margin: 6px 0 0; padding: 8px; max-width: 420px; max-height: 240px; overflow: auto;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    font: 0.82rem ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap;
+  }
+  .row-gap { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .push-setup { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px;
+    padding: 12px 14px; margin: 0 0 14px; }
+  .push-setup h3 { margin: 0 0 6px; font-size: 1rem; }
+  .push-setup ol { margin: 0 0 8px; padding-left: 1.3em; }
+  .push-setup li { margin: 0 0 8px; }
+  .push-setup input { margin: 2px 0 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; }
+
+  /* Questions tab */
+  .tabs .count {
+    display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 6px; border-radius: 999px;
+    background: var(--warn-bg); color: var(--warn); font-size: 0.78rem; text-align: center;
+  }
+  .q-list { display: grid; gap: 12px; }
+  .q-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .q-card.open { border-left: 4px solid var(--warn); }
+  .q-card.answered { border-left: 4px solid var(--ok); }
+  .q-card.closed { border-left: 4px solid var(--border); }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .q-meta strong { color: var(--text); }
+  .q-quote {
+    margin: 0 0 8px; padding: 6px 10px; max-height: 8em; overflow: auto;
+    border-left: 4px solid #f2c94c; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem;
+  }
+  .q-text { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
+  .q-card textarea { min-height: 90px; }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .q-actions .spacer { flex: 1; }
+  .q-answered-by { font-size: 0.8rem; color: var(--muted); }
+
+  /* Polls tab */
+  .tabs .count.info { background: var(--ok-bg); color: var(--ok); }
+  .poll-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .poll-card.open { border-left: 4px solid var(--ok); }
+  .poll-card.draft { border-left: 4px solid var(--border); }
+  .poll-card.closed { border-left: 4px solid var(--muted); }
+  .poll-card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .poll-card .poll-intro { margin: 0 0 8px; color: var(--muted); font-size: 0.88rem; white-space: pre-wrap;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .poll-progress { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; font-size: 0.88rem; }
+  .poll-progress .bar { flex: 0 1 220px; }
+  .poll-sum { display: grid; gap: 14px; margin-bottom: 16px; }
+  .poll-sum .item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+  .poll-sum h4 { margin: 0 0 6px; font-size: 0.95rem; }
+  .poll-sum .opt { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(100px, 3fr) 5.5em; gap: 8px;
+    align-items: center; font-size: 0.86rem; padding: 2px 0; }
+  .poll-sum .opt .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .poll-sum details { margin-top: 4px; }
+  .poll-sum ul.texts { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; max-height: 300px; overflow: auto; }
+  .poll-sum ul.texts li { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .poll-sum ul.texts .who { color: var(--muted); font-size: 0.8rem; }
+  .poll-edit .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .poll-edit .grid2 { grid-template-columns: 1fr; } }
+  .poll-edit textarea { min-height: 70px; }
+  .poll-edit .field { margin-bottom: 10px; }
+  .pq { padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+  .pq .pq-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .pq .pq-head strong { margin-right: auto; }
+  .pq .pq-head select { width: auto; }
+  .pq .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+  .pq .checks label { display: flex; gap: 6px; align-items: center; font-weight: 400; margin: 0; }
+  .pq .checks input { width: auto; }
+  .pq .scale-row { display: grid; grid-template-columns: 5em 5em 1fr 1fr; gap: 8px; }
+  @media (max-width: 640px) { .pq .scale-row { grid-template-columns: 1fr 1fr; } }
+  .td-answer { min-width: 140px; max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<!-- Sign-in -->
+<section id="login" class="center" hidden>
+  <div class="card">
+    <h1>GEOG 491 admin</h1>
+    <form id="login-form">
+      <p>Instructor sign-in. We'll email you a sign-in code.</p>
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" autocomplete="email" required>
+      <button class="btn" type="submit">Email me a sign-in code</button>
+    </form>
+    <form id="code-form" hidden>
+      <p id="code-intro"></p>
+      <label for="login-code">Sign-in code</label>
+      <input id="login-code" inputmode="numeric" autocomplete="one-time-code" required>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="msg"><button class="linkish" type="button" id="change-email">Use a different email</button></p>
+    </form>
+    <form id="link-form" hidden>
+      <p>Click Continue to finish signing in.</p>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+    <p class="msg" id="login-msg" role="status"></p>
+  </div>
+</section>
+
+<!-- Signed in, but not an instructor -->
+<section id="not-instructor" class="center" hidden>
+  <div class="card">
+    <h1>Not an instructor account</h1>
+    <p id="not-instructor-text"></p>
+    <button class="btn" type="button" id="switch-account">Sign out and use another account</button>
+    <p class="msg"><a href="/">Back to the textbook</a></p>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboard" hidden>
+  <header>
+    <div>
+      <h1 id="dash-title">GEOG 491 admin</h1>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="scope">
+      <label for="scope-course">Course</label>
+      <select id="scope-course"></select>
+      <label for="scope-term">Term</label>
+      <select id="scope-term"></select>
+    </div>
+    <div class="actions">
+      <button class="btn secondary small" type="button" id="refresh">Refresh</button>
+      <a class="btn secondary small" id="open-site" href="/" target="_blank" rel="noopener">Open textbook</a>
+      <button class="btn secondary small" type="button" id="signout">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" role="status" hidden></div>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="stat-students">–</div><div class="l">Students</div></div>
+      <div class="stat"><div class="n" id="stat-setup">–</div><div class="l">Have signed in</div></div>
+      <div class="stat"><div class="n" id="stat-week">–</div><div class="l">Active in the last 7 days</div></div>
+      <div class="stat"><div class="n" id="stat-locked">–</div><div class="l">Locked out</div></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="students" aria-selected="true">Students</button>
+      <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
+      <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
+      <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
+      <button role="tab" data-tab="add" aria-selected="false">Add students</button>
+      <button role="tab" data-tab="activity" aria-selected="false">Activity</button>
+      <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
+      <button role="tab" data-tab="scores" aria-selected="false">Quiz scores</button>
+      <button role="tab" data-tab="week" aria-selected="false">Weekly quizzes</button>
+      <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
+      <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
+      <button role="tab" data-tab="code" aria-selected="false">Code</button>
+    </div>
+
+    <!-- Students -->
+    <div class="panel" data-panel="students">
+      <div class="toolbar">
+        <div>
+          <label for="student-search">Search</label>
+          <input id="student-search" type="search" placeholder="Name or email">
+        </div>
+        <div>
+          <label for="student-note">Group</label>
+          <select id="student-note"><option value="">All</option></select>
+        </div>
+        <div>
+          <label for="student-status">Status</label>
+          <select id="student-status">
+            <option value="">All</option>
+            <option value="signedin">Has signed in</option>
+            <option value="new">Not signed in yet</option>
+            <option value="locked">Locked out</option>
+          </select>
+        </div>
+        <div class="toolbar-action">
+          <button class="btn secondary" type="button" id="students-csv"
+            title="Download the students shown below (with the current filters) as a CSV file">Export to CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Email</th><th>Term</th><th>Group</th><th>Status</th>
+              <th class="num">Pages opened</th>
+              <th class="num" title="Chapter quizzes: total points across all quizzes">Quiz score</th>
+              <th class="num" title="Chapter quizzes: correct answers as a share of all answers">Quiz success</th>
+              <th class="num" title="Self-check questions answered correctly at least once, of those answered">Self-checks right</th>
+              <th class="num">Code runs</th><th>Last active</th><th data-nosort>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add students -->
+    <div class="panel" data-panel="add" hidden>
+      <p class="hint">One student per line: name and email, separated by a comma or tab (you can
+        paste two columns from a spreadsheet or Canvas export). They're added to
+        <strong id="add-course-name">this course</strong> for the term below. Once added, a student goes to
+        <span id="add-site">the textbook</span>, enters that email, and signs in with the code or link we email
+        them. Only emails on this course's list can sign in. A student who already has an account (from
+        another term or class) uses the same email.</p>
+      <form id="add-form">
+        <div class="toolbar">
+          <div style="flex-basis: 100%">
+            <label for="add-names">Students (name, email)</label>
+            <textarea id="add-names" placeholder="Ada Lovelace, ada@unc.edu&#10;Grace Hopper, grace@unc.edu" required></textarea>
+            <p class="msg error" id="add-errors" hidden></p>
+          </div>
+          <div>
+            <label for="add-term">Term</label>
+            <input id="add-term" placeholder="Spring 2027" list="term-options" required maxlength="40">
+            <datalist id="term-options"></datalist>
+          </div>
+          <div>
+            <label for="add-note">Group (optional)</label>
+            <input id="add-note" placeholder="Section 001" list="note-options">
+            <datalist id="note-options"></datalist>
+          </div>
+          <div style="flex: 0 0 auto">
+            <button class="btn" type="submit" id="add-submit">Add students</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Activity -->
+    <div class="panel" data-panel="activity" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="activity-student">Student</label>
+          <select id="activity-student"><option value="">Everyone</option></select>
+        </div>
+      </div>
+      <p class="hint">The most recent page opens, newest first (up to 500).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Last opened</th><th>Student</th><th>Page</th><th class="num">Times opened</th><th>First opened</th></tr>
+          </thead>
+          <tbody id="activity-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <div class="panel" data-panel="pages" hidden>
+      <p class="hint">How many students have opened each page of the textbook.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Page</th><th>Students who opened it</th><th class="num">Total opens</th><th>Last opened</th></tr>
+          </thead>
+          <tbody id="pages-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quiz scores (leaderboard) -->
+    <div class="panel" data-panel="scores" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="scores-note">Group</label>
+          <select id="scores-note"><option value="">All</option></select>
+        </div>
+      </div>
+      <p class="hint">Points from the chapter and unit quizzes. Every answer, re-asks included, is
+        <strong>+100</strong> if right and <strong>&minus;100</strong> if wrong. A right answer also earns a
+        streak bonus of <strong>+10</strong> for each right answer in a row just before it in the same quiz,
+        so a run of right answers scores 100, 110, 120, 130, and so on. A wrong answer resets the streak, and
+        every new quiz starts from zero. A student's <strong>total</strong> adds up every quiz they have taken;
+        each chapter column is the total for that chapter's quizzes, and each shaded
+        <strong>Unit quiz</strong> column is the total for that unit's quizzes (separate from its chapters). <strong>Best streak</strong> is the most
+        right answers in a row in any one quiz. Quizzes taken before scoring was added count 100 per right
+        answer and &minus;100 per wrong one, with no streak bonus.</p>
+      <div class="table-wrap">
+        <table>
+          <thead id="scores-head"></thead>
+          <tbody id="scores-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Weekly quizzes (each student's points for one week) -->
+    <div class="panel" data-panel="week" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="week-end">Week</label>
+          <select id="week-end"></select>
+        </div>
+        <div>
+          <label for="week-note">Group</label>
+          <select id="week-note"><option value="">All</option></select>
+        </div>
+        <div class="toolbar-action">
+          <button class="btn secondary" type="button" id="week-csv"
+            title="Download this week's scores (with the current group) as a CSV file">Export to CSV</button>
+        </div>
+      </div>
+      <p class="hint">Every student's quiz points for one week, Saturday to Friday (Chapel Hill time), from the
+        chapter and unit quizzes they started that week. Points work as on the <strong>Quiz scores</strong> tab.
+        After each quiz, students see this week's <strong>top ten</strong> for their class, listed by
+        <strong>leaderboard name</strong>: a made-up name such as &ldquo;Swift Meridian&rdquo; that stays the same
+        all term. Real names are never shown to other students, because quiz scores are education records under
+        FERPA. Each student sees their own row marked &ldquo;You&rdquo;.</p>
+      <p class="empty" id="week-error" hidden></p>
+      <div class="table-wrap">
+        <table>
+          <thead id="week-head"></thead>
+          <tbody id="week-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chapter quizzes -->
+    <div class="panel" data-panel="cq" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="cq-student">Student</label>
+          <select id="cq-student"><option value="">Everyone</option></select>
+        </div>
+        <div>
+          <label for="cq-chapter">Chapter</label>
+          <select id="cq-chapter"><option value="">All chapters</option></select>
+        </div>
+      </div>
+      <p class="hint">The quiz page after each chapter asks 10 random questions, then re-asks any a student
+        missed until all are right. <strong>Correct</strong> and <strong>incorrect</strong> count every answer,
+        re-asks included, and <strong>success</strong> is correct answers as a share of all answers.
+        <strong>Best first try</strong> is the highest share of a finished quiz's questions a student got right
+        the first time. <strong>Unit quizzes</strong> (shaded rows) are 15&ndash;20 questions drawn from all of a
+        unit's chapter quizzes. They are counted on their own, so a question answered in a unit quiz doesn't
+        change that chapter's numbers.</p>
+
+      <h3 class="section-title" id="cq-chapters-title">By chapter</h3>
+      <div class="table-wrap" id="cq-chapters-wrap">
+        <table>
+          <thead><tr><th>Chapter</th><th>Students who finished one</th><th class="num">Quizzes finished</th>
+            <th class="num">Correct</th><th class="num">Incorrect</th><th class="num">Success</th></tr></thead>
+          <tbody id="cq-chapters-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">By student</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Chapter</th><th class="num">Finished</th><th class="num">Correct</th>
+            <th class="num">Incorrect</th><th class="num">Success</th><th class="num">Best first try</th>
+            <th class="num" title="Points from all of this student's quizzes for the chapter">Score</th>
+            <th class="num" title="Best score in a single quiz">Best quiz</th>
+            <th>Last taken</th></tr></thead>
+          <tbody id="cq-students-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Questions</h3>
+      <p class="hint" id="cq-questions-hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th class="num">Students</th><th class="num">Correct</th>
+            <th class="num">Incorrect</th><th class="num">Success</th><th class="num">Right first try</th></tr></thead>
+          <tbody id="cq-questions-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Questions students asked about highlighted text (assets/questions.html) -->
+    <div class="panel" data-panel="questions" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="questions-status">Show</label>
+          <select id="questions-status">
+            <option value="open">Open</option>
+            <option value="answered">Answered</option>
+            <option value="closed">Closed</option>
+            <option value="">All</option>
+          </select>
+        </div>
+        <div>
+          <label for="questions-search">Search</label>
+          <input id="questions-search" type="search" placeholder="Student, page or text">
+        </div>
+      </div>
+      <p class="hint">Students highlight text in the textbook and ask about it. Each question is also emailed to
+        the course's questions address, without the student's name or email (they're shown here). An answer saved here
+        shows on the site under <strong>My questions</strong>. <strong>Close</strong> a question you've dealt with
+        some other way (in class, or by email).</p>
+      <div class="q-list" id="questions-list"></div>
+    </div>
+
+    <!-- Polls and surveys (assets/polls.html; setup.sql section 8) -->
+    <div class="panel" data-panel="polls" hidden>
+      <!-- List of polls -->
+      <div id="polls-list-view">
+        <div class="toolbar">
+          <div><p class="hint" style="margin:0">Students see an <strong>open</strong> poll as a banner at the top of every
+            page until they take it, and can change their answers until you close it. <strong>Drafts</strong> and
+            <strong>closed</strong> polls are hidden from students; closing keeps every answer.</p></div>
+          <div class="toolbar-action"><button class="btn" type="button" id="poll-new">New poll</button></div>
+        </div>
+        <div class="q-list" id="polls-list"></div>
+      </div>
+
+      <!-- One poll's results -->
+      <div id="poll-results-view" hidden>
+        <div class="toolbar">
+          <div>
+            <button class="btn secondary small" type="button" data-pback>&larr; All polls</button>
+            <h3 id="poll-results-title" style="margin:10px 0 2px"></h3>
+            <div class="hint" id="poll-results-sub" style="margin:0"></div>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0">
+              <input type="checkbox" id="poll-include-tests" style="width:auto"> Include instructor tests</label>
+            <button class="btn secondary" type="button" id="poll-csv">Download CSV</button>
+            <button class="btn" type="button" id="poll-xlsx">Download Excel</button>
+          </div>
+        </div>
+        <h3 class="section-title">Summary</h3>
+        <div class="poll-sum" id="poll-summary"></div>
+        <h3 class="section-title">Responses</h3>
+        <div class="table-wrap">
+          <table>
+            <thead id="poll-resp-head"></thead>
+            <tbody id="poll-resp-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- New / edit poll -->
+      <form id="poll-edit-view" class="poll-edit" hidden>
+        <button class="btn secondary small" type="button" data-pback>&larr; All polls</button>
+        <h3 id="poll-edit-title" style="margin:10px 0">New poll</h3>
+        <p class="hint" id="poll-edit-warning" hidden></p>
+        <div class="grid2">
+          <div class="field"><label for="pe-title">Title</label><input id="pe-title" maxlength="200" required></div>
+          <div class="field"><label for="pe-term">For</label><select id="pe-term"></select></div>
+        </div>
+        <div class="field"><label for="pe-intro">Introduction (shown above the questions)</label>
+          <textarea id="pe-intro" maxlength="4000"></textarea></div>
+        <h3 class="section-title">Questions</h3>
+        <div id="pe-questions"></div>
+        <div class="row-gap">
+          <button class="btn secondary small" type="button" data-padd="single">+ Pick one</button>
+          <button class="btn secondary small" type="button" data-padd="multi">+ Pick any</button>
+          <button class="btn secondary small" type="button" data-padd="scale">+ Scale</button>
+          <button class="btn secondary small" type="button" data-padd="short">+ Short text</button>
+          <button class="btn secondary small" type="button" data-padd="long">+ Paragraph</button>
+        </div>
+        <div class="row-gap">
+          <button class="btn" type="submit" id="pe-save">Save poll</button>
+          <button class="btn secondary" type="button" data-pback>Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Self-checks (webexercises questions in the chapters) -->
+    <!-- Announcements as push notifications (assets/notifications.html; setup.sql section 9) -->
+    <div class="panel" data-panel="announce" hidden>
+      <p class="hint">Sends a notification to the phones and computers of <strong id="push-course-name">this course's</strong>
+        students who turned on <strong>Notifications</strong> in the textbook (bottom right), and to your own devices.
+        On iPhone and iPad that works only from the app on the Home Screen (iOS 16.4 or later). It goes to students
+        who are active in the <strong>Term</strong> picked above (or every term).</p>
+      <p class="hint" id="push-summary"></p>
+
+      <div id="push-setup" class="push-setup" hidden>
+        <h3>Set up notifications (once, for every course)</h3>
+        <p id="push-setup-why" class="hint" style="margin:0 0 10px"></p>
+        <ol>
+          <li>Make a key pair: <button class="btn secondary small" type="button" id="push-make-keys">Make keys</button>
+            (made in this browser; nothing is sent anywhere).
+            <div id="push-keys" hidden>
+              <label for="push-key-public">VAPID_PUBLIC_KEY</label>
+              <input id="push-key-public" readonly>
+              <label for="push-key-private">VAPID_PRIVATE_KEY (keep it secret, like a password)</label>
+              <input id="push-key-private" readonly>
+            </div>
+          </li>
+          <li>In the Supabase dashboard, open <strong>Edge Functions &gt; Secrets</strong> and add both, with
+            exactly those names. Optionally add <code>VAPID_SUBJECT</code> = <code>mailto:</code> plus your email.</li>
+          <li>Reload this page. Then turn on <strong>Notifications</strong> in the textbook and use
+            <strong>Send test to my devices</strong>.</li>
+        </ol>
+        <p class="hint" style="margin:0">Make the keys only once: new keys stop every existing subscription
+          working, and students would have to turn notifications on again.</p>
+      </div>
+
+      <form id="push-form">
+        <div class="toolbar">
+          <div style="flex-basis: 100%">
+            <label for="push-title">Title</label>
+            <input id="push-title" maxlength="120" required placeholder="Quiz 3 opens tonight">
+          </div>
+          <div style="flex-basis: 100%">
+            <label for="push-message">Message (optional)</label>
+            <textarea id="push-message" maxlength="400" placeholder="It's open from 6 pm until Friday at noon."></textarea>
+          </div>
+          <div>
+            <label for="push-url">Opens this page when tapped (optional)</label>
+            <input id="push-url" list="push-pages" maxlength="500" placeholder="/syllabus.html">
+            <datalist id="push-pages"></datalist>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="push-test">Send test to my devices</button>
+            <button class="btn" type="submit" id="push-send">Send to students</button>
+          </div>
+        </div>
+      </form>
+
+      <h3 style="margin:18px 0 8px">Sent</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sent</th><th>Announcement</th><th>To</th><th>Devices</th><th>Delivered</th><th>Removed</th><th>Failed</th></tr></thead>
+          <tbody id="push-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:8px"><strong>Removed</strong> are devices whose notifications were turned off
+        or whose app was deleted; they're taken off the list. <strong>Failed</strong> ones are tried again next time.</p>
+    </div>
+
+    <div class="panel" data-panel="quiz" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="quiz-student">Student</label>
+          <select id="quiz-student"><option value="">Everyone</option></select>
+        </div>
+      </div>
+      <p class="hint" id="quiz-hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead id="quiz-head"></thead>
+          <tbody id="quiz-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Code -->
+    <div class="panel" data-panel="code" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="code-student">Student</label>
+          <select id="code-student"><option value="">Everyone</option></select>
+        </div>
+      </div>
+      <p class="hint" id="code-hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead id="code-head"></thead>
+          <tbody id="code-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // Same project and publishable key as the sign-in gate (assets/auth-gate.html).
+  const SUPABASE_URL = "https://liihdtyoqneslfbfgqml.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_HIAkOd2ci4DGcgGMRMj-vQ_Ttu6WFqb";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  let sb = null;
+  // Which course and term every tab shows (the header pickers).
+  const scope = { courses: [], course: "", term: "" };
+  const courseInfo = () => scope.courses.find((c) => c.course === scope.course) || null;
+  const scopeArgs = (extra) => Object.assign({ p_course: scope.course || null, p_term: scope.term || null }, extra || {});
+  const siteUrl = () => { const c = courseInfo(); return (c && c.site_url) || location.origin; };
+  const siteHost = () => { try { return new URL(siteUrl()).host; } catch (_) { return "the textbook"; } };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* fine */ } },
+  };
+
+  const state = {
+    roster: [], activity: [], pages: [], quiz: [], code: [], titles: {},
+    cq: [], cqQuestions: [],   // chapter quizzes: per student and chapter, per question
+    // Weekly quizzes tab: admin_quiz_week rows for the picked week (a Friday).
+    week: [], weekError: "", weekEnd: "",
+    // One student's quiz answers / code runs, loaded when picked: { code, rows }
+    quizFor: null, codeFor: null,
+    questions: [],   // every question for the course and term (all statuses)
+    polls: [], pollsError: "",
+    // Announcements tab: notification counts (admin_push_summary), what was
+    // sent, and whether the push Edge Function has its keys.
+    pushSummary: null, pushSent: [], pushError: "", pushReady: null,
+    // Polls tab: which view is showing, and the poll (admin_poll) and its
+    // responses on the Results view.
+    pollView: "list", poll: null, pollResponses: [],
+  };
+  let pendingEmail = "";
+
+  // ---- Formatting ----------------------------------------------------------
+  const DAY = 86400000;
+  function ago(ts) {
+    if (!ts) return "Never";
+    const ms = Date.now() - new Date(ts).getTime();
+    if (ms < 60000) return "Just now";
+    const min = Math.round(ms / 60000);
+    if (min < 60) return min + " min ago";
+    const hr = Math.round(min / 60);
+    if (hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
+    const d = Math.round(hr / 24);
+    if (d < 14) return d + (d === 1 ? " day ago" : " days ago");
+    return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+  const full = (ts) => (ts ? new Date(ts).toLocaleString() : "");
+  const when = (ts) => `<span data-ts="${ts ? new Date(ts).getTime() : ""}" title="${esc(full(ts))}">${esc(ago(ts))}</span>`;
+  const pageTitle = (p) => state.titles[p] || p;
+
+  function statusOf(r) {
+    if (!r.active) return { key: "locked", html: '<span class="badge danger">Locked out</span>' };
+    if (r.signed_in) return { key: "signedin", html: '<span class="badge ok">Has signed in</span>' };
+    return { key: "new", html: '<span class="badge neutral">Not signed in yet</span>' };
+  }
+
+  // ---- Messages ------------------------------------------------------------
+  let bannerTimer = null;
+  function banner(text, isError) {
+    const el = $("banner");
+    el.textContent = text;
+    el.className = isError ? "error" : "ok";
+    el.hidden = false;
+    clearTimeout(bannerTimer);
+    if (!isError) bannerTimer = setTimeout(() => (el.hidden = true), 5000);
+  }
+
+  async function rpc(name, args) {
+    const { data, error } = await sb.rpc(name, args || {});
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
+  // ---- Screens -------------------------------------------------------------
+  function show(screen) {
+    ["login", "not-instructor", "dashboard"].forEach((id) => ($(id).hidden = id !== screen));
+  }
+
+  async function enter(session) {
+    let instructor = false;
+    try {
+      instructor = await rpc("is_instructor");
+    } catch (e) {
+      show("login");
+      $("login-msg").textContent = "Couldn't check your account: " + e.message;
+      $("login-msg").className = "msg error";
+      return;
+    }
+    if (!instructor) {
+      $("not-instructor-text").textContent =
+        "You're signed in as " + session.user.email + ", which isn't on the instructor list.";
+      show("not-instructor");
+      return;
+    }
+    $("who").textContent = "Signed in as " + session.user.email;
+    show("dashboard");
+    try {
+      await loadCourses();
+    } catch (e) {
+      banner("Couldn't load your courses: " + e.message, true);
+      return;
+    }
+    loadTitles();
+    await refresh();
+  }
+
+  // ---- Course and term -----------------------------------------------------
+  // The courses you teach, each with its terms (newest first). The page
+  // remembers the last course and term you picked on this browser.
+  async function loadCourses() {
+    scope.courses = (await rpc("admin_courses")) || [];
+    if (!scope.courses.length) throw new Error("you aren't an instructor of any course yet.");
+    const saved = store.get("sds-admin-course");
+    if (!scope.courses.some((c) => c.course === scope.course)) {
+      scope.course = scope.courses.some((c) => c.course === saved) ? saved : scope.courses[0].course;
+    }
+    fillSelect($("scope-course"), scope.courses.map((c) => [c.course, c.title || c.course]), "");
+    $("scope-course").value = scope.course;
+    renderTerms(store.get("sds-admin-term:" + scope.course));
+  }
+
+  // Term picker for the current course: its terms, newest first, plus "All
+  // terms". Picks `want` if the course has it, else the newest term.
+  function renderTerms(want) {
+    const terms = (courseInfo() && courseInfo().terms) || [];
+    if (want !== "" && !terms.includes(want)) want = terms[0] || "";
+    scope.term = want || "";
+    fillSelect($("scope-term"), terms.map((t) => [t, t]), '<option value="">All terms</option>');
+    $("scope-term").value = scope.term;
+    $("term-options").innerHTML = terms.map((t) => `<option value="${esc(t)}">`).join("");
+    if (!$("add-term").value || !terms.includes($("add-term").value)) $("add-term").value = scope.term || terms[0] || "";
+    renderScopeText();
+  }
+
+  function renderScopeText() {
+    const c = courseInfo();
+    const name = c ? (c.title || c.course) : "";
+    $("dash-title").textContent = (c ? c.course.toUpperCase().replace(/^([A-Z]+)(\d)/, "$1 $2") : "Course") + " admin";
+    document.title = $("dash-title").textContent;
+    $("add-course-name").textContent = name || "this course";
+    $("add-site").textContent = siteHost();
+    $("open-site").href = siteUrl();
+  }
+
+  async function onScopeChange(event) {
+    if (event.target.id === "scope-course") {
+      scope.course = $("scope-course").value;
+      store.set("sds-admin-course", scope.course);
+      $("add-term").value = "";
+      renderTerms(store.get("sds-admin-term:" + scope.course));
+    } else {
+      scope.term = $("scope-term").value;
+      store.set("sds-admin-term:" + scope.course, scope.term);
+    }
+    // A student picked on one course isn't on another.
+    ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) => ($(id).value = ""));
+    // The Polls tab goes back to its list (a poll's results are per term).
+    editing = null;
+    showPollView("list");
+    loadTitles();
+    await refresh();
+  }
+
+  // ---- Data ----------------------------------------------------------------
+  async function refresh() {
+    $("refresh").disabled = true;
+    try {
+      const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent] = await Promise.all([
+        rpc("admin_roster", scopeArgs()),
+        rpc("admin_activity", scopeArgs({ p_limit: 500 })),
+        rpc("admin_pages", scopeArgs()),
+        rpc("admin_quiz", scopeArgs()),
+        rpc("admin_code", scopeArgs()),
+        rpc("admin_chapter_quizzes", scopeArgs()),
+        rpc("admin_chapter_quiz_questions", scopeArgs()),
+        // Questions need the questions section of setup.sql; until it has
+        // been run, the tab just says so.
+        rpc("admin_questions", scopeArgs({ p_limit: 2000 })).catch((e) => ({ error: e.message })),
+        // Polls need section 8 of setup.sql (same idea).
+        rpc("admin_polls", scopeArgs()).catch((e) => ({ error: e.message })),
+        // Announcements need section 9 of setup.sql (same idea).
+        rpc("admin_push_summary", scopeArgs()).catch((e) => ({ error: e.message })),
+        rpc("admin_push_announcements", { p_course: scope.course || null, p_limit: 100 }).catch(() => []),
+      ]);
+      state.roster = roster || [];
+      state.activity = activity || [];
+      state.pages = pages || [];
+      state.quiz = quiz || [];
+      state.code = code || [];
+      state.cq = cq || [];
+      state.cqQuestions = cqQuestions || [];
+      state.questionsError = questions && questions.error ? questions.error : "";
+      state.questions = Array.isArray(questions) ? questions : [];
+      state.pollsError = polls && polls.error ? polls.error : "";
+      state.polls = Array.isArray(polls) ? polls : [];
+      state.pushError = pushSummary && pushSummary.error ? pushSummary.error : "";
+      state.pushSummary = Array.isArray(pushSummary) ? (pushSummary.find((r) => r.course === scope.course) || null) : null;
+      state.pushSent = Array.isArray(pushSent) ? pushSent : [];
+      state.quizFor = null;
+      state.codeFor = null;
+      renderAll();
+      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeek()]);
+    } catch (e) {
+      banner("Couldn't load data: " + e.message, true);
+    }
+    $("refresh").disabled = false;
+  }
+
+  // Page titles from the book's search index ("/intro" -> "1 Introduction").
+  // Only this site's own book; another course's pages show as their paths.
+  async function loadTitles() {
+    state.titles = {};
+    if (siteUrl().replace(/\/+$/, "") !== location.origin) return;
+    try {
+      const res = await fetch("/search.json", { cache: "no-store" });
+      if (!res.ok) return;
+      for (const item of await res.json()) {
+        if (!item.href || item.href.includes("#")) continue;
+        let p = "/" + item.href.replace(/^\/+/, "").replace(/\.html$/, "");
+        p = p.replace(/(^|\/)index$/, "$1") || "/";
+        if (!state.titles[p] && item.title) state.titles[p] = item.title.replace(/\s+/g, " ").trim();
+      }
+      renderActivity();
+      renderPages();
+      renderQuiz();
+      renderPush();
+      renderCode();
+    } catch (_) { /* titles are optional */ }
+  }
+
+  function renderAll() {
+    renderStats();
+    renderFilters();
+    renderStudents();
+    renderActivity();
+    renderPages();
+    renderScores();
+    renderChapterQuizzes();
+    renderQuiz();
+    renderCode();
+    renderQuestions();
+    renderPolls();
+    renderPush();
+    if (state.pollView === "results" && state.poll) openPollResults(state.poll.id);
+  }
+
+  // ---- Questions -------------------------------------------------------------
+  const Q_STATUS = {
+    open: '<span class="badge warn">Open</span>',
+    answered: '<span class="badge ok">Answered</span>',
+    closed: '<span class="badge neutral">Closed</span>',
+  };
+
+  function emailBadge(s) {
+    if (!s) return "";
+    if (s === "sent") return '<span class="badge ok" title="Resend accepted the email">Emailed</span>';
+    if (s === "queued") return '<span class="badge neutral" title="Handed to Resend">Emailed</span>';
+    return `<span class="badge danger" title="${esc(s)}">Email ${esc(s.replace(/^not sent: /, "not sent: "))}</span>`;
+  }
+
+  function renderQuestions() {
+    const open = state.questions.filter((q) => q.status === "open").length;
+    $("questions-count").textContent = open;
+    $("questions-count").hidden = !open;
+    const list = $("questions-list");
+    if (state.questionsError) {
+      list.innerHTML = `<p class="empty">Questions aren't set up yet: run supabase/setup.sql (in the GEOG 215 repo) again in the SQL Editor (${esc(state.questionsError)}).</p>`;
+      return;
+    }
+    const want = $("questions-status").value;
+    const term = $("questions-search").value.trim().toLowerCase();
+    const rows = state.questions.filter((q) => (!want || q.status === want) && (!term ||
+      [q.student_name, q.email, q.page, q.page_title, q.section, q.highlighted, q.question, q.answer]
+        .some((v) => String(v || "").toLowerCase().includes(term))));
+    if (!rows.length) {
+      list.innerHTML = `<p class="empty">${state.questions.length ? "No questions match." : "No questions yet."}</p>`;
+      return;
+    }
+    list.innerHTML = rows.map((q) => `
+      <div class="q-card ${esc(q.status)}" data-id="${esc(q.id)}">
+        <div class="q-meta">
+          ${Q_STATUS[q.status] || ""}
+          <span><strong>${esc(q.student_name)}</strong>${q.email ? " · " + esc(q.email) : ""}${scope.term ? "" : " · " + esc(q.term)}</span>
+          <span>${when(q.asked_at)}</span>
+          <a href="${esc(q.link)}" target="_blank" rel="noopener">${esc(q.page_title || pageTitle(q.page))}${q.section ? " · " + esc(q.section) : ""}</a>
+          ${emailBadge(q.email_status)}
+        </div>
+        <blockquote class="q-quote">${esc(q.highlighted)}</blockquote>
+        <p class="q-text">${esc(q.question)}</p>
+        <label for="answer-${esc(q.id)}">Answer</label>
+        <textarea id="answer-${esc(q.id)}" placeholder="Shown to the student under My questions">${esc(q.answer || "")}</textarea>
+        <div class="q-actions">
+          <button class="btn small" type="button" data-q="answer">${q.answer ? "Update answer" : "Save answer"}</button>
+          ${q.status === "open"
+            ? '<button class="btn secondary small" type="button" data-q="closed">Close without answering</button>'
+            : '<button class="btn secondary small" type="button" data-q="open">Reopen</button>'}
+          ${q.email ? `<a class="btn secondary small" href="mailto:${esc(q.email)}?subject=${encodeURIComponent("Your question in " + (q.page_title || q.page))}">Email student</a>` : ""}
+          <span class="spacer"></span>
+          ${q.answered_at ? `<span class="q-answered-by">Answered ${when(q.answered_at)}${q.answered_by ? " by " + esc(q.answered_by) : ""}</span>` : ""}
+          <button class="btn danger small" type="button" data-q="delete">Delete</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function onQuestionAction(event) {
+    const btn = event.target.closest("button[data-q]");
+    if (!btn) return;
+    const card = btn.closest(".q-card");
+    const id = card.dataset.id;
+    const action = btn.dataset.q;
+    if (action === "delete" && !confirm("Delete this question? The student won't see it any more.")) return;
+    btn.disabled = true;
+    try {
+      if (action === "answer") {
+        const answer = card.querySelector("textarea").value.trim();
+        if (!answer) { banner("Type an answer first.", true); btn.disabled = false; return; }
+        await rpc("admin_answer_question", { p_id: id, p_answer: answer, p_status: "answered" });
+        banner("Answer saved. The student will see it under My questions.");
+      } else if (action === "delete") {
+        await rpc("admin_delete_question", { p_id: id });
+        banner("Question deleted.");
+      } else {
+        await rpc("admin_answer_question", { p_id: id, p_status: action });
+        banner(action === "open" ? "Question reopened." : "Question closed.");
+      }
+      const fresh = await rpc("admin_questions", scopeArgs({ p_limit: 2000 }));
+      state.questions = fresh || [];
+      renderQuestions();
+    } catch (e) {
+      banner("Couldn't update the question: " + e.message, true);
+      btn.disabled = false;
+    }
+  }
+
+  function renderStats() {
+    const r = state.roster;
+    const weekAgo = Date.now() - 7 * DAY;
+    $("stat-students").textContent = r.length;
+    $("stat-setup").textContent = r.filter((s) => s.signed_in).length;
+    $("stat-week").textContent = r.filter((s) => s.last_active && new Date(s.last_active).getTime() > weekAgo).length;
+    $("stat-locked").textContent = r.filter((s) => !s.active).length;
+  }
+
+  function fillSelect(select, options, keepFirst) {
+    const current = select.value;
+    select.innerHTML = keepFirst + options.map(([v, label]) =>
+      `<option value="${esc(v)}">${esc(label)}</option>`).join("");
+    if ([...select.options].some((o) => o.value === current)) select.value = current;
+  }
+
+  function renderFilters() {
+    const notes = [...new Set(state.roster.map((s) => s.note).filter(Boolean))].sort();
+    fillSelect($("student-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    fillSelect($("scores-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    fillSelect($("week-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    $("note-options").innerHTML = notes.map((n) => `<option value="${esc(n)}">`).join("");
+    const students = state.roster.map((s) => [s.code, s.student_name + " (" + (s.email || s.code) + ")" +
+      (scope.term ? "" : " · " + s.term)]);
+    ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) =>
+      fillSelect($(id), students, '<option value="">Everyone</option>'));
+    fillSelect($("cq-chapter"), chapters().map((c) => [c.chapter, c.title]), '<option value="">All chapters</option>');
+  }
+
+  // Students that match the Students tab's search and filters.
+  function filteredStudents() {
+    const q = $("student-search").value.trim().toLowerCase();
+    const note = $("student-note").value;
+    const status = $("student-status").value;
+    return state.roster.filter((s) =>
+      (!q || s.student_name.toLowerCase().includes(q) || (s.email || "").includes(q)) &&
+      (!note || s.note === note) &&
+      (!status || statusOf(s).key === status));
+  }
+
+  function renderStudents() {
+    const rows = filteredStudents();
+
+    $("students-body").innerHTML = rows.length ? rows.map((s) => {
+      const st = statusOf(s);
+      const lock = s.active
+        ? `<button class="btn secondary small" data-act="lock" data-code="${esc(s.code)}">Lock out</button>`
+        : `<button class="btn secondary small" data-act="unlock" data-code="${esc(s.code)}">Let back in</button>`;
+      return `<tr>
+        <td><button class="linkish" data-act="history" data-code="${esc(s.code)}">${esc(s.student_name)}</button></td>
+        <td>${s.email ? esc(s.email) : '<span class="badge warn">No email</span>'}</td>
+        <td>${esc(s.term || "")}</td>
+        <td>${esc(s.note || "")}</td>
+        <td>${st.html}</td>
+        <td class="num">${Number(s.pages_opened)}</td>
+        <td class="num">${scoreCell(s.cq_score, Number(s.cq_correct) + Number(s.cq_incorrect))}</td>
+        <td class="num" title="${Number(s.cq_correct)} correct, ${Number(s.cq_incorrect)} incorrect, ${Number(s.cq_completed)} quizzes finished">${successBadge(s.cq_correct, s.cq_incorrect)}</td>
+        <td class="num">${Number(s.quiz_answered) ? Number(s.quiz_correct) + " of " + Number(s.quiz_answered) : "0"}</td>
+        <td class="num" title="${Number(s.code_errors)} ended in an error">${Number(s.code_runs)}</td>
+        <td>${when(s.last_active)}</td>
+        <td class="actions">${lock}
+          <button class="btn danger small" data-act="delete" data-code="${esc(s.code)}">Delete</button></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="12" class="empty">${state.roster.length
+      ? "No students match these filters." : "No students yet. Use Add students."}</td></tr>`;
+  }
+
+  function renderActivity() {
+    const code = $("activity-student").value;
+    const rows = state.activity.filter((a) => !code || a.code === code);
+    $("activity-body").innerHTML = rows.length ? rows.map((a) => `<tr>
+        <td>${when(a.last_visit)}</td>
+        <td>${esc(a.student_name)}</td>
+        <td title="${esc(a.page)}">${esc(pageTitle(a.page))}</td>
+        <td class="num">${Number(a.visits)}</td>
+        <td>${when(a.first_visit)}</td>
+      </tr>`).join("")
+      : `<tr><td colspan="5" class="empty">No activity yet.</td></tr>`;
+  }
+
+  function renderPages() {
+    const total = state.roster.length || 1;
+    $("pages-body").innerHTML = state.pages.length ? state.pages.map((p) => {
+      const n = Number(p.students);
+      const pct = Math.min(100, Math.round((n / total) * 100));
+      return `<tr>
+        <td title="${esc(p.page)}">${esc(pageTitle(p.page))}</td>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <div class="bar" style="flex:1"><span style="width:${pct}%"></span></div>
+          <span style="white-space:nowrap">${n} of ${state.roster.length}</span></div></td>
+        <td class="num">${Number(p.visits)}</td>
+        <td>${when(p.last_visit)}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="4" class="empty">No pages opened yet.</td></tr>`;
+  }
+
+  // Export to CSV: the Students tab as shown (current filters), one row per student,
+  // with plain numbers instead of badges. Access codes are left out on purpose.
+  function csvCell(v) {
+    let t = v == null ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t;   // no spreadsheet formulas
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  // "2026-11-21 10:05" in the viewer's time zone, which spreadsheets read as a date.
+  function localStamp(ts) {
+    if (!ts) return "";
+    const d = new Date(ts), z = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+  }
+  const STATUS_TEXT = { locked: "Locked out", signedin: "Has signed in", new: "Not signed in yet" };
+  function exportStudentsCsv() {
+    // Same order as the table on screen, so a column sort carries into the file.
+    const order = new Map([...$("students-body").rows].map((tr, i) => {
+      const b = tr.querySelector("[data-code]");
+      return [b ? b.dataset.code : null, i];
+    }));
+    const pos = (s) => (order.has(s.code) ? order.get(s.code) : Infinity);
+    const rows = filteredStudents().sort((a, b) => pos(a) - pos(b));
+    if (!rows.length) { banner("No students to export with these filters.", true); return; }
+    const head = ["Name", "Email", "Course", "Term", "Group", "Status", "Pages opened",
+      "Quiz score", "Quiz success (%)", "Quiz answers correct", "Quiz answers incorrect", "Quizzes finished",
+      "Self-checks right", "Self-checks answered", "Code runs", "Code errors", "Last active"];
+    const lines = rows.map((s) => {
+      const c = Number(s.cq_correct) || 0, i = Number(s.cq_incorrect) || 0;
+      return [s.student_name, s.email || "", s.course || "", s.term || "", s.note || "", STATUS_TEXT[statusOf(s).key],
+        Number(s.pages_opened) || 0,
+        c + i ? Number(s.cq_score) || 0 : "", c + i ? Math.round((c / (c + i)) * 100) : "",
+        c, i, Number(s.cq_completed) || 0,
+        Number(s.quiz_correct) || 0, Number(s.quiz_answered) || 0,
+        Number(s.code_runs) || 0, Number(s.code_errors) || 0,
+        localStamp(s.last_active)];
+    });
+    const csv = "\ufeff" + [head, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    a.download = [scope.course || "students", scope.term ? slug(scope.term) : "all-terms", "students",
+      new Date().toISOString().slice(0, 10)].join("-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + rows.length + (rows.length === 1 ? " student." : " students."));
+  }
+
+  // ---- Polls -----------------------------------------------------------------
+  // Polls and surveys students take on the site (assets/polls.html). The list
+  // shows every poll for the course (and term); a poll's Results show a
+  // summary of each question and every response, and download as CSV or Excel.
+  const POLL_STATUS = {
+    open: '<span class="badge ok">Open</span>',
+    draft: '<span class="badge neutral">Draft</span>',
+    closed: '<span class="badge warn">Closed</span>',
+  };
+  const KIND_NAME = { single: "Pick one", multi: "Pick any", scale: "Scale", short: "Short text", long: "Paragraph" };
+
+  function showPollView(view) {
+    state.pollView = view;
+    $("polls-list-view").hidden = view !== "list";
+    $("poll-results-view").hidden = view !== "results";
+    $("poll-edit-view").hidden = view !== "edit";
+  }
+
+  function renderPolls() {
+    const open = state.polls.filter((p) => p.status === "open").length;
+    $("polls-count").textContent = open;
+    $("polls-count").hidden = !open;
+    $("polls-count").title = open + (open === 1 ? " poll open" : " polls open");
+    const list = $("polls-list");
+    $("poll-new").disabled = !!state.pollsError;
+    if (state.pollsError) {
+      list.innerHTML = `<p class="empty">Polls aren't set up yet: run supabase/setup.sql (in the GEOG 215 repo) again in the SQL Editor (${esc(state.pollsError)}).</p>`;
+      return;
+    }
+    if (!state.polls.length) {
+      list.innerHTML = '<p class="empty">No polls yet. Click <strong>New poll</strong> to write one.</p>';
+      return;
+    }
+    list.innerHTML = state.polls.map((p) => {
+      const n = Number(p.responses) || 0, of = Number(p.eligible) || 0, t = Number(p.test_responses) || 0;
+      const pct = of ? Math.min(100, Math.round((n / of) * 100)) : 0;
+      const status = p.status === "open"
+        ? '<button class="btn small secondary" type="button" data-pact="closed">Close</button>'
+        : `<button class="btn small" type="button" data-pact="open">${p.status === "closed" ? "Reopen" : "Open"}</button>`;
+      return `
+      <div class="poll-card ${esc(p.status)}" data-id="${esc(p.id)}">
+        <div class="q-meta">
+          ${POLL_STATUS[p.status] || ""}
+          <span>${p.term ? "For " + esc(p.term) : "Every term"}</span>
+          <span>${esc(p.questions)} question${Number(p.questions) === 1 ? "" : "s"}</span>
+          ${p.status === "open" && p.opened_at ? `<span>Opened ${when(p.opened_at)}</span>` : ""}
+          ${p.status === "closed" && p.closed_at ? `<span>Closed ${when(p.closed_at)}</span>` : ""}
+          ${p.last_response ? `<span>Last answer ${when(p.last_response)}</span>` : ""}
+        </div>
+        <h3>${esc(p.title)}</h3>
+        ${p.intro ? `<p class="poll-intro">${esc(p.intro)}</p>` : ""}
+        <div class="poll-progress">
+          <div class="bar"><span style="width:${pct}%"></span></div>
+          <span><strong>${n}</strong> of ${of} student${of === 1 ? "" : "s"}${scope.term ? " in " + esc(scope.term) : ""}${
+            t ? ` · ${t} instructor test${t === 1 ? "" : "s"}` : ""}</span>
+        </div>
+        <div class="q-actions">
+          ${status}
+          <button class="btn small secondary" type="button" data-pact="results">Results</button>
+          <button class="btn small secondary" type="button" data-pact="csv">CSV</button>
+          <button class="btn small secondary" type="button" data-pact="xlsx">Excel</button>
+          <button class="btn small secondary" type="button" data-pact="edit">Edit</button>
+          <button class="btn small secondary" type="button" data-pact="copy">Copy</button>
+          ${p.status !== "draft" ? '<button class="btn small secondary" type="button" data-pact="draft" title="Hide it from students and mark it as not ready">Back to draft</button>' : ""}
+          <span class="spacer"></span>
+          <button class="btn danger small" type="button" data-pact="delete">Delete</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  async function reloadPolls() {
+    try {
+      state.polls = (await rpc("admin_polls", scopeArgs())) || [];
+      state.pollsError = "";
+    } catch (e) {
+      state.pollsError = e.message;
+    }
+    renderPolls();
+  }
+
+  async function onPollAction(event) {
+    const btn = event.target.closest("button[data-pact]");
+    if (!btn) return;
+    const id = btn.closest(".poll-card").dataset.id;
+    const poll = state.polls.find((p) => p.id === id) || {};
+    const act = btn.dataset.pact;
+    if (act === "results") { openPollResults(id); return; }
+    if (act === "edit" || act === "copy") {
+      btn.disabled = true;
+      try { openPollEditor(await rpc("admin_poll", { p_id: id }), act === "copy"); }
+      catch (e) { banner("Couldn't load the poll: " + e.message, true); }
+      btn.disabled = false;
+      return;
+    }
+    if (act === "csv" || act === "xlsx") {
+      btn.disabled = true;
+      try {
+        const [p, responses] = await Promise.all([
+          rpc("admin_poll", { p_id: id }), rpc("admin_poll_responses", { p_id: id, p_term: scope.term || null })]);
+        downloadPoll(p, responses || [], act, false);
+      } catch (e) { banner("Couldn't download the responses: " + e.message, true); }
+      btn.disabled = false;
+      return;
+    }
+    if (act === "delete") {
+      const total = (Number(poll.responses) || 0) + (Number(poll.test_responses) || 0);
+      if (!confirm(`Delete "${poll.title}"${total ? " and its " + total + " response" + (total === 1 ? "" : "s") +
+          " (all terms)" : ""}? This can't be undone. Download the responses first if you want to keep them.`)) return;
+    }
+    if (act === "open" && poll.term && scope.term && poll.term !== scope.term &&
+        !confirm(`This poll is for ${poll.term}. Open it anyway?`)) return;
+    btn.disabled = true;
+    try {
+      if (act === "delete") {
+        await rpc("admin_delete_poll", { p_id: id });
+        banner("Poll deleted.");
+      } else {
+        await rpc("admin_set_poll_status", { p_id: id, p_status: act });
+        banner(act === "open" ? "Poll opened. Students will see a banner until they take it."
+          : act === "closed" ? "Poll closed. Students can't see it any more; their answers are kept."
+          : "Poll moved back to draft.");
+      }
+      await reloadPolls();
+    } catch (e) {
+      banner("Couldn't update the poll: " + e.message, true);
+      btn.disabled = false;
+    }
+  }
+
+  // ---- Poll results ----------------------------------------------------------
+  const includeTests = () => $("poll-include-tests").checked;
+  const shownResponses = () => state.pollResponses.filter((r) => includeTests() || !r.from_instructor);
+
+  async function openPollResults(id) {
+    showPollView("results");
+    $("poll-results-title").textContent = "Loading…";
+    $("poll-results-sub").textContent = "";
+    $("poll-summary").innerHTML = "";
+    $("poll-resp-head").innerHTML = "";
+    $("poll-resp-body").innerHTML = "";
+    try {
+      const [p, responses] = await Promise.all([
+        rpc("admin_poll", { p_id: id }), rpc("admin_poll_responses", { p_id: id, p_term: scope.term || null })]);
+      state.poll = p;
+      state.pollResponses = responses || [];
+      renderPollResults();
+    } catch (e) {
+      banner("Couldn't load the results: " + e.message, true);
+      showPollView("list");
+    }
+  }
+
+  function answerText(q, v) {
+    if (v == null || v === "") return "";
+    return Array.isArray(v) ? v.join("; ") : String(v);
+  }
+
+  // Counts for one question across the responses shown.
+  function tally(q, rows) {
+    const counts = new Map();
+    let answered = 0, sum = 0;
+    if (q.kind === "single" || q.kind === "multi") q.options.forEach((o) => counts.set(o, 0));
+    if (q.kind === "scale") for (let n = q.scale_min; n <= q.scale_max; n++) counts.set(String(n), 0);
+    const others = [], texts = [];
+    rows.forEach((r) => {
+      const v = (r.answers || {})[q.id];
+      if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
+      answered++;
+      if (q.kind === "short" || q.kind === "long") { texts.push({ who: r.student_name, text: String(v) }); return; }
+      if (q.kind === "scale") sum += Number(v);
+      (Array.isArray(v) ? v : [String(v)]).forEach((x) => {
+        if (counts.has(x)) counts.set(x, counts.get(x) + 1);
+        else { others.push({ who: r.student_name, text: x.replace(/^Other: /, "") }); }
+      });
+    });
+    if (others.length) counts.set("Other", others.length);
+    return { counts, answered, mean: q.kind === "scale" && answered ? sum / answered : null, others, texts };
+  }
+
+  function renderPollResults() {
+    const p = state.poll;
+    const rows = shownResponses();
+    const tests = state.pollResponses.length - state.pollResponses.filter((r) => !r.from_instructor).length;
+    const listed = state.polls.find((x) => x.id === p.id);
+    $("poll-results-title").textContent = p.title;
+    $("poll-results-sub").innerHTML = `${POLL_STATUS[p.status] || ""} ${rows.length} response${rows.length === 1 ? "" : "s"}${
+      scope.term ? " in " + esc(scope.term) : ""}${listed && listed.eligible != null ? " of " + esc(listed.eligible) + " students" : ""}${
+      tests && !includeTests() ? ` (plus ${tests} instructor test${tests === 1 ? "" : "s"}, not shown)` : ""}`;
+
+    $("poll-summary").innerHTML = p.questions.map((q, i) => {
+      const t = tally(q, rows);
+      let body = "";
+      if (q.kind === "short" || q.kind === "long") {
+        body = `<div class="hint" style="margin:0">${t.answered} answer${t.answered === 1 ? "" : "s"}</div>` + (t.texts.length
+          ? `<details${t.texts.length <= 8 ? " open" : ""}><summary>Show answers</summary><ul class="texts">${
+              t.texts.map((x) => `<li>${esc(x.text)} <span class="who">— ${esc(x.who)}</span></li>`).join("")}</ul></details>` : "");
+      } else {
+        const base = Math.max(t.answered, 1);
+        body = [...t.counts].map(([label, n]) => {
+          const pct = Math.round((n / base) * 100);
+          return `<div class="opt"><span>${esc(label)}</span><div class="bar"><span style="width:${pct}%"></span></div>
+            <span class="n">${n} · ${pct}%</span></div>`;
+        }).join("") +
+          `<div class="hint" style="margin:6px 0 0">${t.answered} answered${q.kind === "multi" ? " (pick any, so the shares add up to more than 100%)" : ""}${
+            t.mean != null ? " · average " + t.mean.toFixed(2) : ""}</div>` +
+          (t.others.length ? `<details><summary>Other answers (${t.others.length})</summary><ul class="texts">${
+            t.others.map((x) => `<li>${esc(x.text)} <span class="who">— ${esc(x.who)}</span></li>`).join("")}</ul></details>` : "");
+      }
+      return `<div class="item"><h4>${i + 1}. ${esc(q.prompt)} <span class="badge neutral">${esc(KIND_NAME[q.kind] || q.kind)}</span></h4>${body}</div>`;
+    }).join("") || '<p class="empty">This poll has no questions.</p>';
+
+    $("poll-resp-head").innerHTML = "<tr><th>Name</th><th>Email</th>" + (scope.term ? "" : "<th>Term</th>") +
+      "<th>Submitted</th>" + p.questions.map((q, i) => `<th title="${esc(q.prompt)}">Q${i + 1}</th>`).join("") +
+      "<th data-nosort></th></tr>";
+    $("poll-resp-body").innerHTML = rows.length ? rows.map((r) => `
+      <tr>
+        <td>${esc(r.student_name)}${r.from_instructor ? ' <span class="badge warn">Test</span>' : ""}</td>
+        <td>${esc(r.email || "")}</td>
+        ${scope.term ? "" : `<td>${esc(r.term)}</td>`}
+        <td>${when(r.updated_at || r.submitted_at)}</td>
+        ${p.questions.map((q) => `<td class="td-answer">${esc(answerText(q, (r.answers || {})[q.id]))}</td>`).join("")}
+        <td class="actions"><button class="btn danger small" type="button" data-presp="${esc(r.id)}"
+          title="Delete this response (for example a test)">Delete</button></td>
+      </tr>`).join("")
+      : `<tr><td colspan="${p.questions.length + 5}" class="empty">No responses yet.</td></tr>`;
+  }
+
+  async function onPollResponseAction(event) {
+    const btn = event.target.closest("button[data-presp]");
+    if (!btn) return;
+    const r = state.pollResponses.find((x) => x.id === btn.dataset.presp);
+    if (!r || !confirm(`Delete ${r.student_name}'s response? They'll see the poll as not taken.`)) return;
+    btn.disabled = true;
+    try {
+      await rpc("admin_delete_poll_response", { p_id: r.id });
+      banner("Response deleted.");
+      await reloadPolls();
+      await openPollResults(state.poll.id);
+    } catch (e) {
+      banner("Couldn't delete the response: " + e.message, true);
+      btn.disabled = false;
+    }
+  }
+
+  // ---- Downloads (CSV and Excel) -----------------------------------------------
+  // One row per response: who, when, then one column per question (pick-any
+  // answers joined with "; "). The Excel file adds a Summary sheet.
+  function pollTable(p, responses, withTests) {
+    const rows = responses.filter((r) => withTests || !r.from_instructor);
+    const head = ["Submitted", "Last changed", "Name", "Email", "Term", "Group", "Instructor test"]
+      .concat(p.questions.map((q, i) => `Q${i + 1}. ${q.prompt}`));
+    const lines = rows.map((r) => [localStamp(r.submitted_at), localStamp(r.updated_at), r.student_name, r.email || "",
+      r.term || "", r.note || "", r.from_instructor ? "Yes" : ""]
+      .concat(p.questions.map((q) => {
+        const v = (r.answers || {})[q.id];
+        return q.kind === "scale" && v != null ? Number(v) : answerText(q, v);
+      })));
+    return { head, lines, rows };
+  }
+
+  function pollSummary(p, rows) {
+    const out = [["Question", "Type", "Answer", "Count", "Share of those who answered (%)"]];
+    p.questions.forEach((q, i) => {
+      const t = tally(q, rows);
+      const label = `Q${i + 1}. ${q.prompt}`;
+      if (q.kind === "short" || q.kind === "long") {
+        out.push([label, KIND_NAME[q.kind], "(answered)", t.answered, ""]);
+        return;
+      }
+      [...t.counts].forEach(([a, n]) => out.push([label, KIND_NAME[q.kind], a, n,
+        t.answered ? Math.round((n / t.answered) * 1000) / 10 : 0]));
+      if (t.mean != null) out.push([label, KIND_NAME[q.kind], "Average", Math.round(t.mean * 100) / 100, ""]);
+      t.others.forEach((x) => out.push([label, KIND_NAME[q.kind], "Other: " + x.text, 1, ""]));
+    });
+    return out;
+  }
+
+  function downloadPoll(p, responses, kind, withTests) {
+    const { head, lines, rows } = pollTable(p, responses, withTests);
+    const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const base = [p.course, scope.term ? slug(scope.term) : "all-terms", slug(p.title).slice(0, 40) || "poll",
+      new Date().toISOString().slice(0, 10)].join("-");
+    let blob;
+    if (kind === "csv") {
+      const csv = "﻿" + [head, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+      blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    } else {
+      blob = xlsxBlob([
+        { name: "Responses", rows: [head, ...lines], widths: head.map((h, i) => (i < 7 ? 16 : 32)) },
+        { name: "Summary", rows: pollSummary(p, rows), widths: [48, 12, 40, 8, 14] },
+      ]);
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = base + (kind === "csv" ? ".csv" : ".xlsx");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner(`Downloaded ${rows.length} response${rows.length === 1 ? "" : "s"}.`);
+  }
+
+  // A small .xlsx writer (no library): each sheet's rows of strings and
+  // numbers, a bold, frozen header row, and column widths. An .xlsx file is a
+  // zip of XML files; this stores them uncompressed.
+  function xlsxBlob(sheets) {
+    const enc = new TextEncoder();
+    const x = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, "")
+      .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const col = (n) => { let s = ""; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+    const sheetXml = (sh) => {
+      const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+        const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : "";
+        if (typeof v === "number" && isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+        if (v == null || v === "") return "";
+        return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${x(String(v).slice(0, 32000))}</t></is></c>`;
+      }).join("") + "</row>").join("");
+      const cols = (sh.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        (cols ? `<cols>${cols}</cols>` : "") + `<sheetData>${rows}</sheetData></worksheet>`;
+    };
+    const files = [
+      ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") +
+        "</Types>"],
+      ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        "</Relationships>"],
+      ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+        sheets.map((s, i) => `<sheet name="${x(s.name.replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") +
+        "</sheets></workbook>"],
+      ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+        `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        "</Relationships>"],
+      ["xl/styles.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+        "</styleSheet>"],
+    ].concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)]));
+    return new Blob([zipStore(files.map(([name, text]) => [enc.encode(name), enc.encode(text)]))],
+      { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+
+  // Zip archive with every file stored (no compression), as Uint8Array.
+  let crcTable = null;
+  function crc32(bytes) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        crcTable[n] = c >>> 0;
+      }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files) {
+    const parts = [], central = [];
+    let offset = 0;
+    const d = new Date();
+    const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(([name, data]) => {
+      const crc = crc32(data);
+      const local = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dosTime, 2], [12, dosDate, 2],
+       [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length, 2], [28, 0, 2]]
+        .forEach(([at, v, n]) => (n === 4 ? local.setUint32(at, v, true) : local.setUint16(at, v, true)));
+      parts.push(new Uint8Array(local.buffer), name, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dosTime, 2], [14, dosDate, 2],
+       [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2],
+       [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+        .forEach(([at, v, n]) => (n === 4 ? cen.setUint32(at, v, true) : cen.setUint16(at, v, true)));
+      central.push(new Uint8Array(cen.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    const size = central.reduce((s, b) => s + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2],
+     [12, size, 4], [16, offset, 4], [20, 0, 2]]
+      .forEach(([at, v, n]) => (n === 4 ? end.setUint32(at, v, true) : end.setUint16(at, v, true)));
+    const all = parts.concat(central, [new Uint8Array(end.buffer)]);
+    const out = new Uint8Array(all.reduce((s, b) => s + b.length, 0));
+    let at = 0;
+    all.forEach((b) => { out.set(b, at); at += b.length; });
+    return out;
+  }
+
+  // ---- Poll editor -------------------------------------------------------------
+  let editing = null;   // { id, course, questions: [...] } while the editor is open
+
+  function openPollEditor(poll, copy) {
+    const terms = (courseInfo() && courseInfo().terms) || [];
+    editing = poll
+      ? JSON.parse(JSON.stringify(poll))
+      : { id: null, course: scope.course, term: scope.term || null, title: "", intro: "",
+          questions: [{ kind: "single", prompt: "", options: [], required: true }] };
+    if (copy) {
+      editing.id = null;
+      editing.title = "Copy of " + editing.title;
+      editing.questions.forEach((q) => delete q.id);
+    }
+    const listed = poll && !copy ? state.polls.find((p) => p.id === poll.id) : null;
+    const answered = listed ? (Number(listed.responses) || 0) + (Number(listed.test_responses) || 0) : 0;
+    $("poll-edit-title").textContent = editing.id ? "Edit poll" : copy ? "Copy of a poll" : "New poll";
+    $("poll-edit-warning").hidden = !answered;
+    $("poll-edit-warning").innerHTML = answered ? `<span class="badge warn">${answered} response${answered === 1 ? "" : "s"}</span>
+      Students have already answered this poll. Fixing wording is fine; a question you remove takes its answers out of the
+      downloads, and changing a question's choices can leave old answers that no longer match.` : "";
+    $("pe-title").value = editing.title || "";
+    $("pe-intro").value = editing.intro || "";
+    const termOpts = terms.slice();
+    if (editing.term && !termOpts.includes(editing.term)) termOpts.unshift(editing.term);
+    $("pe-term").innerHTML = '<option value="">Every term</option>' +
+      termOpts.map((t) => `<option value="${esc(t)}">${esc(t)} only</option>`).join("");
+    $("pe-term").value = editing.term || "";
+    renderPollQuestions();
+    showPollView("edit");
+    $("pe-title").focus();
+  }
+
+  function renderPollQuestions() {
+    $("pe-questions").innerHTML = editing.questions.map((q, i) => `
+      <div class="pq" data-i="${i}">
+        <div class="pq-head">
+          <strong>Question ${i + 1}</strong>
+          <select data-f="kind" aria-label="Question type">${Object.entries(KIND_NAME).map(([k, n]) =>
+            `<option value="${k}"${q.kind === k ? " selected" : ""}>${n}</option>`).join("")}</select>
+          <button class="btn secondary small" type="button" data-pq="up"${i === 0 ? " disabled" : ""} title="Move up">&uarr;</button>
+          <button class="btn secondary small" type="button" data-pq="down"${i === editing.questions.length - 1 ? " disabled" : ""} title="Move down">&darr;</button>
+          <button class="btn danger small" type="button" data-pq="remove" title="Remove this question">Remove</button>
+        </div>
+        <div class="field"><label>Question</label><input data-f="prompt" maxlength="1000" value="${esc(q.prompt || "")}"></div>
+        <div class="field"><label>Help text (optional, shown under the question)</label>
+          <input data-f="help" maxlength="1000" value="${esc(q.help || "")}"></div>
+        ${q.kind === "single" || q.kind === "multi" ? `
+        <div class="field"><label>Choices, one per line</label>
+          <textarea data-f="options">${esc((q.options || []).join("\n"))}</textarea></div>` : ""}
+        ${q.kind === "scale" ? `
+        <div class="scale-row field">
+          <div><label>From</label><input data-f="scale_min" type="number" min="0" max="9" value="${esc(q.scale_min ?? 1)}"></div>
+          <div><label>To</label><input data-f="scale_max" type="number" min="1" max="10" value="${esc(q.scale_max ?? 5)}"></div>
+          <div><label>Low end label</label><input data-f="min_label" maxlength="100" value="${esc(q.min_label || "")}" placeholder="e.g. Not at all"></div>
+          <div><label>High end label</label><input data-f="max_label" maxlength="100" value="${esc(q.max_label || "")}" placeholder="e.g. Very"></div>
+        </div>` : ""}
+        <div class="checks">
+          <label><input type="checkbox" data-f="required"${q.required ? " checked" : ""}> Required</label>
+          ${q.kind === "single" || q.kind === "multi"
+            ? `<label><input type="checkbox" data-f="allow_other"${q.allow_other ? " checked" : ""}> Add "Other" with a text box</label>` : ""}
+        </div>
+      </div>`).join("") || '<p class="empty">No questions yet. Add one below.</p>';
+  }
+
+  // Copy what's typed in the editor back into `editing`.
+  function readPollQuestions() {
+    document.querySelectorAll("#pe-questions .pq").forEach((div) => {
+      const q = editing.questions[Number(div.dataset.i)];
+      div.querySelectorAll("[data-f]").forEach((el) => {
+        const f = el.dataset.f;
+        if (el.type === "checkbox") q[f] = el.checked;
+        else if (f === "options") q.options = el.value.split("\n").map((s) => s.trim()).filter(Boolean);
+        else if (f === "scale_min" || f === "scale_max") q[f] = el.value === "" ? null : Number(el.value);
+        else q[f] = el.value;
+      });
+    });
+  }
+
+  function onPollEditorClick(event) {
+    const add = event.target.closest("button[data-padd]");
+    const btn = event.target.closest("button[data-pq]");
+    if (!add && !btn) return;
+    readPollQuestions();
+    if (add) {
+      const kind = add.dataset.padd;
+      editing.questions.push(kind === "scale"
+        ? { kind, prompt: "", scale_min: 1, scale_max: 5, required: false }
+        : { kind, prompt: "", options: [], required: false });
+      renderPollQuestions();
+      const last = $("pe-questions").lastElementChild;
+      if (last && last.querySelector('[data-f="prompt"]')) last.querySelector('[data-f="prompt"]').focus();
+      return;
+    }
+    const i = Number(btn.closest(".pq").dataset.i);
+    const qs = editing.questions;
+    if (btn.dataset.pq === "remove") {
+      if (qs[i].id && !confirm("Remove this question? Answers already given to it won't be in the downloads.")) return;
+      qs.splice(i, 1);
+    } else {
+      const j = btn.dataset.pq === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= qs.length) return;
+      [qs[i], qs[j]] = [qs[j], qs[i]];
+    }
+    renderPollQuestions();
+  }
+
+  function onPollKindChange(event) {
+    if (event.target.dataset.f !== "kind") return;
+    readPollQuestions();
+    renderPollQuestions();
+  }
+
+  async function onPollSave(event) {
+    event.preventDefault();
+    readPollQuestions();
+    editing.title = $("pe-title").value.trim();
+    editing.intro = $("pe-intro").value.trim();
+    editing.term = $("pe-term").value || null;
+    $("pe-save").disabled = true;
+    try {
+      const id = await rpc("admin_save_poll", { p_poll: {
+        id: editing.id, course: editing.course || scope.course, term: editing.term, title: editing.title,
+        intro: editing.intro, questions: editing.questions } });
+      const wasNew = !editing.id;
+      editing = null;
+      banner(wasNew ? "Poll saved as a draft. Click Open when you're ready for students to see it." : "Poll saved.");
+      await reloadPolls();
+      showPollView("list");
+      const card = document.querySelector(`.poll-card[data-id="${id}"]`);
+      if (card) card.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+      banner("Couldn't save the poll: " + e.message, true);
+    }
+    $("pe-save").disabled = false;
+  }
+
+  function wirePolls() {
+    $("polls-list").addEventListener("click", onPollAction);
+    $("poll-new").addEventListener("click", () => openPollEditor(null, false));
+    document.querySelectorAll("[data-pback]").forEach((b) => b.addEventListener("click", () => {
+      if (state.pollView === "edit" && !confirm("Leave without saving?")) return;
+      editing = null;
+      showPollView("list");
+    }));
+    $("poll-include-tests").addEventListener("change", renderPollResults);
+    $("poll-resp-body").addEventListener("click", onPollResponseAction);
+    $("poll-csv").addEventListener("click", () => downloadPoll(state.poll, state.pollResponses, "csv", includeTests()));
+    $("poll-xlsx").addEventListener("click", () => downloadPoll(state.poll, state.pollResponses, "xlsx", includeTests()));
+    $("poll-edit-view").addEventListener("click", onPollEditorClick);
+    $("poll-edit-view").addEventListener("change", onPollKindChange);
+    $("poll-edit-view").addEventListener("submit", onPollSave);
+  }
+
+  // ---- Chapter quizzes -----------------------------------------------------
+  // Success = correct / (correct + incorrect), as a colored badge.
+  function successBadge(correct, incorrect) {
+    const c = Number(correct) || 0, total = c + (Number(incorrect) || 0);
+    if (!total) return '<span class="muted-dash">–</span>';
+    const pct = Math.round((c / total) * 100);
+    const tone = pct >= 80 ? "ok" : pct >= 60 ? "warn" : "danger";
+    return `<span class="badge ${tone}">${pct}%</span>`;
+  }
+
+  // Chapters seen in the data, in the book's order where possible.
+  // Each unit quiz (unit-1 ... unit-5) comes right after its unit's last chapter.
+  // Quiz bank ids (quizzes/*.json) in book order, so the admin page lists
+  // chapter quizzes in the order of the book. Add each new bank's id here.
+  const BOOK_ORDER = ["giscience-foundations"];
+  const isUnitQuiz = (c) => /^unit-\d+$/.test(c);
+  function chapters() {
+    const titles = {};
+    state.cq.forEach((r) => { titles[r.chapter] = r.chapter_title || titles[r.chapter] || r.chapter; });
+    state.cqQuestions.forEach((r) => { if (!titles[r.chapter]) titles[r.chapter] = r.chapter; });
+    const rank = (c) => { const i = BOOK_ORDER.indexOf(c); return i < 0 ? 999 : i; };
+    return Object.keys(titles).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+      .map((chapter) => ({ chapter, title: titles[chapter], unit: isUnitQuiz(chapter) }));
+  }
+
+  function renderChapterQuizzes() {
+    const student = $("cq-student").value;
+    const chapter = $("cq-chapter").value;
+    const titleOf = Object.fromEntries(chapters().map((c) => [c.chapter, c.title]));
+    const rows = state.cq.filter((r) => (!student || r.code === student) && (!chapter || r.chapter === chapter));
+
+    // By chapter (class totals), only when looking at everyone.
+    $("cq-chapters-title").hidden = $("cq-chapters-wrap").hidden = !!student;
+    const total = state.roster.length;
+    const byChapter = chapters().filter((c) => !chapter || c.chapter === chapter).map((c) => {
+      const rs = state.cq.filter((r) => r.chapter === c.chapter);
+      const sum = (k) => rs.reduce((a, r) => a + Number(r[k]), 0);
+      return { ...c, finishers: rs.filter((r) => Number(r.completed) > 0).length,
+               completed: sum("completed"), correct: sum("correct"), incorrect: sum("incorrect") };
+    });
+    $("cq-chapters-body").innerHTML = byChapter.length ? byChapter.map((c) => `<tr${c.unit ? ' class="unit-quiz"' : ""}>
+        <td>${esc(c.title)}</td>
+        <td>${share(c.finishers, total)}</td>
+        <td class="num">${c.completed}</td>
+        <td class="num">${c.correct}</td>
+        <td class="num">${c.incorrect}</td>
+        <td class="num">${successBadge(c.correct, c.incorrect)}</td>
+      </tr>`).join("") : `<tr><td colspan="6" class="empty">No chapter quizzes taken yet.</td></tr>`;
+
+    // By student
+    $("cq-students-body").innerHTML = rows.length ? rows.map((r) => `<tr${isUnitQuiz(r.chapter) ? ' class="unit-quiz"' : ""}>
+        <td>${esc(r.student_name)}</td>
+        <td>${esc(titleOf[r.chapter] || r.chapter)}</td>
+        <td class="num" title="${Number(r.started)} started">${Number(r.completed)} of ${Number(r.started)}</td>
+        <td class="num">${Number(r.correct)}</td>
+        <td class="num">${Number(r.incorrect)}</td>
+        <td class="num">${successBadge(r.correct, r.incorrect)}</td>
+        <td class="num">${r.best_first_try == null ? "–" : Math.round(Number(r.best_first_try)) + "%"}</td>
+        <td class="num">${scoreCell(r.score, 1)}</td>
+        <td class="num" title="Best streak: ${Number(r.best_streak) || 0} in a row">${r.best_score == null ? "–" : fmtScore(r.best_score)}</td>
+        <td>${when(r.last_at)}</td>
+      </tr>`).join("") : `<tr><td colspan="10" class="empty">${student
+        ? "This student hasn't taken a chapter quiz yet." : "No chapter quizzes taken yet."}</td></tr>`;
+
+    // Questions, hardest first (class-wide).
+    $("cq-questions-hint").textContent = "Each question's totals for the whole class, hardest first" +
+      (chapter ? "." : ". Pick a chapter to narrow the list.");
+    const qs = state.cqQuestions.filter((q) => !chapter || q.chapter === chapter).map((q) => {
+      const c = Number(q.correct), n = c + Number(q.incorrect);
+      return { ...q, rate: n ? c / n : 1 };
+    }).sort((a, b) => a.rate - b.rate || Number(b.incorrect) - Number(a.incorrect));
+    $("cq-questions-body").innerHTML = qs.length ? qs.map((q) => `<tr>
+        <td class="wrap" title="${esc(titleOf[q.chapter] || q.chapter)} · ${esc(q.question)}">${esc(q.label || q.question)}</td>
+        <td class="num">${Number(q.students)}</td>
+        <td class="num">${Number(q.correct)}</td>
+        <td class="num">${Number(q.incorrect)}</td>
+        <td class="num">${successBadge(q.correct, q.incorrect)}</td>
+        <td class="num">${Number(q.first_try_total) ? Math.round(100 * Number(q.first_try_correct) / Number(q.first_try_total)) + "%" : "–"}</td>
+      </tr>`).join("") : `<tr><td colspan="6" class="empty">No answers yet.</td></tr>`;
+  }
+
+  // ---- Quiz scores ----------------------------------------------------------
+  // Scores are worked out in Supabase (record_chapter_quiz_answer); see the
+  // hint on the Quiz scores tab for the rule.
+  function fmtScore(n) {
+    n = Number(n) || 0;
+    return (n < 0 ? "\u2212" : "") + Math.abs(n).toLocaleString("en-US");
+  }
+  // A score, red when below zero, or a dash when there were no answers.
+  function scoreCell(score, answered) {
+    if (!Number(answered)) return '<span class="muted-dash">–</span>';
+    const n = Number(score) || 0;
+    return n < 0 ? `<span style="color:var(--danger)">${fmtScore(n)}</span>` : `<strong>${fmtScore(n)}</strong>`;
+  }
+
+  // Leaderboard: every student, highest total first, with a column per chapter.
+  function renderScores() {
+    const note = $("scores-note").value;
+    const chs = chapters();
+    const byStudent = {};
+    state.cq.forEach((r) => { (byStudent[r.code] ||= {})[r.chapter] = r; });
+    const rows = state.roster.filter((s) => !note || s.note === note).map((s) => {
+      const per = byStudent[s.code] || {};
+      const answered = Number(s.cq_correct) + Number(s.cq_incorrect);
+      const bestStreak = Math.max(0, ...Object.values(per).map((r) => Number(r.best_streak) || 0));
+      return { s, per, answered, total: Number(s.cq_score) || 0, bestStreak };
+    }).sort((a, b) => (b.answered > 0) - (a.answered > 0) || b.total - a.total ||
+      a.s.student_name.localeCompare(b.s.student_name));
+
+    $("scores-head").innerHTML = `<tr><th class="num" data-sort-first="asc">Rank</th><th>Student</th><th class="num">Total</th>` +
+      chs.map((c) => `<th class="num${c.unit ? " unit-quiz" : ""}">${esc(c.title)}</th>`).join("") +
+      `<th class="num">Quizzes finished</th><th class="num">Best streak</th></tr>`;
+
+    // Ties share a rank (1, 2, 2, 4); students with no answers get none.
+    let rank = 0, prev = null;
+    $("scores-body").innerHTML = rows.length ? rows.map((r, i) => {
+      if (r.answered && r.total !== prev) { rank = i + 1; prev = r.total; }
+      return `<tr>
+        <td class="num">${r.answered ? rank : "–"}</td>
+        <td><button class="linkish" data-code="${esc(r.s.code)}" title="See this student's chapter quizzes">${esc(r.s.student_name)}</button></td>
+        <td class="num">${scoreCell(r.total, r.answered)}</td>` +
+        chs.map((c) => {
+          const x = r.per[c.chapter];
+          return `<td class="num${c.unit ? " unit-quiz" : ""}">${x ? scoreCell(x.score, Number(x.correct) + Number(x.incorrect)) : '<span class="muted-dash">–</span>'}</td>`;
+        }).join("") + `
+        <td class="num">${Number(r.s.cq_completed)}</td>
+        <td class="num">${r.answered ? r.bestStreak : "–"}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="${chs.length + 5}" class="empty">No students yet.</td></tr>`;
+  }
+
+  // ---- Weekly quizzes ---------------------------------------------------------
+  // Weeks run Saturday to Friday in Chapel Hill (America/New_York), as in
+  // sds_quiz_week_end() in supabase/setup.sql (GEOG 215 repo). Each week is
+  // named by its Friday, "2026-12-04".
+  const WEEK_TZ = "America/New_York";
+  const isoDay = (d) => d.toISOString().slice(0, 10);
+  function currentWeekEnd() {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: WEEK_TZ }).format(new Date());   // YYYY-MM-DD
+    const d = new Date(today + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + ((12 - d.getUTCDay()) % 7));
+    return isoDay(d);
+  }
+  function addDays(iso, n) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return isoDay(d);
+  }
+  const weekDate = (iso, year) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
+    Object.assign({ month: "short", day: "numeric", timeZone: "UTC" }, year ? { year: "numeric" } : {}));
+  const weekLabel = (friday) => `${weekDate(addDays(friday, -6))} – ${weekDate(friday, true)}`;
+
+  // This week and the 25 before it.
+  function fillWeeks() {
+    const sel = $("week-end");
+    if (sel.options.length) return;
+    const now = currentWeekEnd();
+    sel.innerHTML = Array.from({ length: 26 }, (_, i) => {
+      const f = addDays(now, -7 * i);
+      return `<option value="${f}">${esc(weekLabel(f))}${i === 0 ? " (this week)" : i === 1 ? " (last week)" : ""}</option>`;
+    }).join("");
+    sel.value = now;
+  }
+
+  async function loadWeek() {
+    fillWeeks();
+    const friday = $("week-end").value;
+    try {
+      const rows = await rpc("admin_quiz_week", scopeArgs({ p_week_end: friday }));
+      if ($("week-end").value !== friday) return;   // a newer pick is loading
+      state.week = rows || [];
+      state.weekError = "";
+    } catch (e) {
+      state.week = [];
+      state.weekError = e.message;
+    }
+    state.weekEnd = friday;
+    renderWeek();
+  }
+
+  // One row per student on the roster (with the group filter), highest week
+  // total first; students with no quizzes that week come last with dashes.
+  function weekRows() {
+    const note = $("week-note").value;
+    const byStudent = {};
+    state.week.forEach((r) => { (byStudent[r.code] ||= []).push(r); });
+    return state.roster.filter((s) => !note || s.note === note).map((s) => {
+      const rs = byStudent[s.code] || [];
+      const sum = (k) => rs.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+      const last = rs.reduce((a, r) => (!a || new Date(r.last_at) > new Date(a) ? r.last_at : a), null);
+      return {
+        s, per: Object.fromEntries(rs.map((r) => [r.chapter, r])),
+        nickname: (rs[0] && rs[0].nickname) || "",
+        answered: sum("correct") + sum("incorrect"), total: sum("score"),
+        started: sum("started"), completed: sum("completed"),
+        bestStreak: Math.max(0, ...rs.map((r) => Number(r.best_streak) || 0)), last,
+      };
+    }).sort((a, b) => (b.answered > 0) - (a.answered > 0) || b.total - a.total ||
+      a.s.student_name.localeCompare(b.s.student_name));
+  }
+  function weekChapters() {
+    const titles = {};
+    state.week.forEach((r) => { titles[r.chapter] = r.chapter_title || r.chapter; });
+    const rank = (c) => { const i = BOOK_ORDER.indexOf(c); return i < 0 ? 999 : i; };
+    return Object.keys(titles).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+      .map((chapter) => ({ chapter, title: titles[chapter], unit: isUnitQuiz(chapter) }));
+  }
+
+  function renderWeek() {
+    $("week-error").hidden = !state.weekError;
+    $("week-error").textContent = state.weekError
+      ? `Weekly quizzes aren't set up yet: run supabase/setup.sql (in the GEOG 215 repo) again in the SQL Editor (${state.weekError}).`
+      : "";
+    const chs = weekChapters();
+    const rows = weekRows();
+    $("week-head").innerHTML = `<tr><th class="num" data-sort-first="asc">Rank</th><th>Student</th>` +
+      `<th>Leaderboard name</th><th class="num">Week total</th>` +
+      chs.map((c) => `<th class="num${c.unit ? " unit-quiz" : ""}">${esc(c.title)}</th>`).join("") +
+      `<th class="num">Quizzes finished</th><th class="num">Best streak</th><th>Last quiz</th></tr>`;
+    // Ties share a rank (1, 2, 2, 4), as on the students' leaderboard.
+    let rank = 0, prev = null;
+    $("week-body").innerHTML = rows.length ? rows.map((r, i) => {
+      if (r.answered && r.total !== prev) { rank = i + 1; prev = r.total; }
+      return `<tr>
+        <td class="num">${r.answered ? rank : "–"}</td>
+        <td><button class="linkish" data-code="${esc(r.s.code)}" title="See this student's chapter quizzes">${esc(r.s.student_name)}</button></td>
+        <td>${r.nickname ? esc(r.nickname) : '<span class="muted-dash">–</span>'}</td>
+        <td class="num">${scoreCell(r.total, r.answered)}</td>` +
+        chs.map((c) => {
+          const x = r.per[c.chapter];
+          return `<td class="num${c.unit ? " unit-quiz" : ""}">${x ? scoreCell(x.score, Number(x.correct) + Number(x.incorrect)) : '<span class="muted-dash">–</span>'}</td>`;
+        }).join("") + `
+        <td class="num">${r.started ? `${r.completed} of ${r.started}` : "–"}</td>
+        <td class="num">${r.answered ? r.bestStreak : "–"}</td>
+        <td>${r.last ? when(r.last) : '<span class="muted-dash">–</span>'}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="${chs.length + 7}" class="empty">No students yet.</td></tr>`;
+  }
+
+  function exportWeekCsv() {
+    const chs = weekChapters();
+    const rows = weekRows();
+    if (!rows.length) { banner("No students to export.", true); return; }
+    const head = ["Rank", "Name", "Email", "Group", "Leaderboard name", "Week total",
+      ...chs.map((c) => c.title), "Quizzes started", "Quizzes finished", "Best streak", "Last quiz"];
+    let rank = 0, prev = null;
+    const lines = rows.map((r, i) => {
+      if (r.answered && r.total !== prev) { rank = i + 1; prev = r.total; }
+      return [r.answered ? rank : "", r.s.student_name, r.s.email || "", r.s.note || "", r.nickname,
+        r.answered ? r.total : "", ...chs.map((c) => (r.per[c.chapter] ? Number(r.per[c.chapter].score) : "")),
+        r.started, r.completed, r.answered ? r.bestStreak : "", localStamp(r.last)];
+    });
+    const csv = "\ufeff" + [head, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    const slug = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    a.download = [scope.course || "course", scope.term ? slug(scope.term) : "all-terms",
+      "quizzes-week-ending", state.weekEnd].join("-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // ---- Self-checks and code ------------------------------------------------
+  // "n of total" with a bar, as on the Pages tab.
+  function share(n, total) {
+    const pct = total ? Math.min(100, Math.round((n / total) * 100)) : 0;
+    return `<div style="display:flex;align-items:center;gap:8px">
+      <div class="bar" style="flex:1"><span style="width:${pct}%"></span></div>
+      <span style="white-space:nowrap">${n} of ${total}</span></div>`;
+  }
+
+  // Rows grouped under a heading row for each page, in the order given.
+  function byPage(rows, cols, renderRow) {
+    let last = null;
+    return rows.map((r) => {
+      const head = r.page !== last
+        ? `<tr class="group"><td colspan="${cols}" title="${esc(r.page)}">${esc(pageTitle(r.page))}</td></tr>` : "";
+      last = r.page;
+      return head + renderRow(r);
+    }).join("");
+  }
+
+  // One student's rows, loaded from Supabase when they're picked.
+  async function loadQuizFor() {
+    const code = $("quiz-student").value;
+    if (!code) { state.quizFor = null; renderQuiz(); return; }
+    if (state.quizFor && state.quizFor.code === code) return;
+    try {
+      state.quizFor = { code, rows: (await rpc("admin_quiz_responses", scopeArgs({ p_code: code, p_limit: 5000 }))) || [] };
+    } catch (e) {
+      banner("Couldn't load quiz answers: " + e.message, true);
+      state.quizFor = { code, rows: [] };
+    }
+    renderQuiz();
+  }
+
+  async function loadCodeFor() {
+    const code = $("code-student").value;
+    if (!code) { state.codeFor = null; renderCode(); return; }
+    if (state.codeFor && state.codeFor.code === code) return;
+    try {
+      state.codeFor = { code, rows: (await rpc("admin_code_runs", scopeArgs({ p_code: code, p_limit: 5000 }))) || [] };
+    } catch (e) {
+      banner("Couldn't load code runs: " + e.message, true);
+      state.codeFor = { code, rows: [] };
+    }
+    renderCode();
+  }
+
+  const sortByPage = (rows, time) =>
+    rows.slice().sort((a, b) => a.page.localeCompare(b.page) || new Date(a[time]) - new Date(b[time]));
+
+  function renderQuiz() {
+    const code = $("quiz-student").value;
+    if (!code) {
+      $("quiz-hint").textContent = "Each self-check question: how many students answered it, and how many got it " +
+        "right at least once. Pick a student to see their answers. Answers are checked in the browser, so this " +
+        "is a record of practice, not a grade.";
+      $("quiz-head").innerHTML = `<tr><th>Question</th><th>Students who answered</th>
+        <th>Got it right</th><th class="num">Attempts</th><th>Last answered</th></tr>`;
+      const total = state.roster.length;
+      $("quiz-body").innerHTML = state.quiz.length ? byPage(state.quiz, 5, (q) => `<tr>
+          <td class="wrap">${esc(q.label || q.question)}</td>
+          <td>${share(Number(q.students), total)}</td>
+          <td>${share(Number(q.students_correct), Number(q.students))}</td>
+          <td class="num">${Number(q.attempts)}</td>
+          <td>${when(q.last_at)}</td>
+        </tr>`) : `<tr><td colspan="5" class="empty">No quiz answers yet.</td></tr>`;
+      return;
+    }
+    $("quiz-hint").textContent = "This student's answers, with the answer they gave last.";
+    $("quiz-head").innerHTML = `<tr><th>Question</th><th>Last answer</th><th>Result</th>
+      <th class="num">Attempts</th><th>Last answered</th></tr>`;
+    if (!state.quizFor || state.quizFor.code !== code) {
+      $("quiz-body").innerHTML = `<tr><td colspan="5" class="empty">Loading…</td></tr>`;
+      return;
+    }
+    const rows = sortByPage(state.quizFor.rows, "first_at");
+    $("quiz-body").innerHTML = rows.length ? byPage(rows, 5, (q) => {
+      const result = q.correct ? '<span class="badge ok">Right</span>'
+        : q.ever_correct ? '<span class="badge warn">Right before, wrong now</span>'
+        : '<span class="badge danger">Not right yet</span>';
+      return `<tr>
+        <td class="wrap">${esc(q.label || q.question)}</td>
+        <td>${esc(q.last_answer || "")}</td>
+        <td>${result}</td>
+        <td class="num">${Number(q.attempts)}</td>
+        <td>${when(q.last_at)}</td>
+      </tr>`;
+    }) : `<tr><td colspan="5" class="empty">This student hasn't answered any questions yet.</td></tr>`;
+  }
+
+  function renderCode() {
+    const code = $("code-student").value;
+    if (!code) {
+      $("code-hint").textContent = "Each code cell: how many students ran it, how many times, and how many of " +
+        "those runs ended in an R error. Only runs a student starts count (Run Code or Shift+Enter), not cells " +
+        "that run by themselves. Pick a student to see the code they last ran.";
+      $("code-head").innerHTML = `<tr><th>Code cell</th><th>Students who ran it</th>
+        <th class="num">Runs</th><th class="num">Ended in an error</th><th>Last run</th></tr>`;
+      const total = state.roster.length;
+      $("code-body").innerHTML = state.code.length ? byPage(state.code, 5, (c) => `<tr>
+          <td class="wrap"><code>${esc(c.label || c.cell)}</code></td>
+          <td>${share(Number(c.students), total)}</td>
+          <td class="num">${Number(c.runs)}</td>
+          <td class="num">${Number(c.error_runs)}</td>
+          <td>${when(c.last_run)}</td>
+        </tr>`) : `<tr><td colspan="5" class="empty">No code runs yet.</td></tr>`;
+      return;
+    }
+    $("code-hint").textContent = "The code cells this student has run, with the code as they last ran it.";
+    $("code-head").innerHTML = `<tr><th>Code cell</th><th class="num">Runs</th>
+      <th class="num">Ended in an error</th><th>Last run</th><th data-nosort>Code last run</th></tr>`;
+    if (!state.codeFor || state.codeFor.code !== code) {
+      $("code-body").innerHTML = `<tr><td colspan="5" class="empty">Loading…</td></tr>`;
+      return;
+    }
+    const rows = sortByPage(state.codeFor.rows, "first_run");
+    $("code-body").innerHTML = rows.length ? byPage(rows, 5, (c) => `<tr>
+        <td class="wrap"><code>${esc(c.label || c.cell)}</code></td>
+        <td class="num">${Number(c.runs)}</td>
+        <td class="num">${Number(c.error_runs)}${c.last_error ? ' <span class="badge danger">last run</span>' : ""}</td>
+        <td>${when(c.last_run)}</td>
+        <td>${c.last_code ? `<details><summary>Show code</summary><pre>${esc(c.last_code)}</pre></details>` : ""}</td>
+      </tr>`) : `<tr><td colspan="5" class="empty">This student hasn't run any code yet.</td></tr>`;
+  }
+
+  // ---- Sortable columns ------------------------------------------------------
+  // Click a column heading to sort: first click A to Z for text, or highest /
+  // newest first for numbers and dates; second click flips it; third goes back
+  // to the table's own order. Tables keep their sort when they re-render (new
+  // filters, Refresh). Tables grouped by page sort within each page. Headings
+  // marked data-nosort are left alone.
+  const sortState = new WeakMap();   // table -> { key: heading text, dir: 1 | -1 }
+  const headKey = (th) => th.textContent.trim();
+
+  // A cell's sort value: a number (counts, %, scores, "3 of 10", timestamps), a
+  // string, or null for blanks and dashes, which always go last.
+  function cellValue(td) {
+    if (!td) return null;
+    if (td.dataset.sort != null) {
+      const v = td.dataset.sort;
+      return v === "" ? null : isNaN(Number(v)) ? v : Number(v);
+    }
+    const t = td.querySelector("[data-ts]");
+    if (t) return t.dataset.ts ? Number(t.dataset.ts) : null;
+    const text = td.textContent.replace(/\s+/g, " ").trim();
+    if (!text || text === "–" || text === "-") return null;
+    const n = text.replace(/−/g, "-").replace(/,/g, "");
+    const m = n.match(/^(-?\d+(?:\.\d+)?)%?(?: of \d+)?$/);
+    return m ? Number(m[1]) : text;
+  }
+
+  function columnIsNumeric(rows, col) {
+    let any = false;
+    for (const tr of rows) {
+      const v = cellValue(tr.cells[col]);
+      if (v == null) continue;
+      if (typeof v !== "number") return false;
+      any = true;
+    }
+    return any;
+  }
+
+  function headersOf(table) {
+    const tr = table.tHead && table.tHead.rows[0];
+    return tr ? [...tr.cells] : [];
+  }
+
+  // Mark headings as sortable and show the current direction.
+  function decorateHead(table) {
+    const st = sortState.get(table);
+    headersOf(table).forEach((th) => {
+      if (th.hasAttribute("data-nosort")) return;
+      th.classList.add("sortable");
+      th.tabIndex = 0;
+      const on = st && st.key === headKey(th);
+      th.setAttribute("aria-sort", on ? (st.dir > 0 ? "ascending" : "descending") : "none");
+    });
+  }
+
+  // Put rows in order. Rows remember their original place (data-orig) so a
+  // third click can restore it.
+  function applySort(table) {
+    const body = table.tBodies[0];
+    if (!body) return;
+    const all = [...body.rows];
+    all.forEach((tr, i) => { if (tr.dataset.orig == null) tr.dataset.orig = i; });
+    decorateHead(table);
+    if (all.length < 2 || all.some((tr) => tr.querySelector("td.empty"))) return;
+
+    const st = sortState.get(table);
+    const col = st ? headersOf(table).findIndex((th) => headKey(th) === st.key) : -1;
+    const data = all.filter((tr) => !tr.classList.contains("group"));
+    const numeric = col >= 0 && columnIsNumeric(data, col);
+    const orig = (a, b) => a.dataset.orig - b.dataset.orig;
+    const cmp = col < 0 ? orig : (a, b) => {
+      const x = cellValue(a.cells[col]), y = cellValue(b.cells[col]);
+      if (x == null || y == null) return (x == null) - (y == null) || orig(a, b);
+      const d = numeric ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: "base" });
+      return d * st.dir || orig(a, b);
+    };
+
+    // Sort each run of rows between group headings on its own.
+    const out = [];
+    let run = [];
+    const flush = () => { out.push(...run.sort(cmp)); run = []; };
+    all.forEach((tr) => {
+      if (tr.classList.contains("group")) { flush(); out.push(tr); } else run.push(tr);
+    });
+    flush();
+    if (out.some((tr, i) => tr !== all[i])) body.append(...out);
+  }
+
+  function onHeadClick(event) {
+    if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+    const th = event.target.closest("th.sortable");
+    if (!th) return;
+    event.preventDefault();
+    const table = th.closest("table");
+    const key = headKey(th);
+    const body = table.tBodies[0];
+    const col = headersOf(table).indexOf(th);
+    const rows = body ? [...body.rows].filter((tr) => !tr.classList.contains("group")) : [];
+    // Numbers and dates: highest / newest first, unless the heading says otherwise (Rank).
+    const first = th.dataset.sortFirst === "asc" ? 1 : columnIsNumeric(rows, col) ? -1 : 1;
+    const st = sortState.get(table);
+    if (!st || st.key !== key) sortState.set(table, { key, dir: first });
+    else if (st.dir === first) st.dir = -first;
+    else sortState.delete(table);
+    applySort(table);
+  }
+
+  // Watch every admin table so new rows get the current sort.
+  function initSorting() {
+    document.querySelectorAll(".panel table").forEach((table) => {
+      const observer = new MutationObserver(() => {
+        applySort(table);
+        observer.takeRecords();   // ignore our own reordering
+      });
+      observer.observe(table, { childList: true, subtree: true });
+      applySort(table);
+      observer.takeRecords();
+      table.addEventListener("click", onHeadClick);
+      table.addEventListener("keydown", onHeadClick);
+    });
+  }
+
+  // ---- Actions -------------------------------------------------------------
+  async function onStudentAction(event) {
+    const btn = event.target.closest("button[data-act]");
+    if (!btn) return;
+    const code = btn.dataset.code;
+    const s = state.roster.find((r) => r.code === code);
+    const name = s ? s.student_name : code;
+    const act = btn.dataset.act;
+
+    if (act === "history") {
+      ["activity-student", "quiz-student", "code-student", "cq-student"].forEach((id) => ($(id).value = code));
+      selectTab("activity");
+      renderActivity();
+      renderChapterQuizzes();
+      renderQuiz();
+      renderCode();
+      loadQuizFor();
+      loadCodeFor();
+      return;
+    }
+
+    const plan = {
+      lock: ["admin_set_active", { p_code: code, p_active: false },
+        `Lock ${name} out? They'll be signed out on their next page load.`, `${name} is locked out.`],
+      unlock: ["admin_set_active", { p_code: code, p_active: true }, null, `${name} can sign in again.`],
+      delete: ["admin_delete_student", { p_code: code },
+        `Delete ${name}${s && s.email ? " (" + s.email + ")" : ""} from ${s ? s.term + " of " : ""}this course? ` +
+        "This removes their progress here, and their account too unless they're on another course or term. It can't be undone.",
+        `${name} was deleted.`],
+    }[act];
+    if (!plan) return;
+    const [fn, args, confirmText, done] = plan;
+    if (confirmText && !window.confirm(confirmText)) return;
+
+    btn.disabled = true;
+    try {
+      await rpc(fn, args);
+      banner(done);
+      await refresh();
+    } catch (e) {
+      banner("Couldn't do that: " + e.message, true);
+      btn.disabled = false;
+    }
+  }
+
+  // "Ada Lovelace, ada@unc.edu", "ada@unc.edu<TAB>Ada Lovelace",
+  // "Ada Lovelace <ada@unc.edu>" or just "ada@unc.edu" -> { name, email }
+  const EMAIL_RE = /[^\s,;<>"']+@[^\s,;<>"']+\.[^\s,;<>"']+/;
+  function parseStudents(text) {
+    const students = [], problems = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+      const raw = line.trim();
+      if (!raw) return;
+      const m = raw.match(EMAIL_RE);
+      if (!m) { problems.push(`line ${i + 1} has no email ("${raw}")`); return; }
+      const email = m[0].toLowerCase();
+      const name = raw.replace(m[0], " ").replace(/[<>"]/g, " ")
+        .replace(/^[\s,;]+|[\s,;]+$/g, "").replace(/\s+/g, " ");
+      students.push({ name, email });
+    });
+    return { students, problems };
+  }
+
+  async function onAdd(event) {
+    event.preventDefault();
+    const { students, problems } = parseStudents($("add-names").value);
+    $("add-errors").hidden = !problems.length;
+    $("add-errors").textContent = problems.length
+      ? "Nothing was added. Fix these first: " + problems.join("; ") : "";
+    if (problems.length || !students.length) return;
+    const note = $("add-note").value.trim();
+    const term = $("add-term").value.trim().replace(/\s+/g, " ");
+    if (!term) { $("add-errors").hidden = false; $("add-errors").textContent = "Enter a term, for example Spring 2027."; return; }
+    $("add-submit").disabled = true;
+    try {
+      const added = (await rpc("admin_add_students", {
+        p_students: students, p_note: note || null, p_course: scope.course, p_term: term,
+      })) || [];
+      $("add-names").value = "";
+      const skipped = students.length - added.length;
+      banner(`Added ${added.length} student${added.length === 1 ? "" : "s"} to ${term}.` +
+        (skipped ? ` Skipped ${skipped} already on the roster for ${term}.` : "") +
+        (added.length ? ` They can sign in at ${siteHost()} with that email now.` : ""));
+      // A new term shows up in the Term picker; switch to it.
+      await loadCourses();
+      if (scope.term && scope.term !== term) { scope.term = term; renderTerms(term); store.set("sds-admin-term:" + scope.course, term); }
+      await refresh();
+    } catch (e) {
+      banner("Couldn't add students: " + e.message, true);
+    }
+    $("add-submit").disabled = false;
+  }
+
+
+  // ---- Announcements (push notifications; setup.sql section 9) --------------
+  // Sending goes through the Supabase Edge Function `push`
+  // (supabase/functions/push/ in the GEOG 215 repo), called with your sign-in.
+  async function pushCall(body) {
+    const { data, error } = await sb.functions.invoke("push", { body });
+    if (!error) return data;
+    let info = { message: error.message };
+    try { if (error.context && error.context.json) info = await error.context.json(); } catch (_) { /* keep message */ }
+    const err = new Error(info.message || info.error || error.message);
+    err.code = info.error || "";
+    throw err;
+  }
+
+  async function checkPushReady() {
+    try {
+      const data = await pushCall({ action: "key" });
+      state.pushReady = !!(data && data.publicKey);
+      $("push-setup-why").textContent = state.pushReady ? "" :
+        "The push function is running but has no keys yet.";
+    } catch (e) {
+      state.pushReady = false;
+      $("push-setup-why").textContent = "The push function isn't reachable yet (" + e.message +
+        "). Deploy it first (supabase/README.md" + " (in the GEOG 215 repo)" + ", \"Push notifications\").";
+    }
+    renderPush();
+  }
+
+  function renderPush() {
+    const c = courseInfo();
+    const name = c ? c.title.split(":")[0] : "this course";
+    $("push-course-name").textContent = name + "'s";
+    const s = state.pushSummary;
+    const term = scope.term ? " in " + scope.term : "";
+    if (state.pushError) {
+      $("push-summary").textContent = "Announcements aren't set up yet: run supabase/setup.sql" + " (in the GEOG 215 repo)" +
+        " again in the SQL Editor (" + state.pushError + ").";
+    } else if (s) {
+      const n = Number(s.students) || 0, d = Number(s.devices) || 0, mine = Number(s.instructor_devices) || 0;
+      $("push-summary").innerHTML = `<strong>${n}</strong> student${n === 1 ? "" : "s"}${esc(term)} ` +
+        `${n === 1 ? "has" : "have"} notifications on (${d} device${d === 1 ? "" : "s"}). ` +
+        (mine ? `You have ${mine} device${mine === 1 ? "" : "s"} on for ${esc(name)}.`
+              : `You have no devices on yet: open the ${esc(name)} textbook (not this admin page) on your phone or computer and tap <strong>Turn on</strong> in the banner at the top, or <strong>Turn on notifications</strong> in the bottom-right corner.`);
+    } else {
+      $("push-summary").textContent = "";
+    }
+    $("push-setup").hidden = state.pushReady !== false;
+    $("push-send").disabled = $("push-test").disabled = !!state.pushError || state.pushReady === false;
+
+    $("push-pages").innerHTML = Object.keys(state.titles || {}).sort()
+      .map((p) => `<option value="${esc(p)}">${esc(pageTitle(p))}</option>`).join("");
+
+    const rows = state.pushSent.filter((a) => a.course === scope.course);
+    $("push-rows").innerHTML = rows.length ? rows.map((a) => `
+      <tr>
+        <td>${when(a.sent_at)}</td>
+        <td><strong>${esc(a.title)}</strong>${a.body ? "<br><span class=\"hint\">" + esc(a.body) + "</span>" : ""}${
+          a.url ? "<br><span class=\"hint\">Opens " + esc(a.url) + "</span>" : ""}</td>
+        <td>${a.test ? "Test (your devices)" : esc(a.term || "All terms")}</td>
+        <td>${a.devices}</td><td>${a.delivered}</td><td>${a.removed}</td><td>${a.failed}</td>
+      </tr>`).join("") : '<tr><td colspan="7" class="empty">Nothing sent yet.</td></tr>';
+  }
+
+  async function sendPush(test) {
+    const title = $("push-title").value.trim();
+    const body = $("push-message").value.trim();
+    const url = $("push-url").value.trim();
+    if (!title) { banner("The announcement needs a title.", true); $("push-title").focus(); return; }
+    if (url && !url.startsWith("/")) { banner("The page must start with / (for example /syllabus.html).", true); return; }
+    if (!test) {
+      const n = state.pushSummary ? Number(state.pushSummary.students) || 0 : 0;
+      const c = courseInfo();
+      if (!confirm(`Send "${title}" to ${n} student${n === 1 ? "" : "s"} in ${c ? c.title : scope.course}` +
+                   `${scope.term ? ", " + scope.term : " (every term)"}? This can't be unsent.`)) return;
+    }
+    $("push-send").disabled = $("push-test").disabled = true;
+    try {
+      const r = await pushCall({ action: "send", course: scope.course, term: scope.term || null, title, body, url, test });
+      banner((test ? "Test sent" : "Sent") + ` to ${r.delivered} of ${r.devices} device${r.devices === 1 ? "" : "s"}.` +
+        (r.removed ? ` ${r.removed} no longer had notifications on and ${r.removed === 1 ? "was" : "were"} removed.` : "") +
+        (r.failed ? ` ${r.failed} failed.` : "") +
+        (!r.devices ? (test ? " Turn on Notifications in the textbook on your phone or computer first." : " Nobody has notifications on yet.") : ""),
+        r.devices > 0 && r.delivered === 0);
+      if (!test) { $("push-title").value = ""; $("push-message").value = ""; $("push-url").value = ""; }
+      const [summary, sent] = await Promise.all([
+        rpc("admin_push_summary", scopeArgs()).catch(() => null),
+        rpc("admin_push_announcements", { p_course: scope.course || null, p_limit: 100 }).catch(() => state.pushSent),
+      ]);
+      if (Array.isArray(summary)) state.pushSummary = summary.find((x) => x.course === scope.course) || null;
+      state.pushSent = Array.isArray(sent) ? sent : state.pushSent;
+    } catch (e) {
+      if (e.code === "not_configured" || e.code === "bad_keys") state.pushReady = false;
+      banner("Couldn't send: " + e.message, true);
+    }
+    renderPush();
+  }
+
+  async function makePushKeys() {
+    const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+    const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+    $("push-key-public").value = b64u(raw);
+    $("push-key-private").value = jwk.d;
+    $("push-keys").hidden = false;
+  }
+
+  function wirePush() {
+    $("push-form").addEventListener("submit", (e) => { e.preventDefault(); sendPush(false); });
+    $("push-test").addEventListener("click", () => sendPush(true));
+    $("push-make-keys").addEventListener("click", makePushKeys);
+    ["push-key-public", "push-key-private"].forEach((id) => $(id).addEventListener("focus", (e) => e.target.select()));
+    checkPushReady();
+  }
+
+  // ---- Tabs ----------------------------------------------------------------
+  function selectTab(tab) {
+    document.querySelectorAll(".tabs button").forEach((b) =>
+      b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== tab));
+  }
+
+  // ---- Sign-in (emailed code or link; same flow as assets/auth-gate.html) ---
+  function loginMsg(text, isError) {
+    $("login-msg").className = isError ? "msg error" : "msg";
+    $("login-msg").textContent = text || "";
+  }
+
+  function loginStep(step) {
+    show("login");
+    ["login-form", "code-form", "link-form"].forEach((id) => ($(id).hidden = id !== step));
+  }
+
+  // The emailed link ends in #token_hash=...&type=email. Read it and remove it
+  // from the address bar.
+  function takeLinkToken() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const tokenHash = params.get("token_hash");
+    if (!tokenHash) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    return { token_hash: tokenHash, type: params.get("type") || "email" };
+  }
+
+  async function finishSignIn(verify, busyForm) {
+    busyForm.querySelectorAll("button, input").forEach((el) => (el.disabled = true));
+    loginMsg("Signing in…");
+    const { data, error } = await verify;
+    busyForm.querySelectorAll("button, input").forEach((el) => (el.disabled = false));
+    if (error) return false;
+    loginMsg("");
+    await enter(data.session);
+    return true;
+  }
+
+  // ---- Start ---------------------------------------------------------------
+  function wire() {
+    $("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const btn = event.currentTarget.querySelector("button");
+      const email = $("login-email").value.trim().toLowerCase();
+      btn.disabled = true;
+      loginMsg("Sending…");
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+      });
+      btn.disabled = false;
+      if (error && !/database error/i.test(error.message || "")) {
+        loginMsg(error.status === 429 ? "Too many emails requested. Wait a minute and try again."
+          : "Couldn't send the email: " + error.message, true);
+        return;
+      }
+      pendingEmail = email;
+      $("code-intro").textContent = "If " + email + " is an instructor or student email, we've sent it a sign-in code. Enter it below, or open the link in the email.";
+      $("login-code").value = "";
+      loginStep("code-form");
+      loginMsg("");
+      $("login-code").focus();
+    });
+
+    $("code-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const token = $("login-code").value.replace(/\D/g, "");
+      if (!token) return;
+      const ok = await finishSignIn(
+        sb.auth.verifyOtp({ email: pendingEmail, token, type: "email" }), event.currentTarget);
+      if (!ok) loginMsg("That code didn't work. It may have expired; go back and send a new one.", true);
+    });
+
+    $("change-email").addEventListener("click", () => { loginMsg(""); loginStep("login-form"); });
+
+    const signOut = async () => { await sb.auth.signOut(); location.reload(); };
+    $("signout").addEventListener("click", signOut);
+    $("switch-account").addEventListener("click", signOut);
+    $("refresh").addEventListener("click", refresh);
+    $("scope-course").addEventListener("change", onScopeChange);
+    $("scope-term").addEventListener("change", onScopeChange);
+
+    document.querySelectorAll(".tabs button").forEach((b) =>
+      b.addEventListener("click", () => selectTab(b.dataset.tab)));
+    $("students-body").addEventListener("click", onStudentAction);
+    $("students-csv").addEventListener("click", exportStudentsCsv);
+    ["student-search", "student-note", "student-status"].forEach((id) =>
+      $(id).addEventListener("input", renderStudents));
+    $("activity-student").addEventListener("input", renderActivity);
+    ["cq-student", "cq-chapter"].forEach((id) => $(id).addEventListener("input", renderChapterQuizzes));
+    $("scores-note").addEventListener("input", renderScores);
+    $("week-end").addEventListener("change", loadWeek);
+    $("week-note").addEventListener("input", renderWeek);
+    $("week-csv").addEventListener("click", exportWeekCsv);
+    $("week-body").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-code]");
+      if (!btn) return;
+      $("cq-student").value = btn.dataset.code;
+      selectTab("cq");
+      renderChapterQuizzes();
+    });
+    $("scores-body").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-code]");
+      if (!btn) return;
+      $("cq-student").value = btn.dataset.code;
+      selectTab("cq");
+      renderChapterQuizzes();
+    });
+    $("quiz-student").addEventListener("input", () => { renderQuiz(); loadQuizFor(); });
+    $("code-student").addEventListener("input", () => { renderCode(); loadCodeFor(); });
+    $("add-form").addEventListener("submit", onAdd);
+    $("questions-list").addEventListener("click", onQuestionAction);
+    wirePolls();
+    wirePush();
+    ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
+    initSorting();
+  }
+
+  async function init() {
+    const link = takeLinkToken();
+    if (!window.supabase || !window.supabase.createClient) {
+      loginStep("login-form");
+      loginMsg("Couldn't load Supabase. Check your connection and reload.", true);
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    wire();
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      await enter(session);
+    } else if (link) {
+      loginStep("link-form");
+      $("link-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!(await finishSignIn(sb.auth.verifyOtp(link), event.currentTarget))) {
+          loginStep("login-form");
+          loginMsg("That sign-in link has expired or was already used. Send yourself a new one.", true);
+        }
+      }, { once: true });
+    } else {
+      loginStep("login-form");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

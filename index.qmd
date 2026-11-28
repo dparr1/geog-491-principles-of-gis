@@ -1,0 +1,59 @@
+<!--
+The PDF textbook (`--profile textbook`) has no Welcome page: it opens with
+the Preface instead. (The daveparr.com Action copies preface.qmd over this
+file before rendering, so the sidebar there says "Preface".)
+-->
+::: {.content-visible when-profile="textbook"}
+{{< include preface.qmd >}}
+:::
+
+::: {.content-hidden when-profile="textbook"}
+# Welcome {.unnumbered}
+
+**GEOG 491: Principles of GIS**\
+University of North Carolina at Chapel Hill · Dr. David Parr
+
+![](images/cover-web.jpg){.welcome-cover fig-alt="Cover of the textbook Principles of GIS, built for GEOG 491, by David Parr. A thoughtful green dragon with a tool belt sits on a table covered in topographic maps, beside a laptop showing a GIS, with globes, wall maps, satellites, and a 3D terrain model around it."}
+
+Hello and welcome to **Principles of GIS**! This is a second course in GIS, for undergraduate and graduate students who have already learned to load data, make a map, and run a buffer or an overlay. Here we change the question from *how do I click this?* to *why does this work, when does it fail, and how do I know my answer is right?*
+
+Three threads run through the whole course. **Representation:** how the continuous, messy world becomes discrete data, and what is lost along the way. **Analysis and inference:** spatial methods as models with assumptions, not as buttons. **Reproducibility:** moving from point-and-click toward scripted, documented, repeatable workflows.
+
+My goal is for you to leave this course able to choose the right data model, coordinate system, and method for a problem, to defend that choice, and to recognize when a GIS is quietly giving you the wrong answer.
+
+I'm here to support you every step of the way. Please reach out with any questions about the class, or just to chat about the fascinating world of geographic information. My office hours are open, and I encourage every student to stop by at least once during the semester.
+
+*Dr. Parr*
+
+## On this site
+
+| | |
+|:--|:--|
+| [**Syllabus**](syllabus.qmd) | How the course works: learning objectives, grading, and course policies. |
+| [**Textbook**](preface.qmd) | The course textbook, with self-check questions and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Principles-of-GIS.pdf). |
+| [**Course resources**](materials.qmd) | Course staff and office hours, units and modules, the class schedule, and assignment deadlines. Students sign in with the email on the class list. |
+| [**About**](about.qmd) | About the instructor and author. |
+
+<!-- Home-screen app instructions: geog491.org only (assets/pwa-head.html). -->
+::: {.content-visible when-profile="geog491"}
+## Put this site on your phone
+
+You can add this site to your phone's home screen. It then opens full screen with its own GEOG 491 icon, like an app, and pages you've already read work without internet.
+
+- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**.
+- **Android (Chrome):** tap the **⋮** menu, then **Add to Home screen** or **Install app**.
+
+Sign in inside the app by typing the 6-digit code from the sign-in email (the link in the email opens your web browser instead). Quizzes, polls, and questions still need an internet connection.
+:::
+
+## Course at a glance
+
+<!-- Fill in from the GEOG 491 syllabus once it is set. -->
+
+- **Meets:** to be announced
+- **Credit hours:** 3
+- **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
+- **Software:** ArcGIS Pro and QGIS
+- **Assignments and grades:** on Canvas
+
+:::

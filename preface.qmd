@@ -1,0 +1,115 @@
+# Preface {.unnumbered}
+
+```{=latex}
+\pagenumbering{arabic}
+```
+
+This book is an open educational resource textbook designed for my course, GEOG 491, Principles of GIS, built from the course lectures.
+
+::: {.content-visible when-format="html"}
+You can also download the whole book as a PDF: [Principles of GIS (PDF)](Principles-of-GIS.pdf). The PDF leaves out the interactive parts, such as self-check questions and quizzes, and is updated whenever the online book is.
+:::
+
+## About this book
+
+This is an interactive textbook written for GEOG 491, a second course in GIS. It's designed for students who have already taken an introductory GIS course and can load data, make a map, and run basic tools in QGIS or ArcGIS Pro. Where an introductory book asks *how do I do this?*, this one asks *why does it work, when does it fail, and how do I know my answer is right?* Chapters explain the principles behind geographic information and analysis, and show how to put them into practice in ArcGIS Pro, QGIS, and scripted workflows.
+
+## How to use this book {#sec-how-to-use}
+
+Read the book in order if you can. Each chapter builds on the ones before it, and later chapters assume you have met the ideas and terms introduced earlier. Each unit opens with a short page that says what its chapters cover, so you can see where you are going before you start.
+
+### What's in each chapter
+
+Most chapters follow the same pattern, so you know where to look:
+
+- **Learning objectives** at the top list what you should be able to do by the end of the chapter. They are a good checklist when you review for an exam.
+- **Numbered sections** teach the material, with maps, figures, and tables. Cross-references such as "Section 1.2" or "Figure 2.1" are links you can follow.
+- **Think about it** boxes pose a question to stop and consider before reading on. There is no grade attached: they are there to help the idea stick.
+- **Did you know..?** boxes and **Trivia time** questions add a fact or a quick puzzle that connects the idea to the world around you.
+- **Check your understanding** questions near the end let you test yourself. You can answer them as many times as you like, and they are not graded.
+- A **Summary** recaps the chapter's main points, **Exercises** give you practice, and **Further reading and online resources** points you to books, websites, data, and tutorials that go deeper.
+
+### QGIS and ArcGIS Pro
+
+This book uses two GIS programs: **QGIS**, which is free and open source, and **ArcGIS Pro**, made by Esri. It assumes you have used at least one of them in an earlier course. The ideas in each chapter are the same whichever program you use, and the skills you learn in one carry over to the other.
+
+Names you would type or see in the software, such as file names like `roads.shp`, field names, and expressions, are printed in a monospaced font.
+
+### Key terms and the glossary
+
+Important terms are printed in **bold** where they are first explained.
+
+::: {.content-visible when-format="html"}
+In the chapters, a key term has a dotted underline the first time it appears in a section. Hover over it, tap it, or reach it with the Tab key to see a short definition. All of the terms and their definitions are collected in the [Glossary](glossary.qmd) at the end of the book.
+:::
+
+::: {.content-visible when-format="pdf"}
+All of the key terms and their definitions are collected in the Glossary at the end of the book.
+:::
+
+The books, articles, and documentation the chapters cite are listed together on the [References](references.qmd) page at the end of the book.
+
+::: {.content-visible when-format="html"}
+### Finding your way around
+
+The sidebar on the left lists every unit and chapter, and the outline on the right lists the sections of the page you are reading. Use the search box at the top to find any word in the book. The **Aa** button beside the search box changes the font and text size (see [Fonts and reading settings](#sec-fonts)).
+:::
+
+::: {.content-hidden when-profile="textbook"}
+### Quizzes
+
+The chapter quizzes and unit quizzes are practice. Take one after you finish a chapter or a unit, and take it again later to see what has stuck.
+:::
+
+::: {.content-visible when-profile="geog491"}
+### Asking questions
+
+If something in a chapter doesn't make sense, highlight the text and choose **Ask a question**. Your question goes to the course staff, and you can see your questions and their answers under **My questions**. You can also add this site to your phone's home screen (see the [Welcome](index.qmd) page), so pages you've already read work without internet.
+:::
+
+## How this book is organized
+
+<!--
+  Describe each unit here as it is written, one paragraph per unit, with
+  its chapter numbers.
+-->
+
+The chapters are grouped into units. Each unit opens with a page that summarizes its chapters. Three threads run through every unit: **representation** (how the continuous, messy world becomes discrete data, and what is lost along the way), **analysis and inference** (spatial methods as models with assumptions, not as buttons), and **reproducibility** (moving from point-and-click toward scripted, documented, repeatable workflows).
+
+**[Unit 1: Foundations](units/unit-1.qmd)** (Chapter 1) sets up the ideas the rest of the book is built on: GIS as a science as well as a tool, what makes spatial data special, fields and objects, scale and resolution, and uncertainty.
+
+::: {.content-hidden when-profile="textbook"}
+Each chapter is followed by a chapter quiz you can take as many times as you like.
+:::
+
+*More chapters are being written now and will appear here as they are added.*
+
+## Fonts and reading settings {#sec-fonts}
+
+The online version of this book sets its text in **Atkinson Hyperlegible Next**, and names you would type into the software in **Atkinson Hyperlegible Mono**. Both were designed by the [Braille Institute of America](https://www.brailleinstitute.org/freefont/) for readers with low vision, and both are free to use. Many common letters and numbers look alike in ordinary fonts: a capital I, a lowercase l, and the number 1, or a capital O and a zero. Atkinson Hyperlegible gives each of these characters its own distinct shape, so they are hard to mistake for one another. That matters in a book full of coordinates, file names, and field names, where one misread character puts a point in the wrong place or points the software at a file that doesn't exist. The zero in the monospaced font has a slash through it, so you can always tell `0` from `O`.
+
+::: {.content-visible when-format="html"}
+A font that is easy for one reader can be hard for another, so you can change it. Press the **Aa** button beside the search box at the top of any page to choose a font and a text size. The fonts are:
+
+- **Atkinson Hyperlegible** (the default), described above.
+- **Lexend**, a font designed to reduce visual stress and make reading easier and faster.
+- **Cardo**, a traditional book serif.
+- **Standard sans-serif** and **Serif**, which use the fonts already on your device.
+- **OpenDyslexic**, which gives each letter a heavier bottom so letters are harder to flip or rotate. Some readers with dyslexia find it easier to read.
+
+Text size goes from one step smaller than normal to three steps larger. Your choices are saved in your web browser, so the book keeps your settings from page to page and the next time you visit. Monospaced text keeps Atkinson Hyperlegible Mono whichever font you choose, so it always lines up.
+:::
+
+::: {.content-visible when-format="pdf"}
+This PDF is set in **Ubuntu**, a clear sans-serif font designed by Dalton Maag and free to use. A font that is easy for one reader can be hard for another. The online version of this book, at <https://daveparr.com/principles-of-gis/>, lets you change the font and text size with the **Aa** button beside the search box. The choices include Lexend, designed to reduce visual stress, and OpenDyslexic, which some readers with dyslexia find easier to read.
+:::
+
+## Acknowledgments
+
+<!-- Add acknowledgments here (colleagues, teaching assistants, learning assistants, students). -->
+
+I'd like to acknowledge the hard work of my students, without whom this would not be possible.
+
+```{=latex}
+\clearpage
+```

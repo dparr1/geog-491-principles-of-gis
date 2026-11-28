@@ -1,0 +1,197 @@
+# Glossary of key terms for the book.
+#
+# This one file drives two things:
+#   1. Hover/tap definitions in the chapters. The glossary filter
+#      (filters/glossary/glossary.lua) finds each term in the chapter text and
+#      turns it into a dotted-underlined word that shows its definition when
+#      hovered, tapped, or focused with the keyboard. To keep pages readable,
+#      only the FIRST use of a term in each section (each ## heading) is marked.
+#   2. The Glossary page at the back of the book (glossary.qmd), which lists
+#      every term alphabetically.
+#
+# Each entry has:
+#   term:            The name shown in the popup and on the Glossary page. It is
+#                    also matched in the text (case doesn't matter).
+#   aliases:         (optional) Other spellings to match: plurals, abbreviations,
+#                    other forms of the word.
+#   definition:      One or two plain sentences. Markdown (*italic*, `code`) works.
+#   case_sensitive:  (optional) true to match only the exact capitalization, for
+#                    words that are also ordinary English (Console, Editor).
+#   chapters:        (optional) Limit matching to these chapter files (file name
+#                    without .qmd), for words that mean different things in
+#                    different chapters ("block" of code vs. census "block").
+#
+# Matching is on whole words, and the longest match wins, so "block group" is
+# never marked as "block", and "R Markdown" is never marked as "Markdown".
+
+# Phrases that look like a term but aren't one. They are matched (so the
+# shorter term inside them is not) and left unmarked.
+exclude: ["GIS Day", "GIS Certification Institute", "GRASS GIS", "Quantum GIS", "Learn ArcGIS", "Open Geospatial Consortium", "GIS Fundamentals", "Geographic Information Science and Systems", "Uncertainty in Geographical Information", "Learning to Think Spatially", "The Modifiable Areal Unit Problem", "Geographical information science", "field data", "field names", "field name"]
+
+# Add terms as the chapters are written. For example:
+#
+#   - term: Datum
+#     aliases: [datums, geodetic datum]
+#     definition: A model of Earth's shape and position that coordinates are measured from, such as NAD83 or WGS84.
+#
+#   - term: Raster
+#     aliases: [rasters, raster data]
+#     definition: A grid of cells, each holding a value, used to represent continuous surfaces such as elevation.
+terms:
+
+  # --- Chapter 1: Foundations of Geographic Information Science -------------
+
+  - term: geographic information system (GIS)
+    aliases: [GIS, GISystem, GISystems, geographic information system, geographic information systems]
+    definition: >-
+      "A computer-based system to aid in the collection, maintenance,
+      storage, analysis, output, and distribution of spatial data and
+      information" (Bolstad). Its five components are data, hardware,
+      software, people, and procedures.
+
+  - term: geographic information science (GIScience)
+    aliases: [GIScience, GISci, geographic information science, geographical information science]
+    definition: >-
+      The science behind GIS: how geographic information is collected,
+      represented, analyzed, and communicated, and how true the results are.
+      Named by Michael Goodchild in 1992.
+
+  - term: Tobler's First Law of Geography
+    aliases: [Tobler's First Law, First Law of Geography, First Law]
+    definition: >-
+      "Everything is related to everything else, but near things are more
+      related than distant things" (Tobler, 1970).
+
+  - term: spatial dependence
+    definition: >-
+      The tendency for values at nearby locations to be similar; the property
+      that Tobler's First Law describes.
+
+  - term: spatial autocorrelation
+    aliases: [autocorrelation, autocorrelated]
+    definition: >-
+      The correlation of a variable with itself across space. Positive when
+      similar values cluster, negative when unlike values sit side by side,
+      and zero when values are arranged at random.
+
+  - term: distance decay
+    definition: >-
+      The pattern in which places become less similar, or interact less, the
+      farther apart they are.
+
+  - term: spatial heterogeneity
+    definition: >-
+      Variation from place to place: a relationship or average that holds in
+      one area may be different, or reversed, in another.
+
+  - term: independence
+    aliases: [independent]
+    chapters: [giscience-foundations]
+    definition: >-
+      The assumption of many statistical tests that knowing one observation
+      tells you nothing about another. Spatial dependence breaks it.
+
+  - term: field
+    aliases: [fields]
+    chapters: [giscience-foundations]
+    definition: >-
+      A view of the world as a variable with a value at every location, such
+      as elevation or temperature, with no edges or individual things.
+
+  - term: discrete object
+    aliases: [discrete objects]
+    definition: >-
+      A view of the world as empty space filled with distinct things that
+      have identities and edges, such as buildings, wells, or lakes.
+
+  - term: raster
+    aliases: [rasters, raster data]
+    definition: >-
+      A data model that stores the world as a grid of cells, each holding a
+      value. Usually used for fields.
+
+  - term: vector
+    aliases: [vectors, vector data]
+    definition: >-
+      A data model that stores the world as points, lines, and polygons.
+      Usually used for discrete objects.
+
+  - term: triangulated irregular network (TIN)
+    aliases: [TIN, TINs, triangulated irregular network]
+    definition: >-
+      A surface model made of triangles joining irregularly spaced sample
+      points; a vector way of storing a field such as elevation.
+
+  - term: ontology
+    definition: >-
+      The study of what kinds of things exist in the geographic world and how
+      they are categorized, such as whether a forest is an object or a field.
+
+  - term: cartographic scale
+    aliases: [map scale]
+    definition: >-
+      The ratio of a distance on a map to the same distance on the ground. A
+      large-scale map (such as 1:24,000) shows a small area in detail.
+
+  - term: geographic scale
+    aliases: [scale of analysis]
+    definition: >-
+      The size of the area or process being studied. A "large-scale" study in
+      this sense covers a large area, the opposite of the cartographer's
+      meaning.
+
+  - term: representative fraction
+    aliases: [representative fractions]
+    definition: >-
+      A map scale written as a ratio of map distance to ground distance, such
+      as 1:24,000.
+
+  - term: resolution
+    definition: >-
+      The size of the smallest feature a data set can show. For a raster, the
+      cell size.
+
+  - term: level of detail
+    definition: >-
+      How much of the world's complexity a representation keeps.
+
+  - term: coastline paradox
+    definition: >-
+      The finding that the measured length of a coastline grows as the ruler
+      used to measure it gets shorter (Mandelbrot, 1967).
+
+  - term: modifiable areal unit problem (MAUP)
+    aliases: [MAUP, modifiable areal unit problem]
+    definition: >-
+      The finding that results can change when the same data are grouped
+      into different zones, such as tracts instead of counties (Openshaw, 1984).
+
+  - term: uncertainty
+    definition: >-
+      The gap between a data set and the world it represents. It enters
+      through conception, measurement, representation, and analysis, and is
+      part of all geographic data.
+
+  - term: vagueness
+    definition: >-
+      Uncertainty that comes from a thing having no sharp definition, such
+      as where a forest ends or a neighborhood begins.
+
+  - term: accuracy
+    definition: >-
+      How close a measurement is to the true value.
+
+  - term: precision
+    definition: >-
+      How finely a measurement is reported, or how consistent repeated
+      measurements are. Precise values are not necessarily accurate.
+
+  - term: false precision
+    definition: >-
+      Reporting more digits than the data can support, which makes a result
+      look more certain than it is.
+
+  - term: metadata
+    definition: >-
+      Data about data: who made a data set, when, how, at what scale and
+      accuracy, and in what coordinate system.

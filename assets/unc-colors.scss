@@ -1,0 +1,134 @@
+/*-- scss:defaults --*/
+
+// UNC-Chapel Hill brand colors, from https://identity.unc.edu/brand/color/
+// Layered after sandstone (see the theme list in _quarto.yml), so these
+// replace Sandstone's own blues and grays.
+//
+// GEOG 491 uses a Mountain Dusk palette, so it looks different from the
+// GEOG 215 book (Bolin Creek and Carolina Blue) and the GEOG 370 book
+// (Piedmont Pine): Mountain Dusk for the top menu, headings and buttons, a
+// Ginkgo line under the top menu (the gold of the cover dragon's wings),
+// Carolina Blue rules under section headings (the cover's blue), and
+// Franklin Fog for the sidebar.
+//
+// Contrast notes (WCAG 2.2 AA, which UNC follows for digital materials):
+// - White on Mountain Dusk is 8.7:1 (top menu, buttons).
+// - Coastal Sand on Mountain Dusk is 7.5:1 (current page and hover in the
+//   top menu).
+// - Mountain Dusk text on white is 8.7:1, and 7.4:1 on Franklin Fog.
+// - Links use UNC's Hyperlink Blue (#007FAE, 4.5:1 on white), which UNC says
+//   to use on white only, so sidebar links use the body text color instead.
+// - Carolina Blue and Ginkgo are only used for lines and highlights, never text.
+
+$unc-carolina-blue: #4B9CD3;
+$unc-navy: #13294B;
+$unc-old-well-basin: #5B6670;
+$unc-cornerstone: #CFD3D5;
+$unc-franklin-fog: #ECEDED;
+$unc-hyperlink-blue: #007FAE;
+$unc-clay: #E95550;
+$unc-tulip-poplar: #FF9E1B;
+$unc-ginkgo: #FFD340;
+$unc-coastal-sand: #FFEEC2;
+$unc-piedmont-pine: #13294B;
+$unc-dogwood: #4B9CD3;
+$unc-dusk-tint: #E3DEF2;      // light Mountain Dusk, for highlights
+$unc-beautyberry: #9F237E;
+$unc-mountain-dusk: #4E3C98;
+
+// Bootstrap theme colors.
+$primary: $unc-mountain-dusk;
+$secondary: $unc-old-well-basin;
+$info: $unc-carolina-blue;
+$success: $unc-piedmont-pine;
+$warning: $unc-tulip-poplar;
+$danger: $unc-clay;
+$light: $unc-franklin-fog;
+$dark: $unc-navy;
+
+// Text. Body text stays near-black for readability; headings are Mountain Dusk.
+$body-color: #212529;
+$headings-color: $unc-mountain-dusk;
+$link-color: $unc-hyperlink-blue;
+$link-hover-color: $unc-mountain-dusk;
+// Inline code (Bootstrap's default is pink); 7.4:1 on white.
+$code-color: $unc-beautyberry;
+
+// Top menu: Mountain Dusk with white text; the current page and hover use
+// Coastal Sand.
+$navbar-bg: $unc-mountain-dusk;
+$navbar-fg: #ffffff;
+$navbar-hl: $unc-coastal-sand;
+
+// Left sidebar: Franklin Fog; the current page is Mountain Dusk.
+$sidebar-bg: $unc-franklin-fog;
+$sidebar-fg: #212529;
+$sidebar-hl: $unc-mountain-dusk;
+
+// Callout bars and icons.
+$callout-color-note: $unc-carolina-blue;
+$callout-color-tip: $unc-piedmont-pine;
+$callout-color-important: $unc-beautyberry;
+$callout-color-caution: $unc-tulip-poplar;
+$callout-color-warning: $unc-clay;
+
+/*-- scss:rules --*/
+
+// A Ginkgo line under the Mountain Dusk top menu.
+.navbar {
+  border-bottom: 4px solid $unc-ginkgo;
+}
+
+// Carolina Blue rule under section headings.
+#quarto-content h2,
+#quarto-content .h2 {
+  border-bottom-color: $unc-carolina-blue;
+}
+
+// Left Mountain Dusk bar on block quotes.
+.blockquote,
+blockquote {
+  border-left-color: $unc-mountain-dusk;
+}
+
+// Current sidebar page: bold, with a Mountain Dusk marker.
+.sidebar-item .sidebar-link.active {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 $unc-mountain-dusk;
+  padding-left: 0.4rem;
+}
+
+// Title-block breadcrumbs sit on a light panel: keep them readable.
+.quarto-title-breadcrumbs .breadcrumb-item a {
+  color: $unc-mountain-dusk;
+}
+
+::selection {
+  background: $unc-dusk-tint;
+  color: $unc-mountain-dusk;
+}
+
+// "Did you know..?" boxes for interesting facts. In a chapter:
+//
+//   ::: {.callout-note .did-you-know appearance="simple" icon=false}
+//   ## Did you know..?
+//
+//   The fact.
+//   :::
+//
+// A Ginkgo bar and a Coastal Sand panel, with a light bulb before the title.
+// (In the PDF it prints as an ordinary note box.)
+.callout.did-you-know {
+  border-left-color: $unc-ginkgo !important;
+  background-color: rgba($unc-coastal-sand, 0.6);
+}
+.callout.did-you-know .callout-title-container,
+.callout.did-you-know .callout-header,
+.callout.did-you-know > .callout-body > strong:first-child {
+  color: $unc-mountain-dusk;
+  font-weight: 700;
+}
+.callout.did-you-know .callout-title-container::before {
+  content: "\1F4A1"; // light bulb
+  margin-right: 0.4em;
+}

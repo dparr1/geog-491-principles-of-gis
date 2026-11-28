@@ -1,0 +1,16 @@
+{
+  "name": "Principles of GIS (GEOG 491)",
+  "short_name": "GEOG 491",
+  "description": "The GEOG 491 textbook, syllabus, and course resources.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#4496CE",
+  "theme_color": "#4E3C98",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
