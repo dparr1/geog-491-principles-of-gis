@@ -24,7 +24,26 @@ The problems are concentrated in the interactive parts:
    (77 on chapter 1).
 4. A few **small contrast and target-size misses** that come from the theme.
 
-No fixes are made in this PR. Each finding below lists a suggested fix.
+## Status
+
+All High and Medium findings are fixed (2026-11-29). After the fixes, axe
+reports no High or Medium issues on any page; only the Low items L1 to L3
+remain. What changed:
+
+| Finding | Fix |
+|---|---|
+| H1 tile focus | `quiz.js`: the tile keeps focus after it moves, and the move is announced ("Measurement added, position 2. Your answer: ...") |
+| H2 radio roles | `quiz.js`: answers are toggle buttons with `aria-pressed` in a `role="group"` (CSS selector updated to match) |
+| H3 unlabeled self-check controls | `include/webex.js`: every dropdown and text box gets its question as an `aria-label` ("Question 1: Who coined ..."), automatically, so future chapters are covered too. Right/wrong is also announced and given hidden text next to the icon |
+| H4 quiz colors | `quiz.css`: darker text greens/reds (5.3:1 to 6.5:1) and button backgrounds (5.2:1 and 5.6:1); bright colors kept for borders |
+| M1 result not announced | `quiz.js`: one persistent live region after the quiz; the result is written into it after each answer |
+| M2 answers not tied to question | `quiz.js`: answer group, text box and tile bank use `aria-labelledby` pointing at the question |
+| M3 glossary Tab stops | `glossary.lua`: only a term's first use on the page is focusable (chapter 1: 77 to 19); later uses still pop up on hover and tap |
+| M4 score label | `quiz.js`: visually hidden "Score 300" text instead of `aria-label` on a `div` |
+| M5 reflow | `unc-colors.scss`: tables scroll inside their own box; long links wrap; self-check dropdowns shrink to fit. The page now fits 320 px. The table's empty header cell is now "Aspect" |
+| M6 number keys | `quiz.js`: shortcuts only work while focus is inside the quiz |
+
+The original findings are kept below for reference.
 
 | Severity | Count |
 |---|---|
@@ -164,8 +183,10 @@ users get no score at all.
 #### M5. A chapter table forces horizontal scrolling on phones
 **WCAG 1.4.10 Reflow** · `chapters/giscience-foundations.qmd`, `#tbl-systems-science`
 
-At 320 px wide the whole page scrolls sideways to 424 px because of this
-table. It also has an empty first header cell (axe: empty-table-header).
+At 320 px wide the whole page scrolls sideways to 424 px. (A closer look
+during the fixes found three causes: this table, a long bare URL in
+Further reading, and the widest self-check dropdown.) The table also has
+an empty first header cell (axe: empty-table-header).
 
 *Fix:* wrap wide tables in a scroll container (a small CSS rule such as
 `.quarto-float-tbl > div { overflow-x: auto; }` in `assets/`), and put a

@@ -4,7 +4,8 @@ Glossary filter.
 Reads glossary.yml (at the project root) and, in HTML output:
 
   * marks the first use of each glossary term in every section (each level-2
-    heading starts a new section) as a focusable "glossary-term" span. The
+    heading starts a new section) as a "glossary-term" span (only the first
+    on the page is focusable, so the Tab order stays short). The
     span's aria-describedby points at the term's definition, and
     glossary.js shows that definition in a popup on hover, tap, or keyboard
     focus;
@@ -207,14 +208,19 @@ local function match_at(inlines, i)
 end
 
 local function mark(entry, text)
-  if not used[entry.id] then
+  -- Only a term's first use on the page is a keyboard stop (a button that
+  -- reads its definition). Later uses still pop up on hover or tap, but are
+  -- left out of the Tab order, so keyboard users don't tab through every
+  -- repeat of a term (77 stops on chapter 1 before this).
+  local first = not used[entry.id]
+  if first then
     used[entry.id] = true
     table.insert(used_order, entry)
   end
+  local focus = first and 'tabindex="0" role="button" ' or ""
   return pandoc.RawInline("html", string.format(
-    '<span class="glossary-term" tabindex="0" role="button" ' ..
-    'aria-describedby="%s" data-term="%s">%s</span>',
-    entry.id, html_escape(entry.term), html_escape(text)))
+    '<span class="glossary-term" %saria-describedby="%s" data-term="%s">%s</span>',
+    focus, entry.id, html_escape(entry.term), html_escape(text)))
 end
 
 local process_inlines
