@@ -89,7 +89,7 @@ Every page has a top menu: **Welcome**, **Syllabus**, **Course resources**, **Ab
 | Welcome (home page) | `index.qmd` | Public |
 | Syllabus | `syllabus.qmd` | Public |
 | Course resources: staff and office hours, class meetings, modules, schedule, deadlines | `materials.qmd` | Students only |
-| About the author | `about.qmd` | Public |
+| About | `about.qmd` | Public |
 | Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
 | Student services (linked from the syllabus) | `student-services.qmd` | Public |
 | Textbook: preface, units, chapters, chapter quizzes, glossary, references | `preface.qmd`, `units/`, `chapters/`, `glossary.qmd`, `references.qmd` | Students only |
