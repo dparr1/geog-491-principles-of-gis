@@ -12,8 +12,8 @@
   font-weight: 600;
 }
 
-/* Textbook cover on the Welcome page (index.qmd). It floats beside the
-   welcome text on wide screens and sits centered above it on phones. */
+/* Textbook cover on the Welcome page (index.qmd) and the Preface
+   (preface.qmd). It floats beside the opening text on wide screens and sits centered above it on phones. */
 img.welcome-cover {
   float: right;
   width: 240px;

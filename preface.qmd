@@ -4,6 +4,11 @@
 \pagenumbering{arabic}
 ```
 
+<!-- The PDF already opens with a full-page cover, so the cover is shown here in the online book only. -->
+::: {.content-visible when-format="html"}
+![](images/cover-web.jpg){.welcome-cover fig-alt="Cover of the textbook Principles of GIS, built for GEOG 491, by David Parr. A thoughtful green dragon with a tool belt sits on a table covered in topographic maps, beside a laptop showing a GIS, with globes, wall maps, satellites, and a 3D terrain model around it."}
+:::
+
 This book is an open educational resource textbook designed for my course, GEOG 491, Principles of GIS, built from the course lectures.
 
 ::: {.content-visible when-format="html"}
