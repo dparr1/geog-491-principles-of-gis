@@ -132,3 +132,18 @@ blockquote {
   content: "\1F4A1"; // light bulb
   margin-right: 0.4em;
 }
+
+// Wide tables scroll sideways inside their own box on phones, instead of
+// making the whole page scroll (WCAG 1.4.10 Reflow).
+.quarto-float-tbl > div:has(> table) {
+  overflow-x: auto;
+}
+
+// Long bare URLs (Further reading) wrap, and self-check dropdowns with long
+// answers shrink, instead of widening the page.
+#quarto-document-content a {
+  overflow-wrap: anywhere;
+}
+.webex-select {
+  max-width: 100%;
+}

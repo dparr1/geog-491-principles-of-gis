@@ -34,7 +34,7 @@ In 1992 the geographer Michael Goodchild argued that the hard problems in GIS we
 
 GIScience is the science behind the system. It asks how geographic information is collected, represented, analyzed, and communicated, and what happens to the truth at each step. It draws on geography, computer science, statistics, cognitive science, and geodesy, and its findings show up in your software every time a projection is applied, a spatial index speeds a query, or a tool warns you that two layers are in different coordinate systems.
 
-| | GISystems | GIScience |
+| Aspect | GISystems | GIScience |
 |:--|:--|:--|
 | Goal | Solve a practical problem | Understand geographic information itself |
 | Typical question | Which parcels are within 100 m of a stream? | How does the stream layer's scale change the answer? |
