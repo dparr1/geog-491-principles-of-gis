@@ -21,12 +21,13 @@ format:
       - assets/notifications.html
 
 book:
-  # GA4 for geog491.org only (daveparr.com/principles-of-gis/
+  # GA4 (gtag.js) for geog491.org only (daveparr.com/principles-of-gis/
   # gets daveparr.com's own tag from that site's build, so this stays out of
-  # the default _quarto.yml). Turned off until GEOG 491 has its own GA4
-  # property: create one at analytics.google.com, then uncomment this line
-  # with its measurement ID. (G-E3QTGKCHDQ is GEOG 215's; don't reuse it.)
-  # google-analytics: "G-XXXXXXXXXX"
+  # the default _quarto.yml). G-QGZRP5P7MN is GEOG 491's own GA4 property.
+  # (G-E3QTGKCHDQ is GEOG 215's; don't reuse it.) Tag Manager is loaded
+  # separately (assets/google-tag-head.html): don't also add a GA4 tag for
+  # this ID inside the GTM container, or page views are counted twice.
+  google-analytics: "G-QGZRP5P7MN"
 
   # Privacy policy link on every page (the sign-in screen links to it too).
   page-footer:
