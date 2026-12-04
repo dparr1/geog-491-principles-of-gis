@@ -55,6 +55,7 @@ Sign in inside the app by typing the 6-digit code from the sign-in email (the li
 
 - **Meets:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Carolina Hall 220 (Section 006)
 - **Recitations:** Carolina Hall 322. Section 601, Mondays 3:35–4:25 pm; Section 602, Tuesdays and Thursdays 11:15 am–12:05 pm
+- **Final exam:** Thursday, May 6, 12–3 pm, in our classroom
 - **Credit hours:** 3
 - **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
 - **Software:** ArcGIS Pro and QGIS

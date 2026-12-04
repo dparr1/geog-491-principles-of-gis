@@ -8,7 +8,7 @@
   and exams aren't set yet, so only the first-week course tasks, Chapter 1,
   and the course evaluation are listed; every other week is a placeholder.
   When adding tasks by hand, give each <li> a unique data-id and update the
-  two "5" totals in the progress bar. Once the semester plan exists,
+  two "6" totals in the progress bar. Once the semester plan exists,
   GEOG 370's scripts/make-checklist.py can be ported to generate this page
   (and PDF and Word downloads) from the same JSON as the schedule.
   Public on geog491.org (PUBLIC_PAGES in assets/auth-gate.html).
@@ -26,8 +26,8 @@ Read each chapter **before** the class it is listed for. Dates can change: chang
 ```{=html}
 <div id="ck-tools" class="ck-tools" data-store="gis491-checklist-spring-2027" hidden>
   <div class="ck-progress">
-    <div class="ck-progress-text"><strong><span id="ck-done">0</span> of <span id="ck-total">5</span></strong> tasks done</div>
-    <div class="ck-bar" role="progressbar" aria-label="Tasks done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="ck-bar-fill"></div></div>
+    <div class="ck-progress-text"><strong><span id="ck-done">0</span> of <span id="ck-total">6</span></strong> tasks done</div>
+    <div class="ck-bar" role="progressbar" aria-label="Tasks done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div id="ck-bar-fill"></div></div>
   </div>
   <div id="ck-next" class="ck-next" aria-live="polite"></div>
   <div class="ck-filters" role="group" aria-label="Show tasks">
@@ -128,6 +128,14 @@ Tasks to be announced.
 ```{=html}
 <ul class="ck-list" data-week="week-16" data-start="2027-04-26" data-end="2027-04-26">
 <li class="ck-item ck-course" data-id="8e031f64a2" data-cat="course" data-date="2027-04-26"><input type="checkbox" id="ck-8e031f64a2" aria-labelledby="ck-8e031f64a2-t"><div class="ck-body"><span class="ck-when">Mon Apr 26</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-8e031f64a2-t">Fill out the course evaluation</span><span class="ck-detail">Last day of classes. Your feedback shapes the next version of this course.</span></div></li>
+</ul>
+```
+
+## Final exam · Thursday, May 6 {#sec-final}
+
+```{=html}
+<ul class="ck-list" data-week="final" data-start="2027-05-06" data-end="2027-05-06">
+<li class="ck-item ck-exam" data-id="f1a7e0c491" data-cat="exam" data-date="2027-05-06"><input type="checkbox" id="ck-f1a7e0c491" aria-labelledby="ck-f1a7e0c491-t"><div class="ck-body"><span class="ck-when">Thu May 6 · 12 pm</span> <span class="ck-tag">Exam</span><span class="ck-text" id="ck-f1a7e0c491-t">Final exam</span><span class="ck-detail">12 to 3 pm, in our classroom (Carolina Hall 220).</span></div></li>
 </ul>
 ```
 
