@@ -5,7 +5,7 @@ University of North Carolina at Chapel Hill
 
 ```{=html}
 <!--
-  Draft. Meeting times, grading, and the schedule are placeholders until the
+  Draft. Grading and the schedule are placeholders until the
   GEOG 491 syllabus is set. Laid out like the geog370.org syllabus: the units
   and modules and class meetings moved here from the old Course resources
   page (materials.qmd, now office-hours.qmd). Course staff and their office
@@ -16,7 +16,7 @@ University of North Carolina at Chapel Hill
 ```
 
 ::: {.callout-note appearance="simple"}
-This syllabus is a draft. Meeting times, grading, and the schedule will be posted before the semester starts. Changes are announced in class and on Canvas. The course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first), and the day-by-day plan is on the [Schedule](schedule.qmd) page.
+This syllabus is a draft. Grading and the full schedule will be posted before the semester starts. Changes are announced in class and on Canvas. The course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first), and the day-by-day plan is on the [Schedule](schedule.qmd) page.
 :::
 
 Assignments, slides, readings, and quizzes are on **Canvas**.
@@ -32,7 +32,7 @@ Free peer tutoring is available from the [UNC Learning Center](https://learningc
 
 ## Course essentials
 
-- **Meeting times and location:** to be announced
+- **Meeting times and location:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Carolina Hall 220, plus one recitation a week in Carolina Hall 322 (see [Class meetings](#class-meetings))
 - **Credit hours:** 3
 - **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
 - **Target audience:** advanced undergraduates and graduate students
@@ -54,9 +54,16 @@ A second course in GIS. The introductory course teaches students to *use* GIS: l
 
 ## Class meetings
 
-<!-- TO FILL IN (David): days, times, and room for GEOG 491. -->
+Spring 2027. Each student is in **one** recitation section (it's in ConnectCarolina).
 
-To be announced. See the [Schedule](schedule.qmd) for the day-by-day plan once it is set.
+| | When | Where |
+|:--|:--|:--|
+| **Class** (Section 006) | Mondays, Wednesdays, and Fridays, 12:20–1:10 pm | Carolina Hall 220 |
+| **Recitation 601** | Mondays, 3:35–4:25 pm | Carolina Hall 322 |
+| **Recitation 602** | Tuesdays and Thursdays, 11:15 am–12:05 pm | Carolina Hall 322 |
+| **Final exam** | Date and time to be published by UNC | Carolina Hall 220 |
+
+See the [Schedule](schedule.qmd) for the day-by-day plan.
 
 ## Course themes
 

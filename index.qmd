@@ -53,7 +53,8 @@ Sign in inside the app by typing the 6-digit code from the sign-in email (the li
 
 <!-- Fill in from the GEOG 491 syllabus once it is set. -->
 
-- **Meets:** to be announced
+- **Meets:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Carolina Hall 220 (Section 006)
+- **Recitations:** Carolina Hall 322. Section 601, Mondays 3:35–4:25 pm; Section 602, Tuesdays and Thursdays 11:15 am–12:05 pm
 - **Credit hours:** 3
 - **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
 - **Software:** ArcGIS Pro and QGIS

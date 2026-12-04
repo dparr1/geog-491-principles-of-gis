@@ -15,10 +15,10 @@
 ```
 
 ::: {.callout-warning appearance="simple"}
-**Draft.** The GEOG 491 schedule hasn't been posted yet. Meeting days, the classroom, readings, project dates, and exams will be added here before the semester starts, and any date can change.
+**Draft.** The GEOG 491 schedule hasn't been posted yet. Readings, project dates, and exams will be added here before the semester starts, and any date can change.
 :::
 
-This is the day-by-day plan for GEOG 491. Read each chapter *before* the class it is listed for. Unless it says otherwise, everything is due at the time listed on Canvas.
+This is the day-by-day plan for GEOG 491 in Spring 2027. We meet **Mondays, Wednesdays, and Fridays, 12:20 pm to 1:10 pm**, in Carolina Hall 220, and you also have **one recitation section** in Carolina Hall 322: Section 601 on Mondays, 3:35 to 4:25 pm, or Section 602 on Tuesdays and Thursdays, 11:15 am to 12:05 pm. Read each chapter *before* the class it is listed for. Unless it says otherwise, everything is due at the time listed on Canvas.
 
 Dates can change. Changes are announced in class and on Canvas, and this page is updated to match.
 
@@ -28,7 +28,8 @@ Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every r
 
 <!-- TO FILL IN: projects and exams tables, as on geog370.org. -->
 
-- **Meets:** to be announced
+- **Meets:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Carolina Hall 220
+- **Recitations:** Carolina Hall 322. Section 601, Mondays 3:35–4:25 pm; Section 602, Tuesdays and Thursdays 11:15 am–12:05 pm
 - **Projects and presentations:** to be announced
 - **Exams:** to be announced
 - **Final exam:** date and time to be published by UNC
