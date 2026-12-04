@@ -129,23 +129,61 @@
   const reduceMotion = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- Cartoon Dave, who cheers on right answers ----------------------------
-  // Inline so quiz.css can animate it (pop in, bob, blink) and so it needs no
-  // extra file path on quiz pages at different depths.
+  // ---- The quiz dragon, who reacts to each answer -----------------------------
+  // Transparent cutouts in assets/quiz/img/ (from David's drawings), animated by
+  // quiz.css: the happy dragon hops and waves on right answers, the sad one
+  // slumps and sheds a tear on wrong ones. The path comes from this script's
+  // own URL, so it works on quiz pages at any depth.
+  const IMG_BASE = new URL("img/", (document.currentScript && document.currentScript.src) || location.href).href;
+  const DRAGONS = {
+    happy: { src: IMG_BASE + "dragon-happy.webp", alt: "Cartoon green dragon smiling and waving" },
+    sad: { src: IMG_BASE + "dragon-sad.webp", alt: "Cartoon green dragon looking sad" },
+  };
+  // Load both now so the first reaction appears without a delay.
+  Object.values(DRAGONS).forEach((d) => { const i = new Image(); i.src = d.src; });
+  const dragonHtml = (mood) => `<span class="sds-q-dragon">` +
+    `<img class="sds-q-dragon-img" src="${DRAGONS[mood].src}" alt="${DRAGONS[mood].alt}" width="372" height="420" decoding="async">` +
+    (mood === "sad"
+      ? `<span class="sds-q-tear" aria-hidden="true"></span>`
+      : `<span class="sds-q-sparkle" aria-hidden="true"></span><span class="sds-q-sparkle" aria-hidden="true"></span>`) +
+    `</span>`;
+
+  // End of the quiz: cartoon Dave (drawn from David's photo: cap, grey beard,
+  // two-tone raglan shirt) jumping with both arms up, beside the happy dragon.
+  // The arms are added around the same face used before, so the face stays as
+  // David approved it; quiz.css pumps the arms and makes them both hop.
+  const CHEER_ARMS = [
+    ["sds-q-arm sds-q-arm-l", "M27 112 L11 85 L5 57", 4, 49],
+    ["sds-q-arm sds-q-arm-r", "M93 112 L109 85 L115 57", 116, 49],
+  ].map(([cls, d, hx, hy]) => `<g class="${cls}">
+      <path d="${d}" fill="none" stroke="#4a5466" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="${hx}" cy="${hy}" rx="7.5" ry="8.5" fill="#f3c4a8"/>
+      <path d="M${hx - 5} ${hy - 4} q5 -3 10 0" fill="none" stroke="#d99a7e" stroke-width="1.1" stroke-linecap="round"/></g>`).join("");
+  const daveCheerSvg = () => coachSvg("happy")
+    .replace(/class="sds-q-coach-svg" viewBox="0 0 120 130" role="img" aria-label="[^"]*"/,
+      'class="sds-q-coach-svg sds-q-dave-cheer" viewBox="-14 4 148 126" aria-hidden="true"')
+    .replace(/(<svg[^>]*>)/, "$1" + CHEER_ARMS);
+  const finishHtml = () =>
+    `<span class="sds-q-celebrate" role="img" aria-label="Cartoon of Dr. Parr cheering with the green dragon">${daveCheerSvg()}${dragonHtml("happy").replace(/alt="[^"]*"/, 'alt=""')}</span>`;
+
+  // ---- Cartoon Dave, who joins the dragon on the end-of-quiz screen ----------
+  // Inline so quiz.css can animate it (pop in, bob, blink).
   // The face changes with the mood: raised brows and a big smile when right,
   // worried brows and a frown when wrong.
   const COACH_FACES = {
     happy: {
+      label: "Cartoon of Dr. Parr smiling",
       brows: "M43 49.5 Q49 46 54 49 M66 49 Q71 46 77 49.5",
       mouth: `<path d="M47 75.5 Q60 92 73 75.5 Q60 79 47 75.5 Z" fill="#7a2e2e"/>
     <path d="M48.5 76.3 Q60 79.6 71.5 76.3 L70.6 78.6 Q60 81.6 49.4 78.6 Z" fill="#fff"/>`,
     },
     sad: {
+      label: "Cartoon of Dr. Parr looking sad",
       brows: "M43 50.5 Q48.5 49.5 54 46 M66 46 Q71.5 49.5 77 50.5",
       mouth: `<path d="M50.5 82.5 Q60 75.5 69.5 82.5 Q60 79 50.5 82.5 Z" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="1.6" stroke-linejoin="round"/>`,
     },
   };
-  const coachSvg = (mood) => { const f = COACH_FACES[mood]; return `<svg class="sds-q-coach-svg" viewBox="0 0 120 130" aria-hidden="true" focusable="false">
+  const coachSvg = (mood) => { const f = COACH_FACES[mood]; return `<svg class="sds-q-coach-svg" viewBox="0 0 120 130" role="img" aria-label="${f.label}" focusable="false">
     <path d="M8 130 C10 106 30 97 60 97 C90 97 110 106 112 130 Z" fill="#b19d86"/>
     <path d="M8 130 C10 108 22 100 36 97.5 L45 113 L38 130 Z" fill="#4a5466"/>
     <path d="M112 130 C110 108 98 100 84 97.5 L75 113 L82 130 Z" fill="#4a5466"/>
@@ -155,8 +193,8 @@
     <ellipse cx="33.5" cy="61" rx="5" ry="8" fill="#eab296"/>
     <ellipse cx="86.5" cy="61" rx="5" ry="8" fill="#eab296"/>
     <ellipse cx="60" cy="60" rx="27" ry="32" fill="#f3c4a8"/>
-    <path d="M33 44 C31 51 32 57 34.5 61 L38 60 C37 54 37.5 49 39 45 Z" fill="#a8a29a"/>
-    <path d="M87 44 C89 51 88 57 85.5 61 L82 60 C83 54 82.5 49 81 45 Z" fill="#a8a29a"/>
+    <path d="M33 44 C31 51 32 57 34.5 61 L38 60 C37 54 37.5 49 39 45 Z" fill="#9b958c"/>
+    <path d="M87 44 C89 51 88 57 85.5 61 L82 60 C83 54 82.5 49 81 45 Z" fill="#9b958c"/>
     <path d="${f.brows}" fill="none" stroke="#8d857c" stroke-width="2.4" stroke-linecap="round"/>
     <g class="sds-q-coach-eye"><ellipse cx="49" cy="55.5" rx="3.2" ry="3.4" fill="#3b4a5a"/><circle cx="50" cy="54.4" r="1" fill="#fff"/></g>
     <g class="sds-q-coach-eye"><ellipse cx="71" cy="55.5" rx="3.2" ry="3.4" fill="#3b4a5a"/><circle cx="72" cy="54.4" r="1" fill="#fff"/></g>
@@ -164,10 +202,10 @@
     <ellipse cx="43" cy="66" rx="6" ry="3.6" fill="#ee9c8b" opacity="0.55"/>
     <ellipse cx="77" cy="66" rx="6" ry="3.6" fill="#ee9c8b" opacity="0.55"/>
     <path d="M57.5 57 C56 63 54.5 66 57 67.5 C58.5 68.5 61.5 68.5 63 67.5 C65.5 66 64 63 62.5 57" fill="#eaa98c"/>
-    <path d="M33 60 C32 84 43 100 60 100.5 C77 100 88 84 87 60 C85 70 80 75 74 75.5 C68 72 52 72 46 75.5 C40 75 35 70 33 60 Z" fill="#e6e2da"/>
-    <path d="M40 84 q2 4 5 6 M50 92 q3 2 5 2.5 M80 84 q-2 4 -5 6 M70 92 q-3 2 -5 2.5" fill="none" stroke="#c9c3ba" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M33 60 C32 84 43 100 60 100.5 C77 100 88 84 87 60 C85 70 80 75 74 75.5 C68 72 52 72 46 75.5 C40 75 35 70 33 60 Z" fill="#d8d3ca"/>
+    <path d="M40 84 q2 4 5 6 M50 92 q3 2 5 2.5 M80 84 q-2 4 -5 6 M70 92 q-3 2 -5 2.5" fill="none" stroke="#bbb4aa" stroke-width="1.1" stroke-linecap="round"/>
     ${f.mouth}
-    <path d="M43.5 75 C49 69 55.5 69 60 71.5 C64.5 69 71 69 76.5 75 C70.5 72.5 65 73 60 75 C55 73 49.5 72.5 43.5 75 Z" fill="#a99f94"/>
+    <path d="M43.5 75 C49 69 55.5 69 60 71.5 C64.5 69 71 69 76.5 75 C70.5 72.5 65 73 60 75 C55 73 49.5 72.5 43.5 75 Z" fill="#9c9287"/>
     <g transform="translate(0 -3.5)">
       <path d="M32 46 C31 23 45 13 61 13 C78 13 91 24 89.5 44 C78 39.5 44 39.5 32 46 Z" fill="#2b303b"/>
       <path d="M61 13 C58 22 58 32 59.5 40.5" fill="none" stroke="#1f232c" stroke-width="1.2"/>
@@ -182,8 +220,8 @@
     "That's OK, you'll get it!", "Shake it off!", "Almost!"];
   const lastLine = { happy: -1, sad: -1 };
 
-  // mood is "happy" or "sad"; text defaults to a random line for that mood,
-  // never the same one twice in a row.
+  // mood is "happy" or "sad" (the dragon) or "finish" (Dave and the dragon);
+  // text defaults to a random line for that mood, never the same one twice in a row.
   function coach(mood, text) {
     if (text == null) {
       const lines = mood === "sad" ? CONSOLES : CHEERS;
@@ -193,10 +231,10 @@
       text = lines[i];
     }
     return el("div", { class: "sds-q-coach is-" + mood },
-      coachSvg(mood) + `<div class="sds-q-bubble">${esc(text)}</div>`);
+      (mood === "finish" ? finishHtml() : dragonHtml(mood)) + `<div class="sds-q-bubble">${esc(text)}</div>`);
   }
 
-  // What cartoon Dave says on the end-of-quiz screen.
+  // What Dave and the dragon say on the end-of-quiz screen.
   const FINISH_CHEERS = {
     perfect: ["Perfect score! Way to go!", "Flawless! I'm impressed!", "Every one right the first time!"],
     great: ["Great work! Keep it up!", "Way to go! You've got this!", "Nice job sticking with it!"],
@@ -678,7 +716,7 @@
           <button type="button" class="sds-q-btn sds-q-primary">New quiz</button>
         </div>
         <div class="sds-lb" aria-live="polite" hidden></div>`);
-      card.prepend(coach("happy", lines[Math.floor(Math.random() * lines.length)]));
+      card.prepend(coach("finish", lines[Math.floor(Math.random() * lines.length)]));
       const again = card.querySelector("button");
       again.addEventListener("click", () => this.start());
       this.root.appendChild(card);

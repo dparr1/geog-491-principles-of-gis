@@ -2,7 +2,8 @@
 #   - the public copy on daveparr.com/principles-of-gis/
 #     (.github/workflows/publish.yml, HTML), and
 #   - the PDF textbook (`quarto render --to PrettyPDF-pdf --profile textbook`).
-# It leaves out the course pages (Welcome, Syllabus, Course resources, About)
+# It leaves out the course pages (Welcome, Syllabus, Schedule, Checklist,
+# Office Hours, Policies, AI policy, About)
 # and the top menu, which live only on geog491.org, and it leaves out every
 # quiz: the chapter quizzes and the unit quizzes. Quizzes are only on
 # geog491.org (_quarto-site.yml). Links to quiz pages on the unit pages and in

@@ -70,7 +70,7 @@ jobs:
           mv _book/Principles-of-GIS.pdf "${RUNNER_TEMP}/pdf/"
 
       # daveparr.com/principles-of-gis/ gets the textbook only (no Welcome, Syllabus,
-      # Course materials, or About pages; those are on geog491.org). A book
+      # Schedule, Checklist, Office Hours, Policies, or About pages; those are on geog491.org). A book
       # must start at index.qmd, so the Preface becomes the home page here.
       - name: Render textbook only
         run: |

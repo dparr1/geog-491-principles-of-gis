@@ -3,22 +3,30 @@
 **GEOG 491: Principles of GIS**\
 University of North Carolina at Chapel Hill
 
+```{=html}
 <!--
   Draft. Meeting times, grading, and the schedule are placeholders until the
-  GEOG 491 syllabus is set; the course policies below are the same as in the
-  GEOG 215 and GEOG 370 syllabi.
+  GEOG 491 syllabus is set. Laid out like the geog370.org syllabus: the units
+  and modules and class meetings moved here from the old Course resources
+  page (materials.qmd, now office-hours.qmd). Course staff and their office
+  hours are on office-hours.qmd (sign-in required); the day-by-day plan is
+  on schedule.qmd. Course and University policies are on policies.qmd, the
+  AI examples on ai-policy.qmd, and student services on student-services.qmd.
 -->
+```
 
 ::: {.callout-note appearance="simple"}
-This syllabus is a draft. Meeting times, grading, and the schedule will be posted before the semester starts. Changes are announced in class and on Canvas.
+This syllabus is a draft. Meeting times, grading, and the schedule will be posted before the semester starts. Changes are announced in class and on Canvas. The course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first), and the day-by-day plan is on the [Schedule](schedule.qmd) page.
 :::
+
+Assignments, slides, readings, and quizzes are on **Canvas**.
 
 ## Instructor
 
 **Dr. David Parr** (please call me Dr. Parr or Professor Parr)\
 **Office:** 317B Carolina Hall\
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
-**Office hours:** see [Course resources](materials.qmd)
+**Office hours:** see the [Office Hours](office-hours.qmd) page
 
 Free peer tutoring is available from the [UNC Learning Center](https://learningcenter.unc.edu/appointment-peer-tutoring/).
 
@@ -34,6 +42,21 @@ Free peer tutoring is available from the [UNC Learning Center](https://learningc
 ## Course description
 
 A second course in GIS. The introductory course teaches students to *use* GIS: load data, make a map, run a buffer, do an overlay. This course asks *why* those tools work, *when* they fail, and *how* we know an answer is right. Students study how the world is represented as geographic data, the geodesy and projections that put data in the right place, the data models and databases that store it, and the analytical methods built on top of it, treating each method as a model with assumptions rather than a button to press. Labs move from point-and-click toward scripted, documented, and reproducible workflows. Graduate students complete additional readings and an extended project.
+
+## Units and modules
+
+<!-- Add links to textbook chapters in the last column as chapters are
+     written, e.g. [Chapter 1](chapters/giscience-foundations.qmd). -->
+
+| Unit | Module or project | In the textbook |
+|:--|:--|:--|
+| 1. Foundations | Module 1: Geographic information science | [Chapter 1: Foundations of Geographic Information Science](chapters/giscience-foundations.qmd) |
+
+## Class meetings
+
+<!-- TO FILL IN (David): days, times, and room for GEOG 491. -->
+
+To be announced. See the [Schedule](schedule.qmd) for the day-by-day plan once it is set.
 
 ## Course themes
 
@@ -85,62 +108,20 @@ The course uses **ArcGIS Pro** and **QGIS**. ArcGIS Pro runs on Windows and is i
 
 Grading, assignments, and projects will be described here before the semester starts.
 
-## Course policies
-
-### Behavior
-
-Respect your peers, your instructors (including substitutes and guests), and yourself. Interact respectfully with your classmates and instructors, and when working in groups, respect the time and thoughts of every person in the group.
-
-Respect your own thoughts and skills, too. In GIS it is easy to get confused and frustrated, but confusion is often a sign of deep thought as you make sense of the material. Negative and insulting language about your own abilities will not be tolerated. Any time you feel disrespected, or think you might have to act in a way that could seem disrespectful, talk to me about it.
-
-### Communication
-
-With college instructors, teaching assistants, and peers, it's best to start with formal, direct communication, then adjust once you know how the other person likes to communicate. Personally, I like casual and direct communication. Put the most important point first. Be kind and be brief! Please address your instructor as **Dr. Parr** or **Professor Parr**.
-
-### Extenuating circumstances
-
-Life can be difficult at times, and most college students go through a hard semester. I'm on your side, and I want you to succeed. If something is keeping you from doing your best work, schedule an office hours visit and talk to me.
-
-### Artificial intelligence (AI)
+## Artificial intelligence (AI) use
 
 Carolina students are expected to follow these AI guidelines:
 
-1.  **AI should help you think, not think for you.** In this course, don't use AI unless an assignment's or project's guidelines say you may. Never use AI on an exam or quiz.
+1.  **AI should help you think, not think for you.** In this course, AI may only be used as the [AI policy](ai-policy.qmd) page and each assignment's or project's guidelines allow. AI may not do your GIS work or write your answers for you. Never use AI on an exam or quiz.
 2.  **Engage responsibly with AI.** Evaluate AI output for bias, limitations, inaccuracies, false output, and ethical implications. Don't put personal or confidential data into these tools.
 3.  **Use of AI must be open and documented.** When an assignment allows it, declare, explain, and cite any use of AI in your work using applicable standards (such as APA, MLA, or course guidelines). You are 100% responsible for your final product.
 4.  **Follow this syllabus's AI guidelines.** If you're unsure, ask me. This guidance would be referenced if an issue were referred to Student Conduct for alleged academic misconduct.
 
-### Code of conduct
+The [AI policy](ai-policy.qmd) page has examples of allowable and non-allowable uses of AI in this class.
 
-All students are expected to follow University policy and the UNC Student Code of Conduct, including its policies on academic integrity. Read more at [studentconduct.unc.edu](https://studentconduct.unc.edu/). What counts as cheating can change from one activity to another: collaboration may be encouraged on an assignment but be cheating on an exam. Follow the guidelines for each activity, and ask if you're unsure. Don't be a cheater!
+## Additional policies
 
-### University class attendance policy
-
-As stated in the University's [Class Attendance Policy](https://catalog.unc.edu/policies-procedures/attendance-grading-examination/#text), no right or privilege exists that permits a student to be absent from any class meetings, except for these University Approved Absences:
-
-1.  Authorized University activities. The [University Approved Absence Office (UAAO)](https://uaao.unc.edu/) has information and [FAQs for students](https://uaao.unc.edu/faqs-for-students/).
-2.  Disability, religious observance, pregnancy, or short-term military service, as required by law and approved by the [University Compliance Office](https://eoc.unc.edu/what-we-do/accommodations/), or for short-term military service, the Dean of Students.
-3.  A significant health condition and/or personal or family emergency, as approved by the [Office of the Dean of Students](https://odos.unc.edu/), [Gender Violence Service Coordinators](https://gvsc.unc.edu/), and/or the [University Compliance Office](https://eoc.unc.edu/what-we-do/accommodations/).
-
-### Acceptable use
-
-By attending UNC-Chapel Hill, you agree to follow University policies on the acceptable use of IT systems and services. The Acceptable Use Policy sets the expectation that you use the University's technology responsibly, consistent with its mission, including protecting the privacy of class participants and respecting others' intellectual property. See the full [Information Technology Acceptable Use Policy](https://policies.unc.edu/TDClient/2833/Portal/KB/ArticleDet?ID=131247) and [Safe Computing at UNC](https://safecomputing.unc.edu/).
-
-### Data security and privacy
-
-UNC-Chapel Hill is committed to transparency as a state institution, to protecting certain types of information, and to using the information it collects only for appropriate purposes. See the [UNC-Chapel Hill Privacy Statement](https://www.unc.edu/about/privacy-statement/). The tools in Canvas, such as the discussion forum, assignments, mailbox, gradebook, and quizzes, share FERPA-protected information privately between instructors and individual students.
-
-### Grade appeals
-
-If you have concerns about grading, or think you have received an incorrect grade, talk with me as soon as possible. If we can't resolve the issue, you may talk to the Geography department's director of undergraduate studies or department chair.
-
-### Syllabus changes
-
-The instructor reserves the right to make changes to the syllabus, including project due dates and test dates. Changes will be announced as early as possible.
-
-### Required statement
-
-This course engages diverse scholarly perspectives to develop critical thinking, analysis, and debate, and inclusion of a reading does not imply endorsement.
+Course policies (behavior, communication, extenuating circumstances) and University policies (code of conduct, class attendance, acceptable use, data security and privacy, grade appeals, syllabus changes) are on the [Policies](policies.qmd) page.
 
 ## Services and student support
 

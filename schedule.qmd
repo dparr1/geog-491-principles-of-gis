@@ -1,0 +1,205 @@
+# Schedule {.unnumbered}
+
+```{=html}
+<!--
+  SCAFFOLD (David: fill in). Same layout as the geog370.org Schedule page
+  (assets/schedule.css), but GEOG 491's semester plan isn't set yet, so this
+  lists only the Spring 2027 UNC calendar weeks and holidays (copied from
+  GEOG 370's data/schedule-spring-2027.json). Every "To be announced" needs
+  GEOG 491's own meeting days, readings, projects, and exams. Once the plan
+  exists, GEOG 370's scripts/make-schedule.py and scripts/make-checklist.py
+  can be ported to generate this page, checklist.qmd, and a subscribable
+  calendar from one JSON file, as on geog370.org.
+  Public on geog491.org (PUBLIC_PAGES in assets/auth-gate.html).
+-->
+```
+
+::: {.callout-warning appearance="simple"}
+**Draft.** The GEOG 491 schedule hasn't been posted yet. Meeting days, the classroom, readings, project dates, and exams will be added here before the semester starts, and any date can change.
+:::
+
+This is the day-by-day plan for GEOG 491. Read each chapter *before* the class it is listed for. Unless it says otherwise, everything is due at the time listed on Canvas.
+
+Dates can change. Changes are announced in class and on Canvas, and this page is updated to match.
+
+Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every reading, assignment, and project task in order, with boxes to tick off.
+
+## At a glance {#sec-glance}
+
+<!-- TO FILL IN: projects and exams tables, as on geog370.org. -->
+
+- **Meets:** to be announced
+- **Projects and presentations:** to be announced
+- **Exams:** to be announced
+- **Final exam:** date and time to be published by UNC
+
+## Week by week {#sec-days}
+
+Exam days and presentation sessions will be highlighted.
+
+### Week 1 · Jan 6 to 8 · Unit 1: Foundations
+
+::: {.sds-class}
+[Jan 6 to 8]{.sds-class-day} [Week 1]{.sds-class-n}
+
+**Read before class:** [Chapter 1: Foundations of Geographic Information Science](chapters/giscience-foundations.qmd)
+
+**In class:** Welcome and course tour (geog491.org, syllabus, and how the course works).
+
+:::
+
+### Week 2 · Jan 11 to 15
+
+::: {.sds-class}
+[Jan 11 to 15]{.sds-class-day} [Week 2]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 3 · Jan 18 to 22
+
+::: {.sds-class}
+[Jan 18 to 22]{.sds-class-day} [Week 3]{.sds-class-n}
+
+**Note:** Mon Jan 18: Martin Luther King Jr. Day, no class.
+
+**In class:** to be announced
+
+:::
+
+### Week 4 · Jan 25 to 29
+
+::: {.sds-class}
+[Jan 25 to 29]{.sds-class-day} [Week 4]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 5 · Feb 1 to 5
+
+::: {.sds-class}
+[Feb 1 to 5]{.sds-class-day} [Week 5]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 6 · Feb 8 to 12
+
+::: {.sds-class}
+[Feb 8 to 12]{.sds-class-day} [Week 6]{.sds-class-n}
+
+**Note:** Mon Feb 8: Well-Being Day, no class.
+
+**In class:** to be announced
+
+:::
+
+### Week 7 · Feb 15 to 19
+
+::: {.sds-class}
+[Feb 15 to 19]{.sds-class-day} [Week 7]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 8 · Feb 22 to 26
+
+::: {.sds-class}
+[Feb 22 to 26]{.sds-class-day} [Week 8]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 9 · Mar 1 to 5
+
+::: {.sds-class}
+[Mar 1 to 5]{.sds-class-day} [Week 9]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Spring Break · Mar 8 to 12
+
+No class.
+
+### Week 10 · Mar 15 to 19
+
+::: {.sds-class}
+[Mar 15 to 19]{.sds-class-day} [Week 10]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 11 · Mar 22 to 26
+
+::: {.sds-class}
+[Mar 22 to 26]{.sds-class-day} [Week 11]{.sds-class-n}
+
+**Note:** Thu Mar 25: Well-Being Day, no classes at UNC. Fri Mar 26: University holiday, no class.
+
+**In class:** to be announced
+
+:::
+
+### Week 12 · Mar 29 to Apr 2
+
+::: {.sds-class}
+[Mar 29 to Apr 2]{.sds-class-day} [Week 12]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 13 · Apr 5 to 9
+
+::: {.sds-class}
+[Apr 5 to 9]{.sds-class-day} [Week 13]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 14 · Apr 12 to 16
+
+::: {.sds-class}
+[Apr 12 to 16]{.sds-class-day} [Week 14]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 15 · Apr 19 to 23
+
+::: {.sds-class}
+[Apr 19 to 23]{.sds-class-day} [Week 15]{.sds-class-n}
+
+**In class:** to be announced
+
+:::
+
+### Week 16 · Apr 26
+
+::: {.sds-class}
+[Apr 26]{.sds-class-day} [Week 16]{.sds-class-n}
+
+**Note:** Mon Apr 26: last day of classes.
+
+**In class:** to be announced
+
+:::
+
+### Final exam slot · date and time to be published by UNC
+
+::: {.sds-class .sds-exam}
+[Final exam slot]{.sds-class-day} [To be announced]{.sds-class-n}
+
+**In class:** to be announced
+
+:::

@@ -29,10 +29,13 @@ I'm here to support you every step of the way. Please reach out with any questio
 
 | | |
 |:--|:--|
-| [**Syllabus**](syllabus.qmd) | How the course works: learning objectives, grading, and course policies. |
+| [**Syllabus**](syllabus.qmd) | How the course works: units and modules, learning objectives, grading, and the AI rules. |
 | [**Textbook**](preface.qmd) | The course textbook, with self-check questions and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Principles-of-GIS.pdf). |
-| [**Course resources**](materials.qmd) | Course staff and office hours, units and modules, the class schedule, and assignment deadlines. Students sign in with the email on the class list. |
-| [**About**](about.qmd) | About the instructor and author. |
+| [**Schedule**](schedule.qmd) | The day-by-day plan: what to read before each class, projects, and exams (to be posted before the semester starts). |
+| [**Checklist**](checklist.qmd) | Everything to do this semester, in order, with boxes to tick off. |
+| [**Office Hours**](office-hours.qmd) | When and where to find Dr. Parr. Students sign in with the email on the class list. |
+| [**Policies**](policies.qmd) and [**AI policy**](ai-policy.qmd) | Course and University policies, and how you may and may not use generative AI in this class. |
+| [**About**](about.qmd) | About the instructor and author, and about this book. |
 
 <!-- Home-screen app instructions: geog491.org only (assets/pwa-head.html). -->
 ::: {.content-visible when-profile="geog491"}
