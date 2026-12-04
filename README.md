@@ -81,22 +81,41 @@ GEOG 215's ID.
 
 ## Site layout
 
-Every page has a top menu: **Welcome**, **Syllabus**, **Course resources**, **About**, and
-**Textbook**. In the sidebar these are two parts, *Course* and *Textbook*.
+Every page has a top menu: **Welcome**, **Syllabus**, **Schedule**, **Checklist**, and **Textbook**
+(highlighted by `assets/navbar-active.html`), the same layout as geog370.org and geog215.org. The
+left sidebar has two sections, *Course* and *Textbook*: Quarto books can't nest parts, so
+`assets/sidebar-textbook.html` moves the Preface, units, and appendices under a *Textbook* heading
+when the page loads (full site only). The course pages are in the same order as on geog370.org.
 
 | Page | File | Sign-in on geog491.org |
 |---|---|---|
 | Welcome (home page) | `index.qmd` | Public |
-| Syllabus | `syllabus.qmd` | Public |
-| Course resources: staff and office hours, class meetings, modules, schedule, deadlines | `materials.qmd` | Students only |
-| About | `about.qmd` | Public |
-| Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
+| Syllabus (units and modules, class meetings, objectives, grading, AI rules) | `syllabus.qmd` | Public |
+| Schedule (week by week) | `schedule.qmd` | Public |
+| Semester Checklist (tick boxes saved in the browser; `assets/checklist.js`) | `checklist.qmd` | Public |
+| Office Hours: course staff and office hours (old `materials.html` redirects here) | `office-hours.qmd` | Students only |
+| Policies: course and University policies | `policies.qmd` | Public |
+| AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
 | Student services (linked from the syllabus) | `student-services.qmd` | Public |
+| Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
+| About | `about.qmd` | Public |
 | Textbook: preface, units, chapters, chapter quizzes, glossary, references | `preface.qmd`, `units/`, `chapters/`, `glossary.qmd`, `references.qmd` | Students only |
 
-The Welcome, Syllabus and Course resources pages are **drafts**: meeting times, office hours,
-grading, the schedule and deadlines say "to be announced." Fill them in from the GEOG 491 syllabus
-and Course Resources docs.
+The public pages are listed in `PUBLIC_PAGES` in `assets/auth-gate.html`; keep that list in step
+with the menu in `_quarto-site.yml`.
+
+The Welcome, Syllabus, Schedule, Checklist and Office Hours pages are **drafts** (each has a
+`TO FILL IN` or `SCAFFOLD` comment): meeting times, office hours, grading, the schedule and
+deadlines say "to be announced." `schedule.qmd` and `checklist.qmd` only list the Spring 2027 UNC
+calendar weeks and holidays so far. Once GEOG 491's semester plan is set, GEOG 370's
+`scripts/make-schedule.py` and `scripts/make-checklist.py` can be ported to generate both pages
+(plus a subscribable calendar and PDF/Word checklist downloads) from one JSON file.
+
+**Embedding pages in Canvas.** Add `?embed=1` to any page's address and it shows only the page
+itself, with no top menu, sidebar, table of contents or footer (`assets/embed.html`, the same file
+as GEOG 215's and GEOG 370's). Links to other book pages keep `?embed=1`, links to other sites
+open in a new tab, and an "Open in new tab" button gives the full page. Inside a frame the sign-in
+gate asks for the emailed code.
 
 The public pages are listed in `PUBLIC_PAGES` in `assets/auth-gate.html`; keep that list in step with
 the menu in `_quarto-site.yml`.
@@ -126,7 +145,7 @@ To add more:
    `_quarto-site.yml` and `_quarto-textbook.yml`.
 2. **A chapter:** copy `_templates/chapter.qmd` to `chapters/<chapter>.qmd` and list it under its unit
    in both files. Describe the unit in the Preface's *How this book is organized*, and link the chapter
-   from the *Modules and the textbook* table on `materials.qmd`.
+   from the *Units and modules* table in `syllabus.qmd`.
 3. **Its quiz:** copy `_templates/chapter-quiz.qmd` to `chapters/<chapter>-quiz.qmd` (listed right
    after the chapter, in `_quarto-site.yml` only) and write `quizzes/<chapter>.json` from
    `_templates/quiz-bank.json`. Add the bank's `id` to `BOOK_ORDER` in `admin/index.html`. See
@@ -177,12 +196,12 @@ Readers get:
 
 | Path | Contents |
 |---|---|
-| `index.qmd`, `syllabus.qmd`, `materials.qmd`, `about.qmd`, `privacy.qmd`, `student-services.qmd` | Course pages |
+| `index.qmd`, `syllabus.qmd`, `schedule.qmd`, `checklist.qmd`, `office-hours.qmd`, `policies.qmd`, `ai-policy.qmd`, `student-services.qmd`, `privacy.qmd`, `about.qmd` | Course pages |
 | `preface.qmd` | Textbook preface |
 | `units/`, `chapters/` | Unit pages, and one `.qmd` per chapter plus its `-quiz.qmd` page |
 | `_templates/` | Templates for a unit, chapter, chapter quiz, unit quiz and quiz bank (never rendered) |
 | `quizzes/` | Chapter quiz question banks (JSON) and how to write them |
-| `assets/quiz/` | The quiz engine (`quiz.js`, `quiz.css`), including the instructor cartoon |
+| `assets/quiz/` | The quiz engine (`quiz.js`, `quiz.css`), including the instructor cartoon and the happy and sad dragon reactions (`img/`) |
 | `assets/auth-gate.html` | The geog491.org sign-in screen and progress tracking |
 | `admin/` | The instructor admin page |
 | `supabase/` | How geog491.org uses the shared Supabase database |

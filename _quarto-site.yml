@@ -1,32 +1,39 @@
 # Full site (default profile): course pages, top menu, and the textbook.
 # Used for geog491.org (`--profile geog491` turns this on too).
 book:
-  # Top menu on every page. Welcome, Syllabus, About, Student services
-  # (sidebar only), and Privacy policy (sidebar and
-  # footer only) are public on geog491.org; every other page asks students to
-  # sign in (see PUBLIC_PAGES in assets/auth-gate.html).
+  # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, and Textbook
+  # (the same layout as geog370.org and geog215.org).
+  # Welcome, Syllabus, Schedule, Checklist, Policies, AI policy, Student Services,
+  # Privacy policy, and About are public on geog491.org; every other page
+  # (Office Hours and the textbook) asks students to sign in (see PUBLIC_PAGES in
+  # assets/auth-gate.html). assets/navbar-active.html highlights the item.
   navbar:
     left:
       - href: index.qmd
         text: Welcome
       - href: syllabus.qmd
         text: Syllabus
-      - href: materials.qmd
-        text: Course resources
-      - href: about.qmd
-        text: About
+      - href: schedule.qmd
+        text: Schedule
+      - href: checklist.qmd
+        text: Checklist
       - href: preface.qmd
         text: Textbook
 
+  # Course pages in the same order as geog370.org.
   chapters:
     - part: "Course"
       chapters:
         - index.qmd
         - syllabus.qmd
-        - materials.qmd
-        - about.qmd
-        - privacy.qmd
+        - schedule.qmd
+        - checklist.qmd
+        - office-hours.qmd
+        - policies.qmd
+        - ai-policy.qmd
         - student-services.qmd
+        - privacy.qmd
+        - about.qmd
     - preface.qmd
     - part: units/unit-1.qmd
       chapters:
@@ -45,3 +52,11 @@ book:
   appendices:
     - glossary.qmd
     - references.qmd
+
+
+format:
+  html:
+    include-after-body:
+      # Groups the Preface, units, and appendices under a "Textbook"
+      # heading in the left sidebar (Quarto books can't nest parts).
+      - assets/sidebar-textbook.html

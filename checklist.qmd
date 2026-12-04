@@ -1,0 +1,140 @@
+# Semester Checklist {.unnumbered}
+
+```{=html}
+<!--
+  SCAFFOLD (David: fill in). Same layout and script as the geog370.org
+  Semester Checklist (assets/checklist.css, assets/checklist.js; ticks are
+  saved in this browser only). GEOG 491's readings, assignments, projects,
+  and exams aren't set yet, so only the first-week course tasks, Chapter 1,
+  and the course evaluation are listed; every other week is a placeholder.
+  When adding tasks by hand, give each <li> a unique data-id and update the
+  two "5" totals in the progress bar. Once the semester plan exists,
+  GEOG 370's scripts/make-checklist.py can be ported to generate this page
+  (and PDF and Word downloads) from the same JSON as the schedule.
+  Public on geog491.org (PUBLIC_PAGES in assets/auth-gate.html).
+-->
+```
+
+::: {.callout-warning appearance="simple"}
+**Draft.** The full GEOG 491 checklist will be posted with the [Schedule](schedule.qmd) before the semester starts.
+:::
+
+Everything you need to do in GEOG 491 this semester, in order: what to read, what is due, exams, and project milestones. Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
+
+Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
+
+```{=html}
+<div id="ck-tools" class="ck-tools" data-store="gis491-checklist-spring-2027" hidden>
+  <div class="ck-progress">
+    <div class="ck-progress-text"><strong><span id="ck-done">0</span> of <span id="ck-total">5</span></strong> tasks done</div>
+    <div class="ck-bar" role="progressbar" aria-label="Tasks done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="ck-bar-fill"></div></div>
+  </div>
+  <div id="ck-next" class="ck-next" aria-live="polite"></div>
+  <div class="ck-filters" role="group" aria-label="Show tasks">
+    <button type="button" class="ck-filter" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="ck-filter" data-filter="read" aria-pressed="false">Readings</button>
+    <button type="button" class="ck-filter" data-filter="exercise" aria-pressed="false">Assignments</button>
+    <button type="button" class="ck-filter" data-filter="project present" aria-pressed="false">Projects &amp; presentations</button>
+    <button type="button" class="ck-filter" data-filter="exam" aria-pressed="false">Exams</button>
+    <button type="button" class="ck-filter" data-filter="setup course" aria-pressed="false">Setup &amp; course</button>
+  </div>
+  <div class="ck-actions">
+    <label class="ck-hide"><input type="checkbox" id="ck-hide-done"> Hide finished tasks</label>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="ck-jump">Go to this week</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="ck-clear">Clear my ticks</button>
+  </div>
+</div>
+```
+
+## The semester at a glance {#sec-glance}
+
+<!-- TO FILL IN: counts of readings, assignments, exams, and projects. -->
+
+- **Readings, assignments, projects, and exams:** to be announced.
+
+## Week 1 · Jan 6 to 8 · Unit 1: Foundations {#sec-week-1}
+
+```{=html}
+<ul class="ck-list" data-week="week-1" data-start="2027-01-06" data-end="2027-01-08">
+<li class="ck-item ck-course" data-id="234364fbd2" data-cat="course" data-date="2027-01-06"><input type="checkbox" id="ck-234364fbd2" aria-labelledby="ck-234364fbd2-t"><div class="ck-body"><span class="ck-when">Wed Jan 6</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-234364fbd2-t"><a href="index.html">Sign in to geog491.org</a></span><span class="ck-detail">Use the email on the class list. Signing in lets the site save your quiz answers and progress.</span></div></li>
+<li class="ck-item ck-course" data-id="1041f27c0e" data-cat="course" data-date="2027-01-06"><input type="checkbox" id="ck-1041f27c0e" aria-labelledby="ck-1041f27c0e-t"><div class="ck-body"><span class="ck-when">Wed Jan 6</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-1041f27c0e-t"><a href="syllabus.html">Read the syllabus, the course policies, and the AI policy</a></span><span class="ck-detail">The Policies and AI policy pages are linked from the syllabus.</span></div></li>
+<li class="ck-item ck-read" data-id="8ab398293b" data-cat="read" data-date="2027-01-06"><input type="checkbox" id="ck-8ab398293b" aria-labelledby="ck-8ab398293b-t"><div class="ck-body"><span class="ck-when">Wed Jan 6 · before class</span> <span class="ck-tag">Reading</span><span class="ck-text" id="ck-8ab398293b-t"><a href="chapters/giscience-foundations.html">Read Chapter 1: Foundations of Geographic Information Science</a></span><span class="ck-detail">Read it before class. Then try the chapter quiz to check yourself.</span></div></li>
+<li class="ck-item ck-course" data-id="940c13584f" data-cat="course" data-date="2027-01-08"><input type="checkbox" id="ck-940c13584f" aria-labelledby="ck-940c13584f-t"><div class="ck-body"><span class="ck-when">Fri Jan 8</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-940c13584f-t"><a href="privacy.html">Consent form and course survey</a></span><span class="ck-detail">On geog491.org after you sign in. The consent form explains what the site stores and why.</span></div></li>
+</ul>
+```
+
+## Week 2 · Jan 11 to 15 {#sec-week-2}
+
+Tasks to be announced.
+
+## Week 3 · Jan 18 to 22 (Mon Jan 18: Martin Luther King Jr. Day, no class) {#sec-week-3}
+
+Tasks to be announced.
+
+## Week 4 · Jan 25 to 29 {#sec-week-4}
+
+Tasks to be announced.
+
+## Week 5 · Feb 1 to 5 {#sec-week-5}
+
+Tasks to be announced.
+
+## Week 6 · Feb 8 to 12 (Mon Feb 8: Well-Being Day, no class) {#sec-week-6}
+
+Tasks to be announced.
+
+## Week 7 · Feb 15 to 19 {#sec-week-7}
+
+Tasks to be announced.
+
+## Week 8 · Feb 22 to 26 {#sec-week-8}
+
+Tasks to be announced.
+
+## Week 9 · Mar 1 to 5 {#sec-week-9}
+
+Tasks to be announced.
+
+## Spring Break · Mar 8 to 12 {#sec-week-sb}
+
+No class.
+
+## Week 10 · Mar 15 to 19 {#sec-week-10}
+
+Tasks to be announced.
+
+## Week 11 · Mar 22 to 26 (Thu Mar 25: Well-Being Day, no classes at UNC. Fri Mar 26: University holiday, no class) {#sec-week-11}
+
+Tasks to be announced.
+
+## Week 12 · Mar 29 to Apr 2 {#sec-week-12}
+
+Tasks to be announced.
+
+## Week 13 · Apr 5 to 9 {#sec-week-13}
+
+Tasks to be announced.
+
+## Week 14 · Apr 12 to 16 {#sec-week-14}
+
+Tasks to be announced.
+
+## Week 15 · Apr 19 to 23 {#sec-week-15}
+
+Tasks to be announced.
+
+## Week 16 · Apr 26 (last day of classes) {#sec-week-16}
+
+```{=html}
+<ul class="ck-list" data-week="week-16" data-start="2027-04-26" data-end="2027-04-26">
+<li class="ck-item ck-course" data-id="8e031f64a2" data-cat="course" data-date="2027-04-26"><input type="checkbox" id="ck-8e031f64a2" aria-labelledby="ck-8e031f64a2-t"><div class="ck-body"><span class="ck-when">Mon Apr 26</span> <span class="ck-tag">Course</span><span class="ck-text" id="ck-8e031f64a2-t">Fill out the course evaluation</span><span class="ck-detail">Last day of classes. Your feedback shapes the next version of this course.</span></div></li>
+</ul>
+```
+
+## Any time {#sec-any-time}
+
+- **Stuck?** Try for 15 to 30 minutes, then ask: come to [office hours](office-hours.qmd).
+
+```{=html}
+<script src="assets/checklist.js"></script>
+```

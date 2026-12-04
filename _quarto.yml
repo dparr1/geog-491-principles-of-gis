@@ -15,6 +15,8 @@ project:
     - assets/quiz/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
+    # Semester Checklist script (checklist.qmd loads it with a plain <script>).
+    - assets/checklist.js
 
 book:
   title: "Principles of GIS"
@@ -52,11 +54,17 @@ format:
       - assets/sidebar.css
       # Grade table row colors on the syllabus page.
       - assets/grade-table.css
+      # Class cards on the schedule page (schedule.qmd).
+      - assets/schedule.css
+      # Semester Checklist page (checklist.qmd).
+      - assets/checklist.css
       # Reader-chosen font and text size ("Aa" menu by search).
       - assets/reader-settings.css
     # Applies the saved font and text size before the page draws.
     include-in-header:
       - assets/reader-settings-head.html
+      # Embed mode for Canvas: ?embed=1 hides the menus, sidebar and footer.
+      - assets/embed.html
     include-after-body:
       - include/webex.js
       # Highlights the current page in the top menu.
