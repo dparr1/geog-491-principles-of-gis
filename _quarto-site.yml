@@ -119,6 +119,7 @@ book:
     #     - chapters/giscience-foundations-quiz.qmd
     #     - units/unit-1-quiz.qmd
   appendices:
+    - capstone.qmd
     - glossary.qmd
     - references.qmd
 

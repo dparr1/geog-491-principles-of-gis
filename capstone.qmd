@@ -1,0 +1,145 @@
+---
+title: "Capstone Project Guide"
+---
+
+::: {.callout-note appearance="simple"}
+## What the capstone asks of you
+
+By the end of the semester you will have:
+
+1.  Asked a geographic question that matters to someone outside the class, and answered it with methods from this book.
+2.  Found, documented, and checked the data, and recorded where each layer came from.
+3.  Run an analysis that someone else could repeat from your files.
+4.  Said how far the answer can be trusted, and what it could reveal about people.
+5.  Shared the result with a non-GIS reader in a memo, a map they can open, and a short talk.
+:::
+
+The labs in this book each answer a question someone handed you. The capstone asks you to choose the question. It runs through the whole semester in six milestones, each timed to come right after the chapters it uses, so the project grows as the course does (@tbl-capstone-milestones). The exact due dates are on the course schedule, and how each milestone is graded is in the syllabus.
+
+| Milestone | Session | What you turn in | Chapters it draws on |
+|---|---|---|---|
+| 1. Project idea | 11 | A one-page idea: question, place, who cares, likely data | 1 to 6 |
+| 2. Proposal and data inventory | 15 | A two-to-three-page proposal with a data inventory | 4, 5, 7, 8 |
+| 3. First analysis | 23 | Data in a geodatabase, a first analysis, and one map | 7, 9 to 13 |
+| 4. Draft results | 30 | The main analysis, with an accuracy or uncertainty check | 12 to 16 |
+| 5. Peer review | 35 | A full draft, and written reviews of two classmates' drafts | All so far |
+| 6. Final project | 40 to 42 | A talk, the final report and memo, a web map, and the project package | All, including 19 and 20 |
+
+: Capstone milestones. Each comes after the chapters it uses, and each builds on the one before. {#tbl-capstone-milestones}
+
+## Choosing a question {#sec-capstone-question}
+
+A good capstone question is specific, spatial, and answerable in a semester with data you can get. "Where in Durham are renters most exposed to flooding?" is a question. "Flooding in North Carolina" is a topic. Start from a place you know or an organization that needs an answer, such as a county department, a nonprofit, or a campus office, and ask what decision your answer could inform.
+
+Test your idea against four questions:
+
+- **Is it spatial?** Would the answer change if the places moved? If not, a spreadsheet may be enough.
+- **Can you get the data this month?** Check that the key layers exist, at the scale you need, before you commit (Chapter 8).
+- **Does it need methods from this course?** The project should use at least two methods from Chapters 7 to 20, such as a spatial join and a hot spot analysis, a network analysis and a suitability model, or terrain analysis and classification.
+- **Who could be affected?** If the data describe people, plan now how you will protect them (Chapter 20).
+
+Some starting points, each tied to chapters in this book:
+
+- Flood exposure of affordable housing in a Triangle watershed (Chapters 7 and 15).
+- Tree canopy, surface heat, and health outcomes by tract (Chapters 13 and 16).
+- Where electric vehicle chargers would serve the most people without one nearby (Chapters 17 and 18).
+- Pedestrian crashes near schools, and whether they cluster (Chapters 10 and 11).
+- How much forest a growing county has lost, and where (Chapters 14 and 16).
+- Which rural homes are missing from a building footprint layer used for broadband planning (Chapters 8 and 20).
+
+## Milestone 1: Project idea (Session 11) {#sec-capstone-m1}
+
+Turn in one page with:
+
+- Your **question**, in one sentence, and the **place** it covers.
+- **Who would use the answer**, and what they would do with it.
+- The **data** you think you need, and where you might find each layer.
+- The **methods** you expect to use, by chapter.
+- One thing you are **unsure** about, such as whether a layer exists.
+
+Set up the project the way Chapter 5 describes: one folder holding the ArcGIS Pro project, its geodatabase, `data/raw` and `data/processed`, `models`, `docs`, and `output`, with a README. Start your AI-use log now, if you use AI under the course [AI policy](ai-policy.qmd).
+
+## Milestone 2: Proposal and data inventory (Session 15) {#sec-capstone-m2}
+
+The proposal turns the idea into a plan. In two to three pages:
+
+1.  **Question and why it matters**, with one or two sources that show others have asked it.
+2.  **Study area**, with a locator map and the coordinate system you will use, and why (Chapter 2).
+3.  **Data inventory**, a table with one row per layer: what it is, the source, the date, the scale or resolution, the license, and any known problems (Chapters 4 and 8). The Chapter 8 lab gives you a start.
+4.  **Methods**, as a short workflow diagram from inputs to answer, naming the tools.
+5.  **Ethics and privacy.** Who is in the data, what could the results reveal, and how will you share them (Chapter 20)?
+6.  **Timeline** to the remaining milestones.
+
+## Milestone 3: First analysis (Session 23) {#sec-capstone-m3}
+
+By now your data should be in a file geodatabase, in one coordinate system, with metadata for each layer you made (Chapters 4 and 7). Turn in:
+
+- A screenshot of the geodatabase, and the updated data inventory.
+- A first analysis using a method from Unit 4, such as global and local autocorrelation, a point pattern, an interpolated surface, or a regression, with a paragraph on what it shows and what it assumes.
+- One map, designed for a reader, with a legend, scale, sources, and date.
+- A note on anything that has changed from the proposal, and why.
+
+## Milestone 4: Draft results (Session 30) {#sec-capstone-m4}
+
+The main analysis should now be done. Turn in its results as maps and tables with captions, and a check on how far they can be trusted, chosen to fit your method:
+
+- For a model or a regression, the diagnostics and the residuals (Chapter 13).
+- For an interpolated surface, cross-validation and the standard error (Chapter 12).
+- For a classified image or extracted features, an accuracy assessment (Chapters 16 and 20).
+- For a weighted overlay or a suitability model, a sensitivity test (Chapter 18).
+- For census estimates, their margins of error (Chapter 19).
+
+Make the workflow repeatable: a ModelBuilder model or an ArcPy notebook that runs from the raw data to the main result (Chapters 5 and 6).
+
+## Milestone 5: Peer review (Session 35) {#sec-capstone-m5}
+
+Bring a full draft of the report to the workshop. You will review two classmates' drafts and they will review yours. For each draft, answer in writing:
+
+1.  Can you state the question and the answer in one sentence each? If not, where did you lose the thread?
+2.  Do the data fit the question, in place, time, and scale?
+3.  What does the main method assume, and does the draft check it?
+4.  Is any map misleading, for example in its classification, color, or what it leaves out?
+5.  What could the results reveal about people, and does the draft deal with it?
+6.  What is the one change that would most improve the project?
+
+Good reviews are specific and kind: point to a page or a figure, and suggest a fix. Revise your draft from the reviews you get, and keep a short list of what you changed.
+
+## Milestone 6: Final project (Sessions 40 to 42) {#sec-capstone-m6}
+
+The final project has four parts.
+
+**The report**, of about 2,500 words plus figures (graduate students, about 4,000), with these sections:
+
+- Summary, of no more than 150 words.
+- Question and background.
+- Study area and data, with the data inventory as a table.
+- Methods, with the workflow diagram.
+- Results, with maps and tables.
+- Uncertainty and limits: how far the results can be trusted and why.
+- Ethics: who is in the data, how you protected them, and who might be missing.
+- Conclusion: what the answer means for the people who asked.
+- References, and the AI-use log as an appendix.
+
+**The memo**, of one page, to the person or organization who would use your answer, written for someone who doesn't use GIS. It says what you found, how sure you are, and what they could do with it, as the lab memos have practiced.
+
+**The web map**, shared with the course group, with clear pop-ups and alternative text (Chapter 19). A dashboard or StoryMap is welcome if it fits the question.
+
+**The talk**, in Sessions 40 to 42, with time for questions. The order and length are on the schedule. Tell the story of the question, not of the steps: the question, the answer, the one map that shows it, how sure you are, and what you would do next.
+
+Turn in the **project package** with the report: the ArcGIS Pro project packaged with its data (or a link to it where the data are too large or can't be shared), the model or notebook, and the README, so that someone else could repeat your main result (Chapter 5).
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Before each milestone, reread your question. Does everything you are turning in help answer it? A capstone gets weaker by doing more analyses and stronger by doing fewer, better ones.
+:::
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+Graduate students complete an extended project. In addition to the parts above:
+
+1.  Place the question in the research literature, with at least eight peer-reviewed sources, in the proposal and the report.
+2.  Compare two methods or two sets of choices for the main analysis (for example, two spatial weights, two classifiers, or two sets of weights in a suitability model), and discuss how much the answer depends on them.
+3.  Write the report as a draft manuscript for a named journal or conference, following its format.
+:::

@@ -17,7 +17,7 @@ You can also download the whole book as a PDF: [Principles of GIS (PDF)](Princip
 
 ## About this book
 
-This is an interactive textbook written for GEOG 491, a second course in GIS. It's designed for students who have already taken an introductory GIS course and can load data, make a map, and run basic tools in QGIS or ArcGIS Pro. Where an introductory book asks *how do I do this?*, this one asks *why does it work, when does it fail, and how do I know my answer is right?* Chapters explain the principles behind geographic information and analysis, and show how to put them into practice in ArcGIS Pro, QGIS, and scripted workflows.
+This is an interactive textbook written for GEOG 491, a second course in GIS. It's designed for students who have already taken an introductory GIS course and can load data, make a map, and run basic tools in QGIS or ArcGIS Pro. Where an introductory book asks *how do I do this?*, this one asks *why does it work, when does it fail, and how do I know my answer is right?* Chapters explain the principles behind geographic information and analysis, and show how to put them into practice in ArcGIS Pro and in scripted workflows.
 
 ## How to use this book {#sec-how-to-use}
 
@@ -34,9 +34,9 @@ Most chapters follow the same pattern, so you know where to look:
 - **Check your understanding** questions near the end let you test yourself. You can answer them as many times as you like, and they are not graded.
 - A **Summary** recaps the chapter's main points, **Exercises** give you practice, and **Further reading and online resources** points you to books, websites, data, and tutorials that go deeper.
 
-### QGIS and ArcGIS Pro
+### ArcGIS Pro
 
-This book uses two GIS programs: **QGIS**, which is free and open source, and **ArcGIS Pro**, made by Esri. It assumes you have used at least one of them in an earlier course. The ideas in each chapter are the same whichever program you use, and the skills you learn in one carry over to the other.
+This book uses **ArcGIS Pro**, made by Esri, with its Spatial Analyst, Network Analyst, and Image Analyst extensions where a lab needs them, and Python through ArcPy and ArcGIS Notebooks. It assumes you have used ArcGIS Pro or QGIS in an earlier course. The ideas in each chapter don't depend on the program, and most carry over to QGIS and other tools.
 
 Names you would type or see in the software, such as file names like `roads.shp`, field names, and expressions, are printed in a monospaced font.
 
@@ -74,20 +74,28 @@ If something in a chapter doesn't make sense, highlight the text and choose **As
 
 ## How this book is organized
 
-<!--
-  Describe each unit here as it is written, one paragraph per unit, with
-  its chapter numbers.
--->
-
 The chapters are grouped into units. Each unit opens with a page that summarizes its chapters. Three threads run through every unit: **representation** (how the continuous, messy world becomes discrete data, and what is lost along the way), **analysis and inference** (spatial methods as models with assumptions, not as buttons), and **reproducibility** (moving from point-and-click toward scripted, documented, repeatable workflows).
 
-**[Unit 1: Foundations](units/unit-1.qmd)** (Chapter 1) sets up the ideas the rest of the book is built on: GIS as a science as well as a tool, what makes spatial data special, fields and objects, scale and resolution, and uncertainty.
+**[Unit 1: Foundations](units/unit-1.qmd)** (Chapters 1 to 4) sets up the ideas the rest of the book is built on: GIS as a science as well as a tool, the geodesy and projections that put data in the right place, the data models and topology that store it, and how to measure and document its quality.
+
+**[Unit 2: Reproducible workflows and AI](units/unit-2.qmd)** (Chapters 5 and 6) moves from clicking to repeatable work: project organization, records, ModelBuilder, using AI responsibly, and automating GIS with Python and ArcPy.
+
+**[Unit 3: Geodatabases and data acquisition](units/unit-3.qmd)** (Chapters 7 and 8) covers storing and querying data in geodatabases with SQL, and finding, licensing, and documenting data from files, web services, APIs, and cloud formats.
+
+**[Unit 4: Spatial statistics](units/unit-4.qmd)** (Chapters 9 to 13) treats spatial methods as models with assumptions: spatial weights and autocorrelation, local statistics and hot spots, point patterns, interpolation and kriging, and spatial regression.
+
+**[Unit 5: Surfaces, water, and imagery](units/unit-5.qmd)** (Chapters 14 to 16) works with rasters: terrain and visibility, watersheds and flood exposure, and remote sensing, classification, and change detection.
+
+**[Unit 6: Networks and decisions](units/unit-6.qmd)** (Chapters 17 and 18) measures access over road networks and combines criteria into suitability models, with tests of how much the answer depends on the choices.
+
+**[Unit 7: Communication, ethics, and GeoAI](units/unit-7.qmd)** (Chapters 19 and 20) takes results to the people who asked for them, with honest maps and web maps, and covers privacy, ethics, and checking what AI models produce.
+
+The [Capstone Project Guide](capstone.qmd) at the end of the book describes the semester project that ties the units together.
 
 ::: {.content-hidden when-profile="textbook"}
 Each chapter is followed by a chapter quiz you can take as many times as you like.
 :::
 
-*More chapters are being written now and will appear here as they are added.*
 
 ## Fonts and reading settings {#sec-fonts}
 

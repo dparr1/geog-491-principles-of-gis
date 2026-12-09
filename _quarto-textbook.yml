@@ -20,6 +20,7 @@ project:
     # No quiz pages, not even as unlisted pages.
     - "!units/*-quiz.qmd"
     - "!chapters/*-quiz.qmd"
+    - capstone.qmd
     - glossary.qmd
     - references.qmd
 
@@ -67,6 +68,7 @@ book:
     #   chapters:
     #     - chapters/giscience-foundations.qmd
   appendices:
+    - capstone.qmd
     - glossary.qmd
     - about.qmd
     - references.qmd
