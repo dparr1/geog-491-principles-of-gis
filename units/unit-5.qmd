@@ -11,3 +11,11 @@ Who would see a proposed tower on a ridge near Hillsborough, and how much do the
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 14 lab exercise](../chapters/rasters-terrain-exercise.qmd) · [Chapter 14 quiz](../chapters/rasters-terrain-quiz.qmd)
 :::
+
+## Chapter 15: [Hydrologic Modeling](../chapters/hydrology.qmd)
+
+How many buildings along Ellerbe Creek in Durham sit low enough to flood, and how does that compare with FEMA's map? This chapter follows water downhill across a DEM. It explains why sinks and road embankments must be filled or breached, how D8 flow direction and flow accumulation trace water to streams, and how the threshold you choose decides which cells become streams. It delineates watersheds from snapped pour points and checks them against published areas, then computes height above the nearest drainage and compares it with FEMA's flood maps and with flooding from storm drains.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 15 lab exercise](../chapters/hydrology-exercise.qmd) · [Chapter 15 quiz](../chapters/hydrology-quiz.qmd)
+:::

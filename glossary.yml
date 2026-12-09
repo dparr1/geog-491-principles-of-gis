@@ -1142,3 +1142,61 @@ terms:
       The set of cells that can be seen from one or more observer points,
       given observer and target heights above a surface.
     chapters: [rasters-terrain]
+
+  - term: sink
+    aliases: [sinks]
+    definition: >-
+      A cell or group of cells in a DEM lower than all its neighbors, where
+      water has nowhere to flow.
+    chapters: [hydrology]
+
+  - term: flow direction
+    aliases: [D8]
+    definition: >-
+      A raster recording the neighbor each cell drains to; D8 sends all of a
+      cell's water to the neighbor with the steepest drop.
+    chapters: [hydrology]
+
+  - term: flow accumulation
+    definition: >-
+      A raster counting, for each cell, how many cells drain through it.
+    chapters: [hydrology]
+
+  - term: stream threshold
+    definition: >-
+      The flow accumulation above which a cell is treated as part of a
+      stream.
+    chapters: [hydrology]
+
+  - term: watershed
+    aliases: [watersheds, catchment, drainage basin]
+    definition: >-
+      All the land that drains to an outlet, or pour point.
+    chapters: [hydrology]
+
+  - term: pour point
+    aliases: [pour points]
+    definition: >-
+      The outlet from which a watershed is delineated, usually snapped to the
+      cell of highest flow accumulation nearby.
+    chapters: [hydrology]
+
+  - term: height above the nearest drainage
+    aliases: [HAND]
+    definition: >-
+      The height of a cell above the stream cell it drains to, a relative
+      measure of flood exposure.
+    chapters: [hydrology]
+
+  - term: 1% annual chance floodplain
+    aliases: [100-year floodplain, special flood hazard area]
+    definition: >-
+      The area FEMA maps as having a 1% chance of flooding in any year, zones
+      A and AE on a flood insurance rate map.
+    chapters: [hydrology]
+
+  - term: pluvial flooding
+    definition: >-
+      Flooding from heavy rain that overwhelms storm drains and ponds in low
+      places, away from streams.
+    chapters: [hydrology]

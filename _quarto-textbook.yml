@@ -50,6 +50,7 @@ book:
     - part: units/unit-5.qmd
       chapters:
         - chapters/rasters-terrain.qmd
+        - chapters/hydrology.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #
