@@ -1,0 +1,195 @@
+# Lab exercise: A Datum and Projection Audit of North Carolina {.unnumbered}
+
+This lab goes with [Chapter 2, Geodesy, Datums, and Projections in Depth](geodesy-datums-projections.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in. It is the first part of Exercise 1, the projection audit.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch2_Datums_and_Projections_ArcGIS_Pro.docx)
+- **Data:** [nc_reference_points.csv](../exercises/data/nc_reference_points.csv), six reference points across North Carolina.
+:::
+
+Six places you may know, from the Cherokee County Courthouse in Murphy to the Cape Hatteras Lighthouse, are your test points. You will move them between datums and see how far they jump, make the most common datum mistake on purpose and measure the damage, compare geodesic and planar distances in five coordinate systems, convert a mountain survey from grid to ground, and write a short projection audit. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the calculations, and the written answers must be your own work.
+:::
+
+## Purpose
+
+Chapter 2 makes three claims you can test: datums disagree by amounts that matter, the transformation you choose (or forget) decides how much, and "distance" means different things in different coordinate systems. This lab checks each claim with real numbers for places in North Carolina.
+
+Datum and projection mistakes are quiet. Nothing turns red; the layers just sit a meter or fifty meters off, or a distance comes out a quarter too long, and every result built on them inherits the error. After this lab you should be able to find those mistakes in someone else's project, avoid them in yours, and document your choices so a reviewer can check them.
+
+**Knowledge you will use and build**
+
+- Datums, reference frames, realizations, and epochs (Chapter 2, From a model of the Earth to a coordinate; Datums are realized, and realizations change).
+- Geographic transformations, mislabeled data, and the null transformation (Moving between datums: transformations).
+- Scale factors and how they vary across North Carolina (Distortion you can measure).
+- Geodesic, grid, and ground distance, and planar versus geodesic measurement in ArcGIS Pro (Grid, ground, and geodesic distances).
+- Matching a CRS to an analysis, and the projection audit (Choosing a CRS for analysis).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with units (m, km, ppm) and coordinate system names or WKIDs where asked.
+- Reports shifts to 0.1 m, distances to 0.01 km, and scale factors to six decimal places.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 2 (realization, transformation, define, project, scale factor, geodesic, grid, ground).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Read a full coordinate system, including the realization | 1 |
+| Q2 | Choose and name a geographic transformation | 2 |
+| Q3 | Measure the cost of mislabeled data | 3 |
+| Q4 | Planar and geodesic distance in five CRSs | 2 |
+| Q5 | Estimate and explain scale factors | 2 |
+| Q6 | Grid to ground on Mount Mitchell | 2 |
+| Q7 | Write a projection audit (create/evaluate) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Make points from a table and give them the right datum realization.
+- Project data between datums and choose a geographic transformation.
+- Reproduce, and measure, the two most common datum errors.
+- Measure planar and geodesic distances with Generate Near Table.
+- Estimate a projection's scale factor from your own measurements.
+- Convert a grid distance to a ground distance.
+- Write a projection audit.
+
+#### Task
+
+You will turn a table of six reference points into a layer in NAD83(2011), project it to NAD27 and to WGS 84, mislabel the copies on purpose, and measure how far the points move. Then you will project the points into four coordinate systems, measure the same three distances in each, and compare them with the geodesic distance. Work through Parts 1 to 5 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| File | What it is |
+|---|---|
+| nc_reference_points.csv | Six reference points across North Carolina, with names and latitude and longitude in decimal degrees. Treat them as NAD83(2011) coordinates. They are rounded to four decimal places (about 10 m), which does not matter here: every measurement compares a point with itself or uses all six together. |
+
+You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
+
+#### Get the data
+
+1. Make a new folder for this lab, such as `GEOG491_Ch2`.
+2. Download [nc_reference_points.csv](../exercises/data/nc_reference_points.csv) into it.
+3. Create a new ArcGIS Pro project (**Map** template) in the folder.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Make the points and read their coordinate system |
+| 8 to 25 | Part 2. Move between datums, and make two mistakes on purpose |
+| 25 to 42 | Part 3. One distance, five answers |
+| 42 to 50 | Part 4. Grid to ground on Mount Mitchell |
+| 50 to 58 | Part 5. Write a projection audit |
+| 58 to 60 | Finish and submit the answer sheet |
+
+#### Part 1. Make the points and read their coordinate system (8 minutes)
+
+1. Run **XY Table To Point**. Set:
+    - Input Table: `nc_reference_points.csv`
+    - Output Feature Class: `ref_nad83_2011` in the project geodatabase
+    - X Field: `lon`; Y Field: `lat`
+    - Coordinate System: click the globe button, search for `6318`, and choose **NAD 1983 (2011)**. (Do not accept the default, which may be WGS 1984.)
+2. Right-click `ref_nad83_2011` > **Properties > Source**, and expand **Spatial Reference**. Record the geographic coordinate system's name, its WKID, its datum, and its ellipsoid (spheroid). **(Q1)**
+3. Note the difference between this coordinate system and **GCS North American 1983** (WKID 4269). Search for `4269` in the coordinate system picker and compare the datum names. **(Q1)**
+
+#### Part 2. Move between datums, and make two mistakes on purpose (17 minutes)
+
+First you will move the points *correctly* into NAD27, then pretend you received that file with the wrong label.
+
+1. Run **Project**. Set:
+    - Input: `ref_nad83_2011`
+    - Output: `ref_nad27`
+    - Output Coordinate System: search for `4267`, **NAD 1927**.
+    - **Geographic Transformation**: Pro fills in a suggestion. Click the drop-down and look at the list. Record the name of the transformation Pro suggests, and the kind of transformation it is (look for NADCON in the name). **(Q2)**
+2. Run **Copy Features** on `ref_nad27` to make `ref_nad27_mislabeled`. Then run **Define Projection** on `ref_nad27_mislabeled` and set its coordinate system to **NAD 1983 (2011)** (6318). This is the mistake: the coordinates are still NAD27 numbers, but the label now says NAD83(2011).
+3. Run **Generate Near Table**. Set:
+    - Input Features: `ref_nad27_mislabeled`
+    - Near Features: `ref_nad83_2011`
+    - Output Table: `near_nad27`
+    - Check **Find only closest feature**
+    - Method: **Geodesic**
+4. Open `near_nad27`. `NEAR_DIST` is how far each mislabeled point sits from where it really belongs, in meters. Record the shift for all six points, and the smallest and largest. Join `IN_FID` to the points if you need the names. **(Q3)**
+5. Now repeat steps 1 to 4 for WGS 84. **Project** `ref_nad83_2011` to **WGS 1984** (4326) as `ref_wgs84`, and record the geographic transformation Pro suggests this time. **(Q2)** Copy it to `ref_wgs84_mislabeled`, define that copy as **NAD 1983 (2011)**, and run **Generate Near Table** (Geodesic) as `near_wgs84`. Record the six shifts. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** Define Projection never changes a coordinate. It only changes the label that tells ArcGIS Pro what the numbers mean. That is why a wrong label moves your data by the full difference between the two datums.
+:::
+
+#### Part 3. One distance, five answers (17 minutes)
+
+1. Run **Project** four times on `ref_nad83_2011`. Find each coordinate system by typing its WKID in the picker's search box (the names can differ a little between versions of Pro), and accept Pro's suggested transformation each time:
+    - **3857**, WGS 1984 Web Mercator (auxiliary sphere), as `ref_3857`
+    - **6543**, NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), as `ref_32119`. This is the same projection as EPSG:32119 in Chapter 2, on the NAD83(2011) realization.
+    - **5070**, NAD 1983 Conus Albers, as `ref_5070`
+    - **6346**, NAD 1983 (2011) UTM Zone 17N, as `ref_26917`. This is the same projection as EPSG:26917.
+2. Run **Generate Near Table** on `ref_32119`, with `ref_32119` as both the input and near features. Set:
+    - Output Table: `dist_32119`
+    - *Uncheck* **Find only closest feature**, so you get every pair
+    - Method: **Planar**
+3. Repeat for `ref_3857`, `ref_5070`, and `ref_26917`, each with **Planar**.
+4. Run it once more on `ref_nad83_2011` with Method **Geodesic** (`dist_geodesic`). This is the distance on the ellipsoid.
+5. From each table, record three distances in kilometers in the Q4 table: Old Well to State Capitol, Cherokee County Courthouse to Dare County Courthouse (Murphy to Manteo), and Mount Mitchell to the Cape Hatteras Lighthouse. **(Q4)**
+6. For each projection, divide the planar Murphy to Manteo distance by the geodesic one. This is the average scale factor along the line. **(Q5)**
+
+#### Part 4. Grid to ground on Mount Mitchell (8 minutes)
+
+A surveyor sets out a line exactly 1,000.000 m long *on the ground* on the summit of Mount Mitchell, at 2,037 m above sea level. Use this information and the formulas in Chapter 2, Grid to ground. You do not need to run any more tools.
+
+1. The State Plane grid scale factor at the summit is 0.999913. Use the elevation as an approximation of the ellipsoid height (the difference changes the answer by about 5 mm per kilometer) and *R* = 6,371,000 m.
+2. Calculate the elevation factor, the combined factor, and the grid length of the 1,000.000 m ground line. How many centimeters shorter is it on the grid? **(Q6)**
+
+#### Part 5. Write a projection audit (8 minutes)
+
+The Town of Chapel Hill asks you to (a) total the acres of tree canopy in each of its neighborhoods, (b) attach 4,000 fire hydrant points collected with phones to the nearest parcel, where parcels are 15 m wide, and (c) publish a web map of both on a Google-style basemap. Its parcels are in NAD83(2011) State Plane, in feet.
+
+1. Fill in the audit table on the answer sheet for the three layers (canopy, hydrants, parcels): the coordinate system as received (assume the hydrants are WGS 84), the transformation you would apply, the coordinate system for analysis, and whether you would measure planar or geodesic. **(Q7)**
+2. Write one paragraph defending your choices, citing at least one number you measured today. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** What is the full name and WKID of the points' geographic coordinate system, and what are its datum and ellipsoid? How does it differ from GCS North American 1983 (4269), and why does that difference matter? *(1 pt)*
+
+**Q2.** Name the geographic transformations Pro suggested for NAD83(2011) to NAD27 and for NAD83(2011) to WGS 84. What kind of transformation is each (grid-based or parameter-based), and why is a grid-based method needed for NAD27? *(2 pts)*
+
+**Q3.** Fill in the shifts in meters (one decimal place). *(3 pts)*
+
+| Point | NAD27 labeled as NAD83(2011) | WGS 84 labeled as NAD83(2011) |
+|---|---|---|
+| Old Well |   |   |
+| State Capitol |   |   |
+| Cherokee County Courthouse |   |   |
+| Dare County Courthouse |   |   |
+| Mount Mitchell summit |   |   |
+| Cape Hatteras Lighthouse |   |   |
+
+Do the shifts fall in the ranges given in Chapter 2? Does the NAD27 shift change across the state? For each mistake, name one real project where it would matter and one where it would not.
+
+**Q4.** Fill in the distances in km (two decimal places). *(2 pts)*
+
+| Pair | Geodesic | 3857 Web Mercator | 32119 State Plane | 5070 Albers | 26917 UTM 17N |
+|---|---|---|---|---|---|
+| Old Well to State Capitol |   |   |   |   |   |
+| Murphy to Manteo |   |   |   |   |   |
+| Mount Mitchell to Cape Hatteras |   |   |   |   |   |
+
+**Q5.** Give the average scale factor along the Murphy to Manteo line for each projection (six decimal places). Which projection is closest to 1, and why? Why does Conus Albers, an equal-area projection, give a shorter distance than the geodesic? *(2 pts)*
+
+**Q6.** Give the elevation factor, the combined factor, the grid length of the 1,000.000 m ground line, and the difference in centimeters. Why does a surveyor in the mountains need to state whether a distance is grid or ground? *(2 pts)*
+
+**Q7.** Complete the audit table and write your paragraph. *(3 pts)*
+
+| Layer | CRS as received (with realization) | Transformation applied | CRS for analysis | Planar or geodesic? |
+|---|---|---|---|---|
+| Tree canopy |   |   |   |   |
+| Fire hydrants |   |   |   |   |
+| Parcels |   |   |   |   |

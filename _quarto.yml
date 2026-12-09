@@ -15,6 +15,10 @@ project:
     - assets/quiz/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
+    # Lab exercise handouts (Word) and the data posted for them. The
+    # chapters/*-exercise.qmd pages link here (the same layout as geog370.org).
+    - exercises/*.docx
+    - exercises/data/*
     # Semester Checklist script (checklist.qmd loads it with a plain <script>).
     - assets/checklist.js
 

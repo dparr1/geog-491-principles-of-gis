@@ -39,6 +39,9 @@ book:
       chapters:
         - chapters/giscience-foundations.qmd
         - chapters/giscience-foundations-quiz.qmd
+        - chapters/geodesy-datums-projections.qmd
+        - chapters/geodesy-datums-projections-exercise.qmd
+        - chapters/geodesy-datums-projections-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

@@ -2,7 +2,7 @@
 title: "Unit 1: Foundations"
 ---
 
-This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run.
+This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run. It ends with the coordinates underneath every layer: datums, the transformations between them, and how much each projection distorts the places you study.
 
 ## Chapter 1: [Foundations of Geographic Information Science](../chapters/giscience-foundations.qmd)
 
@@ -10,4 +10,12 @@ Why do two careful analysts, with the same software, get different answers? This
 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
+:::
+
+## Chapter 2: [Geodesy, Datums, and Projections in Depth](../chapters/geodesy-datums-projections.qmd)
+
+Why does a phone's GPS point sit a meter off the curb, and an old map fifty meters off the street? This chapter treats datums as frames that are realized again and again, from NAD27 through NAD83(2011) to the coming NATRF2022, and shows how to move data between them with the right transformation in ArcGIS Pro. It turns projection distortion into scale factors you can calculate for North Carolina, separates geodesic, grid, and ground distance, and ends with the projection audit, a short record that lets anyone check your coordinate choices.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 2 lab exercise](../chapters/geodesy-datums-projections-exercise.qmd) · [Chapter 2 quiz](../chapters/geodesy-datums-projections-quiz.qmd)
 :::

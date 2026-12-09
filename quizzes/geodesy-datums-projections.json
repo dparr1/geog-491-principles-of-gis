@@ -1,0 +1,451 @@
+{
+  "id": "geodesy-datums-projections",
+  "title": "Geodesy, Datums, and Projections in Depth",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "realization-def",
+      "type": "choice",
+      "prompt": "Each time a datum's network of marks is measured again and its coordinates are recomputed, the result is a new:",
+      "choices": [
+        "realization",
+        "ellipsoid",
+        "projection",
+        "geoid"
+      ],
+      "answer": 0,
+      "explain": "A reference frame is realized by published coordinates of physical marks and stations. Each readjustment is a new realization, such as NAD83(2011)."
+    },
+    {
+      "id": "system-vs-frame",
+      "type": "choice",
+      "prompt": "Which describes a reference frame rather than a reference system?",
+      "choices": [
+        "A network of GPS stations with published, measured coordinates",
+        "The choice of the GRS 80 ellipsoid",
+        "The rule that the origin is at the Earth's center of mass",
+        "The rule for how the axes are oriented"
+      ],
+      "answer": 0,
+      "explain": "The system is the set of rules; the frame makes them real on the ground with measured marks and stations."
+    },
+    {
+      "id": "epoch-word",
+      "type": "fill",
+      "prompt": "The date a precise coordinate refers to, such as 2010.00 for NAD83(2011), is called its ___.",
+      "answers": [
+        "epoch"
+      ],
+      "explain": "An epoch matters because in frames that are not fixed to a plate, coordinates change over time.",
+      "ignoreCase": true
+    },
+    {
+      "id": "nad27-ellipsoid",
+      "type": "choice",
+      "prompt": "Which ellipsoid did NAD27 use?",
+      "choices": [
+        "Clarke 1866",
+        "GRS 80",
+        "WGS 84",
+        "Airy 1830"
+      ],
+      "answer": 0,
+      "explain": "NAD27 used Clarke 1866 and was fixed to Meades Ranch, Kansas. NAD83 uses GRS 80."
+    },
+    {
+      "id": "nad27-shift",
+      "type": "choice",
+      "prompt": "How far did moving from NAD27 to NAD83 shift latitude and longitude positions on the ground in the conterminous United States?",
+      "choices": [
+        "10 to 100 meters",
+        "A few centimeters",
+        "1 to 2 meters",
+        "More than 1 kilometer"
+      ],
+      "answer": 0,
+      "explain": "The USGS gives 10 to 100 ground meters for the graticule, and around 200 m for UTM coordinates."
+    },
+    {
+      "id": "nad83-wgs84",
+      "type": "choice",
+      "prompt": "About how far apart are NAD83(2011) and recent WGS 84 positions in the conterminous United States?",
+      "choices": [
+        "1 to 2 meters",
+        "A few millimeters",
+        "10 to 100 meters",
+        "About 200 meters"
+      ],
+      "answer": 0,
+      "explain": "They differ by up to one or two meters, enough to matter at the scale of a curb or a parcel."
+    },
+    {
+      "id": "nad83-plate",
+      "type": "truefalse",
+      "prompt": "NAD83 is fixed to the North American plate, so a point on stable ground keeps the same NAD83(2011) coordinates over time.",
+      "answer": true,
+      "explain": "That is why NAD83 suits most GIS work: features don't drift as the plate moves."
+    },
+    {
+      "id": "wgs84-plate",
+      "type": "truefalse",
+      "prompt": "WGS 84 is fixed to the North American plate, like NAD83.",
+      "answer": false,
+      "explain": "WGS 84 and ITRF are tied to the Earth as a whole, so coordinates in North America slowly change in them as the plate moves."
+    },
+    {
+      "id": "nad83-order",
+      "type": "order",
+      "prompt": "Put these datums in order from oldest to newest.",
+      "answer": [
+        "NAD27",
+        "NAD83(1986)",
+        "NAD83(HARN)",
+        "NAD83(2011)",
+        "NATRF2022"
+      ],
+      "explain": "NAD83 was re-realized as GPS improved; NATRF2022 replaces it in the modernized NSRS."
+    },
+    {
+      "id": "phone-gps",
+      "type": "choice",
+      "prompt": "A phone's GPS positions are closest to which datum?",
+      "choices": [
+        "WGS 84",
+        "NAD27",
+        "NAD83(1986)",
+        "NAVD 88"
+      ],
+      "answer": 0,
+      "explain": "GPS uses WGS 84, which agrees closely with ITRF. County data in North Carolina are usually NAD83(2011)."
+    },
+    {
+      "id": "proj-vs-transform",
+      "type": "choice",
+      "prompt": "What does a datum transformation do?",
+      "choices": [
+        "Moves coordinates from one datum to another",
+        "Flattens latitude and longitude onto a plane",
+        "Changes a layer's display symbol",
+        "Converts feet to meters"
+      ],
+      "answer": 0,
+      "explain": "A projection flattens coordinates on one datum; a transformation (geographic transformation in ArcGIS Pro) moves them between datums."
+    },
+    {
+      "id": "grid-method",
+      "type": "choice",
+      "prompt": "Which kind of transformation is used between NAD27 and NAD83, because their differences vary irregularly from place to place?",
+      "choices": [
+        "Grid-based, such as NADCON",
+        "Three-parameter geocentric translation",
+        "The null transformation",
+        "A map projection"
+      ],
+      "answer": 0,
+      "explain": "Grid-based methods interpolate measured shifts, which no simple formula can capture."
+    },
+    {
+      "id": "helmert-params",
+      "type": "fill",
+      "prompt": "A Helmert transformation uses three translations, three rotations, and one scale change. How many parameters is that?",
+      "answers": [
+        "7"
+      ],
+      "explain": "Seven parameters; time-dependent versions add a rate for each, for 14.",
+      "numeric": true
+    },
+    {
+      "id": "null-transform",
+      "type": "choice",
+      "prompt": "What is the 'null transformation' between WGS 84 and NAD83?",
+      "choices": [
+        "Treating the two datums as identical, ignoring a 1 to 2 m difference",
+        "A grid-based shift from NAD27",
+        "A transformation that deletes coordinates",
+        "A projection with no distortion"
+      ],
+      "answer": 0,
+      "explain": "Some software applies it by default. It is fine for a statewide map and wrong for street-level or parcel work."
+    },
+    {
+      "id": "mislabel",
+      "type": "choice",
+      "prompt": "Defining NAD27 data as NAD83 (without transforming) will most likely:",
+      "choices": [
+        "Shift every feature by the full NAD27 to NAD83 difference",
+        "Have no effect, because the datums are the same",
+        "Change the coordinate values in the file",
+        "Rotate the layer by 90 degrees"
+      ],
+      "answer": 0,
+      "explain": "Defining never changes coordinates; it only tells the software what they are. A wrong definition means no transformation is ever applied."
+    },
+    {
+      "id": "pro-transform-where",
+      "type": "choice",
+      "prompt": "Where do you choose the transformation ArcGIS Pro uses to draw layers in different datums together on one map?",
+      "choices": [
+        "The map's Properties > Transformation tab",
+        "The Symbology pane",
+        "The Catalog pane's Favorites",
+        "The Layout view"
+      ],
+      "answer": 0,
+      "explain": "The Project tool has its own Geographic Transformation parameter for when you make new data."
+    },
+    {
+      "id": "h-from-H",
+      "type": "fill",
+      "prompt": "If orthometric height H = 200 m and geoid height N = -35 m, what is the ellipsoid height h in meters? (h = H + N)",
+      "answers": [
+        "165"
+      ],
+      "explain": "h = 200 + (-35) = 165 m. In North Carolina the geoid lies below the ellipsoid, so N is negative.",
+      "numeric": true
+    },
+    {
+      "id": "N-negative",
+      "type": "truefalse",
+      "prompt": "In North Carolina, the geoid lies below the ellipsoid, so the geoid height N is negative.",
+      "answer": true,
+      "explain": "So ellipsoid heights there are tens of meters less than elevations above sea level."
+    },
+    {
+      "id": "navd88",
+      "type": "choice",
+      "prompt": "What is the current official vertical datum in the United States?",
+      "choices": [
+        "NAVD 88",
+        "NAD83(2011)",
+        "WGS 84",
+        "GRS 80"
+      ],
+      "answer": 0,
+      "explain": "NAVD 88 will be replaced by NAPGD2022 in the modernized NSRS."
+    },
+    {
+      "id": "natrf-replaces",
+      "type": "choice",
+      "prompt": "NATRF2022 will replace which datum?",
+      "choices": [
+        "NAD83",
+        "NAVD 88",
+        "WGS 84",
+        "ITRF"
+      ],
+      "answer": 0,
+      "explain": "NATRF2022 replaces NAD83; NAPGD2022 replaces NAVD 88."
+    },
+    {
+      "id": "scale-cm",
+      "type": "fill",
+      "prompt": "A projection's scale factor at a point is 1.0002. How many centimeters too long is a 1-kilometer grid distance there?",
+      "answers": [
+        "20"
+      ],
+      "explain": "0.0002 x 100,000 cm = 20 cm.",
+      "numeric": true
+    },
+    {
+      "id": "equal-area-def",
+      "type": "choice",
+      "prompt": "On an equal-area projection, which is always true?",
+      "choices": [
+        "The areal scale factor is 1",
+        "The scale factor along every line is 1",
+        "Shapes are kept locally",
+        "Distances from the center are true"
+      ],
+      "answer": 0,
+      "explain": "h x k = 1 everywhere, so area is kept, but shapes and distances are distorted."
+    },
+    {
+      "id": "equal-area-distance",
+      "type": "truefalse",
+      "prompt": "Because an equal-area projection keeps area, it also gives correct distances.",
+      "answer": false,
+      "explain": "Conus Albers keeps area exactly, but its east-west scale is 0.7 to 0.9 percent short across North Carolina."
+    },
+    {
+      "id": "conformal-def",
+      "type": "choice",
+      "prompt": "On a conformal projection:",
+      "choices": [
+        "Scale is the same in every direction at a point, so shapes are kept locally",
+        "Area is kept everywhere",
+        "Every straight line is a great circle",
+        "There is no distortion at all"
+      ],
+      "answer": 0,
+      "explain": "On a conformal projection h = k, so a tiny circle stays a circle, though its size changes."
+    },
+    {
+      "id": "tissot",
+      "type": "choice",
+      "prompt": "Tissot's indicatrix shows that a tiny circle on the ellipsoid becomes what on a map?",
+      "choices": [
+        "An ellipse",
+        "A square",
+        "A straight line",
+        "A point"
+      ],
+      "answer": 0,
+      "explain": "The ellipse's size and shape summarize the scale and angular distortion at that point."
+    },
+    {
+      "id": "web-merc-area",
+      "type": "choice",
+      "prompt": "At Chapel Hill, Web Mercator (EPSG:3857) enlarges areas by about:",
+      "choices": [
+        "52 percent",
+        "2 percent",
+        "0.01 percent",
+        "300 percent"
+      ],
+      "answer": 0,
+      "explain": "Its areal scale factor there is about 1.52, and its linear scale factor about 1.23."
+    },
+    {
+      "id": "sp-lcc",
+      "type": "choice",
+      "prompt": "North Carolina State Plane (EPSG:32119) uses which projection?",
+      "choices": [
+        "Lambert Conformal Conic with two standard parallels",
+        "Transverse Mercator",
+        "Albers Equal Area",
+        "Web Mercator"
+      ],
+      "answer": 0,
+      "explain": "Its standard parallels are at 34°20' N and 36°10' N, which suits a state that is wide from east to west."
+    },
+    {
+      "id": "sp-error",
+      "type": "choice",
+      "prompt": "Across North Carolina, State Plane's scale error stays within about:",
+      "choices": [
+        "1.3 parts in 10,000",
+        "1 percent",
+        "23 percent",
+        "5 parts in 1,000"
+      ],
+      "answer": 0,
+      "explain": "Its scale factor ranges from about 0.99987 to 1.00017."
+    },
+    {
+      "id": "utm-coast",
+      "type": "choice",
+      "prompt": "Why is UTM zone 17N a poor choice for measuring on the Outer Banks?",
+      "choices": [
+        "They are far east of the zone's central meridian, where scale error grows",
+        "UTM is not a projected coordinate system",
+        "UTM uses feet",
+        "The Outer Banks are south of the equator"
+      ],
+      "answer": 0,
+      "explain": "Scale error grows away from 81° W; east of 78° W the state falls in zone 18N."
+    },
+    {
+      "id": "geodesic-def",
+      "type": "choice",
+      "prompt": "Geodesic distance is:",
+      "choices": [
+        "The shortest path on the ellipsoid",
+        "The straight-line distance in projected x and y",
+        "The distance measured on the terrain with a tape",
+        "The distance along roads"
+      ],
+      "answer": 0,
+      "explain": "Grid distance uses projected coordinates; ground distance is measured on the terrain."
+    },
+    {
+      "id": "murphy-manteo",
+      "type": "order",
+      "prompt": "Put these measurements of Murphy to Manteo in order from shortest to longest.",
+      "answer": [
+        "Conus Albers (5070)",
+        "NC State Plane (32119)",
+        "Geodesic",
+        "Web Mercator (3857)"
+      ],
+      "explain": "756.74, 763.22, 763.30, and 936.85 km."
+    },
+    {
+      "id": "elev-factor",
+      "type": "choice",
+      "prompt": "On top of Mount Mitchell, how does a grid distance in State Plane compare with the same distance measured on the ground?",
+      "choices": [
+        "The grid distance is shorter",
+        "The grid distance is longer",
+        "They are exactly the same",
+        "It depends on the time of day"
+      ],
+      "answer": 0,
+      "explain": "High ground is farther from the Earth's center, so the elevation factor (0.99968 there) shortens grid distances: about 41 cm per kilometer."
+    },
+    {
+      "id": "combined-factor",
+      "type": "choice",
+      "prompt": "To turn a grid distance into a ground distance, you:",
+      "choices": [
+        "Divide by the combined scale factor",
+        "Multiply by the combined scale factor",
+        "Add the geoid height",
+        "Subtract the elevation"
+      ],
+      "answer": 0,
+      "explain": "Combined factor = grid scale factor x elevation factor; ground = grid / combined factor."
+    },
+    {
+      "id": "pro-geodesic",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro's Calculate Geometry, which property gives a length on the ellipsoid, whatever the layer's projection?",
+      "choices": [
+        "Length (geodesic)",
+        "Length",
+        "Perimeter (planar)",
+        "Centroid x-coordinate"
+      ],
+      "answer": 0,
+      "explain": "Planar Length uses the layer's projected coordinates and is only as good as the projection."
+    },
+    {
+      "id": "choose-area",
+      "type": "choice",
+      "prompt": "For county land cover totals across North Carolina, which is a good choice?",
+      "choices": [
+        "Conus Albers (5070) or geodesic area",
+        "Web Mercator (3857)",
+        "NAD83 latitude and longitude, planar",
+        "UTM zone 17N for the whole state"
+      ],
+      "answer": 0,
+      "explain": "Area needs an equal-area projection or a geodesic calculation."
+    },
+    {
+      "id": "choose-distance",
+      "type": "choice",
+      "prompt": "For a statewide analysis of travel distance to the nearest hospital, which coordinate system is best?",
+      "choices": [
+        "NC State Plane (32119)",
+        "Web Mercator (3857)",
+        "Conus Albers (5070)",
+        "NAD83 latitude and longitude (4269)"
+      ],
+      "answer": 0,
+      "explain": "State Plane keeps distances within about 1.3 parts in 10,000 across the state."
+    },
+    {
+      "id": "audit-what",
+      "type": "choice",
+      "prompt": "Which of these belongs in a projection audit?",
+      "choices": [
+        "Each layer's datum realization and the transformation applied to it",
+        "The layer's symbology colors",
+        "The name of the student who downloaded the data",
+        "The file size of each layer"
+      ],
+      "answer": 0,
+      "explain": "An audit records source CRS and realization, transformations, the analysis CRS, measurement method, and the largest scale error."
+    }
+  ]
+}

@@ -195,3 +195,111 @@ terms:
     definition: >-
       Data about data: who made a data set, when, how, at what scale and
       accuracy, and in what coordinate system.
+
+  # --- Chapter 2: Geodesy, Datums, and Projections in Depth -----------------
+
+  - term: datum
+    aliases: [datums, geodetic datum, horizontal datum]
+    definition: >-
+      A model that places an ellipsoid relative to the Earth (its center,
+      orientation, and scale) so that places can be given latitude,
+      longitude, and height. NAD83 and WGS 84 are datums.
+    chapters: [geodesy-datums-projections]
+
+  - term: reference frame
+    aliases: [reference frames]
+    definition: >-
+      The way a datum is made real on the ground: a network of marks and GPS
+      stations whose coordinates have been measured and published.
+
+  - term: realization
+    aliases: [realizations, datum realization]
+    definition: >-
+      One published version of a reference frame. Each time the network is
+      measured again and its coordinates recomputed, the result is a new
+      realization, such as NAD83(2011).
+    chapters: [geodesy-datums-projections]
+
+  - term: epoch
+    aliases: [epochs]
+    definition: >-
+      The date that a precise coordinate refers to, such as 2010.00 for
+      NAD83(2011). It matters because points slowly move in frames that are
+      not fixed to a tectonic plate.
+    chapters: [geodesy-datums-projections]
+
+  - term: datum transformation
+    aliases: [datum transformations, geographic transformation, geographic transformations]
+    definition: >-
+      A calculation that moves coordinates from one datum to another, such
+      as from WGS 84 to NAD83(2011). Not the same as a projection, which
+      flattens coordinates on one datum.
+
+  - term: grid-based transformation
+    aliases: [grid-based transformations, NADCON]
+    definition: >-
+      A datum transformation that interpolates shifts from a grid of
+      measured differences. NADCON uses one between NAD27 and NAD83.
+
+  - term: Helmert transformation
+    aliases: [Helmert transformations, seven-parameter transformation]
+    definition: >-
+      A datum transformation with three shifts, three rotations, and a scale
+      change (seven parameters), or fourteen if each changes over time.
+
+  - term: null transformation
+    definition: >-
+      Treating two datums as identical, so no shift is applied. Between WGS 84
+      and NAD83 it ignores a difference of one to two meters.
+
+  - term: scale factor
+    aliases: [scale factors, point scale factor, grid scale factor]
+    definition: >-
+      The ratio of a short distance on a projected map to the same distance on
+      the ellipsoid. A value of 1 means no distortion; 1.0002 means distances
+      are 20 cm per kilometer too long.
+
+  - term: areal scale factor
+    aliases: [areal scale]
+    definition: >-
+      The ratio of a small area on a projected map to the same area on the
+      ellipsoid. It is always 1 on an equal-area projection.
+
+  - term: Tissot's indicatrix
+    aliases: [Tissot indicatrix]
+    definition: >-
+      The ellipse that a tiny circle on the ellipsoid becomes on a map. Its
+      size and shape summarize the distortion at that point.
+
+  - term: geodesic distance
+    aliases: [geodesic, geodesics, geodesically]
+    definition: >-
+      The shortest distance between two points on the ellipsoid. It does not
+      depend on any map projection.
+
+  - term: grid distance
+    definition: >-
+      The straight-line distance between two points in a projected coordinate
+      system, using their x and y coordinates.
+
+  - term: ground distance
+    definition: >-
+      The distance measured on the terrain, as with a tape or a total station.
+      On high ground it is longer than the grid distance.
+
+  - term: combined scale factor
+    aliases: [combined factor]
+    definition: >-
+      The grid scale factor times the elevation factor. Divide a grid
+      distance by it to get a ground distance.
+
+  - term: elevation factor
+    definition: >-
+      R / (R + h), where R is the Earth's radius and h the ellipsoid height.
+      It accounts for high ground being farther from the Earth's center.
+
+  - term: projection audit
+    definition: >-
+      A short record of every layer's coordinate system, datum realization,
+      transformation, analysis CRS, and measurement method, with the reasons
+      for each choice.
