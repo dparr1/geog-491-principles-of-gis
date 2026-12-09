@@ -1,0 +1,170 @@
+# Lab exercise: Where Could Solar Farms Go in Person County? {.unnumbered}
+
+This lab goes with [Chapter 18, Suitability and Multi-Criteria Decisions](suitability.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch18_Person_County_Solar_Suitability_ArcGIS_Pro.docx)
+- **Data:** you will gather a DEM, land cover, transmission lines, flood zones, and protected lands for Person County in Part 1. If a starter geodatabase is posted on Canvas, use it instead, and record its sources and dates.
+:::
+
+Person County, on the Virginia line north of Durham, has open farmland, forest, two large lakes, and the high-voltage lines that run out of the Roxboro power plant. Suppose the county planning board is drafting rules for solar farms and asks where in the county a 5 megawatt farm would fit best, and how much that answer depends on what the board cares about most. In this lab you will rule out land that can't be used, transform four factors onto a common scale, weight them with the analytic hierarchy process (AHP), combine them in the Suitability Modeler, locate candidate sites, and test how sensitive the result is to one weight. Then you will answer the board. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking your AHP arithmetic, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 18 explains constraints and factors, standardizing criteria, weighted linear combination, the AHP, and sensitivity analysis. This lab runs a full suitability analysis on a real county and asks you to keep track of every judgment in it, so that you can tell the board which parts of the answer are solid and which depend on its choices.
+
+**Knowledge you will use and build**
+
+- Constraints and factors (Chapter 18, Constraints and factors).
+- Transformations (Standardizing criteria).
+- Weighted linear combination and Locate Regions (Combining criteria).
+- The AHP and the consistency ratio (Where weights come from).
+- One-at-a-time sensitivity (Sensitivity analysis), with slope and aspect from Chapter 14, flood zones from Chapter 15, and NLCD from Chapter 16.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the constraint map, the suitability map with the located sites, and the sensitivity map.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 18 (constraint, factor, transformation, weighted linear combination, AHP, consistency ratio, compensation, sensitivity).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Build the constraints | 1 |
+| Q2 | Justify the transformations | 2 |
+| Q3 | Compute and check the AHP weights | 2 |
+| Q4 | Map suitability and locate sites | 3 |
+| Q5 | Test sensitivity to the grid weight | 2 |
+| Q6 | Judge what the model leaves out (evaluate) | 2 |
+| Q7 | Answer the planning board (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Build a constraint raster from several sources with Raster Calculator.
+- Transform categorical and continuous factors in the Suitability Modeler.
+- Compute AHP weights and a consistency ratio in a spreadsheet.
+- Combine weighted factors and locate regions of a set size.
+- Compare results under changed weights.
+
+#### Task
+
+You will work in Person County at 30 m cells, the NLCD grid. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| DEM | USGS 3DEP 1/3 arc-second (about 10 m) DEM from The National Map, or the Canvas starter DEM | Slope and aspect |
+| Land cover | NLCD, latest year, from the MRLC viewer | Land cover classes |
+| Transmission lines | The Canvas starter layer of high-voltage transmission lines (from public federal infrastructure data) | Distance to the grid |
+| Flood hazard | FEMA National Flood Hazard Layer for Person County, layer S_FLD_HAZ_AR | 1% annual chance floodplain |
+| Protected lands | Managed areas from the NC Natural Heritage Program | Conservation land and easements |
+| County boundary | NC OneMap county boundaries (Person, FIPS 37145) | Study area |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Data and environments |
+| 8 to 18 | Part 2. Constraints |
+| 18 to 30 | Part 3. Factors and transformations |
+| 30 to 40 | Part 4. AHP weights and the suitability map |
+| 40 to 52 | Part 5. Sites and sensitivity |
+| 52 to 60 | Part 6. What the model leaves out, and the answer |
+
+#### Part 1. Data and environments (8 minutes)
+
+1. Create a project `person_solar` with a file geodatabase `solar.gdb`. Add the layers, and project the vector layers to NAD 1983 StatePlane North Carolina (meters), WKID 32119.
+2. Clip the NLCD to the county as `nlcd`. In **Analysis > Environments**, set **Output Coordinate System** to WKID 32119, **Cell Size** and **Snap Raster** to `nlcd`, and **Extent** to the county.
+3. Project the DEM to WKID 32119 (Bilinear, 10 m) as `dem`. Run **Surface Parameters** on it twice, once for **Slope** in percent rise as `slope` and once for **Aspect** as `aspect`. The environments put both on the 30 m grid.
+
+#### Part 2. Constraints (10 minutes)
+
+1. Make the land cover constraint in **Raster Calculator**: `Con(("nlcd" == 11) | (("nlcd" >= 21) & ("nlcd" <= 24)) | ("nlcd" == 90) | ("nlcd" == 95), 0, 1)` as `c_lc`. This rules out water, developed land, and wetlands.
+2. Select the 1% annual chance floodplain from the NFHL (`FLD_ZONE` in 'A', 'AE', 'AO', 'AH') and the managed areas inside the county. Convert each to a raster with **Polygon to Raster** and turn it into 0 inside and 1 outside with **Con** and **IsNull**, as `c_flood` and `c_prot`.
+3. Make the slope constraint, `Con("slope" > 10, 0, 1)`, as `c_slope`.
+4. Multiply all four as `allowed`, then make `allowed_mask` = `SetNull("allowed" == 0, 1)`. Record the share of the county that is allowed, and which constraint removes the most land. **(Q1)**
+
+#### Part 3. Factors and transformations (12 minutes)
+
+1. Run **Distance Accumulation** (or **Euclidean Distance**) from the transmission lines, including lines just outside the county, as `dist_line`, in meters.
+2. Open **Analysis > Suitability Modeler**. In **Settings**, name the model `solar`, set the suitability scale to 1 to 10 and the weighting to **Multiplier**. Set the model's environments so its **Mask** is `allowed_mask`, or multiply the final output by `allowed_mask` in Part 4.
+3. On the **Suitability** tab, add four criteria and transform each:
+    - **`dist_line`:** a continuous **Linear** function, with 0 m scoring 10 and 5,000 m or more scoring 1.
+    - **`slope`:** a continuous **Linear** function, with 0% scoring 10 and 10% scoring 1.
+    - **`nlcd`:** **Unique Categories**: pasture and hay (81) and cultivated crops (82) 10; grassland (71) and shrub (52) 8; barren (31) 6; forests (41, 42, 43) 3.
+    - **`aspect`:** **Range of Classes**: flat (−1) and 135 to 225 degrees 10; 45 to 135 and 225 to 315 degrees 6; 0 to 45 and 315 to 360 degrees 2.
+4. For each factor, write one sentence on why you chose its end points or scores, and whether you'd change them. **(Q2)**
+
+#### Part 4. AHP weights and the suitability map (10 minutes)
+
+1. In a spreadsheet, enter this pairwise comparison matrix. Each cell says how much more important the row is than the column.
+
+    |  | Distance to line | Slope | Land cover | Aspect |
+    |---|---|---|---|---|
+    | Distance to line | 1 | 2 | 3 | 5 |
+    | Slope | 1/2 | 1 | 2 | 4 |
+    | Land cover | 1/3 | 1/2 | 1 | 3 |
+    | Aspect | 1/5 | 1/4 | 1/3 | 1 |
+
+2. Compute the geometric mean of each row (`=GEOMEAN(...)`) and divide each by their sum to get the weights. Then compute the consistency ratio: multiply the matrix by the weight vector (`=MMULT`), divide each result by its weight, take the mean as λmax, compute CI = (λmax − 4) / 3, and CR = CI / 0.90. Record the weights and the CR. **(Q3)**
+3. Enter the weights as the multipliers of the four criteria, and run the model, as `suit_base`. If the mask wasn't applied, multiply by `allowed_mask`. Map it. **(Q4)**
+
+#### Part 5. Sites and sensitivity (12 minutes)
+
+1. On the **Locate** tab (the **Locate Regions** tool), find **3 regions** of **15 hectares** each, with a square shape and at least **1,000 m** apart, with the highest average suitability. Record each region's average score, its nearest road, and what the imagery basemap shows there. **(Q4)**
+2. Run **Slice** on `suit_base` with **Equal Area** and **10** zones, as `top_base`. Zone 10 is the top 10% of allowed land.
+3. Change the weights so that distance to line is 20% higher, rescaling the others so they still add up to 1, and run the model again as `suit_plus`. Do the same with distance 20% lower, as `suit_minus`. (Use the formula in Chapter 18, Sensitivity analysis.)
+4. Slice each into 10 equal-area zones. In Raster Calculator, count the cells in zone 10 of both `top_base` and each changed result, and compute the share of the base top 10% that stays in the top 10%. Map where all three agree. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** suitability scores rank land within this model. A score of 9 doesn't mean a site is 90% suitable, and a site in the top 10% here could still be the wrong choice for reasons the model doesn't include.
+:::
+
+#### Part 6. What the model leaves out, and the answer (8 minutes)
+
+1. List what a real siting decision would need that your model doesn't include, such as parcels and willing owners, the capacity of the lines, views from roads and homes, and prime farmland. **(Q6)**
+2. Write the answer to the planning board. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the share of Person County that is allowed after the constraints, and the land removed by each constraint on its own. Paste the constraint map. Which constraint removes the most land, and would you make it a factor instead? *(1 pt)*
+
+**Q2.** Complete the table with one sentence for each factor on why you chose its transformation. *(2 pts)*
+
+| Factor | Transformation | Why |
+|---|---|---|
+| Distance to line |   |   |
+| Slope |   |   |
+| Land cover |   |   |
+| Aspect |   |   |
+
+**Q3.** Give the four weights and the consistency ratio. Is the matrix consistent enough to use? Change one judgment you disagree with, recompute, and say how the weights changed. *(2 pts)*
+
+**Q4.** Paste the suitability map with the three located regions. Give each region's average score and describe it. Find one place that scores well overall but poorly on one factor, and say whether it should. *(3 pts)*
+
+**Q5.** Complete the table and paste the map of where the three results agree. Which sites would you call robust? *(2 pts)*
+
+| Weight set | Distance weight | Share of the base top 10% still in the top 10% |
+|---|---|---|
+| Distance +20% |   |   |
+| Distance −20% |   |   |
+
+**Q6.** Name the three things missing from the model that you think matter most for the board, and say how you could add each one, as a constraint, a factor, or a step after the model. *(2 pts)*
+
+**Q7.** Write an answer of five to eight sentences to the planning board. Say how much of the county is open to solar under your constraints, where the best land is and why, which sites hold up when the weights change, and which choices the board itself should make, such as the weights and whether forest or prime farmland should be ruled out. *(3 pts)*

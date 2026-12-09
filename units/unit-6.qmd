@@ -11,3 +11,11 @@ Who in Person, Caswell, and Orange counties lives more than 30 minutes from a pr
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 17 lab exercise](../chapters/network-analysis-exercise.qmd) · [Chapter 17 quiz](../chapters/network-analysis-quiz.qmd)
 :::
+
+## Chapter 18: [Suitability and Multi-Criteria Decisions](../chapters/suitability.qmd)
+
+Where in Person County would a solar farm fit best, and how much does the answer depend on what a planning board cares about most? This chapter separates the criteria of a siting decision into constraints that rule land out and factors that grade it, standardizes factors onto a common scale, and combines them with Boolean overlay and weighted linear combination in the Suitability Modeler. It derives weights with the analytic hierarchy process and checks their consistency, locates sites of a usable size, and tests how stable the best sites are when each weight changes by 20%.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 18 lab exercise](../chapters/suitability-exercise.qmd) · [Chapter 18 quiz](../chapters/suitability-quiz.qmd)
+:::

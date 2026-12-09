@@ -1,0 +1,201 @@
+---
+title: "Suitability and Multi-Criteria Decisions"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Separate the criteria of a siting decision into constraints that rule land out and factors that make it more or less suitable.
+2.  Standardize factors measured in different units onto a common suitability scale, and justify the transformation for each.
+3.  Combine criteria with Boolean overlay and with a weighted linear combination, and explain how they differ.
+4.  Derive criterion weights with the analytic hierarchy process (AHP) and check their consistency.
+5.  Test how much a suitability result depends on its weights with a one-at-a-time sensitivity analysis, and report how stable the best sites are.
+:::
+
+Suppose the planning board of a rural Piedmont county is drafting rules for solar farms. Developers want flat, open land close to a transmission line. Farmers want to keep their best fields. Neighbors want to keep the forest along the river. The board asks a GIS analyst a fair question: where in the county would a solar farm fit best? The answer will be a map, but the map will be built from choices people make about what matters and how much, and the board will need to see those choices.
+
+That is a **multi-criteria decision**. This chapter explains how GIS supports one: ruling out land that can't be used, putting the remaining criteria on a common scale, weighting them, combining them, and finally testing how much the answer would change if the weights were a little different. The tools are simple map algebra (Chapter 14). The hard part is being honest about the judgments built into them.
+
+## Constraints and factors {#sec-criteria}
+
+The idea of layering maps to find suitable land is older than GIS. In *Design with Nature*, the landscape architect Ian McHarg drew each consideration, such as steep slopes, soils, or historic sites, as a shaded transparent map and stacked them on a light table: the darkest places were the worst for development [@mcharg1969]. GIS made the stack digital and the weights explicit.
+
+Every suitability analysis starts with a list of **criteria**, and they come in two kinds:
+
+- **Constraints** rule land out entirely. A solar farm can't go in open water, in the regulated floodway, or on land in a conservation easement. Constraints are Boolean: 1 where land is allowed and 0 (or NoData) where it isn't.
+- **Factors** make land more or less suitable. Flatter land costs less to grade, land near a transmission line costs less to connect, and pasture is cheaper to clear than forest. Factors are graded.
+
+| Criterion | Kind | Why it matters for solar | Data |
+|---|---|---|---|
+| Open water and wetlands | Constraint | Can't build there | NLCD, National Wetlands Inventory |
+| 1% annual chance floodplain | Constraint | Flood risk and permitting | FEMA NFHL (Chapter 15) |
+| Protected lands | Constraint | Easements and parks | State managed areas |
+| Slope over 10% | Constraint | Too steep to build on economically | Lidar or 3DEP DEM (Chapter 14) |
+| Distance to a transmission line | Factor | The cost of connecting to the grid | Transmission lines |
+| Slope | Factor | Grading cost and panel layout | DEM |
+| Land cover | Factor | Clearing cost, and the value of forest and farmland | NLCD (Chapter 16) |
+| Aspect | Factor | South-facing slopes get more sun | DEM |
+
+: Constraints and factors for siting a solar farm. {#tbl-solar-criteria}
+
+Whether a criterion is a constraint or a factor is itself a choice. A county could forbid solar farms on prime farmland, which makes soils a constraint, or merely prefer other land, which makes them a factor. Write each criterion down with the reason for it and where its threshold came from, such as an ordinance, an engineering guide, or a stakeholder meeting.
+
+## Standardizing criteria {#sec-standardize}
+
+Factors arrive in different units: meters, percent slope, land cover codes. Before they can be combined, each is **standardized** onto a common suitability scale, such as 1 (least suitable) to 10 (most suitable), or 0 to 1. ArcGIS Pro's **Suitability Modeler** calls this step **transformation**.
+
+How to transform depends on the kind of data and on what you know:
+
+- **Categories** such as land cover are given a score for each class: pasture and cropland 10, grassland and shrubs 7, forest 3, for example.
+- **Continuous values** are rescaled with a function: a straight line between two values, a step at a threshold, or a curve. Slope might score 10 at 0% and fall in a straight line to 1 at 10%. Distance to a transmission line might score 10 next to the line and fall to 1 at 5 km, beyond which every place is equally poor.
+- **Fuzzy membership** functions map values onto 0 to 1 as a degree of belonging to "suitable", with shapes such as linear, small, large, or near a target value. They are useful when the boundary between good and bad is gradual.
+
+Two things deserve care. The first is **direction**: lower slope is better, so slope is rescaled in reverse. The second is the **range**: if the farthest place in the county is 12 km from a line, rescaling between 0 and 12 km gives a different map from rescaling between 0 and 5 km. Choose the end points from what the criterion means, not from whatever range the data happen to have.
+
+## Combining criteria {#sec-combine}
+
+The simplest combination is a **Boolean overlay**: standardize every criterion to suitable or not, and keep only the land that passes all of them, a logical AND. It is easy to explain, but it treats a place that barely fails one test the same as one that fails them all, and it gives no ranking among the places that pass.
+
+A **weighted linear combination** (WLC), also called **weighted overlay** or weighted sum, multiplies each standardized factor by a weight and adds them up, then applies the constraints:
+
+$$
+S = \left(\sum_i w_i x_i\right) \times \prod_j c_j
+$$
+
+where $x_i$ are the standardized factors, the weights $w_i$ add up to 1, and the constraints $c_j$ are 0 or 1. @fig-weighted-overlay shows the steps on a made-up landscape. In ArcGIS Pro you can do this in Raster Calculator, with the **Weighted Sum** or **Weighted Overlay** tools, or in the Suitability Modeler, which keeps the transformations, the weights, and the result together and updates the map as you change them.
+
+![A weighted linear combination on a made-up landscape. Three factors are standardized to scores from 1 to 10 and multiplied by their weights from the AHP in @tbl-ahp, then the exclusions are removed. The best land is flat open land near the transmission line.](../images/suitability/weighted-overlay.png){#fig-weighted-overlay fig-alt="Five square maps in a row. The first, distance to a transmission line, is dark green along a wavy line and fades to pale yellow away from it. The second, slope, is a patchy mix with flat pale areas in the middle and steep dark green areas in the corners. The third, land cover, has three classes in dark green, light green, and yellow. The fourth shows exclusions in red: a band along a floodplain and some scattered steep or wet patches. The fifth, the weighted suitability, is greenest along the transmission line, with the excluded areas in gray. A color bar below runs from 1, least suitable, to 10, most suitable."}
+
+WLC lets factors **compensate** for each other: a place far from the line can still score well if it is flat and open. Sometimes that is what you want. Sometimes it isn't, as when no amount of flat land should make up for a site 20 km from the grid. Then make the criterion a constraint, or use a method that limits trade-offs, such as ordered weighted averaging, which can make the combination more cautious or more lenient [@malczewski2006].
+
+Finally, a suitability surface is made of cells, but a solar farm needs a block of land. A 5 megawatt farm needs very roughly 10 to 20 hectares. The **Locate Regions** tool, the last step of the Suitability Modeler, finds the best contiguous regions of a given size and shape, a given number of them, and a minimum distance apart.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A weighted overlay gives forest a score of 3 out of 10. Is that a statement about cost, about the value of the forest, or about what the neighbors want? Who should decide the number?
+:::
+
+## Where weights come from {#sec-weights}
+
+Weights say how much each factor matters relative to the others, and they are the most debated part of any suitability model. Common ways to set them are:
+
+- **Ranking:** order the factors and convert the ranks to weights.
+- **Rating:** have people spread 100 points among the factors.
+- **Pairwise comparison:** compare the factors two at a time, the basis of the **analytic hierarchy process** (AHP) [@saaty1980].
+
+In the AHP, for each pair of factors you judge how much more important one is than the other on a scale from 1 (equally important) through 3 (moderately), 5 (strongly), and 7 (very strongly) to 9 (extremely more important), and put the judgment and its reciprocal in a matrix. The weights are the matrix's principal eigenvector, which a spreadsheet can approximate by taking the geometric mean of each row and dividing by their sum (@tbl-ahp).
+
+|  | Distance to line | Slope | Land cover | Weight |
+|---|---|---|---|---|
+| Distance to line | 1 | 3 | 5 | 0.65 |
+| Slope | 1/3 | 1 | 2 | 0.23 |
+| Land cover | 1/5 | 1/2 | 1 | 0.12 |
+
+: An AHP pairwise comparison matrix for three solar factors. Each cell says how much more important the row is than the column. The weights are the principal eigenvector; the consistency ratio is 0.003. {#tbl-ahp}
+
+The AHP also checks whether the judgments hang together. If distance is 3 times as important as slope and slope is 2 times as important as land cover, distance should be about 6 times as important as land cover; the table says 5, which is close. The **consistency ratio** (CR) measures how far the matrix is from perfect consistency: compute the matrix's largest eigenvalue $\lambda_{max}$, then $CI = (\lambda_{max} - n) / (n - 1)$ and $CR = CI / RI$, where $RI$ is the average CI of random matrices of the same size (0.58 for three factors, 0.90 for four). A CR below 0.10 is usually taken as acceptable. Above it, revisit the judgments.
+
+The AHP makes weights explicit and gives a group a structured way to argue about them. It doesn't make them objective. Different people will fill in the matrix differently, and that disagreement is information: run the model with each group's weights and see whether the answer changes.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+McHarg's overlays were used to fight a highway. In the 1960s he mapped the social and natural values along possible routes for the Richmond Parkway on Staten Island, and the route his maps favored would have avoided much of the wooded greenbelt that the planned route crossed.
+:::
+
+## Sensitivity analysis {#sec-sensitivity}
+
+Because weights are judgments, a good suitability analysis reports how much its answer depends on them. The simplest test is **one-at-a-time** (OAT) sensitivity analysis [@chen2010]: change one weight by a set amount, such as plus and minus 20%, rescale the others so they still add up to 1, rerun the model, and compare the results. If $w_k$ changes to $w_k'$, each other weight becomes $w_i' = w_i (1 - w_k') / (1 - w_k)$.
+
+@fig-sensitivity applies this to the landscape in @fig-weighted-overlay. With three factors, there are six changed weight sets plus the original. Raising the distance weight by 20% (to 0.78) kept about 77% of the original top 10% of land in the top 10%, and lowering it kept about 83%. Changing the slope or land cover weight by the same share kept 90% or more. About 60% of the original top land stayed in the top 10% under all seven weight sets. Those are the sites a board can choose with confidence. The rest depend on how much the board cares about the distance to the line, which is worth saying out loud.
+
+![One-at-a-time sensitivity of the weighted suitability in @fig-weighted-overlay. Each weight was raised and lowered by 20% with the others rescaled, giving seven weight sets including the original. Cells are colored by how many of the seven put them in the top 10% of suitable land.](../images/suitability/sensitivity.png){#fig-sensitivity fig-alt="A square map with a dark wavy transmission line running from upper left to lower right and gray excluded areas, mainly a band across the lower half. A large dark green block in the lower right and smaller dark green patches along the line in the upper left and center are in the top 10 percent in all seven weight sets. Light green and yellow fringes around them are in the top 10 percent in only some weight sets. Most of the map, away from the line, is pale gray, never in the top 10 percent."}
+
+Other ways to test sensitivity include changing the transformations (where slope stops being acceptable, for example), the constraints, the cell size, or the weights of all factors at once with random draws (a Monte Carlo approach). Report what you tested and what stayed the same.
+
+## From suitability to a decision {#sec-decision}
+
+A suitability map ranks land. It doesn't decide anything. A board still has to weigh things the map leaves out: whether owners want to lease their land, how a solar farm looks from a road, who benefits from the power and the tax revenue, and who bears the change. Two practices help a map serve the decision rather than replace it:
+
+- **Show the choices.** Publish the criteria, the transformations, the weights and where they came from, and the sensitivity results with the map, so people can see which judgments drive it.
+- **Bring people in early.** Weights set by stakeholders in a workshop, and maps that show how each group's weights change the answer, make the analysis part of the conversation rather than its conclusion.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A rule that a solar farm can't be built in the floodway is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Constraint</option><option value=''>Factor</option><option value=''>Weight</option><option value=''>Transformation</option></select>
+
+2.  Why must factors be standardized before they are combined? <select class='webex-select'><option value='blank'></option><option value=''>To make them all rasters</option><option value='answer'>They are measured in different units and directions</option><option value=''>To remove the constraints</option><option value=''>To make the weights add up to 1</option></select>
+
+3.  When slope is rescaled for solar suitability, lower slopes should get: <select class='webex-select'><option value='blank'></option><option value='answer'>Higher scores</option><option value=''>Lower scores</option><option value=''>A score of zero</option><option value=''>The same score as steep slopes</option></select>
+
+4.  A Boolean overlay keeps: <select class='webex-select'><option value='blank'></option><option value=''>The cells with the highest weighted sum</option><option value='answer'>Only the cells that pass every criterion</option><option value=''>Every cell, ranked</option><option value=''>The cells that pass any criterion</option></select>
+
+5.  A weighted linear combination lets factors: <select class='webex-select'><option value='blank'></option><option value='answer'>Compensate for each other</option><option value=''>Override constraints</option><option value=''>Ignore their weights</option><option value=''>Stay in their original units</option></select>
+
+6.  In an AHP matrix, if slope is judged 3 times as important as aspect, the cell for aspect compared with slope is: <select class='webex-select'><option value='blank'></option><option value=''>3</option><option value='answer'>1/3</option><option value=''>1</option><option value=''>9</option></select>
+
+7.  An AHP consistency ratio is usually acceptable below: <input class='webex-solveme nospaces' data-tol='0.001' size='6' data-answer='["0.1","0.10"]'/>
+
+8.  In a one-at-a-time sensitivity analysis, a factor's weight of 0.50 is raised by 20%. What is its new weight? <input class='webex-solveme nospaces' data-tol='0.001' size='6' data-answer='["0.6","0.60"]'/>
+
+<div class='webex-solution'><button>Show hint for question 8</button>
+
+A 20% increase multiplies the weight by 1.2. The other weights are then rescaled so that all of them still add up to 1.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A suitability analysis has **constraints**, which rule land out, and **factors**, which grade it. Which is which is a choice to write down.
+- **Standardizing** puts factors on a common scale. Mind the direction and choose the range from meaning, not from the data.
+- **Boolean overlay** keeps land that passes every test. A **weighted linear combination** ranks land and lets factors **compensate**. **Locate Regions** turns a surface into sites of a usable size.
+- **Weights** can come from ranking, rating, or the **AHP**, which also checks **consistency**. None makes them objective.
+- **Sensitivity analysis**, such as changing each weight by ±20%, shows which sites hold up and which depend on the judgments.
+- A suitability map informs a decision. Publish its choices and bring the people affected into setting them.
+
+Go back to the planning board. Which of its members' concerns would you make constraints, which factors, and how would you show them where the answer depends on their weights?
+
+## Exercises
+
+1.  **Constraint or factor.** For siting a new elementary school, list six criteria and say whether each is a constraint or a factor, and why.
+2.  **Transformations.** Sketch two transformations for distance to a transmission line, one linear to 5 km and one that drops sharply after 1 km. Which places would the second favor, and when would it be the better choice?
+3.  **AHP by hand.** Three factors have the judgments A vs B = 2, A vs C = 4, and B vs C = 2. Fill in the matrix and estimate the weights with the geometric means of the rows. Is it perfectly consistent?
+4.  **Compensation.** Find a place in your suitability map that scores well overall but poorly on one factor. Should it? What would you change?
+5.  **Sensitivity.** Raise and lower each weight in a model by 20% and count how much of the top 10% of land stays in the top 10%. Which weight matters most?
+6.  **Stakeholders.** Two groups give different AHP weights for the same factors. Run the model with both and map where they agree and disagree.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Compare one-at-a-time sensitivity with a Monte Carlo analysis that draws all weights at random within a range. Which places does each identify as stable, and which is easier to explain to a planning board?
+2.  Read about ordered weighted averaging, and design an analysis for the solar case that shows the range of answers from a cautious decision maker, who wants every criterion to be good, to a lenient one, who accepts trade-offs.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Ian McHarg's *Design with Nature* [-@mcharg1969], the classic case for overlay analysis in planning.
+- Thomas Saaty on the analytic hierarchy process [-@saaty1980].
+- Jacek Malczewski's survey of GIS-based multicriteria decision analysis [-@malczewski2006].
+- Yun Chen, Jia Yu, and Shahbaz Khan on sensitivity analysis of weights in land suitability models [-@chen2010].
+
+### Online resources
+
+- Your county's zoning ordinance, which often lists the constraints for solar farms, such as setbacks and buffers.
+- The NC Clean Energy Technology Center's guidance on solar development and local ordinances.
+
+### ArcGIS Pro help
+
+- "What is the Suitability Modeler?", "Transform data in the Suitability Modeler", "Locate regions in the Suitability Modeler", "How Weighted Overlay works", and "How Weighted Sum works" in the ArcGIS Pro help.

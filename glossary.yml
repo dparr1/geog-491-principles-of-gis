@@ -1359,3 +1359,70 @@ terms:
       Locating features by a route and a measure along it, such as a crash at
       milepost 14.3 on I-40.
     chapters: [network-analysis]
+
+  - term: multi-criteria decision analysis
+    aliases: [MCDA, multicriteria decision analysis]
+    definition: >-
+      Combining several criteria, with judgments about how much each matters,
+      to rank or choose among places or options.
+    chapters: [suitability]
+
+  - term: suitability analysis
+    aliases: [suitability model, suitability modeling]
+    definition: >-
+      Ranking land by how well it suits a use, by combining constraints and
+      weighted factors.
+    chapters: [suitability]
+
+  - term: constraint
+    aliases: [constraints]
+    definition: >-
+      In a suitability analysis, a criterion that rules land out entirely,
+      such as open water for a solar farm.
+    chapters: [suitability]
+
+  - term: factor
+    aliases: [factors]
+    definition: >-
+      In a suitability analysis, a criterion that makes land more or less
+      suitable, such as distance to a transmission line.
+    chapters: [suitability]
+
+  - term: standardization
+    aliases: [standardize, standardized]
+    definition: >-
+      Rescaling criteria measured in different units onto a common
+      suitability scale, such as 1 to 10, before combining them.
+    chapters: [suitability]
+
+  - term: Boolean overlay
+    definition: >-
+      Combining criteria that are each suitable or not, keeping only the land
+      that passes all of them.
+    chapters: [suitability]
+
+  - term: weighted linear combination
+    aliases: [WLC, weighted overlay, weighted sum]
+    definition: >-
+      Multiplying each standardized factor by its weight and adding them up,
+      then applying the constraints.
+    chapters: [suitability]
+
+  - term: analytic hierarchy process
+    aliases: [AHP]
+    definition: >-
+      Saaty's method of setting weights by comparing criteria two at a time,
+      with a check on how consistent the judgments are.
+    chapters: [suitability]
+
+  - term: consistency ratio
+    definition: >-
+      In the AHP, a measure of how far the pairwise judgments are from being
+      perfectly consistent. Values below 0.10 are usually acceptable.
+    chapters: [suitability]
+
+  - term: sensitivity analysis
+    definition: >-
+      Testing how much a model's result changes when its inputs or choices,
+      such as weights, are changed.
+    chapters: [suitability]
