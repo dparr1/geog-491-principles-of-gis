@@ -569,3 +569,80 @@ terms:
       The ArcPy module for working with ArcGIS Pro projects, maps, layers, and
       layouts, including exporting layouts; it replaced ArcMap's arcpy.mapping.
     chapters: [python-arcpy]
+
+  - term: relational database
+    definition: >-
+      A database that stores data as tables of rows and columns, linked to
+      each other through shared key values.
+    chapters: [geodatabases-sql]
+
+  - term: primary key
+    definition: >-
+      A field, or set of fields, whose value is different in every row of a
+      table, such as a stop ID.
+    chapters: [geodatabases-sql]
+
+  - term: foreign key
+    definition: >-
+      A field in one table that holds the primary key values of another table,
+      linking each row to a row there.
+    chapters: [geodatabases-sql]
+
+  - term: normalization
+    definition: >-
+      Designing a database so that each fact is stored once, in one table, and
+      tables are linked by keys.
+    chapters: [geodatabases-sql]
+
+  - term: GTFS
+    aliases: [General Transit Feed Specification]
+    definition: >-
+      The General Transit Feed Specification, a standard set of linked text
+      tables in which transit agencies publish their stops, routes, trips, and
+      schedules.
+    chapters: [geodatabases-sql]
+
+  - term: domain
+    definition: >-
+      A geodatabase rule that limits the values a field may hold, either as a
+      list of coded values or as a range.
+    chapters: [geodatabases-sql]
+
+  - term: subtype
+    definition: >-
+      A group within a feature class or table, such as local and express
+      stops, with its own default values and domains.
+    chapters: [geodatabases-sql]
+
+  - term: attribute rule
+    definition: >-
+      A rule in a geodatabase, written in Arcade, that calculates a value,
+      refuses an edit, or flags a feature when data are added or changed.
+    chapters: [geodatabases-sql]
+
+  - term: SQL
+    aliases: [Structured Query Language]
+    definition: >-
+      Structured Query Language, the standard language for selecting,
+      joining, and summarizing data in relational databases.
+    chapters: [geodatabases-sql]
+
+  - term: spatial index
+    definition: >-
+      A structure of bounding boxes that lets a database skip features that
+      cannot meet a spatial condition, which makes spatial queries fast.
+    chapters: [geodatabases-sql]
+
+  - term: areal weighting
+    aliases: [areal interpolation]
+    definition: >-
+      Estimating a count for a zone by splitting each source unit's count in
+      proportion to the share of its area inside the zone; it assumes the
+      count is spread evenly across each unit.
+    chapters: [geodatabases-sql]
+
+  - term: dasymetric mapping
+    definition: >-
+      Spreading a count such as population only over the parts of each unit
+      where it can be, such as residential land, rather than evenly.
+    chapters: [geodatabases-sql]

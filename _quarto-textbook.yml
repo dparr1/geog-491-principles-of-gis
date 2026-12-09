@@ -36,6 +36,9 @@ book:
       chapters:
         - chapters/reproducible-workflows.qmd
         - chapters/python-arcpy.qmd
+    - part: units/unit-3.qmd
+      chapters:
+        - chapters/geodatabases-sql.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

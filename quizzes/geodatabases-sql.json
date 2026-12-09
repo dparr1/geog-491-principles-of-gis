@@ -1,0 +1,545 @@
+{
+  "id": "geodatabases-sql",
+  "title": "Geodatabases and Spatial SQL",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "pk",
+      "type": "choice",
+      "prompt": "A field whose value is different in every row of a table is a:",
+      "choices": [
+        "Primary key",
+        "Foreign key",
+        "Domain",
+        "Spatial index"
+      ],
+      "answer": 0,
+      "explain": "A primary key identifies each row."
+    },
+    {
+      "id": "fk",
+      "type": "choice",
+      "prompt": "trips.service_id holds values from calendar.service_id. In trips, service_id is a:",
+      "choices": [
+        "Foreign key",
+        "Primary key",
+        "Subtype",
+        "Composite key"
+      ],
+      "answer": 0,
+      "explain": "A foreign key refers to another table's primary key."
+    },
+    {
+      "id": "composite",
+      "type": "choice",
+      "prompt": "stop_times has no single unique field. A row is identified by trip_id and stop_sequence together. This is a:",
+      "choices": [
+        "Composite key",
+        "Foreign key",
+        "Coded value domain",
+        "Spatial index"
+      ],
+      "answer": 0,
+      "explain": "A composite key uses two or more fields."
+    },
+    {
+      "id": "normal",
+      "type": "choice",
+      "prompt": "Storing each fact once, in one table, and linking tables by keys is called:",
+      "choices": [
+        "Normalization",
+        "Projection",
+        "Generalization",
+        "Dasymetric mapping"
+      ],
+      "answer": 0,
+      "explain": "Normalization keeps data consistent when something changes."
+    },
+    {
+      "id": "codd",
+      "type": "choice",
+      "prompt": "Who proposed the relational model of data in 1970?",
+      "choices": [
+        "Edgar Codd",
+        "Waldo Tobler",
+        "Roger Tomlinson",
+        "Jack Dangermond"
+      ],
+      "answer": 0,
+      "explain": "Codd's 1970 paper started relational databases."
+    },
+    {
+      "id": "gtfs-big",
+      "type": "choice",
+      "prompt": "Which GTFS table usually has the most rows?",
+      "choices": [
+        "stop_times.txt",
+        "stops.txt",
+        "routes.txt",
+        "calendar.txt"
+      ],
+      "answer": 0,
+      "explain": "It has one row for every time a trip serves a stop."
+    },
+    {
+      "id": "gtfs-freq",
+      "type": "choice",
+      "prompt": "Where in a GTFS feed is a route's frequency stored?",
+      "choices": [
+        "Nowhere; it must be computed by counting stop_times",
+        "In routes.txt",
+        "In stops.txt",
+        "In feed_info.txt"
+      ],
+      "answer": 0,
+      "explain": "Frequency is derived by counting trips in a time window."
+    },
+    {
+      "id": "gtfs-days",
+      "type": "choice",
+      "prompt": "Which GTFS table says which days of the week a service runs?",
+      "choices": [
+        "calendar.txt",
+        "trips.txt",
+        "stops.txt",
+        "shapes.txt"
+      ],
+      "answer": 0,
+      "explain": "calendar.txt has a column for each day, keyed by service_id. calendar_dates.txt lists exceptions."
+    },
+    {
+      "id": "mobile",
+      "type": "choice",
+      "prompt": "Which geodatabase is a single SQLite file?",
+      "choices": [
+        "Mobile geodatabase",
+        "File geodatabase",
+        "Enterprise geodatabase",
+        "Personal shapefile"
+      ],
+      "answer": 0,
+      "explain": "Mobile geodatabases (.geodatabase) are SQLite files."
+    },
+    {
+      "id": "enterprise",
+      "type": "choice",
+      "prompt": "Which format supports many editors at once and versioning?",
+      "choices": [
+        "Enterprise geodatabase",
+        "File geodatabase",
+        "Shapefile",
+        "Mobile geodatabase"
+      ],
+      "answer": 0,
+      "explain": "Enterprise geodatabases live in a database server."
+    },
+    {
+      "id": "shp-names",
+      "type": "choice",
+      "prompt": "What happens to a field named ZERO_VEH_HOUSEHOLDS when exported to a shapefile?",
+      "choices": [
+        "It is cut to 10 characters",
+        "It is kept in full",
+        "The export fails",
+        "It becomes a domain"
+      ],
+      "answer": 0,
+      "explain": "Shapefile (dBASE) field names are limited to 10 characters."
+    },
+    {
+      "id": "shp-default",
+      "type": "truefalse",
+      "prompt": "For most single-user projects in ArcGIS Pro, a shapefile is a better default than a file geodatabase.",
+      "answer": false,
+      "explain": "File geodatabases keep long names, nulls, dates, domains, and a spatial index."
+    },
+    {
+      "id": "cvd",
+      "type": "choice",
+      "prompt": "A rule that allows only Frequent, Basic, or None in a field is a:",
+      "choices": [
+        "Coded value domain",
+        "Range domain",
+        "Subtype",
+        "Relationship class"
+      ],
+      "answer": 0,
+      "explain": "Coded value domains list the allowed values."
+    },
+    {
+      "id": "range",
+      "type": "choice",
+      "prompt": "A rule that allows trips per hour only from 0 to 60 is a:",
+      "choices": [
+        "Range domain",
+        "Coded value domain",
+        "Attribute rule of type calculation",
+        "Foreign key"
+      ],
+      "answer": 0,
+      "explain": "Range domains set a minimum and maximum."
+    },
+    {
+      "id": "subtype",
+      "type": "choice",
+      "prompt": "Splitting one stops feature class into local and express groups, each with its own defaults, uses:",
+      "choices": [
+        "Subtypes",
+        "Domains only",
+        "Two shapefiles",
+        "A spatial index"
+      ],
+      "answer": 0,
+      "explain": "Subtypes group features within one feature class."
+    },
+    {
+      "id": "relclass",
+      "type": "choice",
+      "prompt": "Which stores a link between stops and the shelters at them inside the geodatabase?",
+      "choices": [
+        "A relationship class",
+        "A domain",
+        "A definition query",
+        "A layer file"
+      ],
+      "answer": 0,
+      "explain": "Relationship classes link rows in two tables."
+    },
+    {
+      "id": "attrrule",
+      "type": "choice",
+      "prompt": "Which geodatabase feature runs Arcade code when a feature is added or changed?",
+      "choices": [
+        "Attribute rules",
+        "Domains",
+        "Subtypes",
+        "Spatial indexes"
+      ],
+      "answer": 0,
+      "explain": "Calculation, constraint, and validation rules run on edits."
+    },
+    {
+      "id": "sql-where",
+      "type": "choice",
+      "prompt": "In SQL, which clause chooses rows?",
+      "choices": [
+        "WHERE",
+        "SELECT",
+        "GROUP BY",
+        "ORDER BY"
+      ],
+      "answer": 0,
+      "explain": "WHERE filters rows; it is the where clause you write in Pro."
+    },
+    {
+      "id": "sql-group",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool does the job of SQL's GROUP BY with COUNT?",
+      "choices": [
+        "Summary Statistics with a case field",
+        "Select By Location",
+        "Pairwise Buffer",
+        "Project"
+      ],
+      "answer": 0,
+      "explain": "The case field defines the groups."
+    },
+    {
+      "id": "sql-join",
+      "type": "choice",
+      "prompt": "Which Pro tool adds fields from another table permanently?",
+      "choices": [
+        "Join Field",
+        "Add Join",
+        "Select By Attributes",
+        "Make Feature Layer"
+      ],
+      "answer": 0,
+      "explain": "Add Join is temporary; Join Field writes the fields into the table."
+    },
+    {
+      "id": "quotes",
+      "type": "choice",
+      "prompt": "Which where clause is written correctly for a text field in a file geodatabase?",
+      "choices": [
+        "service_id = 'WKDY'",
+        "service_id = WKDY",
+        "\"service_id\" = \"WKDY\"",
+        "service_id == 'WKDY'"
+      ],
+      "answer": 0,
+      "explain": "Text values go in single quotes; field names need no quotes in a file geodatabase."
+    },
+    {
+      "id": "like",
+      "type": "choice",
+      "prompt": "Which finds every stop name containing the word Station?",
+      "choices": [
+        "stop_name LIKE '%Station%'",
+        "stop_name = 'Station'",
+        "stop_name IN ('Station')",
+        "stop_name LIKE 'Station'"
+      ],
+      "answer": 0,
+      "explain": "% matches any run of characters."
+    },
+    {
+      "id": "in",
+      "type": "choice",
+      "prompt": "Which selects routes 10, 11, and 12 stored as text?",
+      "choices": [
+        "route_id IN ('10', '11', '12')",
+        "route_id = '10, 11, 12'",
+        "route_id BETWEEN 10 AND 12 AS TEXT",
+        "route_id LIKE '1_' ONLY"
+      ],
+      "answer": 0,
+      "explain": "IN tests membership in a list."
+    },
+    {
+      "id": "null",
+      "type": "choice",
+      "prompt": "To select rows with a missing departure time, write:",
+      "choices": [
+        "departure_time IS NULL",
+        "departure_time = NULL",
+        "departure_time = ''",
+        "departure_time = 0"
+      ],
+      "answer": 0,
+      "explain": "Nothing equals NULL; use IS NULL."
+    },
+    {
+      "id": "time-trap",
+      "type": "truefalse",
+      "prompt": "The where clause departure_time < '09:00:00' correctly selects a GTFS time written as 7:15:00.",
+      "answer": false,
+      "explain": "Text compares character by character, and '7' comes after '0', so '7:15:00' sorts after '09:00:00'."
+    },
+    {
+      "id": "after-midnight",
+      "type": "choice",
+      "prompt": "A GTFS departure_time of 25:10:00 means:",
+      "choices": [
+        "1:10 AM, on a trip that began the service day before",
+        "An error in the feed",
+        "10 past 1 PM",
+        "25 minutes and 10 seconds"
+      ],
+      "answer": 0,
+      "explain": "GTFS times can pass 24:00:00 for trips that run past midnight."
+    },
+    {
+      "id": "secs",
+      "type": "fill",
+      "prompt": "How many seconds after midnight is 7:00 AM?",
+      "answers": [
+        "25200"
+      ],
+      "explain": "7 × 3600 = 25,200.",
+      "numeric": true
+    },
+    {
+      "id": "key-type",
+      "type": "choice",
+      "prompt": "A join on stop_id matches no rows. One table stores stop_id as text and the other as a number. What should you do?",
+      "choices": [
+        "Make a field of the same type in both and join on it",
+        "Use Select By Location instead",
+        "Delete the stops",
+        "Project both tables"
+      ],
+      "answer": 0,
+      "explain": "Key fields must have the same type for values to match."
+    },
+    {
+      "id": "one-many",
+      "type": "choice",
+      "prompt": "Each stop matches hundreds of stop_times rows. What is the safest way to bring trip counts to the stops?",
+      "choices": [
+        "Summarize stop_times by stop first, then join the summary one-to-one",
+        "Join stop_times to stops directly and hope",
+        "Spatial join the tables",
+        "Copy and paste values"
+      ],
+      "answer": 0,
+      "explain": "Summarize the many, then join to the one."
+    },
+    {
+      "id": "inner",
+      "type": "choice",
+      "prompt": "A join that keeps only rows that match on both sides is:",
+      "choices": [
+        "An inner join",
+        "An outer join",
+        "A spatial join",
+        "A self join"
+      ],
+      "answer": 0,
+      "explain": "In Add Join, uncheck Keep All Target Features for an inner join."
+    },
+    {
+      "id": "st-intersects",
+      "type": "choice",
+      "prompt": "ST_Intersects in spatial SQL corresponds to which Select By Location relationship?",
+      "choices": [
+        "Intersect",
+        "Are identical to",
+        "Have their centroid in",
+        "Share a line segment with"
+      ],
+      "answer": 0,
+      "explain": "Spatial SQL predicates are the DE-9IM relationships from Chapter 3."
+    },
+    {
+      "id": "dwithin",
+      "type": "choice",
+      "prompt": "Why is ST_DWithin often faster than buffering every point and intersecting?",
+      "choices": [
+        "The database can use its spatial index to skip far-away features",
+        "It ignores coordinate systems",
+        "It returns fewer columns",
+        "It runs on the GPU"
+      ],
+      "answer": 0,
+      "explain": "Spatial indexes let the query skip obvious non-matches."
+    },
+    {
+      "id": "dwithin-units",
+      "type": "choice",
+      "prompt": "ST_DWithin(a.geom, b.geom, 400) on data in WGS 1984 (latitude and longitude) measures 400 in:",
+      "choices": [
+        "Degrees",
+        "Meters",
+        "Feet",
+        "Miles"
+      ],
+      "answer": 0,
+      "explain": "Distances are in the units of the coordinate system, which is why the data should be projected to meters."
+    },
+    {
+      "id": "query-layer",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which shows the result of an SQL statement against an enterprise or mobile geodatabase as a layer?",
+      "choices": [
+        "A query layer",
+        "A definition query",
+        "A layer file",
+        "A map series"
+      ],
+      "answer": 0,
+      "explain": "Query layers run SQL directly in the database."
+    },
+    {
+      "id": "aw-assume",
+      "type": "choice",
+      "prompt": "Areal weighting assumes that:",
+      "choices": [
+        "The count is spread evenly across each source unit",
+        "Everyone lives near a road",
+        "Census counts have no error",
+        "Zones are circles"
+      ],
+      "answer": 0,
+      "explain": "That uniform-density assumption is its main weakness."
+    },
+    {
+      "id": "aw-calc",
+      "type": "fill",
+      "prompt": "A block group of 500 households has 40% of its area inside a walk zone. How many households does areal weighting assign to the zone?",
+      "answers": [
+        "200"
+      ],
+      "explain": "0.40 × 500 = 200.",
+      "numeric": true
+    },
+    {
+      "id": "aw-sum",
+      "type": "fill",
+      "prompt": "Block group A (400 households) has 25% of its area in a zone and B (300 households) has 60%. Estimate the households in the zone.",
+      "answers": [
+        "280"
+      ],
+      "explain": "0.25 × 400 + 0.60 × 300 = 100 + 180 = 280.",
+      "numeric": true
+    },
+    {
+      "id": "bg-area",
+      "type": "choice",
+      "prompt": "In the lab, why do you save each block group's area in a field before Pairwise Intersect?",
+      "choices": [
+        "After the intersect, Shape_Area is only the piece's area, so you need the original to compute the share",
+        "Intersect deletes the geometry",
+        "To make the tool run faster",
+        "Shape_Area is in degrees"
+      ],
+      "answer": 0,
+      "explain": "share = piece area / original area."
+    },
+    {
+      "id": "dasy",
+      "type": "choice",
+      "prompt": "Spreading population only over residential land or buildings, rather than evenly, is called:",
+      "choices": [
+        "Dasymetric mapping",
+        "Areal weighting",
+        "Kriging",
+        "Normalization"
+      ],
+      "answer": 0,
+      "explain": "Dasymetric methods use ancillary data to place counts more realistically."
+    },
+    {
+      "id": "too-high",
+      "type": "choice",
+      "prompt": "A walk zone covers the half of a block group that is a park, while all its homes are in the other half. Areal weighting will:",
+      "choices": [
+        "Overestimate the households in the zone",
+        "Underestimate them",
+        "Get it exactly right",
+        "Return zero"
+      ],
+      "answer": 0,
+      "explain": "It assigns households to the park because it assumes an even spread."
+    },
+    {
+      "id": "400m",
+      "type": "choice",
+      "prompt": "The 400-meter walk distance in the lab is:",
+      "choices": [
+        "A planning rule of thumb that you should state as an assumption",
+        "A legal standard",
+        "Measured from the data",
+        "The same as a 400-meter walk along streets"
+      ],
+      "answer": 0,
+      "explain": "Studies find many riders walk farther, especially to frequent or rail service."
+    },
+    {
+      "id": "tph",
+      "type": "choice",
+      "prompt": "A stop has 10 trips between 7:00 and 9:00 AM. Its trips per hour are:",
+      "choices": [
+        "5",
+        "10",
+        "20",
+        "2.5"
+      ],
+      "answer": 0,
+      "explain": "10 trips over 2 hours is 5 per hour."
+    },
+    {
+      "id": "bunching",
+      "type": "choice",
+      "prompt": "Four trips an hour is \"every 15 minutes\" only if:",
+      "choices": [
+        "The trips are evenly spaced",
+        "There are four routes",
+        "The stop has a shelter",
+        "It is a weekday"
+      ],
+      "answer": 0,
+      "explain": "Four buses in a bunch still mean a long wait between bunches."
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+---
+title: "Geodatabases and Spatial SQL"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Compare shapefiles with file, mobile, and enterprise geodatabases, and choose a format for a project.
+2.  Design a geodatabase that protects its own data, with field types, domains, subtypes, relationship classes, and attribute rules.
+3.  Read and write SQL queries that select, filter, join, and summarize tables, and match each part of a query to a tool in ArcGIS Pro.
+4.  Explain how spatial SQL predicates such as ST_Intersects relate to the spatial relationships in Chapter 3.
+5.  Estimate the population of an area that cuts across census units with areal weighting, and state the assumption behind it.
+:::
+
+Imagine that a Durham city council member asks a simple question: what share of households without a car can walk to a bus that comes at least every 15 minutes in the morning? The answer is in public data. GoDurham publishes its schedule in a standard format that any GIS can read, and the Census Bureau counts households without a vehicle in every block group. But the schedule is not a map. It is a set of linked tables, tens of thousands of rows long, that say which bus stops where, when, and on which days. Getting from those tables to the council member's number takes a database way of thinking: keys, joins, filters, and summaries.
+
+GEOG 370 introduced attribute tables, joins, and Select By Attributes. This chapter treats data as a database. It looks at the geodatabase formats in ArcGIS Pro and the rules you can build into them, at SQL, the language behind every where clause you have written, and at the spatial version of SQL that professional databases use. It ends with areal weighting, the standard way to count people inside an area that census units don't line up with.
+
+## Why a database? {#sec-why-database}
+
+A **database** is an organized collection of data with software that stores, protects, and queries it. Most of the world's data, from bank accounts to bus schedules, lives in **relational databases**, which store data as **tables** of rows and columns and link tables through shared values called **keys** [@codd1970]. Each table has a **primary key**, a field whose value is different in every row, such as a stop ID. Another table refers to that row through a **foreign key**, a field holding the same values. A schedule table doesn't repeat a stop's name and location on every row. It stores the stop's ID, and the database looks up the rest.
+
+Storing each fact once, in one table, and linking tables by keys is called **normalization**. It keeps data consistent: if a stop is renamed, one row changes, and every trip that uses it sees the new name. The price is that answering a question usually means putting tables back together with **joins**.
+
+### The GTFS schedule as a relational database
+
+The General Transit Feed Specification (**GTFS**) is the format that GoDurham, GoTriangle, and thousands of other agencies use to publish their schedules [@gtfs2024]. A GTFS feed is a zip file of plain text tables. @fig-gtfs shows the core of it.
+
+![The core tables of a GTFS feed and the keys that link them. Each arrow points from a foreign key to the primary key it refers to. To count the buses that serve a stop on a weekday morning, a query must pass through four tables.](../images/geodatabases-sql/gtfs-schema.png){#fig-gtfs fig-alt="Five boxes, one per table, each listing its key fields. stops.txt has stop_id as its primary key, with stop_name, stop_lat, and stop_lon. routes.txt has route_id, route_short_name, and route_type. trips.txt has trip_id as its primary key, with route_id and service_id as foreign keys. calendar.txt has service_id as its primary key, with monday to sunday, start_date, and end_date. stop_times.txt has trip_id and stop_id as foreign keys, with arrival_time, departure_time, and stop_sequence. Arrows run from stop_times to stops and to trips, from trips to routes and to calendar."}
+
+- **stops** lists every stop once, with its location.
+- **routes** lists every route, such as Route 10.
+- **trips** lists every single run of a bus along a route, with the **service_id** that says which days it runs.
+- **calendar** says, for each service_id, which days of the week it runs and between which dates.
+- **stop_times** is the big table: one row for each time a trip stops at a stop. A feed for a mid-size bus system has tens of thousands of these rows.
+
+Notice that stop_times has no primary key of its own. A row is identified by the pair (trip_id, stop_sequence), a **composite key**. And notice what is missing: no table says "Route 10 comes every 15 minutes." Frequency has to be computed by counting rows of stop_times, which is the job of a query.
+
+## Geodatabase formats {#sec-formats}
+
+A **geodatabase** is Esri's database for geographic data. It stores feature classes, tables, and rasters together with the rules that keep them consistent. There are three kinds, and they share one data model, so a feature class behaves the same way in each (@tbl-formats).
+
+| Format | What it is | Good for | Limits |
+|:--|:--|:--|:--|
+| Shapefile | A set of files (.shp, .shx, .dbf, .prj, ...) for one layer | Sharing a simple layer with any software | 2 GB per file, field names of 10 characters, no domains, weak support for nulls and dates |
+| File geodatabase | A folder (.gdb) of many datasets | Most single-user projects | One editor at a time per dataset; SQL limited to what tools and where clauses allow |
+| Mobile geodatabase | A single SQLite file (.geodatabase) | Sharing a whole geodatabase as one file, field apps, SQL with spatial functions | One editor at a time |
+| Enterprise geodatabase | Tables in a database server such as PostgreSQL or SQL Server | Many editors at once, versioning, web services | Needs a server and a database administrator |
+
+: Vector data formats in ArcGIS Pro. {#tbl-formats}
+
+For coursework and most analysis, a file geodatabase is the right default. Its fields have full names, it stores dates and nulls properly, it builds a spatial index automatically, and it holds the rules in the next section. Use shapefiles only to hand data to someone whose software needs them, and record what was lost in the conversion: long field names are cut to 10 characters without warning.
+
+### Building rules into the database
+
+A database is more than storage. It can refuse bad data before it gets in, which is far cheaper than finding it later (Chapter 4).
+
+- **Field types and lengths.** A field typed as Short Integer can't hold "N/A", and a date field can't hold "next Tuesday". Choose the narrowest type that fits the data.
+- **Domains** limit what a field may hold. A **coded value domain** lists the allowed values, such as Frequent, Basic, and None, and stores a short code for each. A **range domain** sets a minimum and maximum, such as 0 to 60 for trips per hour.
+- **Subtypes** split one feature class into groups, such as local and express stops, each with its own default values and domains, without making separate feature classes.
+- **Relationship classes** store a link between two tables, such as stops and the shelters at them, so that selecting a stop finds its shelter and the database can keep the two in step.
+- **Attribute rules**, written in the Arcade language, run when a feature is added or changed. A calculation rule can fill in a value, a constraint rule can refuse an edit, and a validation rule can flag features to check later.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A field crew records shelter conditions at bus stops on tablets. Which of the rules above would stop the three most likely data entry mistakes you can think of?
+:::
+
+## SQL: the language of queries {#sec-sql}
+
+**SQL** (Structured Query Language) is the standard language for asking a relational database for data. You have already written pieces of it: every where clause in Select By Attributes or a definition query, such as `Urban = 1`, is the `WHERE` part of an SQL statement. A full query reads almost like a sentence:
+
+```sql
+SELECT stop_id, COUNT(*) AS am_trips          -- which columns, and a count
+FROM stop_times                               -- from which table
+WHERE departure_sec >= 25200                  -- which rows: 7:00 AM or later
+  AND departure_sec < 32400                   -- and before 9:00 AM
+GROUP BY stop_id                              -- one result row per stop
+ORDER BY am_trips DESC;                       -- busiest stops first
+```
+
+Each clause does one job, and each has a counterpart in ArcGIS Pro, even in a file geodatabase that doesn't take a full SQL statement (@tbl-sql).
+
+| SQL | What it does | In ArcGIS Pro |
+|:--|:--|:--|
+| `SELECT` columns | Choose fields | Field visibility, Export Table's field map |
+| `WHERE` | Choose rows | Select By Attributes, definition queries, a tool's where clause |
+| `JOIN ... ON` | Combine tables on a key | Add Join (temporary), Join Field (permanent), Make Query Table |
+| `GROUP BY` with `COUNT`, `SUM`, `AVG` | Summarize rows into groups | Summary Statistics with a case field, Pairwise Dissolve with statistics |
+| `ORDER BY` | Sort | Sort, or sorting a table view |
+
+: SQL clauses and the ArcGIS Pro tools that do the same job. {#tbl-sql}
+
+### Writing where clauses that work
+
+Most query mistakes in a GIS are small and silent. A few rules for file geodatabases cover most of them:
+
+- Text values go in single quotes (`service_id = 'WKDY'`), numbers don't (`monday = 1`), and field names in a file geodatabase need no quotes at all.
+- `LIKE` matches patterns: `stop_name LIKE '%Station%'` finds every name containing "Station". `%` stands for any run of characters and `_` for exactly one.
+- `IN` tests membership in a list: `route_id IN ('10', '10B', '11')`.
+- A missing value is `NULL`, and nothing equals NULL, not even NULL. Use `IS NULL` or `IS NOT NULL`.
+- Text compares character by character, not as numbers or times. In GTFS, times before 10 AM may be written without a leading zero (`7:15:00`), and times after midnight go past 24 (`25:10:00` for 1:10 AM on a trip that started the day before). So `departure_time < '09:00:00'` treats "7:15:00" as later than "09:00:00", because the character 7 comes after 0. Convert times to seconds after midnight first, as the query above does.
+
+### Joins and keys
+
+A join is only as good as its key. Before you join, check three things. Do the key fields have the same type? A stop ID stored as text in one table and as a number in another won't match "0153" with 153. Are the keys unique on the side that should be unique? And which kind of join do you want? An **inner join** keeps only rows that match on both sides, and an **outer join** keeps every row of one table and fills the others with nulls. Add Join in ArcGIS Pro can do either: uncheck **Keep All Target Features** for an inner join.
+
+When one row matches many, as one stop matches hundreds of stop_times rows, summarize the many first and then join the summary to the one. Counting stop_times per stop with Summary Statistics, then joining the counts to stops, gives one row per stop and an answer you can check.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Relational databases were proposed by Edgar Codd, an IBM researcher, in a 1970 paper [@codd1970]. SQL followed at IBM a few years later and became a standard in the 1980s. The where clauses you type in ArcGIS Pro today use the same language that runs most of the world's business databases.
+:::
+
+## Spatial SQL {#sec-spatial-sql}
+
+Professional databases add geometry as a column type and spatial functions to SQL. PostgreSQL with the PostGIS extension, SQL Server, Oracle, and Esri's own ST_Geometry type all follow the simple features standard from Chapter 3, so the functions have the same names everywhere: `ST_Intersects`, `ST_Contains`, `ST_Within`, `ST_Touches`, `ST_Distance`, `ST_Buffer`, `ST_Area`. Each spatial predicate is one of the DE-9IM relationships from Chapter 3, and each has a counterpart in Select By Location and Spatial Join.
+
+```sql
+-- Block groups that touch a 400 m walk of any frequent stop (PostGIS)
+SELECT DISTINCT b.geoid
+FROM block_groups b
+JOIN stops s ON ST_DWithin(b.geom, s.geom, 400)
+WHERE s.am_trips_per_hour >= 4;
+```
+
+`ST_DWithin` ("within distance") is faster than buffering every stop, because the database can use its **spatial index**, a grid or tree of bounding boxes that lets it skip features that are obviously too far away. Distances are in the units of the geometry's coordinate system, so the query above needs the data in a projected system in meters (Chapter 2).
+
+You don't need a database server to practice. In ArcGIS Pro, a **query layer** runs an SQL statement against an enterprise geodatabase, a mobile geodatabase, or a SQLite database and shows the result as a layer. **Make Query Table** joins and filters tables in the same file geodatabase. And every spatial SQL query has a tool-based version: the query above is Select By Location with **Within a distance** of 400 meters, after a where clause on the stops.
+
+## Areal weighting {#sec-areal-weighting}
+
+The council member's question has one more step. Once you have the area within a 400-meter walk of frequent service, you need the number of households in it. But census block groups don't stop at the edge of a buffer. A block group may lie half inside the walk zone and half outside.
+
+**Areal weighting** (also called areal interpolation by area weighting) splits each census unit's count in proportion to the share of its area inside the target zone [@goodchild1980]. For one target zone,
+
+$$\hat{y} = \sum_i y_i \frac{A_i^{\text{in}}}{A_i},$$
+
+where $y_i$ is the count in census unit $i$, $A_i$ is its area, and $A_i^{\text{in}}$ is the area of the part inside the zone. @fig-areal-weighting works through an example.
+
+![Areal weighting for one walk zone. Block group A has 400 households and 25% of its area in the zone, so it adds 100; block group B has 300 households and 60% of its area inside, so it adds 180. The estimate for the zone is 280 households.](../images/geodatabases-sql/areal-weighting.png){#fig-areal-weighting fig-alt="Two side-by-side rectangles represent block groups A and B, with a dashed outline for a 400-meter walk zone overlapping both (drawn with straight edges so the shares are easy to check). The part of A inside the zone is shaded and labeled 25 percent of A's area, times 400 households, equals 100. The part of B inside is shaded and labeled 60 percent of B's area, times 300 households, equals 180. A box below gives the total: 100 plus 180 equals 280 households in the walk zone."}
+
+In ArcGIS Pro, the steps are: save each block group's area in a field, run **Pairwise Intersect** with the walk zone, divide each piece's new area by the saved area, and multiply that share by the counts. Summary Statistics adds up the pieces. The **Apportion Polygon** tool does the same split in one step, and is worth knowing once you understand what it does.
+
+The method rests on one assumption: **people are spread evenly across each census unit**. They never are. A block group that is half woods and half apartments puts all its households in one half. If the walk zone covers the apartments, areal weighting undercounts; if it covers the woods, it overcounts. Errors tend to cancel over many units, but can be large for a single small zone. **Dasymetric** methods reduce them by spreading the counts only over land where people live, such as residential parcels, building footprints, or developed land cover [@mennis2003].
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The 400-meter circle around a stop assumes people walk in straight lines. Where in Durham would the real walking area around a stop be much smaller than the circle? How would that change the estimate?
+:::
+
+Two more choices shape the answer as much as the method. The 400-meter (about a quarter mile) walk is a planning rule of thumb; studies find that many riders walk farther to frequent or rail service [@elgeneidy2014]. And "frequent" is a threshold you pick: four trips per hour means a bus every 15 minutes on average, but not if all four come in a bunch. State both choices in your results, and test how much the answer moves when you change them.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A field whose value is different in every row of a table, such as a stop ID, is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Primary key</option><option value=''>Foreign key</option><option value=''>Domain</option><option value=''>Subtype</option></select>
+
+2.  Which geodatabase is a single SQLite file? <select class='webex-select'><option value='blank'></option><option value=''>File geodatabase</option><option value='answer'>Mobile geodatabase</option><option value=''>Enterprise geodatabase</option><option value=''>Shapefile</option></select>
+
+3.  A rule that lists the only values a field may hold, such as Frequent, Basic, or None, is a coded value ___. <input class='webex-solveme nospaces ignorecase' size='10' data-answer='["domain"]'/>
+
+4.  In ArcGIS Pro, SQL's GROUP BY with COUNT is done by: <select class='webex-select'><option value='blank'></option><option value=''>Select By Location</option><option value='answer'>Summary Statistics with a case field</option><option value=''>Add Join</option><option value=''>Calculate Geometry</option></select>
+
+5.  `departure_time < '09:00:00'` correctly finds a GTFS departure written as `7:15:00`. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+6.  To find rows with a missing value, write: <select class='webex-select'><option value='blank'></option><option value=''>field = NULL</option><option value='answer'>field IS NULL</option><option value=''>field = ''</option><option value=''>field = 0</option></select>
+
+7.  A block group of 500 households has 40% of its area in a walk zone. Areal weighting assigns the zone how many of its households? <input class='webex-solveme nospaces' size='6' data-answer='["200"]'/>
+
+8.  Areal weighting assumes that people are: <select class='webex-select'><option value='blank'></option><option value='answer'>Spread evenly across each census unit</option><option value=''>Clustered near roads</option><option value=''>Counted without error</option><option value=''>Within 400 m of a stop</option></select>
+
+<div class='webex-solution'><button>Show hint for question 5</button>
+
+Compare the two strings one character at a time, starting from the left.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A **relational database** stores data in tables linked by **primary** and **foreign keys**. **Normalization** stores each fact once; **joins** put tables back together. A GTFS feed is a small relational database in which frequency has to be computed.
+- ArcGIS Pro reads **shapefiles** and **file**, **mobile**, and **enterprise geodatabases**. A file geodatabase is the default for most projects; shapefiles lose long field names, domains, and proper nulls.
+- A geodatabase can refuse bad data with **field types**, **domains**, **subtypes**, **relationship classes**, and **attribute rules**.
+- **SQL** chooses columns (`SELECT`), rows (`WHERE`), combines tables (`JOIN`), and summarizes them (`GROUP BY`). Each clause has a tool in Pro. Watch quotes, NULLs, and text that looks like numbers or times.
+- **Spatial SQL** adds geometry and functions such as `ST_Intersects` and `ST_DWithin`, the DE-9IM relationships of Chapter 3, sped up by a **spatial index**.
+- **Areal weighting** splits a census count by the share of each unit's area in a zone. It assumes an even spread of people; **dasymetric** methods relax that assumption.
+
+Go back to the council member's question at the start of the chapter. Which tables, joins, and thresholds sit between the GTFS feed and the answer, and which of them would you report as assumptions?
+
+## Exercises
+
+1.  **Keys.** For each GTFS table in @fig-gtfs, name its primary key (single or composite) and its foreign keys.
+2.  **Where clauses.** Write where clauses that select (a) stops whose names contain "Station", (b) routes 10, 11, and 12, and (c) stop_times with no departure time.
+3.  **Format test.** Export a feature class with a field named `ZERO_VEH_HOUSEHOLDS` to a shapefile. What happened to the field name, and what would a reader of the shapefile need to know?
+4.  **Domains.** Create a coded value domain for bus shelter condition (Good, Fair, Poor, None) and assign it to a field. What happens when you try to type "Bad" in an edit session?
+5.  **Areal weighting by hand.** A walk zone covers 30% of a block group with 600 households and 80% of one with 200. Estimate the households in the zone, and describe a land use pattern that would make your estimate too high.
+6.  **Translate.** Rewrite the PostGIS query in the Spatial SQL section as a sequence of ArcGIS Pro tools.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Install PostgreSQL and PostGIS, or use a mobile geodatabase with a query layer, and load the GTFS tables. Write the full weekday morning frequency query from this chapter in SQL, and check its counts against your ArcGIS Pro results from the lab.
+2.  Read Mennis [-@mennis2003] and design a dasymetric version of the lab's estimate for Durham using building footprints or land cover. What data would you need, and how would you test whether it is better?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Edgar Codd, "A relational model of data for large shared data banks" [@codd1970], the paper that began relational databases.
+- Michael Goodchild and Nina Lam, "Areal interpolation" [@goodchild1980], and Jeremy Mennis, "Generating surface models of population using dasymetric mapping" [@mennis2003].
+- Ahmed El-Geneidy and colleagues, "New evidence on walking distances to transit stops" [@elgeneidy2014].
+
+### Online resources
+
+- The GTFS Schedule Reference [@gtfs2024], which defines every file and field in a GTFS feed.
+
+### ArcGIS Pro help
+
+- "What is a geodatabase?", "Introduction to domains", "Introduction to attribute rules", and "SQL reference for query expressions used in ArcGIS" in the ArcGIS Pro help.
+- The tool pages for GTFS Stops To Features, Make Query Table, Summary Statistics, and Apportion Polygon.

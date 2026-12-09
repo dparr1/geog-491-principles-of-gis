@@ -1,0 +1,13 @@
+---
+title: "Unit 3: Geodatabases and data acquisition"
+---
+
+Every analysis starts with data, and most of the time spent on a real project goes into finding it, getting it, and putting it in a shape you can trust. This unit treats GIS data the way a database professional would. It looks at the geodatabase formats in ArcGIS Pro and the rules you can build into them, at SQL, the language behind every query, and at how to count people inside an area that census units don't line up with. It then turns to where data come from: catalogs, the Living Atlas, web services and APIs, and new cloud formats, and to the records that let someone else trace every layer back to its source.
+
+## Chapter 7: [Geodatabases and Spatial SQL](../chapters/geodatabases-sql.qmd)
+
+What share of Durham households without a car can walk to a bus that comes every 15 minutes? This chapter shows that the answer is hidden in a set of linked tables, a GTFS transit feed, and that getting it out takes keys, joins, where clauses, and summaries. It compares shapefiles with file, mobile, and enterprise geodatabases, builds data rules with domains, subtypes, relationship classes, and attribute rules, and matches each part of an SQL query to a tool in ArcGIS Pro. It introduces spatial SQL and ends with areal weighting, the standard way to estimate a population for a zone that cuts across census units.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 7 lab exercise](../chapters/geodatabases-sql-exercise.qmd) · [Chapter 7 quiz](../chapters/geodatabases-sql-quiz.qmd)
+:::
