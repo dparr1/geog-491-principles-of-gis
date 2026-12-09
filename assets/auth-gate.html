@@ -14,6 +14,13 @@
   Only emails on the active roster (or the instructor list) can get an
   account; the database refuses anyone else.
 
+  Class demo code: for showing the book in class, the instructor can turn on
+  a shared code on the admin page (Class demo tab). Typed under "Have a class
+  demo code?", or in a link ending #demo=CODE, it opens the book without an
+  account while it's on. It isn't a sign-in, so nothing is recorded and
+  questions, polls, notifications and the quiz leaderboard stay off. See
+  "Class demo code" below.
+
   One Supabase database serves several classes. SDS_COURSE below is this
   site's course code (a row in the courses table): the gate only lets in
   students on that course's roster, and everything it records is filed under
@@ -78,8 +85,9 @@
     border-radius: 6px; cursor: pointer; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  /* Shown instead of Sign out when a saved page is read offline. */
-  #sds-offline {
+  /* Shown instead of Sign out when a saved page is read offline, or in a
+     class demo. */
+  #sds-offline, #sds-demo-badge {
     padding: 6px 10px; font-size: 0.8rem; color: #2F2460;
     background: #EFECF7; border: 1px solid #4E3C98; border-radius: 6px;
   }
@@ -290,6 +298,16 @@
           <label for="sds-email">Email</label>
           <input id="sds-email" type="email" autocomplete="email" spellcheck="false" required>
           <button type="submit">Email me a sign-in code</button>
+          <button type="button" class="sds-link" id="sds-demo-open">Have a class demo code?</button>
+        </form>
+
+        <form id="sds-demo-step" hidden>
+          <p>Enter the class demo code from your instructor to try the textbook without signing in.
+            Nothing you do in the demo is saved.</p>
+          <label for="sds-demo-code">Class demo code</label>
+          <input id="sds-demo-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button type="submit">Open the textbook</button>
+          <button type="button" class="sds-link" id="sds-demo-back">Sign in with your email instead</button>
         </form>
 
         <form id="sds-code-step" hidden>
@@ -320,6 +338,9 @@
     $("sds-code-step").addEventListener("submit", onEnterCode);
     $("sds-resend").addEventListener("click", () => sendCode(pendingEmail));
     $("sds-change-email").addEventListener("click", () => { say(""); showStep("email"); });
+    $("sds-demo-open").addEventListener("click", () => { say(""); showStep("demo"); });
+    $("sds-demo-back").addEventListener("click", () => { say(""); showStep("email"); });
+    $("sds-demo-step").addEventListener("submit", onDemoCode);
   }
 
   // Inside Canvas the page is a "third-party" frame. Some browsers (Chrome
@@ -354,8 +375,8 @@
 
   function showStep(step) {
     $("sds-gate").hidden = false;
-    ["email", "code", "link"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
-    const focus = { email: "sds-email", code: "sds-code" }[step];
+    ["email", "code", "link", "demo"].forEach((s) => ($("sds-" + s + "-step").hidden = s !== step));
+    const focus = { email: "sds-email", code: "sds-code", demo: "sds-demo-code" }[step];
     if (focus) $(focus).focus();
   }
 
@@ -417,6 +438,7 @@
   }
 
   function unlock(user) {
+    demoCode.set("");   // a real sign-in replaces any class demo on this device
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
     if (!$("sds-signout")) {
@@ -443,6 +465,89 @@
       ({ error }) => { if (error) console.warn("Progress not saved:", error.message); },
       () => {}
     );
+  }
+
+  // ---- Class demo code -----------------------------------------------------
+  // For showing the book in class. While the instructor has it on (admin
+  // page, Class demo tab; section 12 of supabase/setup.sql in the GEOG 215
+  // repo, shared with geog215.org's demo), the course's demo code opens the book without an account. It is
+  // not a sign-in: there is no Supabase session, so tracking stays off and
+  // nothing is recorded, the quiz page gets no leaderboard, and questions,
+  // polls and notifications never start (sds:unlocked isn't sent). The code
+  // is kept on this device and checked again on every page, so turning the
+  // demo off, or changing the code, locks demo readers out on their next page.
+  const DEMO_KEY = "sds-demo:" + SDS_COURSE;
+  const demoCode = {
+    get() { try { return localStorage.getItem(DEMO_KEY) || ""; } catch (_) { return ""; } },
+    set(v) {
+      try { if (v) localStorage.setItem(DEMO_KEY, v); else localStorage.removeItem(DEMO_KEY); } catch (_) { /* fine */ }
+    },
+  };
+
+  // A demo link ends in #demo=CODE. Keep the code on this device (the link
+  // usually opens the public Welcome page) and tidy the address bar.
+  function takeDemoLink() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const code = (params.get("demo") || "").trim();
+    if (!code) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    demoCode.set(code);
+    return true;
+  }
+
+  // joined = true when a person has just typed the code or opened the link,
+  // which adds one to the admin tab's count; later page loads pass false.
+  async function demoCodeWorks(code, joined) {
+    const { data, error } = await sb.rpc("demo_access_ok", { p_code: code, p_course: SDS_COURSE, p_joined: !!joined });
+    if (error) throw error;
+    return data === true;
+  }
+
+  function unlockDemo() {
+    $("sds-gate").hidden = true;
+    document.documentElement.classList.remove("sds-locked");
+    if ($("sds-corner")) return;
+    const corner = document.createElement("div");
+    corner.id = "sds-corner";
+    corner.innerHTML = '<span id="sds-demo-badge">Class demo: nothing is saved</span>' +
+      '<button type="button" id="sds-demo-exit">Leave demo</button>';
+    document.body.appendChild(corner);
+    $("sds-demo-exit").addEventListener("click", () => { demoCode.set(""); location.reload(); });
+  }
+
+  // On page load, with no signed-in account: the demo code kept on this device.
+  async function enterDemo(code, fromLink) {
+    try {
+      if (await demoCodeWorks(code, fromLink)) { unlockDemo(); return; }
+      demoCode.set("");
+      showStep("email");
+      say(fromLink
+        ? "That class demo link isn't working. The demo may have ended. Sign in with your email."
+        : "The class demo has ended. Sign in with your email.", true);
+    } catch (e) {
+      showStep("email");
+      say("Couldn't check the class demo code: " + e.message, true);
+    }
+  }
+
+  async function onDemoCode(event) {
+    event.preventDefault();
+    const code = $("sds-demo-code").value.trim();
+    if (!code) return;
+    busy(true);
+    say("Checking…");
+    try {
+      if (await demoCodeWorks(code, true)) {
+        say("");
+        demoCode.set(code);
+        unlockDemo();
+      } else {
+        say("That code isn't working. Check it with your instructor; the demo may have ended.", true);
+      }
+    } catch (e) {
+      say("Couldn't check the code: " + e.message, true);
+    }
+    busy(false);
   }
 
   // Ask Supabase whether the signed-in user is still an active student in
@@ -549,6 +654,8 @@
   }
 
   async function init() {
+    // A class demo link can open any page, public ones included.
+    const demoFromLink = takeDemoLink();
     // Public pages (Welcome, Syllabus, About) need no sign-in.
     if (window.SDS_PUBLIC_PAGE) return;
     const link = takeLinkToken();
@@ -572,6 +679,8 @@
         await admitOrReject(session.user);
       } else if (link) {
         offerLinkSignIn(link);
+      } else if (demoCode.get()) {
+        await enterDemo(demoCode.get(), demoFromLink);
       } else {
         showStep("email");
       }

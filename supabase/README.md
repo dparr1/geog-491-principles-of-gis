@@ -19,7 +19,7 @@ the course code and names changed:
 
 | File | What it is |
 | --- | --- |
-| `assets/auth-gate.html` | The sign-in screen on every gated geog491.org page (`SDS_COURSE = "geog491"`). |
+| `assets/auth-gate.html` | The sign-in screen on every gated geog491.org page (`SDS_COURSE = "geog491"`), including the class demo code (see [below](#class-demo-code-for-showing-the-book-in-class)). |
 | `assets/questions.html` | "Ask a question" on highlighted text, and **My questions**. |
 | `assets/polls.html` | Poll and survey banner, and the students' **Polls** list. |
 | `assets/quiz/` | The chapter quiz engine (results go to `record_chapter_quiz_answer`; the weekly top-ten leaderboard after each quiz comes from `quiz_week_leaderboard`). |
@@ -78,6 +78,56 @@ Add a test student with an address you can read, open https://geog491.org in
 a private window, and sign in once with the code and once with the link. The
 visit should appear on the admin page's **Activity** tab under GEOG 491 and
 not under GEOG 215. Delete the test student afterwards.
+
+## Class demo code (for showing the book in class)
+
+A shared code that lets anyone read the signed-in pages without an account,
+so students who aren't on the roster yet can try the book in class.
+
+**One-time setup:** run section 12 of GEOG 215's
+[`supabase/setup.sql`](https://github.com/dparr1/geog-215-spatial-data-science/blob/main/supabase/setup.sql)
+(`-- 12. Class demo`, down to `-- Everyday tasks`) in the SQL Editor, if it
+hasn't been run already for geog215.org's demo: both sites use the same
+`demo_access` table (one row per course) and functions. Until it has been run,
+the admin tab says to run it and every demo code is refused.
+
+**Turn it on:** https://geog491.org/admin/ > **Class demo** tab (with GEOG 491
+picked). Type a code (6 to 32 letters, digits or dashes, such as `PINE491`;
+leave it blank for a random one), choose when it should turn itself off (90 minutes,
+3 hours, 24 hours, a week, or never), and click **Turn on**. The tab then
+shows how many people have opened it, and the demo link, `https://geog491.org/#demo=PINE491`, with a **Copy**
+button. Students either open that link, or go to geog491.org, open any
+chapter and click **Have a class demo code?** on the sign-in screen.
+
+**Turn it off:** **Turn off** on the same tab, or let it run out. Each
+browser checks the code again on every page it opens, so demo readers are
+locked out on their next page. Turning it on again with a different code
+also locks out everyone using the old one.
+
+What a demo reader can and can't do:
+
+- They can read every chapter, exercise page and quiz, and answer the
+  self-checks and quiz questions in the browser.
+- It is not a Supabase account, so nothing is recorded (no page visits,
+  self-checks or quiz answers), there's no weekly leaderboard for them and they
+  never appear on anyone else's, and **Ask a question**, polls and
+  notifications don't appear. The corner of the page says "Class demo:
+  nothing is saved", with a **Leave demo** button.
+- The admin page refuses them like any stranger. No
+  roster names or emails ever reach their browser.
+
+In SQL (SQL Editor), for when the admin page isn't handy:
+
+```sql
+-- on for 3 hours with the code PINE491
+insert into public.demo_access (course, code, enabled, expires_at)
+values ('geog491', 'PINE491', true, now() + interval '3 hours')
+on conflict (course) do update
+set code = excluded.code, enabled = true, expires_at = excluded.expires_at, updated_at = now();
+
+-- off
+update public.demo_access set enabled = false, updated_at = now() where course = 'geog491';
+```
 
 ## Things that stay GEOG 215-branded
 
