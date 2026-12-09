@@ -48,6 +48,11 @@ book:
         - chapters/data-quality-metadata.qmd
         - chapters/data-quality-metadata-exercise.qmd
         - chapters/data-quality-metadata-quiz.qmd
+    - part: units/unit-2.qmd
+      chapters:
+        - chapters/reproducible-workflows.qmd
+        - chapters/reproducible-workflows-exercise.qmd
+        - chapters/reproducible-workflows-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

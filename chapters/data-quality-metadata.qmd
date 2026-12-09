@@ -14,7 +14,7 @@ By the end of this chapter you should be able to:
 5.  Read and write metadata in ArcGIS Pro, including lineage and a quality report that another analyst can use.
 :::
 
-In 2026, a Durham nonprofit wants to know how many households live more than a half mile's walk from a grocery store. It builds the walking network from OpenStreetMap, because the data are free and up to date. A county planner asks the obvious question: how good is OpenStreetMap here? If the street lines sit 10 meters from where the streets really are, does the count change? If a footpath is missing, does it? Without a number for the data's quality, the nonprofit can't answer, and the planner has no reason to trust the result.
+Suppose a Durham nonprofit wants to know how many households live more than a half mile's walk from a grocery store. It builds the walking network from OpenStreetMap, because the data are free and up to date. A county planner asks the obvious question: how good is OpenStreetMap here? If the street lines sit 10 meters from where the streets really are, does the count change? If a footpath is missing, does it? Without a number for the data's quality, the nonprofit can't answer, and the planner has no reason to trust the result.
 
 GEOG 370 introduced the elements of data quality, root mean square error (RMSE), and the confusion matrix. This chapter puts those ideas to work. You will see how a quality test is designed, not just computed, how standards say the result should be reported, why the most common summary of a land cover map can mislead, and how to carry the uncertainty in your inputs through to your answer. It ends with metadata, the place all of this is written down.
 

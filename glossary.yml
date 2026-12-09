@@ -467,3 +467,59 @@ terms:
       Running an analysis many times with random errors added to its inputs,
       to see the spread of results the errors produce.
     chapters: [data-quality-metadata]
+
+  - term: reproducibility
+    aliases: [reproducible]
+    definition: >-
+      Getting the same result from the same data and the same methods.
+    chapters: [reproducible-workflows]
+
+  - term: replicability
+    aliases: [replicable]
+    definition: >-
+      Getting a consistent result when the same question is studied with new
+      data and the same methods.
+    chapters: [reproducible-workflows]
+
+  - term: relative path
+    aliases: [relative paths]
+    definition: >-
+      A file location given from the project's own folder, so the project
+      still works when the whole folder moves.
+    chapters: [reproducible-workflows]
+
+  - term: ModelBuilder
+    definition: >-
+      ArcGIS Pro's visual programming tool, which links data and tools into
+      a diagram that can be saved, rerun, and shared as a tool.
+    chapters: [reproducible-workflows]
+
+  - term: model parameter
+    definition: >-
+      A model variable that appears in the model's dialog when it is run as
+      a tool.
+    chapters: [reproducible-workflows]
+
+  - term: inline variable substitution
+    definition: >-
+      Using a variable's value inside another value in ModelBuilder by
+      wrapping its name in percent signs, as in %County%.
+    chapters: [reproducible-workflows]
+
+  - term: iterator
+    definition: >-
+      A ModelBuilder element that runs a model once for each item in a list,
+      such as each feature class or each value of a field.
+    chapters: [reproducible-workflows]
+
+  - term: AI-use log
+    definition: >-
+      A record of each use of an AI tool in a project: the date, the tool,
+      what was asked, what was used, and how it was checked.
+    chapters: [reproducible-workflows]
+
+  - term: project package
+    definition: >-
+      A single file (.ppkx) that bundles an ArcGIS Pro project with its
+      maps, toolboxes, and local data.
+    chapters: [reproducible-workflows]

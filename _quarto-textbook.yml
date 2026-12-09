@@ -32,6 +32,9 @@ book:
         - chapters/geodesy-datums-projections.qmd
         - chapters/data-models-topology.qmd
         - chapters/data-quality-metadata.qmd
+    - part: units/unit-2.qmd
+      chapters:
+        - chapters/reproducible-workflows.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

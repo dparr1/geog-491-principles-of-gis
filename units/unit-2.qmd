@@ -1,0 +1,13 @@
+---
+title: "Unit 2: Reproducible workflows and AI"
+---
+
+An analysis is only as good as your ability to show how you did it. This unit turns one-off clicking into work that someone else, or you next semester, can run again and get the same answer. It starts with the habits that make a GIS project reproducible: a tidy folder, relative paths, a README, a data record, and a decision log. It builds a ModelBuilder model with parameters and variables, looks honestly at where AI tools help and where they mislead, and ends by writing the same workflow in Python so it can run over many places at once.
+
+## Chapter 5: [Reproducible Workflows, AI, and ModelBuilder](../chapters/reproducible-workflows.qmd)
+
+Why can't a classmate get your answer from your own project folder? This chapter separates reproducibility from replicability and shows the small habits that make GIS work repeatable: folder structure, relative paths, a README, a data record, and a decision log. It builds a ModelBuilder model with parameters, inline variables, and an iterator, and exports it to Python. It then looks at AI tools in a GIS workflow, the mistakes they tend to make, and how to check and record any AI help the course allows, and it ends with Package Project.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 5 lab exercise](../chapters/reproducible-workflows-exercise.qmd) · [Chapter 5 quiz](../chapters/reproducible-workflows-quiz.qmd)
+:::
