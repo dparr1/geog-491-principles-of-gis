@@ -61,6 +61,9 @@ book:
         - chapters/geodatabases-sql.qmd
         - chapters/geodatabases-sql-exercise.qmd
         - chapters/geodatabases-sql-quiz.qmd
+        - chapters/data-acquisition.qmd
+        - chapters/data-acquisition-exercise.qmd
+        - chapters/data-acquisition-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

@@ -39,6 +39,7 @@ book:
     - part: units/unit-3.qmd
       chapters:
         - chapters/geodatabases-sql.qmd
+        - chapters/data-acquisition.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

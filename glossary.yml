@@ -646,3 +646,87 @@ terms:
       Spreading a count such as population only over the parts of each unit
       where it can be, such as residential land, rather than evenly.
     chapters: [geodatabases-sql]
+
+  - term: Living Atlas
+    aliases: [ArcGIS Living Atlas of the World]
+    definition: >-
+      Esri's curated collection of ready-to-use layers, maps, and apps, from
+      demographics to imagery; some items are free, some need an
+      organizational account, and premium items use credits.
+    chapters: [data-acquisition]
+
+  - term: credits
+    definition: >-
+      The units in which ArcGIS Online charges for services, storage, and
+      premium content.
+    chapters: [data-acquisition]
+
+  - term: public domain
+    definition: >-
+      Not covered by copyright, so free for any use; most works of the U.S.
+      federal government are in the public domain in the United States.
+    chapters: [data-acquisition]
+
+  - term: Creative Commons
+    aliases: [CC BY, CC0]
+    definition: >-
+      A family of standard licenses that let others use a work under stated
+      conditions, such as giving credit (BY), no commercial use (NC), or
+      sharing derived work under the same license (SA); CC0 gives up all rights.
+    chapters: [data-acquisition]
+
+  - term: Open Database License
+    aliases: [ODbL]
+    definition: >-
+      OpenStreetMap's license, which allows use and change with credit and
+      requires databases derived from it to be shared under the same license.
+    chapters: [data-acquisition]
+
+  - term: web service
+    aliases: [feature service, map image service]
+    definition: >-
+      A way of delivering data over the web on request. A map image service
+      sends pictures of the data; a feature service sends the features
+      themselves for query and analysis.
+    chapters: [data-acquisition]
+
+  - term: API
+    aliases: [application programming interface, web API]
+    definition: >-
+      A way for programs to request data or actions from a service; a web API
+      takes a request with parameters and usually answers in JSON.
+    chapters: [data-acquisition]
+
+  - term: JSON
+    definition: >-
+      JavaScript Object Notation, a plain text format of names and values
+      used by most web APIs; GeoJSON is its form for geographic features.
+    chapters: [data-acquisition]
+
+  - term: cloud-native format
+    aliases: [Cloud Optimized GeoTIFF, COG, GeoParquet, Zarr]
+    definition: >-
+      A file format arranged so that software can read just the parts it
+      needs over the web, such as a Cloud Optimized GeoTIFF for rasters or
+      GeoParquet for large vector tables.
+    chapters: [data-acquisition]
+
+  - term: STAC
+    aliases: [SpatioTemporal Asset Catalog]
+    definition: >-
+      A standard for describing images and other files in a cloud archive by
+      place, time, and contents, so that a collection can be searched.
+    chapters: [data-acquisition]
+
+  - term: volunteered geographic information
+    aliases: [VGI]
+    definition: >-
+      Geographic data made by members of the public, such as OpenStreetMap.
+    chapters: [data-acquisition]
+
+  - term: data inventory
+    definition: >-
+      A table with one row for each dataset in a project, recording its
+      provider, access, dates, license, fitness, and processing; the lineage
+      of the project.
+    chapters: [data-acquisition]

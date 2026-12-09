@@ -1,0 +1,193 @@
+# Lab exercise: A Data Inventory for Your Capstone {.unnumbered}
+
+This lab goes with [Chapter 8, Finding and Acquiring Data](data-acquisition.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in. The data inventory you build here is the first draft of the data section of your capstone proposal.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch8_Capstone_Data_Inventory_ArcGIS_Pro.docx)
+- **Data:** there is no data download for this lab. Getting the data, and recording how you got it, is the lab. Sign in to ArcGIS Pro with your UNC ArcGIS account so that you can reach Living Atlas subscriber content.
+:::
+
+Every capstone in this course stands on five or more datasets from different providers, each with its own format, license, and date. In this lab you will gather five kinds of data for one study area in five different ways: a file download, an API request, a live feature service, OpenStreetMap, and a cloud imagery layer. For each one you will record exactly where it came from and what you may do with it. Use the study area of your capstone idea if you have one. If not, use Durham County and the question "Which neighborhoods have the least tree canopy and the lowest incomes?" Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding an error message from the API, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 8 is about getting data well: starting from the question, reading licenses, choosing the right way to get each dataset, and recording its lineage. This lab makes each of those a habit while you gather real data for your own project. It also shows a few of the traps that wait in public data, such as codes that look like numbers and keys that change type on the way in.
+
+**Knowledge you will use and build**
+
+- Fitness for use and lineage (Chapter 4, and Chapter 8, Start with the question).
+- Licenses and terms of use (Licenses and terms of use).
+- Files, web services, APIs, and cloud-native data (Four ways to get data).
+- Data records and the project folder layout (Chapter 5).
+- Key fields and joins (Chapter 7).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the exact request or address for each source.
+- Includes a finished data inventory with one row for each of the five datasets.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 8 (license, service, API, lineage, fitness for use).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a step did not work.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Write a search plan | 1 |
+| Q2 | Request ACS data from the Census API and join it to tracts | 3 |
+| Q3 | Use and query a live feature service, then keep a dated copy | 2 |
+| Q4 | Add OpenStreetMap and a Living Atlas imagery layer, and read their item pages | 2 |
+| Q5 | Read and compare the licenses | 2 |
+| Q6 | Judge which source is most fragile (evaluate) | 2 |
+| Q7 | Finish the data inventory and write its summary (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Write down what each dataset must be before you search for it.
+- Send a request to the Census Data API from an ArcGIS Notebook and save the answer as a table.
+- Find and fix a key field that changes type on import.
+- Add a feature service by its address, query it through its REST endpoint, and export a dated copy.
+- Read a Living Atlas item page for its owner, update date, license, and cost.
+- Record a dataset's lineage in a data inventory.
+
+#### Task
+
+You will set up a project, write a short search plan, and then gather five datasets for your study area in five different ways. For each one you will add a row to a data inventory. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | How you get it |
+|---|---|---|
+| Census tract boundaries | U.S. Census Bureau, TIGER/Line, tracts for North Carolina | Download a file |
+| Median household income (ACS table B19013) | U.S. Census Bureau, Census Data API | API request |
+| One local layer, such as parks, greenways, or bus stops | Your county's or city's open data site, or NC OneMap | Feature service |
+| One OpenStreetMap layer, such as buildings or roads | ArcGIS Living Atlas (search for OpenStreetMap), or a Geofabrik extract | Web layer or file |
+| Land cover or tree canopy | ArcGIS Living Atlas, the National Land Cover Database (NLCD) imagery layer | Cloud imagery layer |
+
+You need ArcGIS Pro 3.x, signed in to your UNC account. If your study area is not in North Carolina, change the state and county codes in Part 3.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 6 | Part 1. Set up and write a search plan |
+| 6 to 12 | Part 2. Download tract boundaries |
+| 12 to 28 | Part 3. Request income data from the Census API |
+| 28 to 38 | Part 4. Use a live feature service |
+| 38 to 50 | Part 5. Add OpenStreetMap and a Living Atlas imagery layer |
+| 50 to 60 | Part 6. Read the licenses and finish the inventory |
+
+#### Part 1. Set up and write a search plan (6 minutes)
+
+1. Make a project folder named `capstone_data` with the folders `data/raw`, `data/processed`, `scripts`, `docs`, and `maps` (Chapter 5). Create an ArcGIS Pro project in it and a file geodatabase `inventory.gdb` in `data/processed`.
+2. Make a spreadsheet with the ten fields in the data inventory table of Chapter 8 (Name, Provider, Access, Accessed, Vintage, Extent and resolution, Coordinate system, License and citation, Fitness notes, Processing) and save it as `docs/data_inventory.xlsx`.
+3. Write your question in one sentence. For each of the five datasets, write what it must measure, where and when, how detailed, and how good it must be. **(Q1)**
+
+#### Part 2. Download tract boundaries (6 minutes)
+
+1. Download the TIGER/Line census tract file for your state, for the same year as the ACS release you will use in Part 3 (2023 for the 2019 to 2023 ACS). Save the zip in `data/raw/tiger_tracts` and unzip it there.
+2. Run **Export Features** with a where clause such as `COUNTYFP = '063'` to save your county's tracts in `inventory.gdb` as `tracts`. Record the number of tracts, and check the field type of `GEOID` in the field view.
+3. Fill in the inventory row for the tracts: provider, the exact page you downloaded from, the date, the vintage, the coordinate system, the license, and what you did to it.
+
+#### Part 3. Request income data from the Census API (16 minutes)
+
+1. Read this request, and change the state and county codes if your study area is elsewhere:
+
+    ```
+    https://api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E,B19013_001M&for=tract:*&in=state:37&in=county:063
+    ```
+
+    `B19013_001E` is the estimate of median household income, and `B19013_001M` is its margin of error. Paste it into a web browser and look at the answer. What is the first row? **(Q2)**
+2. In ArcGIS Pro, insert a new **ArcGIS Notebook** (Insert tab) and save it in `scripts`. Fill in the blanks and run this cell. It sends the same request, adds a `GEOID` column, and saves the answer as a CSV.
+
+    ```python
+    import os, csv, requests, arcpy
+    home = arcpy.mp.ArcGISProject("CURRENT").homeFolder
+    url = "https://api.census.gov/data/2023/acs/acs5"
+    params = {"get": "NAME,____,____",           # the estimate and its margin
+              "for": "tract:*",
+              "in": ["state:37", "county:____"]}  # your county code
+    r = requests.get(url, params=params, timeout=60)
+    r.raise_for_status()
+    rows = r.json()
+    header, data = rows[0], rows[1:]
+    out = os.path.join(home, "data", "raw", "b19013_tracts.csv")
+    with open(out, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header + ["GEOID"])
+        for row in data:
+            rec = dict(zip(header, row))
+            w.writerow(row + [rec["state"] + rec["county"] + rec["tract"]])
+    print(len(data), "tracts written to", out)
+    ```
+
+    Record the number of tracts in the answer and compare it with the number of tracts in `tracts`. Copy the full request into the inventory. **(Q2)**
+3. **Missing values.** Open the CSV in Pro (or a text editor) and sort by `B19013_001E`. The Census Bureau uses large negative numbers, such as `-666666666`, to mean that an estimate could not be computed, for example in a tract with too few households. How many tracts have such a value? What would happen to an average or a map if you left them in? **(Q2)**
+4. **Bring it in and check the key.** Run **Export Table** on the CSV to make `b19013` in `inventory.gdb`. Open the field view: what type did Pro give `GEOID`? If it is a number, add a Text field `GEOID_TXT` (11 characters) and calculate it with `str(int(!GEOID!))`. Use the text field for the join. **(Q2)**
+5. Calculate a new Double field `INCOME` that copies `B19013_001E`, then select the rows with values below 0 and set `INCOME` to null. Run **Add Join** from `tracts` (`GEOID`) to `b19013` (the text GEOID field), and record how many tracts matched. **(Q2)**
+
+#### Part 4. Use a live feature service (10 minutes)
+
+1. On your county's or city's open data site, or on NC OneMap, find one layer that fits your question, such as parks, greenways, or bus stops. Open its page and find its service address, which ends in `FeatureServer/0` or `MapServer/0`. Record the address, the owner, and the date it was last updated. **(Q3)**
+2. In ArcGIS Pro, use **Add Data > Data From Path** and paste the address. Check the layer's source in **Properties**: is it a feature service or a map image service? **(Q3)**
+3. **Ask the service directly.** In a web browser, add this to the end of the address and open it:
+
+    ```
+    /query?where=1%3D1&returnCountOnly=true&f=json
+    ```
+
+    The service answers with a count of features. Compare it with the number of features in the layer's attribute table in Pro. **(Q3)**
+4. **Keep a dated copy.** Run **Export Features** to save the layer in `inventory.gdb` with the date in its name, such as `parks_20270210`. Clip it to your study area if it covers more. Fill in its inventory row, with both the service address and the name of your copy.
+
+#### Part 5. Add OpenStreetMap and a Living Atlas imagery layer (12 minutes)
+
+1. In the **Catalog** pane, open the **Portal** tab and choose **Living Atlas**. Search for OpenStreetMap and choose a layer of buildings or roads that covers your study area. (If your instructor asks you to, use a Geofabrik extract for North Carolina instead, saved in `data/raw`.)
+2. Open the layer's item page (right-click, **View Details** or **Show Item Details**). Record who made it, when it was last updated, whether it is free, subscriber, or premium content, and the credit line the license requires. **(Q4)**
+3. Add the layer to your map, zoom to your study area, and export the features within it to `inventory.gdb` with the date in the name.
+4. Search the Living Atlas for the **National Land Cover Database** (NLCD). Choose an imagery layer of land cover or tree canopy, and record the same four things from its item page, plus its cell size and the year it shows. **(Q4)**
+5. Add it to the map. Imagery layers like this one are served from the cloud, a tile at a time, much like the Cloud Optimized GeoTIFF in Chapter 8. Use **Export Raster** (right-click the layer, **Data > Export Raster**) with the extent set to your tracts to save a copy for your study area in `inventory.gdb`. Record the size of what you saved. **(Q4)**
+
+#### Part 6. Read the licenses and finish the inventory (10 minutes)
+
+1. For each of your five datasets, find its license or terms of use, on the item page, the download page, or the provider's site. Record it in the inventory. **(Q5)**
+2. Fill in the rest of the inventory, so that every row has all ten fields. Leave a field blank only if you looked and could not find it, and write "not found" in it. **(Q7)**
+3. Make a quick map of income by tract with your local layer on top, and save it in `maps`. (You will use it again in your proposal.)
+4. Answer Q6 and write the summary for Q7.
+
+::: {.callout-note appearance="simple"}
+**Remember:** The inventory is part of your grade in this lab and in the capstone. A dataset you can't trace to its source is one you can't defend when someone asks where a number came from.
+:::
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Write your question, and for each of the five datasets, what it must measure, where and when, how detailed, and how good it must be. *(1 pt)*
+
+**Q2.** Give the first row of the API's answer and explain what it is. How many tracts did the API return, and how many are in `tracts`? How many tracts had a value such as `-666666666`, and what would those values do to a map or an average if you left them in? What type did Pro give `GEOID` from the CSV, and how many tracts matched in the join? *(3 pts)*
+
+**Q3.** Give the service address of your local layer, its owner, and its last update. Was it a feature service or a map image service? Did the count from the REST query match the attribute table? Why keep a dated copy for an analysis instead of using the service live? *(2 pts)*
+
+**Q4.** For the OpenStreetMap layer and the NLCD layer, give the owner, the last update, the kind of content (free, subscriber, or premium), and the credit line. For the NLCD layer, also give the cell size, the year, and the size of the copy you saved. *(2 pts)*
+
+**Q5.** Complete the table for your five datasets: the license or terms, whether you may share a map made from it, and whether you may share the data itself. Which license puts the most conditions on you, and what are they? *(2 pts)*
+
+| Dataset | License or terms | Share a map? | Share the data? |
+|---|---|---|---|
+| Tracts |   |   |   |
+| ACS income |   |   |   |
+| Local layer |   |   |   |
+| OpenStreetMap layer |   |   |   |
+| NLCD layer |   |   |   |
+
+**Q6.** Which of your five datasets is most likely to change or disappear before you finish the capstone, and why? What have you done, or will you do, so that your analysis can still be rerun? Name one dataset that is not fit for some part of your question, and say why. *(2 pts)*
+
+**Q7.** Attach your finished data inventory. Then write a paragraph of four to six sentences, as you would in the data section of a proposal, that describes your data: the sources, their dates and resolutions, their licenses, and their most important limits. *(3 pts)*

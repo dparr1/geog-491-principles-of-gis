@@ -1,0 +1,603 @@
+{
+  "id": "data-acquisition",
+  "title": "Finding and Acquiring Data",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "start",
+      "type": "choice",
+      "prompt": "Where should a data search start?",
+      "choices": [
+        "With the question, and what each dataset must measure, where, when, and how well",
+        "With the largest open data portal",
+        "With whatever data is already in the project",
+        "With a web search for the topic"
+      ],
+      "answer": 0,
+      "explain": "The requirements come from the analysis, not the search box."
+    },
+    {
+      "id": "fitness",
+      "type": "choice",
+      "prompt": "Judging whether a dataset is good enough for a particular use is called:",
+      "choices": [
+        "Fitness for use",
+        "Normalization",
+        "Georeferencing",
+        "Generalization"
+      ],
+      "answer": 0,
+      "explain": "Fitness for use (Chapter 4) is tested before you download, not only after."
+    },
+    {
+      "id": "vintage",
+      "type": "choice",
+      "prompt": "A 2016 land cover layer is used to study a subdivision built in 2024. Which requirement does it fail?",
+      "choices": [
+        "When the data describe",
+        "Coordinate system",
+        "License",
+        "File format"
+      ],
+      "answer": 0,
+      "explain": "The data must describe the time your question is about."
+    },
+    {
+      "id": "two-sources",
+      "type": "choice",
+      "prompt": "Two building footprint sources disagree in one neighborhood. What does the difference tell you?",
+      "choices": [
+        "How uncertain the layer is there",
+        "That both are wrong and must be discarded",
+        "Nothing useful",
+        "That the newer one is correct"
+      ],
+      "answer": 0,
+      "explain": "Comparing sources is a cheap test of uncertainty."
+    },
+    {
+      "id": "la-premium",
+      "type": "choice",
+      "prompt": "In the ArcGIS Living Atlas, which content uses credits?",
+      "choices": [
+        "Premium content",
+        "Subscriber content",
+        "All public content",
+        "Basemaps"
+      ],
+      "answer": 0,
+      "explain": "Subscriber content needs an organizational account but uses no credits."
+    },
+    {
+      "id": "la-subscriber",
+      "type": "choice",
+      "prompt": "Living Atlas subscriber content:",
+      "choices": [
+        "Needs an organizational account but uses no credits",
+        "Is free to anyone without signing in",
+        "Always uses credits",
+        "Can't be added to ArcGIS Pro"
+      ],
+      "answer": 0,
+      "explain": "Premium content is the kind that uses credits."
+    },
+    {
+      "id": "credits",
+      "type": "choice",
+      "prompt": "Credits in ArcGIS Online are:",
+      "choices": [
+        "Units in which ArcGIS Online charges for services and storage",
+        "Citations for data providers",
+        "A kind of license",
+        "Points earned for sharing data"
+      ],
+      "answer": 0,
+      "explain": "Check an item page before running anything that uses credits."
+    },
+    {
+      "id": "pd",
+      "type": "choice",
+      "prompt": "Works of the U.S. federal government, such as TIGER/Line files, are generally:",
+      "choices": [
+        "In the public domain in the United States",
+        "Licensed under the ODbL",
+        "Free only for research",
+        "Premium content"
+      ],
+      "answer": 0,
+      "explain": "You may use them for anything, but should still cite them."
+    },
+    {
+      "id": "ccby",
+      "type": "choice",
+      "prompt": "A dataset under CC BY lets you:",
+      "choices": [
+        "Do anything with it as long as you credit the source",
+        "Use it only for non-commercial work",
+        "Use it only if you share derived work under the same license",
+        "Use it without credit"
+      ],
+      "answer": 0,
+      "explain": "BY means attribution. NC and SA add other conditions."
+    },
+    {
+      "id": "cc0",
+      "type": "choice",
+      "prompt": "Which Creative Commons option gives up all rights?",
+      "choices": [
+        "CC0",
+        "CC BY",
+        "CC BY-SA",
+        "CC BY-NC"
+      ],
+      "answer": 0,
+      "explain": "CC0 places the work as close to the public domain as the law allows."
+    },
+    {
+      "id": "nc",
+      "type": "choice",
+      "prompt": "The NC in a Creative Commons license means:",
+      "choices": [
+        "No commercial use",
+        "North Carolina",
+        "No changes",
+        "Not copyrighted"
+      ],
+      "answer": 0,
+      "explain": "NC limits use to non-commercial purposes."
+    },
+    {
+      "id": "sa",
+      "type": "choice",
+      "prompt": "The SA in CC BY-SA means:",
+      "choices": [
+        "Share derived work under the same license",
+        "Single author",
+        "Spatial analysis only",
+        "Shared access to the source"
+      ],
+      "answer": 0,
+      "explain": "SA is share-alike."
+    },
+    {
+      "id": "osm-credit",
+      "type": "fill",
+      "prompt": "OpenStreetMap data must be credited as © OpenStreetMap ___.",
+      "answers": [
+        "contributors"
+      ],
+      "explain": "The full credit is © OpenStreetMap contributors.",
+      "ignoreCase": true
+    },
+    {
+      "id": "odbl",
+      "type": "choice",
+      "prompt": "Under the ODbL, if you share a database derived from OpenStreetMap, you must:",
+      "choices": [
+        "Share it under the ODbL too, with credit",
+        "Pay a fee",
+        "Remove all OSM features first",
+        "Ask each mapper for permission"
+      ],
+      "answer": 0,
+      "explain": "The ODbL's share-alike applies to derived databases. A map image can be shared under your own terms with credit."
+    },
+    {
+      "id": "no-license",
+      "type": "choice",
+      "prompt": "A dataset on a web page states no license. The safest course is to:",
+      "choices": [
+        "Ask the provider, or avoid redistributing it",
+        "Assume it is public domain",
+        "Assume it is CC BY",
+        "Post it on your project site"
+      ],
+      "answer": 0,
+      "explain": "No license stated does not mean free to share."
+    },
+    {
+      "id": "tou",
+      "type": "choice",
+      "prompt": "A provider's terms forbid redistribution. What can you usually still share?",
+      "choices": [
+        "Results of an analysis that don't reproduce the data",
+        "The original file renamed",
+        "The data in a new format",
+        "The data clipped to a smaller area"
+      ],
+      "answer": 0,
+      "explain": "Reformatting or clipping is still redistribution."
+    },
+    {
+      "id": "download-pro",
+      "type": "choice",
+      "prompt": "The main advantage of downloading a file is that:",
+      "choices": [
+        "Your copy won't change, so the analysis can be rerun on the same data",
+        "It is always the newest version",
+        "It uses no disk space",
+        "It needs no data record"
+      ],
+      "answer": 0,
+      "explain": "The cost is size, and the risk of going out of date."
+    },
+    {
+      "id": "mapimage",
+      "type": "choice",
+      "prompt": "A service that sends a picture of the data for the current view, but not the features, is a:",
+      "choices": [
+        "Map image service",
+        "Feature service",
+        "Cloud Optimized GeoTIFF",
+        "STAC catalog"
+      ],
+      "answer": 0,
+      "explain": "Map image services are fast to draw but can't be analyzed."
+    },
+    {
+      "id": "featureservice",
+      "type": "choice",
+      "prompt": "A service that sends the features themselves, which you can query and use in tools, is a:",
+      "choices": [
+        "Feature service",
+        "Map image service",
+        "Tile service",
+        "Basemap"
+      ],
+      "answer": 0,
+      "explain": "Many state and county open data sites publish feature services."
+    },
+    {
+      "id": "wms",
+      "type": "choice",
+      "prompt": "Which open standard serves map images?",
+      "choices": [
+        "WMS",
+        "WFS",
+        "GeoParquet",
+        "STAC"
+      ],
+      "answer": 0,
+      "explain": "WMS is the Web Map Service. WFS and OGC API Features serve features."
+    },
+    {
+      "id": "wfs",
+      "type": "choice",
+      "prompt": "Which OGC standards serve features rather than pictures?",
+      "choices": [
+        "WFS and OGC API Features",
+        "WMS and WMTS",
+        "COG and Zarr",
+        "JSON and CSV"
+      ],
+      "answer": 0,
+      "explain": "Features can be queried and analyzed."
+    },
+    {
+      "id": "live-risk",
+      "type": "choice",
+      "prompt": "For an analysis you must reproduce exactly, data from a live feature service should be:",
+      "choices": [
+        "Exported and kept with the date you used it",
+        "Used live every time",
+        "Avoided entirely",
+        "Converted to a map image"
+      ],
+      "answer": 0,
+      "explain": "If the provider edits the layer, live results change."
+    },
+    {
+      "id": "api",
+      "type": "choice",
+      "prompt": "A way for programs to request data from a service is called:",
+      "choices": [
+        "An API",
+        "A domain",
+        "A basemap",
+        "A shapefile"
+      ],
+      "answer": 0,
+      "explain": "API stands for application programming interface."
+    },
+    {
+      "id": "json",
+      "type": "choice",
+      "prompt": "Web APIs usually return their answers as:",
+      "choices": [
+        "JSON, plain text of names and values",
+        "Shapefiles",
+        "Map images",
+        "Excel workbooks"
+      ],
+      "answer": 0,
+      "explain": "JSON is easy for programs to read."
+    },
+    {
+      "id": "param",
+      "type": "choice",
+      "prompt": "In api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E&for=tract:*, the part for=tract:* means:",
+      "choices": [
+        "Return every tract",
+        "Return tract number 1",
+        "Return tracts with a star",
+        "Return only the first page"
+      ],
+      "answer": 0,
+      "explain": "The star is a wildcard for all tracts within the in= limits."
+    },
+    {
+      "id": "ecode",
+      "type": "choice",
+      "prompt": "In the Census variable B25044_003E, the E stands for:",
+      "choices": [
+        "Estimate",
+        "Error",
+        "Extent",
+        "Entire county"
+      ],
+      "answer": 0,
+      "explain": "The matching M variable is the margin of error."
+    },
+    {
+      "id": "mcode",
+      "type": "choice",
+      "prompt": "Which Census API variable holds the margin of error for B19013_001E?",
+      "choices": [
+        "B19013_001M",
+        "B19013_001E",
+        "B19013_001MOE",
+        "B19013_002E"
+      ],
+      "answer": 0,
+      "explain": "E is the estimate; M is its margin of error."
+    },
+    {
+      "id": "state-fips",
+      "type": "fill",
+      "prompt": "What is North Carolina's state FIPS code in a Census API request (two digits)?",
+      "answers": [
+        "37"
+      ],
+      "explain": "North Carolina is state 37.",
+      "ignoreCase": true
+    },
+    {
+      "id": "geoid",
+      "type": "choice",
+      "prompt": "How do you build an 11-digit tract GEOID from a Census API answer?",
+      "choices": [
+        "Put state, county, and tract together, in that order",
+        "Add the three numbers",
+        "Use NAME",
+        "Use the row number"
+      ],
+      "answer": 0,
+      "explain": "2 + 3 + 6 digits make the 11-digit GEOID."
+    },
+    {
+      "id": "sentinel",
+      "type": "choice",
+      "prompt": "A Census API answer shows -666666666 for a tract's median income. This means:",
+      "choices": [
+        "The estimate could not be computed",
+        "The tract has negative income",
+        "The tract is missing from TIGER",
+        "The request was wrong"
+      ],
+      "answer": 0,
+      "explain": "Treat such codes as missing, or they distort maps and averages."
+    },
+    {
+      "id": "geoid-type",
+      "type": "choice",
+      "prompt": "After importing a CSV, GEOID is a number field while the tract boundaries store GEOID as text. The join fails. Why?",
+      "choices": [
+        "Key fields must have the same type for values to match",
+        "Census tracts can't be joined",
+        "CSV files have no fields",
+        "The projection is wrong"
+      ],
+      "answer": 0,
+      "explain": "Make a text version of the key, as in Chapter 7."
+    },
+    {
+      "id": "api-key",
+      "type": "choice",
+      "prompt": "Where should an API key be kept?",
+      "choices": [
+        "Out of scripts and files you share",
+        "In the first line of every shared script",
+        "In the data inventory",
+        "In the map's title"
+      ],
+      "answer": 0,
+      "explain": "A key identifies you and can be misused."
+    },
+    {
+      "id": "ratelimit",
+      "type": "choice",
+      "prompt": "An API that allows only so many requests a day is using a:",
+      "choices": [
+        "Rate limit",
+        "Domain",
+        "Spatial index",
+        "License"
+      ],
+      "answer": 0,
+      "explain": "Most APIs also return large answers in pages."
+    },
+    {
+      "id": "paging",
+      "type": "choice",
+      "prompt": "An API returns 2,000 records at a time from a layer of 9,500. You must:",
+      "choices": [
+        "Request the remaining pages one after another",
+        "Accept the first 2,000",
+        "Switch to a map image service",
+        "Buffer the features"
+      ],
+      "answer": 0,
+      "explain": "Large answers come in pages."
+    },
+    {
+      "id": "rest-count",
+      "type": "choice",
+      "prompt": "Which ArcGIS REST query returns only the number of features in a layer?",
+      "choices": [
+        "query?where=1%3D1&returnCountOnly=true&f=json",
+        "query?count=all",
+        "export?f=image",
+        "info?f=pjson"
+      ],
+      "answer": 0,
+      "explain": "where=1=1 matches every feature; returnCountOnly returns the count."
+    },
+    {
+      "id": "api-record",
+      "type": "truefalse",
+      "prompt": "Because an API request is just text, it is an exact record that someone else can repeat.",
+      "answer": true,
+      "explain": "Copy the full request into your data inventory."
+    },
+    {
+      "id": "cog",
+      "type": "choice",
+      "prompt": "A Cloud Optimized GeoTIFF lets software:",
+      "choices": [
+        "Read only the tiles it needs over the web",
+        "Edit the file in the cloud",
+        "Store vector features by column",
+        "Search a catalog of scenes"
+      ],
+      "answer": 0,
+      "explain": "Tiles, overviews, and an index at the front make that possible."
+    },
+    {
+      "id": "cog-order",
+      "type": "choice",
+      "prompt": "What does software read first from a COG?",
+      "choices": [
+        "The header and index",
+        "The full-resolution tiles",
+        "The overviews",
+        "The last byte"
+      ],
+      "answer": 0,
+      "explain": "The index says where each tile is."
+    },
+    {
+      "id": "overview",
+      "type": "choice",
+      "prompt": "The lower-resolution copies built into a COG are called:",
+      "choices": [
+        "Overviews",
+        "Pages",
+        "Rate limits",
+        "Domains"
+      ],
+      "answer": 0,
+      "explain": "They let a zoomed-out view load quickly."
+    },
+    {
+      "id": "geoparquet",
+      "type": "choice",
+      "prompt": "Which cloud-native format stores large vector tables by column?",
+      "choices": [
+        "GeoParquet",
+        "COG",
+        "Zarr",
+        "WMS"
+      ],
+      "answer": 0,
+      "explain": "Software can read only the fields it needs."
+    },
+    {
+      "id": "zarr",
+      "type": "choice",
+      "prompt": "Which format is built for multidimensional arrays, such as climate model output by time and depth?",
+      "choices": [
+        "Zarr",
+        "GeoParquet",
+        "Shapefile",
+        "PMTiles"
+      ],
+      "answer": 0,
+      "explain": "Zarr stores chunked arrays."
+    },
+    {
+      "id": "stac",
+      "type": "fill",
+      "prompt": "A standard way to describe and search images and files in a cloud archive by place and time is called ___.",
+      "answers": [
+        "STAC",
+        "SpatioTemporal Asset Catalog"
+      ],
+      "explain": "STAC stands for SpatioTemporal Asset Catalog.",
+      "ignoreCase": true
+    },
+    {
+      "id": "vgi",
+      "type": "choice",
+      "prompt": "Michael Goodchild described volunteered geographic information as:",
+      "choices": [
+        "Citizens as sensors",
+        "Ground truth",
+        "Official data",
+        "Remote sensing"
+      ],
+      "answer": 0,
+      "explain": "OpenStreetMap is the best-known example."
+    },
+    {
+      "id": "osm-quality",
+      "type": "choice",
+      "prompt": "Early studies of OpenStreetMap quality found that:",
+      "choices": [
+        "It was often accurate but less complete in poorer areas",
+        "It was always more accurate than official data",
+        "It had no errors",
+        "It covered every area equally"
+      ],
+      "answer": 0,
+      "explain": "Its quality varies with who has mapped a place."
+    },
+    {
+      "id": "inventory",
+      "type": "choice",
+      "prompt": "A table with one row per dataset, recording provider, access, dates, license, and processing, is a:",
+      "choices": [
+        "Data inventory",
+        "Domain",
+        "Relationship class",
+        "Metadata standard"
+      ],
+      "answer": 0,
+      "explain": "It is the lineage of the project."
+    },
+    {
+      "id": "vintage-vs-accessed",
+      "type": "choice",
+      "prompt": "In a data inventory, what is the difference between the accessed date and the vintage?",
+      "choices": [
+        "Accessed is when you got it; vintage is the time the data describe",
+        "They are the same",
+        "Vintage is the file's size",
+        "Accessed is when the provider made it"
+      ],
+      "answer": 0,
+      "explain": "A 2019 to 2023 ACS table accessed in 2027 has both dates."
+    },
+    {
+      "id": "workflow",
+      "type": "order",
+      "prompt": "Put these steps in order for adding a dataset to a project.",
+      "answer": [
+        "Write down what the dataset must be",
+        "Search two or three kinds of sources",
+        "Check the license and fitness for use",
+        "Get the data and record it in the inventory"
+      ],
+      "explain": "Requirements first, then search, check, and record."
+    }
+  ]
+}

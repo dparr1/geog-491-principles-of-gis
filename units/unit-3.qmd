@@ -11,3 +11,11 @@ What share of Durham households without a car can walk to a bus that comes every
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 7 lab exercise](../chapters/geodatabases-sql-exercise.qmd) · [Chapter 7 quiz](../chapters/geodatabases-sql-quiz.qmd)
 :::
+
+## Chapter 8: [Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats](../chapters/data-acquisition.qmd)
+
+A capstone on summer heat needs canopy, temperature, buildings, income, and cooling centers, and each comes from a different place in a different form. This chapter starts a data search from the question and the tests of fitness for use, then tours the main kinds of sources, from federal agencies and local open data sites to the Living Atlas and OpenStreetMap. It explains licenses from public domain to Creative Commons and the ODbL, compares downloading files, using web services, querying APIs such as the Census Data API, and reading cloud-native formats such as Cloud Optimized GeoTIFFs, and ends with the data inventory that records the lineage of every layer in a project.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 8 lab exercise](../chapters/data-acquisition-exercise.qmd) · [Chapter 8 quiz](../chapters/data-acquisition-quiz.qmd)
+:::

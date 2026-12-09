@@ -1,0 +1,222 @@
+---
+title: "Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Plan a search for data from a research question, and judge each candidate dataset for fitness for use.
+2.  Read a dataset's license and terms of use, and say what they let you do and what they require of you.
+3.  Compare the ways of getting data: downloading files, using web services, querying APIs, and reading cloud-native formats.
+4.  Write a request to a web API, such as the Census Data API, and bring its answer into ArcGIS Pro.
+5.  Keep a data inventory that records the lineage of every layer in a project.
+:::
+
+Suppose a student plans a capstone on summer heat in East Durham. They need tree canopy, land surface temperature, building footprints, household income, and the location of cooling centers. Each of those exists somewhere, free. But canopy comes as a 30-meter national raster, temperature as satellite scenes in a cloud archive, buildings from two competing sources that don't agree, income from an API that returns a grid of numbers with no map, and cooling centers from a county web page that changes every summer. Three weeks into the semester, the student has spent more time finding and fixing data than analyzing it, and can no longer say exactly where half the layers came from.
+
+That is normal. Surveys of analysts regularly find that getting and preparing data takes most of a project's time. This chapter is about doing it well: knowing where to look, what you are allowed to do with what you find, which way of getting it fits the job, and how to keep a record that lets you, and anyone checking your work, trace every layer back to its source.
+
+## Start with the question {#sec-search}
+
+A data search goes better when it starts from the analysis, not from a search box. Before you look, write down what each dataset must be:
+
+- **What** it measures, and how. "Tree canopy" can mean a classified land cover raster, a percent canopy layer, or crown polygons traced from lidar.
+- **Where and when.** The extent you need, and the date the data must describe. A 2016 land cover layer can't show a 2024 subdivision.
+- **How detailed.** The resolution or scale your question needs (Chapter 1). Block-level heat needs finer data than a county comparison.
+- **How good.** The accuracy you need, and whether the data come with a statement of it (Chapter 4).
+
+These are the same tests of **fitness for use** from Chapter 4, applied before you download anything instead of after.
+
+### Where to look
+
+Most public geographic data in the United States comes from a short list of kinds of sources (@tbl-sources).
+
+| Kind of source | Examples | Typical form |
+|:--|:--|:--|
+| Federal agencies | Census Bureau (TIGER/Line, data.census.gov), USGS (The National Map), NOAA, USDA, EPA | Downloads, web services, APIs |
+| State and local governments | NC OneMap, county and city open data sites such as Durham's | Downloads and ArcGIS web services |
+| Curated collections | ArcGIS Living Atlas of the World | Web layers ready to add to a map |
+| Volunteered data | OpenStreetMap | Downloads and APIs, open license |
+| Cloud archives of imagery and models | Satellite collections on public clouds, searchable with STAC | Cloud-native files |
+| Research data repositories | Zenodo, Dryad, university repositories | Downloads with a citation (DOI) |
+
+: Common kinds of sources for geographic data. {#tbl-sources}
+
+Search two or three of these for each need, and compare what you find. When two sources cover the same thing, such as building footprints, the difference between them is information: it tells you how uncertain the layer is (Chapter 4).
+
+**The ArcGIS Living Atlas of the World** deserves a note. It is a collection of layers, maps, and apps that Esri and others share and keep up to date, from census demographics to live weather. In ArcGIS Pro you can browse it in the Catalog pane's **Portal** tab. Each item has a page that says who made it, when it was last updated, and what it costs to use. Most items are free to anyone. **Subscriber content** needs an organizational account, such as UNC's, but uses no credits. **Premium content**, such as demographic data that is computed for your own areas, uses **credits**, the units in which ArcGIS Online charges for services. Check before you run anything that says it uses credits.
+
+## Licenses and terms of use {#sec-licenses}
+
+Finding data is not the same as being allowed to use it. Every dataset comes with terms, stated or not, and you are responsible for following them.
+
+- **Public domain.** Works of the U.S. federal government, such as Census and USGS data, are generally free of copyright in the United States. You may use them for anything, though you should still cite them.
+- **Creative Commons.** Many datasets use a Creative Commons license. **CC0** gives up all rights. **CC BY** lets you do anything as long as you credit the source. Variants add conditions, such as **NC** (no commercial use) or **SA** (share derived work under the same license).
+- **Open Database License (ODbL).** OpenStreetMap's license lets you use, change, and share the data if you credit "© OpenStreetMap contributors" and, if you share a database you derived from it, share that database under the ODbL too. A map image you make from it can be shared under your own terms, with the credit.
+- **Terms of use.** Data from a web site or service may come with its own terms: no redistribution, no bulk downloading, a limit on requests, or use for research only. Read them, and keep a copy with your data record.
+
+When no license is stated, don't assume the data are free to share. Ask the provider, or use the data only in ways that don't redistribute it, such as an analysis whose results you report.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You build a layer of every grocery store in Durham by combining OpenStreetMap with a county business list whose terms say "no redistribution." Can you post the combined layer on your project web site? What could you post instead?
+:::
+
+## Four ways to get data {#sec-access}
+
+Once you know what you need, there are four broad ways to get it, each suited to a different job (@fig-access).
+
+![Four ways to get data, from the whole file to just the bytes you need. Moving down the ladder, you download less, but you depend more on the provider's service being there and behaving the same way next time.](../images/data-acquisition/access-ladder.png){#fig-access fig-alt="Four stacked rows, each with a label on the left, a small icon in the middle, and notes on the right. Row 1, Download a file: you get the whole dataset, such as a zipped shapefile or a CSV, and it is yours to keep, but it may be large and goes out of date. Row 2, Use a web service: a map or feature service sends what you ask to see, such as features in the current map extent, and stays up to date, but needs the service to stay online. Row 3, Query an API: you send a request with parameters and get back just the rows and fields you asked for, often as JSON, which can be scripted and repeated. Row 4, Read a cloud-native file: software reads only the parts of a large file it needs, such as one tile of a satellite image, over the web without downloading the rest."}
+
+### Downloading files
+
+The simplest way is still the most common: download a zip file, unzip it into `data/raw`, and write a data record (Chapter 5). A downloaded file is yours. It won't change or disappear, and your analysis can be rerun on exactly the same data. The cost is size, and the risk that the copy you have goes out of date without your noticing.
+
+### Web services
+
+A **web service** delivers data on request over the web, usually a little at a time. ArcGIS uses two main kinds. A **map image service** sends a picture of the data for the current view, fast but not analyzable. A **feature service** sends the features themselves, which you can query, select, and use in tools. Many government sites, NC OneMap and most county open data sites among them, publish their data as ArcGIS feature services. Open standards from the Open Geospatial Consortium do the same jobs for other software: **WMS** for map images, **WMTS** for tiles, and **WFS** or **OGC API Features** for features.
+
+In ArcGIS Pro, add a service from the Catalog's Portal tab, from **Add Data > Data From Path** with its address, or from a server connection. A service is always up to date, but your analysis then depends on it. If the provider edits or removes a layer, your results can change or break. For an analysis you need to reproduce, export the features you used and keep that copy with its date.
+
+### APIs
+
+An **API** (application programming interface) is a way for programs to ask a service for data. A web API takes a request in the form of a web address with **parameters** and returns data, usually as **JSON**, a plain text format of names and values. The U.S. Census Bureau's Data API is a good example [@censusapi]. This request asks for the number of households and households with no vehicle in every tract of Durham County from the 2019 to 2023 American Community Survey:
+
+```
+https://api.census.gov/data/2023/acs/acs5?get=NAME,B25044_001E,B25044_003E,B25044_010E&for=tract:*&in=state:37&in=county:063
+```
+
+Read it piece by piece. `data/2023/acs/acs5` names the dataset, the ACS 5-year estimates ending in 2023. `get=` lists the variables: `NAME`, and three estimates from table B25044 (the `E` stands for estimate; the matching `M` variables are the margins of error from Chapter 4). `for=tract:*` asks for every tract, and the two `in=` parameters limit them to state 37 (North Carolina) and county 063 (Durham). The answer is a JSON list of rows, with the column names first:
+
+```
+[["NAME","B25044_001E","B25044_003E","B25044_010E","state","county","tract"],
+ ["Census Tract 1.01; Durham County; North Carolina","1734","12","105","37","063","000101"],
+ ...]
+```
+
+(The numbers in this example are made up.) Because the request is just text, it is a perfect record: anyone can send the same request and check your numbers. In a notebook, a few lines of Python send it and turn the answer into a table that ArcGIS Pro can join to tract boundaries by `state + county + tract`, which together make the 11-digit GEOID.
+
+```python
+import requests, csv
+url = "https://api.census.gov/data/2023/acs/acs5"
+params = {"get": "NAME,B25044_001E,B25044_003E,B25044_010E",
+          "for": "tract:*", "in": ["state:37", "county:063"]}
+rows = requests.get(url, params=params, timeout=60).json()
+with open("data/raw/b25044_durham_tracts.csv", "w", newline="") as f:
+    csv.writer(f).writerows(rows)
+```
+
+Most APIs share a few habits worth knowing. Many ask for a free **key** that identifies you; keep keys out of scripts you share. Most limit how many requests you can make in a day (**rate limits**), and most return large answers in **pages** that you request one after another. ArcGIS feature services have an API too: a request to a layer's `query` endpoint with a where clause and `f=geojson` returns the matching features as GeoJSON.
+
+### Cloud-native formats
+
+The newest way to get data skips downloading the whole file at all. A **cloud-native** format is arranged so that software can read just the part it needs over the web. The best-known is the **Cloud Optimized GeoTIFF** (**COG**), an ordinary GeoTIFF whose pixels are stored in tiles, with lower-resolution copies (overviews) built in and an index at the front of the file [@cog2023]. To show one neighborhood from a 2-gigabyte satellite scene, software reads the index, then asks the server for just the few tiles it needs (@fig-cog).
+
+![How a Cloud Optimized GeoTIFF is read. The file's header and index come first, followed by overviews and full-resolution tiles. To show one neighborhood, software reads the header, then requests only the tiles that cover the view, by their byte ranges.](../images/data-acquisition/cog.png){#fig-cog fig-alt="On the left, a long horizontal bar represents one file, divided into segments: header and index, then two overview levels, then many full-resolution tiles. On the right, a square image divided into a grid of tiles, with four tiles over a neighborhood highlighted. Arrows run from the four highlighted tiles back to four short segments of the file bar, labeled requested by byte range. A note says that the rest of the file is never downloaded."}
+
+Other cloud-native formats do the same for other kinds of data: **GeoParquet** for large vector tables, stored by column so that software can read only the fields it needs; **Zarr** for multidimensional arrays, such as climate model output by time and depth; and **PMTiles** and **FlatGeobuf** for map tiles and features in a single file. To find files in cloud archives, providers publish **STAC** catalogs (SpatioTemporal Asset Catalogs), a standard way to describe each image or file by its place, time, and contents so that you can search a collection of millions of scenes by area and date [@stac2021]. Support for these formats in ArcGIS Pro is growing with each release; check what your version can read, and fall back to downloading a file when it can't.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Volunteered data such as OpenStreetMap is made by millions of people who map their own places, an idea Michael Goodchild called "citizens as sensors" [@goodchild2007]. Its quality varies from place to place, with who has mapped there: one early study found OpenStreetMap roads in London to be within about 6 meters of official data on average, but far less complete in poorer areas [@haklay2010]. Treat it like any other source, and test it where you use it (Chapter 4).
+:::
+
+## Keeping a data inventory {#sec-inventory}
+
+Chapter 5 asked you to write a data record for each input. For a project with many sources, collect them in one **data inventory**: a table, kept in the project's `docs` folder, with one row per dataset (@tbl-inventory).
+
+| Field | What to record | Example |
+|:--|:--|:--|
+| Name | Your short name for the layer | `bg_novehicle` |
+| Provider | Who made it | U.S. Census Bureau |
+| Access | File, service, API, or cloud file, with the exact address or request | The API request above |
+| Accessed | Date you got it | 2027-02-10 |
+| Vintage | Date the data describe | ACS 2019–2023 |
+| Extent and resolution | Area, and scale or cell size | Durham County tracts |
+| Coordinate system | As delivered | None (table) |
+| License and citation | Terms, and how to credit it | Public domain; cite the Census Bureau |
+| Fitness notes | What it is good and bad for here | Margins of error large for small tracts |
+| Processing | What you did to it, in order | Joined to 2020 tracts on GEOID |
+
+: Fields in a data inventory, with an example row. {#tbl-inventory}
+
+The inventory is the **lineage** of your project (Chapter 4). It is also the first draft of the data section of your capstone proposal, and the part of a report that readers check first when a result surprises them.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Works of the U.S. federal government, such as TIGER/Line files, are generally: <select class='webex-select'><option value='blank'></option><option value='answer'>In the public domain in the United States</option><option value=''>Licensed under the ODbL</option><option value=''>Free only for research</option><option value=''>Premium content</option></select>
+
+2.  OpenStreetMap data must be credited as © OpenStreetMap ___. <input class='webex-solveme ignorecase' size='14' data-answer='["contributors"]'/>
+
+3.  Which Living Atlas content uses ArcGIS Online credits? <select class='webex-select'><option value='blank'></option><option value=''>All of it</option><option value=''>Subscriber content</option><option value='answer'>Premium content</option><option value=''>None of it</option></select>
+
+4.  A service that sends a picture of the data for the current view, but not the features themselves, is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Map image service</option><option value=''>Feature service</option><option value=''>Cloud Optimized GeoTIFF</option><option value=''>STAC catalog</option></select>
+
+5.  In the Census variable B25044_003E, the E stands for: <select class='webex-select'><option value='blank'></option><option value='answer'>Estimate</option><option value=''>Error</option><option value=''>Extent</option><option value=''>Entire county</option></select>
+
+6.  A Cloud Optimized GeoTIFF lets software read only the tiles it needs over the web. <select class='webex-select'><option value='blank'></option><option value='answer'>TRUE</option><option value=''>FALSE</option></select>
+
+7.  A standard way to describe and search images and files in a cloud archive by place and time is called ___. <input class='webex-solveme nospaces ignorecase' size='6' data-answer='["STAC"]'/>
+
+8.  For an analysis you must reproduce exactly, data from a live feature service should be: <select class='webex-select'><option value='blank'></option><option value=''>Used live every time</option><option value='answer'>Exported and kept with the date you used it</option><option value=''>Avoided entirely</option><option value=''>Converted to a map image</option></select>
+
+<div class='webex-solution'><button>Show hint for question 8</button>
+
+Think about what happens to your results if the provider edits the layer next month.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Start a data search from the question: what each dataset must measure, where and when, at what detail, and how accurately. These are the tests of **fitness for use** from Chapter 4.
+- Look in federal and state sources, local open data sites, the **Living Atlas**, **OpenStreetMap**, cloud archives, and research repositories. In the Living Atlas, **premium content** uses **credits**.
+- Every dataset has terms. Federal data are generally **public domain**; **Creative Commons** licenses add conditions such as credit (BY); OpenStreetMap's **ODbL** requires credit and share-alike for derived databases.
+- Data come as **downloaded files**, **web services** (map image or feature services, and OGC standards), **APIs** that answer requests with JSON, and **cloud-native formats** such as **COG**, **GeoParquet**, and **Zarr**, found through **STAC** catalogs.
+- An API request is an exact, repeatable record of what you asked for. Keep keys private, and expect rate limits and pages.
+- Record every dataset in a **data inventory**, the lineage of your project and the data section of your proposal.
+
+Go back to the heat study at the start of the chapter. For each of its five datasets, which way of getting it would you choose, and what would go in its row of the inventory?
+
+## Exercises
+
+1.  **Search plan.** For a question of your own, write down the four requirements (what, where and when, how detailed, how good) for each dataset you need.
+2.  **License check.** Find two datasets about the same subject from different providers. What does each license let you do, and what does it require?
+3.  **Read an API request.** Change the Census API request in this chapter to ask for total population (B01003_001E) and its margin of error for every county in North Carolina.
+4.  **Service or copy?** Add a county feature service to a map. Then export the features you need. Which would you use for a dashboard, and which for a report? Why?
+5.  **Living Atlas audit.** Open the item page for three Living Atlas layers. Record who made each one, when it was last updated, and whether it is free, subscriber, or premium content.
+6.  **Inventory.** Fill in one row of a data inventory for every layer in one of your GEOG 370 projects. Which fields could you not fill in, and what does that tell you?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Use a public STAC catalog to find every Landsat or Sentinel-2 scene over Durham with less than 10% cloud in a summer of your choice. Record the request you used, and compare the number of scenes in two different years.
+2.  Write a data management plan for your thesis data, with a data inventory, the license under which you will share your own derived data, and where you will archive it with a DOI.
+:::
+
+## Further reading and online resources
+
+### Papers and standards
+
+- Michael Goodchild, "Citizens as sensors: the world of volunteered geography" [@goodchild2007].
+- The OGC Cloud Optimized GeoTIFF standard [@cog2023] and the STAC specification [@stac2021].
+
+### Online resources
+
+- The Census Data API user guide and its list of variables for each dataset [@censusapi].
+- The OpenStreetMap copyright and license page, which explains the ODbL and how to credit OpenStreetMap.
+
+### ArcGIS Pro help
+
+- "Add data from ArcGIS Living Atlas", "Use web services in ArcGIS Pro", and "Add data from a path" in the ArcGIS Pro help.
