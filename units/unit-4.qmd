@@ -1,0 +1,13 @@
+---
+title: "Unit 4: Spatial statistics"
+---
+
+Maps invite the eye to find patterns, and the eye finds them whether they are there or not. This unit gives you the statistics to check. It starts with the question of who counts as a neighbor, and with global measures that say whether a variable is clustered across a whole study area. It then finds where the clusters and outliers are, analyzes patterns of points such as crashes, estimates surfaces from measurements at scattered stations, and ends with regression models that allow relationships to vary from place to place.
+
+## Chapter 9: [Spatial Weights and Global Autocorrelation](../chapters/spatial-autocorrelation.qmd)
+
+Is income in North Carolina really concentrated in a few places, or does the map only make it look that way? This chapter defines spatial autocorrelation and the spatial weights matrix, compares contiguity, distance, and nearest-neighbor ideas of who is a neighbor, and explains global Moran's I with its expected value, z-score, and p-value. It shows how to read a Moran scatterplot, how to choose a distance with Incremental Spatial Autocorrelation, and why the answer changes with the weights and the units you choose.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 9 lab exercise](../chapters/spatial-autocorrelation-exercise.qmd) · [Chapter 9 quiz](../chapters/spatial-autocorrelation-quiz.qmd)
+:::

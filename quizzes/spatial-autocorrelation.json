@@ -1,0 +1,639 @@
+{
+  "id": "spatial-autocorrelation",
+  "title": "Spatial Weights and Global Autocorrelation",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "def",
+      "type": "choice",
+      "prompt": "Spatial autocorrelation measures:",
+      "choices": [
+        "How alike values at nearby places are",
+        "How far apart features are",
+        "How accurate a layer is",
+        "How many features a layer has"
+      ],
+      "answer": 0,
+      "explain": "It is Tobler's First Law, measured for one variable."
+    },
+    {
+      "id": "pos",
+      "type": "choice",
+      "prompt": "Neighbors with similar values show:",
+      "choices": [
+        "Positive spatial autocorrelation",
+        "Negative spatial autocorrelation",
+        "No spatial autocorrelation",
+        "A spatial outlier"
+      ],
+      "answer": 0,
+      "explain": "Clustering is positive autocorrelation."
+    },
+    {
+      "id": "neg",
+      "type": "choice",
+      "prompt": "A checkerboard pattern of high and low values shows:",
+      "choices": [
+        "Negative spatial autocorrelation",
+        "Positive spatial autocorrelation",
+        "Complete spatial randomness",
+        "A hot spot"
+      ],
+      "answer": 0,
+      "explain": "Neighbors unlike each other give negative autocorrelation."
+    },
+    {
+      "id": "common",
+      "type": "choice",
+      "prompt": "Which pattern is most common in geographic data?",
+      "choices": [
+        "Positive autocorrelation",
+        "Negative autocorrelation",
+        "Perfect randomness",
+        "Perfect dispersion"
+      ],
+      "answer": 0,
+      "explain": "Near things tend to be alike."
+    },
+    {
+      "id": "problem",
+      "type": "choice",
+      "prompt": "Why is spatial autocorrelation a problem for ordinary regression?",
+      "choices": [
+        "It breaks the assumption that observations are independent",
+        "It makes maps hard to read",
+        "It changes the projection",
+        "It removes outliers"
+      ],
+      "answer": 0,
+      "explain": "Ignoring it makes results look more certain than they are (Chapter 13)."
+    },
+    {
+      "id": "global",
+      "type": "choice",
+      "prompt": "A global measure of spatial autocorrelation gives:",
+      "choices": [
+        "One number for the whole study area",
+        "One number for each feature",
+        "A map of hot spots",
+        "A weights matrix"
+      ],
+      "answer": 0,
+      "explain": "Local measures give a value for each feature (Chapter 10)."
+    },
+    {
+      "id": "swm",
+      "type": "choice",
+      "prompt": "A table that says how much each feature counts as a neighbor of each other feature is a:",
+      "choices": [
+        "Spatial weights matrix",
+        "Attribute table",
+        "Confusion matrix",
+        "Domain"
+      ],
+      "answer": 0,
+      "explain": "w_ij is the weight of feature j as a neighbor of i."
+    },
+    {
+      "id": "zero",
+      "type": "choice",
+      "prompt": "In a spatial weights matrix, a weight of 0 means:",
+      "choices": [
+        "Not a neighbor",
+        "A strong neighbor",
+        "A missing value",
+        "The feature itself is excluded from the map"
+      ],
+      "answer": 0,
+      "explain": "Most weights are 0 because each feature has few neighbors."
+    },
+    {
+      "id": "rook",
+      "type": "choice",
+      "prompt": "Polygons that are neighbors only if they share an edge use:",
+      "choices": [
+        "Rook contiguity",
+        "Queen contiguity",
+        "K nearest neighbors",
+        "Inverse distance"
+      ],
+      "answer": 0,
+      "explain": "The rook moves along rows and columns."
+    },
+    {
+      "id": "queen",
+      "type": "choice",
+      "prompt": "Polygons that are neighbors if they share an edge or a corner use:",
+      "choices": [
+        "Queen contiguity",
+        "Rook contiguity",
+        "A fixed distance band",
+        "Zone of indifference"
+      ],
+      "answer": 0,
+      "explain": "The queen also moves diagonally."
+    },
+    {
+      "id": "queen-n",
+      "type": "fill",
+      "prompt": "With queen contiguity, how many neighbors does a cell in the middle of a square grid have?",
+      "answers": [
+        "8"
+      ],
+      "explain": "Four edges and four corners.",
+      "numeric": true
+    },
+    {
+      "id": "rook-n",
+      "type": "fill",
+      "prompt": "With rook contiguity, how many neighbors does a cell in the middle of a square grid have?",
+      "answers": [
+        "4"
+      ],
+      "explain": "Four edges.",
+      "numeric": true
+    },
+    {
+      "id": "island",
+      "type": "choice",
+      "prompt": "With contiguity weights, a polygon that touches no other polygon:",
+      "choices": [
+        "Has no neighbors and must be handled",
+        "Gets every polygon as a neighbor",
+        "Gets its nearest polygon automatically",
+        "Is always dropped silently"
+      ],
+      "answer": 0,
+      "explain": "Islands make tools warn or fail."
+    },
+    {
+      "id": "fdb",
+      "type": "choice",
+      "prompt": "With a fixed distance band, a feature's neighbors are:",
+      "choices": [
+        "Every feature within the distance, each with weight 1",
+        "Its k closest features",
+        "Every feature, with weight falling with distance",
+        "Only polygons it touches"
+      ],
+      "answer": 0,
+      "explain": "Beyond the band, weights are 0."
+    },
+    {
+      "id": "idw",
+      "type": "choice",
+      "prompt": "With inverse distance weights:",
+      "choices": [
+        "Every feature is a neighbor, but the weight falls as distance grows",
+        "Only features within a band count",
+        "Every feature has the same weight",
+        "Only touching polygons count"
+      ],
+      "answer": 0,
+      "explain": "1/d or 1/d² weights."
+    },
+    {
+      "id": "zoi",
+      "type": "choice",
+      "prompt": "Full weight within a distance and falling weight beyond it is called:",
+      "choices": [
+        "Zone of indifference",
+        "Queen contiguity",
+        "K nearest neighbors",
+        "Row standardization"
+      ],
+      "answer": 0,
+      "explain": "It combines a band with inverse distance."
+    },
+    {
+      "id": "knn",
+      "type": "choice",
+      "prompt": "Which weights give every feature the same number of neighbors?",
+      "choices": [
+        "K nearest neighbors",
+        "Fixed distance band",
+        "Inverse distance",
+        "Queen contiguity"
+      ],
+      "answer": 0,
+      "explain": "Each feature gets its k closest."
+    },
+    {
+      "id": "density",
+      "type": "choice",
+      "prompt": "Tracts are tiny in cities and huge in rural areas. Which weights keep the comparison fairest?",
+      "choices": [
+        "K nearest neighbors",
+        "A small fixed distance band",
+        "Rook contiguity on points",
+        "No weights"
+      ],
+      "answer": 0,
+      "explain": "A fixed band gives city tracts many neighbors and rural tracts none."
+    },
+    {
+      "id": "choose",
+      "type": "choice",
+      "prompt": "How should you choose spatial weights?",
+      "choices": [
+        "From how you think the process works across space",
+        "Always use the tool's default",
+        "Whichever gives the highest Moran's I",
+        "Whichever runs fastest"
+      ],
+      "answer": 0,
+      "explain": "Weights are a model of the process."
+    },
+    {
+      "id": "rowstd",
+      "type": "choice",
+      "prompt": "Row standardization:",
+      "choices": [
+        "Divides each feature's weights so they sum to 1",
+        "Sorts the rows of the attribute table",
+        "Projects the data",
+        "Removes features without neighbors"
+      ],
+      "answer": 0,
+      "explain": "Then the weighted neighbors are an average."
+    },
+    {
+      "id": "lag",
+      "type": "choice",
+      "prompt": "The average of a feature's neighbors' values, using row-standardized weights, is its:",
+      "choices": [
+        "Spatial lag",
+        "Expected value",
+        "z-score",
+        "Bandwidth"
+      ],
+      "answer": 0,
+      "explain": "The spatial lag is the y-axis of a Moran scatterplot."
+    },
+    {
+      "id": "moran-who",
+      "type": "choice",
+      "prompt": "Who devised the statistic now called Moran's I?",
+      "choices": [
+        "Patrick Moran",
+        "Waldo Tobler",
+        "Arthur Getis",
+        "Luc Anselin"
+      ],
+      "answer": 0,
+      "explain": "Moran published it in 1950."
+    },
+    {
+      "id": "cliff-ord",
+      "type": "choice",
+      "prompt": "Who developed the tests that made Moran's I usable on irregular geographic regions?",
+      "choices": [
+        "Andrew Cliff and Keith Ord",
+        "Edgar Codd",
+        "John Snow",
+        "Roger Tomlinson"
+      ],
+      "answer": 0,
+      "explain": "Their 1970s work, collected in Spatial Processes (1981)."
+    },
+    {
+      "id": "moran-like",
+      "type": "choice",
+      "prompt": "Moran's I is most like:",
+      "choices": [
+        "A correlation of a variable with itself at neighboring places",
+        "A measure of central tendency",
+        "A projection",
+        "An accuracy score"
+      ],
+      "answer": 0,
+      "explain": "It correlates values with their neighbors' values."
+    },
+    {
+      "id": "i-high",
+      "type": "choice",
+      "prompt": "Moran's I near +1 means:",
+      "choices": [
+        "Strong clustering",
+        "No pattern",
+        "Strong dispersion",
+        "Too few features"
+      ],
+      "answer": 0,
+      "explain": "Neighbors are very alike."
+    },
+    {
+      "id": "expected",
+      "type": "choice",
+      "prompt": "The expected value of Moran's I under no spatial pattern is:",
+      "choices": [
+        "−1/(n − 1)",
+        "0 exactly",
+        "1",
+        "n/S0"
+      ],
+      "answer": 0,
+      "explain": "It is close to 0 for large n."
+    },
+    {
+      "id": "expected-n",
+      "type": "fill",
+      "prompt": "With 51 features, what is the expected value of Moran's I? (Give a decimal.)",
+      "answers": [
+        "-0.02"
+      ],
+      "explain": "−1/(51 − 1) = −0.02.",
+      "numeric": true
+    },
+    {
+      "id": "null",
+      "type": "choice",
+      "prompt": "The null hypothesis for global Moran's I is:",
+      "choices": [
+        "Complete spatial randomness",
+        "Perfect clustering",
+        "Perfect dispersion",
+        "Normal distribution of coordinates"
+      ],
+      "answer": 0,
+      "explain": "The values could have been shuffled among the features."
+    },
+    {
+      "id": "zscore",
+      "type": "choice",
+      "prompt": "The z-score for Moran's I measures:",
+      "choices": [
+        "How many standard deviations the observed I is from the expected I",
+        "The strength of clustering",
+        "The number of neighbors",
+        "The size of the study area"
+      ],
+      "answer": 0,
+      "explain": "From it comes the p-value."
+    },
+    {
+      "id": "z196",
+      "type": "fill",
+      "prompt": "A z-score above what value is significant at p < 0.05 (two-sided)?",
+      "answers": [
+        "1.96"
+      ],
+      "explain": "±1.96 standard deviations.",
+      "numeric": true
+    },
+    {
+      "id": "negz",
+      "type": "choice",
+      "prompt": "A large negative z-score for Moran's I means:",
+      "choices": [
+        "Dispersion stronger than chance",
+        "Clustering stronger than chance",
+        "No pattern",
+        "An error in the weights"
+      ],
+      "answer": 0,
+      "explain": "Neighbors are less alike than random arrangement would give."
+    },
+    {
+      "id": "sig-strength",
+      "type": "truefalse",
+      "prompt": "With thousands of tracts, a very large z-score shows that clustering is strong.",
+      "answer": false,
+      "explain": "Large n makes small effects significant. The value of I shows strength; report both."
+    },
+    {
+      "id": "why",
+      "type": "truefalse",
+      "prompt": "A significant Moran's I tells you why values cluster.",
+      "answer": false,
+      "explain": "It says the arrangement isn't random, not what process caused it."
+    },
+    {
+      "id": "perm",
+      "type": "choice",
+      "prompt": "A permutation test for Moran's I:",
+      "choices": [
+        "Shuffles the values among the features many times and compares the real I with the shuffled ones",
+        "Changes the projection",
+        "Removes outliers",
+        "Adds new features"
+      ],
+      "answer": 0,
+      "explain": "It makes fewer assumptions about the data's distribution."
+    },
+    {
+      "id": "scatter-axes",
+      "type": "choice",
+      "prompt": "In a Moran scatterplot, the vertical axis shows:",
+      "choices": [
+        "The spatial lag, the average of neighbors' values",
+        "The p-value",
+        "Distance",
+        "The number of neighbors"
+      ],
+      "answer": 0,
+      "explain": "Values go across the bottom, lag up the side."
+    },
+    {
+      "id": "slope",
+      "type": "truefalse",
+      "prompt": "With row-standardized weights, the slope of the line in a Moran scatterplot equals Moran's I.",
+      "answer": true,
+      "explain": "That is why the plot shows what lies behind the number."
+    },
+    {
+      "id": "hl",
+      "type": "choice",
+      "prompt": "A high value surrounded by low values falls in which quarter of a Moran scatterplot?",
+      "choices": [
+        "High-Low",
+        "High-High",
+        "Low-Low",
+        "Low-High"
+      ],
+      "answer": 0,
+      "explain": "High-Low and Low-High points are spatial outliers."
+    },
+    {
+      "id": "outlier-q",
+      "type": "choice",
+      "prompt": "Points in the High-Low and Low-High quarters are:",
+      "choices": [
+        "Spatial outliers",
+        "Hot spots",
+        "Islands",
+        "Expected values"
+      ],
+      "answer": 0,
+      "explain": "They are unlike their neighbors."
+    },
+    {
+      "id": "pro-lag",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool can compute each feature's spatial lag for a Moran scatterplot?",
+      "choices": [
+        "Neighborhood Summary Statistics",
+        "Spatial Join",
+        "Summary Statistics",
+        "Buffer"
+      ],
+      "answer": 0,
+      "explain": "Use the mean of neighbors, excluding the feature itself."
+    },
+    {
+      "id": "gearyc",
+      "type": "choice",
+      "prompt": "Geary's C is built on:",
+      "choices": [
+        "Differences between neighbors",
+        "Products of deviations from the mean",
+        "Counts of points",
+        "Network distances"
+      ],
+      "answer": 0,
+      "explain": "It is more sensitive to local differences."
+    },
+    {
+      "id": "generalg",
+      "type": "choice",
+      "prompt": "Which global statistic tells clusters of high values apart from clusters of low values?",
+      "choices": [
+        "Getis-Ord General G",
+        "Moran's I",
+        "Geary's C",
+        "Expected I"
+      ],
+      "answer": 0,
+      "explain": "In ArcGIS Pro it is the High/Low Clustering tool."
+    },
+    {
+      "id": "pro-tool",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool computes global Moran's I?",
+      "choices": [
+        "Spatial Autocorrelation (Global Moran's I)",
+        "Hot Spot Analysis",
+        "Kernel Density",
+        "Calculate Field"
+      ],
+      "answer": 0,
+      "explain": "It is in the Spatial Statistics toolbox."
+    },
+    {
+      "id": "report",
+      "type": "choice",
+      "prompt": "Where does the Spatial Autocorrelation tool report Moran's index, the z-score, and the p-value?",
+      "choices": [
+        "In the tool's messages, and in an HTML report if Generate Report is checked",
+        "In a new field on the layer",
+        "Only in the Python window",
+        "In the layout"
+      ],
+      "answer": 0,
+      "explain": "Read the warnings there too."
+    },
+    {
+      "id": "incremental",
+      "type": "choice",
+      "prompt": "Incremental Spatial Autocorrelation helps you:",
+      "choices": [
+        "Choose a distance band by running Moran's I at many distances",
+        "Choose a classification for a map",
+        "Remove features without neighbors",
+        "Make a hot spot map"
+      ],
+      "answer": 0,
+      "explain": "A peak in z-score marks a distance where clustering is most pronounced."
+    },
+    {
+      "id": "peak",
+      "type": "choice",
+      "prompt": "In Incremental Spatial Autocorrelation, the first peak in the z-score is often:",
+      "choices": [
+        "A good distance to use in later analysis",
+        "An error",
+        "The distance with the most features",
+        "The study area's width"
+      ],
+      "answer": 0,
+      "explain": "It may show the scale at which the process works."
+    },
+    {
+      "id": "projected",
+      "type": "choice",
+      "prompt": "For distance-based weights you should use:",
+      "choices": [
+        "A projected coordinate system in meters",
+        "Geographic coordinates in degrees",
+        "Any coordinate system",
+        "Web Mercator"
+      ],
+      "answer": 0,
+      "explain": "Distances in degrees are not equal everywhere (Chapter 2)."
+    },
+    {
+      "id": "missing",
+      "type": "choice",
+      "prompt": "A tract's median income is stored as −666666666. If you leave it in, Moran's I will be:",
+      "choices": [
+        "Distorted by one huge deviation from the mean",
+        "Unchanged",
+        "Exactly zero",
+        "More accurate"
+      ],
+      "answer": 0,
+      "explain": "Remove or fix missing-value codes first (Chapter 8)."
+    },
+    {
+      "id": "small-n",
+      "type": "choice",
+      "prompt": "Rates from tracts with very few people:",
+      "choices": [
+        "Can jump around by chance and create or hide clusters",
+        "Are always more accurate",
+        "Have no effect on Moran's I",
+        "Have no neighbors"
+      ],
+      "answer": 0,
+      "explain": "Map the denominators too."
+    },
+    {
+      "id": "maup",
+      "type": "choice",
+      "prompt": "Moran's I for the same variable differs on tracts and counties because of:",
+      "choices": [
+        "The modifiable areal unit problem",
+        "The projection",
+        "The license",
+        "Row standardization"
+      ],
+      "answer": 0,
+      "explain": "Counties average away differences within them."
+    },
+    {
+      "id": "min-n",
+      "type": "choice",
+      "prompt": "As a rule of thumb, global Moran's I needs at least about how many features?",
+      "choices": [
+        "30",
+        "3",
+        "300",
+        "3,000"
+      ],
+      "answer": 0,
+      "explain": "Also give each feature at least one neighbor, ideally about eight."
+    },
+    {
+      "id": "steps",
+      "type": "order",
+      "prompt": "Put these steps in order for a global Moran's I analysis.",
+      "answer": [
+        "Remove or fix missing values",
+        "Choose and justify the spatial weights",
+        "Run the tool and read the messages",
+        "Report I, the expected I, the z-score, and the p-value with the weights and units"
+      ],
+      "explain": "Clean, choose weights, run, report."
+    }
+  ]
+}

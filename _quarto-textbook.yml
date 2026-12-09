@@ -40,6 +40,9 @@ book:
       chapters:
         - chapters/geodatabases-sql.qmd
         - chapters/data-acquisition.qmd
+    - part: units/unit-4.qmd
+      chapters:
+        - chapters/spatial-autocorrelation.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

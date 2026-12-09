@@ -730,3 +730,75 @@ terms:
       provider, access, dates, license, fitness, and processing; the lineage
       of the project.
     chapters: [data-acquisition]
+
+  - term: spatial weights matrix
+    aliases: [spatial weights]
+    definition: >-
+      A table that gives, for every pair of features, how much one counts as
+      a neighbor of the other; zero means not a neighbor.
+    chapters: [spatial-autocorrelation]
+
+  - term: contiguity
+    aliases: [rook contiguity, queen contiguity]
+    definition: >-
+      Defining neighbors by shared boundaries: rook contiguity counts shared
+      edges, and queen contiguity counts shared edges or corners.
+    chapters: [spatial-autocorrelation]
+
+  - term: k nearest neighbors
+    definition: >-
+      Spatial weights that give every feature its k closest features as
+      neighbors, however far away they are.
+    chapters: [spatial-autocorrelation]
+
+  - term: row standardization
+    definition: >-
+      Dividing each feature's spatial weights by their sum so that they add
+      to 1, making the weighted neighbors an average.
+    chapters: [spatial-autocorrelation]
+
+  - term: spatial lag
+    definition: >-
+      The weighted average of a feature's neighbors' values, using
+      row-standardized weights.
+    chapters: [spatial-autocorrelation]
+
+  - term: Moran's I
+    aliases: [global Moran's I]
+    definition: >-
+      A global measure of spatial autocorrelation that correlates a variable
+      with itself at neighboring places; its expected value with no pattern
+      is −1/(n − 1).
+    chapters: [spatial-autocorrelation]
+
+  - term: complete spatial randomness
+    aliases: [CSR]
+    definition: >-
+      The null hypothesis that values (or points) are arranged at random, so
+      that location tells you nothing about them.
+    chapters: [spatial-autocorrelation]
+
+  - term: z-score
+    definition: >-
+      The number of standard deviations an observed statistic lies from its
+      expected value under the null hypothesis; from it comes a p-value.
+    chapters: [spatial-autocorrelation]
+
+  - term: Moran scatterplot
+    definition: >-
+      A plot of each feature's value against its spatial lag, both as
+      z-scores; with row-standardized weights its slope is Moran's I.
+    chapters: [spatial-autocorrelation]
+
+  - term: spatial outlier
+    definition: >-
+      A feature whose value is unlike its neighbors', high among low or low
+      among high.
+    chapters: [spatial-autocorrelation]
+
+  - term: Getis-Ord General G
+    aliases: [General G, High/Low Clustering]
+    definition: >-
+      A global statistic that tests whether high values or low values are
+      clustered.
+    chapters: [spatial-autocorrelation]
