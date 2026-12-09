@@ -1,0 +1,192 @@
+---
+title: "Rasters and Terrain"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe a raster's cell size, extent, pixel type, and NoData, and set the environment settings that control raster tools in ArcGIS Pro.
+2.  Classify raster operations as local, focal, zonal, or global, and choose a tool for each.
+3.  Explain how lidar becomes a digital elevation model, and the difference between a DEM and a surface model.
+4.  Compute and interpret slope, aspect, curvature, and hillshade, and explain how cell size changes them.
+5.  Run a viewshed with observer and target heights, and summarize rasters by zones with zonal statistics.
+:::
+
+Suppose a wireless company proposes a 40 meter tower on a wooded ridge just outside Hillsborough, and the town's planning board has to decide whether to approve it. Neighbors want to know who will see it: from the historic district, from the trails along the Eno River, from their own back yards. The company says a 40 meter tower is needed for coverage, and offers a shorter one if the town insists. Which homes and trails would see each? And how much of the answer depends on the trees between them?
+
+Those are questions about **terrain** and **visibility**, answered with **rasters**, grids of cells that each hold a value. GEOG 370 introduced rasters and a few tools that use them. This chapter goes further: the rules that make raster tools give consistent answers, the four kinds of raster operations, elevation models from lidar, the measures of terrain that later chapters build on, and viewshed and zonal analysis.
+
+## Rasters revisited {#sec-rasters}
+
+A raster divides space into a grid of equal square **cells** (or pixels), each with one value. Four properties of a raster decide what it can show:
+
+- **Cell size** is the width of a cell on the ground, such as 1, 10, or 30 meters. It sets the smallest thing the raster can represent. A 30 m cell can't show a 4 m wide stream.
+- **Extent** is the rectangle the raster covers, and the **number of rows and columns** follows from the extent and the cell size.
+- **Pixel type** sets what values a cell can hold: integers (such as land cover classes or counts) or floating-point numbers (such as elevation in meters), and how many bits they use. An 8-bit unsigned raster can hold only 0 to 255.
+- **NoData** marks cells with no value, such as areas outside a study area or gaps in a survey. Most tools skip NoData cells, and any calculation involving one gives NoData.
+
+Rasters are stored in many formats: GeoTIFF files, file geodatabase rasters, Esri's Cloud Raster Format (CRF), and cloud-optimized GeoTIFFs (Chapter 8). Multiband rasters, such as satellite images, hold several values per cell (Chapter 16).
+
+When a raster tool combines rasters with different cell sizes, extents, or alignments, it has to decide how to line them up. ArcGIS Pro's **environment settings** control that, and setting them deliberately is the difference between results you can trust and results that shift by half a cell. The most important are:
+
+- **Cell Size**: the output cell size, such as the largest of the inputs or a specific value.
+- **Snap Raster**: a raster whose cell edges the output lines up with, so outputs from different tools align exactly.
+- **Mask**: a raster or polygon outside of which output cells are NoData.
+- **Processing Extent**: the area the tool processes.
+- **Output Coordinate System**: the projection of the output (Chapter 2).
+
+You can set them for one tool (the Environments tab of a tool) or for the whole project (Analysis > Environments). For a project with many raster steps, set the snap raster, cell size, and mask once for the project.
+
+## Map algebra {#sec-map-algebra}
+
+Raster analysis is often described as **map algebra**, a vocabulary for combining rasters cell by cell [@tomlin1990]. Every raster operation falls into one of four kinds, depending on which input cells feed each output cell (@fig-map-algebra):
+
+- **Local** operations use only the same cell in each input: multiplying a raster by 2, reclassifying land cover, or adding two rasters together.
+- **Focal** operations use a neighborhood around each cell: the mean of a 3 × 3 window, the slope from the cell and its eight neighbors, or the highest value within 500 m.
+- **Zonal** operations use all the cells in the same zone, defined by another raster or by polygons: the mean elevation of each watershed or the area of forest in each county.
+- **Global** operations can use every cell: the distance from each cell to the nearest road, or the cost of traveling to a source over a whole surface.
+
+![The four kinds of map algebra operation, shown for the outlined cell of the same 5 × 5 raster. The shaded cells are the ones that feed the output for the outlined cell. A local operation uses only the cell itself, a focal operation uses a window around it, a zonal operation uses every cell in its zone (here, the blue zone), and a global operation can use every cell.](../images/rasters-terrain/map-algebra.png){#fig-map-algebra fig-alt="Four copies of the same 5 by 5 grid of numbers, each with the center cell, value 9, outlined in red. In the Local grid only the center cell is shaded, and the result is 2 times the cell's value equals 18. In the Focal grid the 3 by 3 block around the center is shaded, and the result is the mean of the window, 5.7. In the Zonal grid the cells are colored in three zones, yellow, green, and blue, and the blue zone containing the center cell is in bold, with the mean of the cell's zone, 4.4. In the Global grid all 25 cells are shaded, with the mean of every cell, 4.3."}
+
+In ArcGIS Pro, the **Raster Calculator** tool writes local operations as expressions, such as `"dem" * 3.28084` to convert meters to feet, or `Con("slope" > 15, 1, 0)` to mark steep cells. Spatial Analyst's toolsets group the others: **Neighborhood** (Focal Statistics), **Zonal** (Zonal Statistics and Zonal Statistics as Table), **Distance**, and **Surface** for terrain. **Raster functions** do many of the same things on the fly, without writing an output until you need one.
+
+## Elevation models from lidar {#sec-lidar}
+
+**Lidar** (light detection and ranging) measures elevation by timing laser pulses sent from an aircraft to the ground and back. A single pulse can return several times: from the top of a tree, from branches, and from the ground beneath. The result is a **point cloud** of millions of points with x, y, and z, stored in LAS or compressed LAZ files, with each point **classified** by what it hit, such as ground (class 2), vegetation, or buildings.
+
+From a point cloud you can make two different surfaces:
+
+- A **digital elevation model** (**DEM**), sometimes called a digital terrain model, from the ground points alone. It shows the bare earth, as if trees and buildings were removed.
+- A **digital surface model** (**DSM**), from the first returns, the highest points. It shows the tops of trees, roofs, and towers.
+
+The difference between them is the height of whatever stands on the ground, a **normalized DSM**, which is a quick way to map tree heights or buildings. In ArcGIS Pro, a **LAS dataset** points to a set of LAS files, and **LAS Dataset To Raster** makes a DEM or DSM by filtering the points (for example, to ground only) and choosing a cell size.
+
+North Carolina has statewide lidar, collected in phases by the state's floodplain mapping program, and DEMs made from it are available from the state and from the USGS 3D Elevation Program (3DEP). Lidar DEMs are usually **hydro-flattened**, with water surfaces set to a flat level, but bridges and culverts can still look like dams across streams, which matters in Chapter 15. Elevations use a vertical datum such as NAVD 88, and the data's stated vertical accuracy, often as a root mean square error in centimeters, is part of its metadata (Chapters 2 and 4).
+
+A **triangulated irregular network** (**TIN**) is another way to model a surface, with triangles whose corners are measured points (Chapter 3). TINs follow sharp breaks, such as a ridge or the edge of a road cut, and are common in engineering. Most analysis in this book uses raster DEMs.
+
+## Terrain derivatives {#sec-terrain}
+
+From a DEM, focal operations compute measures of the land's shape [@wilson2000]:
+
+- **Slope** is the steepness at each cell, the largest rate of change of elevation, in degrees or percent rise. A 45° slope is a 100% slope. ArcGIS Pro's tools estimate it from the cell and its eight neighbors, using a method by Horn [@horn1981].
+- **Aspect** is the direction a slope faces, in degrees clockwise from north, with flat cells marked −1. Aspect is circular: 359° and 1° both face north. Don't average aspect values directly, and don't treat them as an ordinary number in a regression.
+- **Curvature** is how the slope changes. **Profile curvature**, along the slope, says whether water speeds up or slows down as it flows. **Plan curvature**, across the slope, says whether flow converges, as in a hollow, or diverges, as on a ridge.
+- **Hillshade** shows the terrain as if lit from one direction, by default from the northwest (azimuth 315°) at 45° above the horizon. It is for display, under other layers, and the lighting direction changes what you see. A **multidirectional** hillshade lights the terrain from several directions at once.
+
+The **Surface Parameters** tool in ArcGIS Pro computes slope, aspect, and several kinds of curvature in one tool, and lets you fit the surface over a larger neighborhood than 3 × 3, which smooths out noise in a fine lidar DEM. When the DEM's horizontal units are degrees and its vertical units are meters, the older tools need a **z-factor** to convert between them, or the slopes are wildly wrong. Projecting the DEM first is safer.
+
+Cell size changes every terrain derivative. A coarse DEM averages away small steep features, so slopes are gentler (@fig-slope-resolution). The steepest slopes, which matter for erosion and landslide risk, shrink the most. Compare slopes only between DEMs with the same cell size, and choose a cell size that fits the features you care about.
+
+![Slope from the same terrain with 5 m cells (left) and 30 m cells (middle). The coarser DEM smooths small features away, so its slopes are gentler: the mean falls from 13.8° to 11.2°, and the steepest cells, in the tail of the histogram (right), lose the most.](../images/rasters-terrain/slope-resolution.png){#fig-slope-resolution fig-alt="Two square slope maps shaded from white for flat through orange to purple for steep, with a horizontal color bar from 0 to 30 degrees under them. The left map, 5 m cells, has fine detail with many small steep patches. The right map, 30 m cells, is blocky and paler, with steep cells mainly along one diagonal band. A histogram at right shows the share of cells by slope: the orange outline for 30 m cells, mean 11.2 degrees, peaks near 10 degrees and falls off sooner, while the green outline for 5 m cells, mean 13.8 degrees, is lower in the middle and extends further to the right, past 30 degrees."}
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A county's steep slope ordinance limits building on slopes over 25%. Its map was made from a 30 m DEM, and a developer now has a 1 m lidar DEM of the same site. Which map will show more land over 25%, and why might both sides argue about it?
+:::
+
+## Visibility {#sec-viewshed}
+
+A **viewshed** is the set of cells that can be seen from one or more observer points. For each target cell, the tool traces a line of sight from the observer and checks whether any terrain along the way rises above it. The settings that matter most are heights:
+
+- The **observer offset** is the height of the observer above the ground, such as the height of the tower or of a person's eyes.
+- The **target offset** (or surface offset) is the height above the ground of what must be seen, such as 1.5 m for a person, or the top of a building.
+- **Earth curvature and refraction** corrections matter over distances of several kilometers.
+
+@fig-viewshed shows how much the observer height matters. From a 10 m tower on a hilltop, the hidden areas are the valleys and the far sides of nearby hills. Raising the tower to 40 m makes most of them visible.
+
+![The viewshed of a tower on a hilltop, over a hillshade of the terrain, with a 10 m tower (left) and a 40 m tower (right). Areas shaded dark blue can't see the tower from 1.5 m above the ground. The taller tower is visible from 86% of the area, compared with 61% for the shorter one.](../images/rasters-terrain/viewshed.png){#fig-viewshed fig-alt="Two copies of a gray hillshade of hilly terrain, each with a red triangle marking the tower near the center right. In the left map, titled 10 m tower, 61% of the area sees it, large dark blue areas cover a valley to the west of the tower, the lower right, and the upper right. In the right map, titled 40 m tower, 86% of the area sees it, only a few smaller blue patches remain, mostly one west of the tower and some at the edges."}
+
+A viewshed on a bare-earth DEM assumes there is nothing on the ground. Trees and buildings block views, so a viewshed on a DSM can be very different, especially in wooded North Carolina, and leaf-off and leaf-on seasons differ too. Neither is simply right: a DEM viewshed shows what could be seen if the trees were cut, and a DSM viewshed shows what can be seen now from the tops of things, not from the ground under the trees. Many analysts run both.
+
+In ArcGIS Pro, the **Viewshed** tool (Spatial Analyst) is the classic one, and the **Geodesic Viewshed** tool (also called Viewshed 2) adds observer and target offsets as parameters, horizontal and vertical viewing angles, a maximum distance, and an option to count how many observers see each cell. **Line of Sight** and the 3D **Visibility** tools work with lines and 3D scenes.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Viewshed analysis is older than computers. Military surveyors drew "dead ground" maps by hand from contour maps to find where troops could move unseen, and archaeologists use viewsheds today to ask what ancient hilltop forts and burial mounds could see, and who could see them.
+:::
+
+## Zonal statistics {#sec-zonal}
+
+Many questions ask for a raster summarized by areas: the mean slope of each parcel, the percentage of each tract covered by tree canopy (Chapter 13), or how many homes in each neighborhood fall inside a viewshed. **Zonal Statistics** writes the result as a raster, with each zone's cells holding the zone's statistic. **Zonal Statistics as Table** writes one row per zone, with statistics such as count, area, minimum, maximum, mean, and sum, which you can join to the polygons.
+
+Two details decide the answer. When the zones are polygons, the tool first converts them to a raster at the analysis cell size, so a cell counts as inside a polygon if its center is inside. Small or thin polygons can get few cells or none, and their statistics are unreliable or missing; a smaller cell size or the **Tabulate Area** tool can help. And the statistic must fit the data: the mean of an elevation raster makes sense, but the mean of land cover class codes doesn't. Use the **majority** statistic or Tabulate Area for categories.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A raster's cell size sets: <select class='webex-select'><option value='blank'></option><option value='answer'>The smallest feature it can represent</option><option value=''>Its coordinate system</option><option value=''>The highest value it can hold</option><option value=''>Its NoData value</option></select>
+
+2.  Which environment setting makes outputs from different tools line up with the same cell edges? <select class='webex-select'><option value='blank'></option><option value=''>Mask</option><option value='answer'>Snap Raster</option><option value=''>Processing Extent</option><option value=''>Output Coordinate System</option></select>
+
+3.  Computing the mean elevation of each watershed is a: <select class='webex-select'><option value='blank'></option><option value=''>Local operation</option><option value=''>Focal operation</option><option value='answer'>Zonal operation</option><option value=''>Global operation</option></select>
+
+4.  A raster made from lidar first returns, showing treetops and roofs, is a: <select class='webex-select'><option value='blank'></option><option value=''>DEM</option><option value='answer'>DSM</option><option value=''>TIN</option><option value=''>Hillshade</option></select>
+
+5.  A slope of 45 degrees is a slope of: <input class='webex-solveme nospaces' size='4' data-answer='["100","100%"]'/> percent.
+
+6.  It is fine to average aspect values like any other number. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+7.  Compared with a 5 m DEM, slopes from a 30 m DEM of the same land are usually: <select class='webex-select'><option value='blank'></option><option value='answer'>Gentler</option><option value=''>Steeper</option><option value=''>The same</option><option value=''>Undefined</option></select>
+
+8.  In a viewshed of a proposed tower, the observer offset should be: <select class='webex-select'><option value='blank'></option><option value='answer'>The height of the tower</option><option value=''>1.5 m, a person's eye height</option><option value=''>The DEM's cell size</option><option value=''>Zero</option></select>
+
+<div class='webex-solution'><button>Show hint for question 8</button>
+
+The observer is the point the lines of sight start from. Where does the tower's light or antenna sit?
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A raster's **cell size**, **extent**, **pixel type**, and **NoData** decide what it can show. **Environment settings** (cell size, snap raster, mask, extent) control how raster tools line up their inputs and outputs; set them deliberately.
+- **Map algebra** sorts raster operations into **local**, **focal**, **zonal**, and **global**, by which input cells feed each output cell.
+- **Lidar** point clouds give a bare-earth **DEM** from ground points and a **DSM** from first returns. North Carolina's lidar DEMs are hydro-flattened and referenced to NAVD 88.
+- **Slope**, **aspect** (circular), **curvature**, and **hillshade** are focal measures of terrain. A coarser DEM gives gentler slopes, so compare only like with like.
+- A **viewshed** depends on the observer and target offsets, and on whether the surface includes trees and buildings. Run DEM and DSM viewsheds and say which you used.
+- **Zonal statistics** summarize a raster by zones. Watch small polygons, and use the majority statistic or Tabulate Area for categories.
+
+Go back to the planning board at the start of the chapter. What would you need to compute to tell it who would see a 40 m tower and who would see a shorter one, and what would you say about the trees?
+
+## Exercises
+
+1.  **Classify operations.** Say whether each is local, focal, zonal, or global: converting feet to meters; finding the distance from each cell to the nearest school; computing the highest elevation within 1 km of each cell; computing the total forest area in each county.
+2.  **Environment settings.** Run Slope twice on a DEM, once with no environment settings and once with a mask of a county and a snap raster. Compare the outputs' extents and cell alignment.
+3.  **Slope units.** Convert slopes of 5°, 15°, and 30° to percent rise, and a 25% slope to degrees.
+4.  **Lidar surfaces.** Make a DEM and a DSM for a small wooded area from lidar, subtract them, and describe what the difference shows.
+5.  **Hillshade lighting.** Make hillshades of the same DEM with azimuths of 315° and 135°. Why do valleys and ridges seem to swap in one of them?
+6.  **Viewshed choices.** Run a viewshed from one observer with three observer offsets and on both a DEM and a DSM. Which choice changed the visible area most?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Compare slope computed with the Slope tool (3 × 3) and with Surface Parameters at several neighborhood sizes on a 1 m lidar DEM. How should the neighborhood be chosen for a question about erosion risk?
+2.  Read about the accuracy of lidar DEMs under forest canopy, and design a test of how DEM error affects a viewshed, for example by adding random error to the DEM many times and mapping how often each cell is visible.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Dana Tomlin, *Geographic Information Systems and Cartographic Modeling* [-@tomlin1990], which introduced map algebra.
+- John Wilson and John Gallant, editors, *Terrain Analysis* [-@wilson2000].
+- Berthold Horn on hill shading and estimating slope from a grid [-@horn1981].
+
+### Online resources
+
+- North Carolina's lidar and elevation data, distributed by the state and through the USGS 3D Elevation Program (3DEP) and The National Map.
+
+### ArcGIS Pro help
+
+- "An overview of the Surface toolset", "How Slope works", "How Surface Parameters works", "Using viewsheds and observer points for visibility analysis", and "How Zonal Statistics works" in the ArcGIS Pro help.

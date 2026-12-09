@@ -537,7 +537,7 @@ terms:
       A default that geoprocessing tools read, such as the workspace, whether
       outputs may be overwritten, or the output coordinate system; in ArcPy,
       a property of arcpy.env.
-    chapters: [python-arcpy]
+    chapters: [python-arcpy, rasters-terrain]
 
   - term: workspace
     definition: >-
@@ -1058,3 +1058,87 @@ terms:
       relationship observed among areas or groups.
     chapters: [spatial-regression]
 
+  - term: cell size
+    aliases: [resolution of a raster]
+    definition: >-
+      The width on the ground of one cell of a raster, which sets the
+      smallest feature the raster can represent.
+    chapters: [rasters-terrain]
+
+  - term: NoData
+    definition: >-
+      A marker for raster cells with no value; most tools skip them, and any
+      calculation that uses one gives NoData.
+    chapters: [rasters-terrain]
+
+  - term: snap raster
+    definition: >-
+      An environment setting naming a raster whose cell edges a tool's output
+      lines up with, so outputs from different steps align.
+    chapters: [rasters-terrain]
+
+  - term: map algebra
+    definition: >-
+      A vocabulary for raster analysis that combines rasters cell by cell,
+      sorting operations into local, focal, zonal, and global.
+    chapters: [rasters-terrain]
+
+  - term: focal operation
+    aliases: [focal operations, neighborhood operation]
+    definition: >-
+      A raster operation in which each output cell is computed from a
+      neighborhood of input cells around it, such as a 3 by 3 mean or slope.
+    chapters: [rasters-terrain]
+
+  - term: zonal operation
+    aliases: [zonal operations, zonal statistics]
+    definition: >-
+      A raster operation that summarizes all the cells in each zone, such as
+      the mean elevation of each watershed.
+    chapters: [rasters-terrain]
+
+  - term: lidar
+    aliases: [light detection and ranging]
+    definition: >-
+      A way of measuring elevation by timing laser pulses from an aircraft to
+      the surface and back, producing a classified point cloud.
+    chapters: [rasters-terrain]
+
+  - term: digital elevation model
+    aliases: [DEM, DEMs, digital terrain model]
+    definition: >-
+      A raster of bare-earth elevation, as if trees and buildings were
+      removed, often made from lidar ground points.
+    chapters: [rasters-terrain]
+
+  - term: digital surface model
+    aliases: [DSM, DSMs]
+    definition: >-
+      A raster of the elevation of the highest surfaces, such as treetops and
+      roofs, made from lidar first returns.
+    chapters: [rasters-terrain]
+
+  - term: slope
+    definition: >-
+      The steepness of the land at each cell, the largest rate of change of
+      elevation, in degrees or percent rise.
+    chapters: [rasters-terrain]
+
+  - term: aspect
+    definition: >-
+      The direction a slope faces, in degrees clockwise from north; a
+      circular variable.
+    chapters: [rasters-terrain]
+
+  - term: hillshade
+    definition: >-
+      A raster showing terrain as if lit from one direction, used as a
+      backdrop for display.
+    chapters: [rasters-terrain]
+
+  - term: viewshed
+    aliases: [viewsheds]
+    definition: >-
+      The set of cells that can be seen from one or more observer points,
+      given observer and target heights above a surface.
+    chapters: [rasters-terrain]

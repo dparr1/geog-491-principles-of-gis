@@ -1,0 +1,173 @@
+# Lab exercise: Who Would See a Tower Near Hillsborough? {.unnumbered}
+
+This lab goes with [Chapter 14, Rasters and Terrain](rasters-terrain.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch14_Hillsborough_Tower_Viewshed_ArcGIS_Pro.docx)
+- **Data:** you will download a lidar DEM, one lidar point cloud tile, and building footprints in Part 1. Lidar files are large, so if a starter geodatabase is posted on Canvas, use it instead, and record its source and date.
+:::
+
+The tower in this lab is hypothetical. Suppose a wireless company asks Orange County to approve a tower on a wooded ridge west of downtown Hillsborough, at 40 m or, if the county insists, at 10 m. The planning board wants to know how much of the area around it would see each tower, how many buildings, and how much the trees change the answer. In this lab you will prepare a lidar DEM, compute terrain derivatives, run viewsheds for both towers on bare earth and on a surface model, and summarize what is visible by distance. Then you will brief the board. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding a tool parameter, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 14 covers raster properties and environment settings, map algebra, elevation models from lidar, terrain derivatives, viewsheds, and zonal statistics. This lab puts them together to answer a common planning question, and asks you to state the assumptions that decide the answer: the heights you choose, the surface you use, and the cell size.
+
+**Knowledge you will use and build**
+
+- Cell size, NoData, and environment settings (Chapter 14, Rasters revisited).
+- Local, focal, and zonal operations (Map algebra).
+- DEMs, DSMs, and lidar point classes (Elevation models from lidar), with vertical datums (Chapter 2).
+- Slope, aspect, curvature, hillshade, and the effect of cell size (Terrain derivatives).
+- Observer and target offsets, and DEM versus DSM (Visibility), and summarizing by zones (Zonal statistics).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the slope map and a map comparing the 10 m and 40 m viewsheds.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 14 (cell size, snap raster, focal, DEM, DSM, observer offset, target offset, zonal statistics).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Prepare the DEM and the environment | 1 |
+| Q2 | Compute and compare terrain derivatives | 2 |
+| Q3 | Run viewsheds for two tower heights | 3 |
+| Q4 | Build a surface model and compare viewsheds | 2 |
+| Q5 | Summarize visibility by distance and count buildings | 2 |
+| Q6 | Judge the assumptions behind the answer (evaluate) | 2 |
+| Q7 | Brief the planning board (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Project a DEM, convert its vertical units with Raster Calculator, and set the snap raster, cell size, and mask environments.
+- Compute slope, aspect, and hillshade, and compare slope at two cell sizes.
+- Run Geodesic Viewshed with observer and target offsets.
+- Make a digital surface model from a lidar LAS dataset.
+- Summarize a raster by zones with Zonal Statistics as Table, and count features in a viewshed.
+
+#### Task
+
+You will map who could see a proposed 40 m tower and a 10 m alternative within 5 km, first on bare earth and then with trees and buildings. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Tower location | The point posted on Canvas, or one you digitize on high ground on the ridge just west of downtown Hillsborough, near Occoneechee Mountain | One point |
+| Lidar DEM | North Carolina's statewide lidar, from the state's NC Spatial Data Download site or the USGS 3DEP 1 m DEM on The National Map, covering 5 km around the tower | Bare-earth elevation |
+| Lidar point cloud | One LAS or LAZ tile (or a few) from the same sources, covering the tower and the downtown | First returns for a surface model |
+| Building footprints | Orange County's footprints from its GIS data downloads, or Microsoft's US building footprints | One polygon per building |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Prepare the DEM and the environment |
+| 10 to 20 | Part 2. Terrain derivatives |
+| 20 to 32 | Part 3. Viewsheds for two towers |
+| 32 to 42 | Part 4. A surface model with trees and buildings |
+| 42 to 50 | Part 5. Visibility by distance |
+| 50 to 60 | Part 6. Assumptions, and the briefing |
+
+#### Part 1. Prepare the DEM and the environment (10 minutes)
+
+1. Create a project `tower_view` with a file geodatabase `terrain.gdb`. Add the tower point and buffer it by 5 km with **Pairwise Buffer** as `study_area`.
+2. Add the DEM tiles and, if there is more than one, combine them with **Mosaic To New Raster**. Open the DEM's properties and record its cell size, pixel type, horizontal coordinate system, vertical units, and NoData value. North Carolina's lidar products are often in NC State Plane feet, with elevations in feet on NAVD 88. **(Q1)**
+3. Run **Project Raster** to NAD 1983 StatePlane North Carolina (meters), WKID 32119, with **Bilinear** resampling and an output cell size of 2 m, as `dem_ft_m` (meters horizontally, still feet vertically if the source was feet).
+4. If the elevations are in feet, convert them in **Raster Calculator** with `"dem_ft_m" * 0.3048`, as `dem`. Record the lowest and highest elevations in meters. **(Q1)**
+5. Open **Analysis > Environments** and set, for the whole project: **Output Coordinate System** to `dem`, **Snap Raster** to `dem`, **Cell Size** to `dem`, and **Mask** to `study_area`. Explain in a sentence what the snap raster does for the rest of the lab. **(Q1)**
+
+#### Part 2. Terrain derivatives (10 minutes)
+
+1. Run **Hillshade** on `dem` with the defaults (azimuth 315°, altitude 45°) as `hs`. Display it under `dem` with the DEM at 50% transparency.
+2. Run **Slope** on `dem` in degrees, as `slope2`, and again in percent rise, as `slope2_pct`. Run **Aspect** as `aspect2`.
+3. Use **Get Raster Properties** or the layer's statistics to record the mean and maximum slope in degrees. **(Q2)**
+4. Run **Aggregate** on `dem` with a cell factor of 15 and the **Mean** technique, as `dem30` (30 m cells). Clear the Cell Size and Snap Raster environments for this one tool, run **Slope** on `dem30` in degrees, and record its mean and maximum. **(Q2)**
+5. Look at `aspect2` near the tower. Which way do the slopes below the tower mostly face toward downtown? **(Q2)**
+
+#### Part 3. Viewsheds for two towers (12 minutes)
+
+1. Run **Geodesic Viewshed** (Spatial Analyst) with:
+    - **Input raster:** `dem`
+    - **Input point or polyline observer features:** the tower point
+    - **Output raster:** `vs40_dem`
+    - **Analysis type:** Frequency
+    - **Observer height (offset):** 40 meters
+    - **Surface offset (target height):** 1.5 meters
+    - **Outer radius:** 5000 meters
+    - **Refractivity coefficient:** the default, 0.13
+2. Run it again with an observer height of 10 meters, as `vs10_dem`.
+3. For each output, open the attribute table. Cells with value 1 can see the tower and cells with 0 can't. Record the number of visible cells and convert it to square kilometers (each 2 m cell is 4 m²), and the percent of the 5 km circle that is visible. **(Q3)**
+4. Make a map with `hs` underneath, `vs40_dem` visible cells in one color, and `vs10_dem` visible cells in a second color on top. Add the tower and the town limits or downtown, with a scale bar. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** A bare-earth viewshed assumes nothing stands on the ground. It shows where the tower could be seen if every tree and building were gone.
+:::
+
+#### Part 4. A surface model with trees and buildings (10 minutes)
+
+1. Create a **LAS dataset** from the LAS or LAZ tile or tiles, with **Create LAS Dataset**. Open its properties and note which point classes it contains. **(Q4)**
+2. Run **LAS Dataset To Raster** with the value field **Elevation**, the **Maximum** cell assignment, 2 m cells (the environment snaps it to `dem`), and a filter that excludes noise points (classes 7 and 18), as `dsm`. Convert to meters with Raster Calculator if the units are feet.
+3. In Raster Calculator, compute `"dsm" - "dem"` as `ndsm`, the height of whatever stands on the ground. Record its maximum and the mean height in a wooded area near the tower. **(Q4)**
+4. Run **Geodesic Viewshed** again on `dsm` with an observer height of 40 m, as `vs40_dsm`. Because the DSM covers only the tiles you downloaded, compare it with `vs40_dem` only inside the area the tiles cover. Record the percent visible on each surface inside that area. **(Q4)**
+
+#### Part 5. Visibility by distance (8 minutes)
+
+1. Run **Multiple Ring Buffer** on the tower with distances 1000, 2000, 3000, and 5000 meters, dissolved into rings, as `rings`.
+2. Run **Zonal Statistics as Table** with `rings` as the zones, the ring distance field as the zone field, and `vs40_dem` as the value raster, with the **Mean** statistic. Since visible cells are 1 and hidden cells 0, the mean is the share of each ring that sees the tower. Repeat with `vs10_dem`. **(Q5)**
+3. Run **Extract Multi Values to Points** on building centroids (from **Feature To Point** with the Inside option) with `vs40_dem` and `vs10_dem`. Count the buildings with value 1 in each. **(Q5)**
+
+#### Part 6. Assumptions, and the briefing (10 minutes)
+
+1. List the choices you made that change the answer, such as the observer height, the target height, the surface, the cell size, the season the lidar was flown, and the 5 km radius. **(Q6)**
+2. Write the briefing. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the source DEM's cell size, pixel type, coordinate system, vertical units, and NoData value, and the lowest and highest elevations in meters after conversion. What does the snap raster environment do for the later steps, and what could go wrong without it? *(1 pt)*
+
+**Q2.** Complete the table, and paste the slope map. Why is the 30 m slope gentler? Is slope a local, focal, zonal, or global operation? Which way do the slopes below the tower face toward downtown? *(2 pts)*
+
+| Cell size | Mean slope (°) | Maximum slope (°) |
+|---|---|---|
+| 2 m |   |   |
+| 30 m |   |   |
+
+**Q3.** Complete the table and paste the viewshed map. Where can the 40 m tower be seen that the 10 m tower can't? Why does a person's eye height (the 1.5 m surface offset) matter? *(3 pts)*
+
+| Tower | Visible area (km²) | Percent of the 5 km circle |
+|---|---|---|
+| 10 m |   |   |
+| 40 m |   |   |
+
+**Q4.** Which point classes does the LAS dataset contain? Give the maximum of `ndsm` and a typical tree height near the tower. Give the percent visible for the 40 m tower on the DEM and on the DSM inside the area your tiles cover, and explain the difference. Why is a DSM viewshed not simply "the right answer" either? *(2 pts)*
+
+**Q5.** Complete the table. How does visibility change with distance, and why? How many buildings could see each tower on bare earth? *(2 pts)*
+
+| Ring | Share visible, 10 m | Share visible, 40 m |
+|---|---|---|
+| 0 to 1 km |   |   |
+| 1 to 2 km |   |   |
+| 2 to 3 km |   |   |
+| 3 to 5 km |   |   |
+| Buildings that see the tower (count) |   |   |
+
+**Q6.** Which two of your choices change the answer most? For each, say which direction a different choice would move the result, and how you could test it. *(2 pts)*
+
+**Q7.** Write a briefing of five to eight sentences to the planning board. Compare the two towers in area and buildings, say what the trees change and how the season matters, name the assumptions, and say what else the board might ask for, such as photo simulations or a viewshed from the historic district. *(3 pts)*

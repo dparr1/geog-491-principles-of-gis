@@ -81,6 +81,11 @@ book:
         - chapters/spatial-regression.qmd
         - chapters/spatial-regression-exercise.qmd
         - chapters/spatial-regression-quiz.qmd
+    - part: units/unit-5.qmd
+      chapters:
+        - chapters/rasters-terrain.qmd
+        - chapters/rasters-terrain-exercise.qmd
+        - chapters/rasters-terrain-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

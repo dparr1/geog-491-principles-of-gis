@@ -1,0 +1,604 @@
+{
+  "id": "rasters-terrain",
+  "title": "Rasters and Terrain",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "cellsize",
+      "type": "choice",
+      "prompt": "A raster's cell size sets:",
+      "choices": [
+        "The smallest feature it can represent",
+        "Its coordinate system",
+        "Its NoData value",
+        "Its file format"
+      ],
+      "answer": 0,
+      "explain": "A 30 m cell can't show a 4 m wide stream."
+    },
+    {
+      "id": "rows",
+      "type": "fill",
+      "prompt": "A raster covers 3 km by 3 km with 30 m cells. How many cells are in each row?",
+      "answers": [
+        "100"
+      ],
+      "explain": "3000 / 30 = 100.",
+      "numeric": true
+    },
+    {
+      "id": "cells",
+      "type": "fill",
+      "prompt": "How many 2 m cells cover one hectare (100 m by 100 m)?",
+      "answers": [
+        "2500"
+      ],
+      "explain": "Each cell is 4 m², and 10,000 / 4 = 2,500.",
+      "numeric": true
+    },
+    {
+      "id": "pixtype",
+      "type": "choice",
+      "prompt": "An 8-bit unsigned integer raster can hold values from:",
+      "choices": [
+        "0 to 255",
+        "−1 to 1",
+        "0 to 65,535",
+        "Any decimal number"
+      ],
+      "answer": 0,
+      "explain": "Use a floating-point type for elevations in meters."
+    },
+    {
+      "id": "nodata",
+      "type": "choice",
+      "prompt": "When a Raster Calculator expression adds a NoData cell to a cell with a value, the result is:",
+      "choices": [
+        "NoData",
+        "The cell with a value",
+        "Zero",
+        "An error for the whole raster"
+      ],
+      "answer": 0,
+      "explain": "NoData spreads through calculations."
+    },
+    {
+      "id": "snap",
+      "type": "choice",
+      "prompt": "Which environment setting makes the output's cells line up with another raster's cell edges?",
+      "choices": [
+        "Snap Raster",
+        "Mask",
+        "Processing Extent",
+        "Parallel Processing Factor"
+      ],
+      "answer": 0,
+      "explain": "Set it once for a project with many raster steps."
+    },
+    {
+      "id": "mask",
+      "type": "choice",
+      "prompt": "The Mask environment setting:",
+      "choices": [
+        "Makes output cells outside a raster or polygon NoData",
+        "Sets the output cell size",
+        "Projects the output",
+        "Fills NoData cells"
+      ],
+      "answer": 0,
+      "explain": "A study area polygon is a common mask."
+    },
+    {
+      "id": "env-project",
+      "type": "truefalse",
+      "prompt": "Environment settings can be set for a whole project, not only for one tool.",
+      "answer": true,
+      "explain": "Use Analysis > Environments."
+    },
+    {
+      "id": "ma-local",
+      "type": "choice",
+      "prompt": "Converting elevations from feet to meters with Raster Calculator is a:",
+      "choices": [
+        "Local operation",
+        "Focal operation",
+        "Zonal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "Each output cell uses only the same input cell."
+    },
+    {
+      "id": "ma-focal",
+      "type": "choice",
+      "prompt": "Computing the mean of a 3 × 3 window around each cell is a:",
+      "choices": [
+        "Focal operation",
+        "Local operation",
+        "Zonal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "It uses a neighborhood."
+    },
+    {
+      "id": "ma-zonal",
+      "type": "choice",
+      "prompt": "Computing the mean slope of each parcel is a:",
+      "choices": [
+        "Zonal operation",
+        "Focal operation",
+        "Local operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "All the cells in each zone feed the result."
+    },
+    {
+      "id": "ma-global",
+      "type": "choice",
+      "prompt": "Computing the distance from each cell to the nearest road is a:",
+      "choices": [
+        "Global operation",
+        "Local operation",
+        "Focal operation",
+        "Zonal operation"
+      ],
+      "answer": 0,
+      "explain": "The nearest road may be anywhere in the raster."
+    },
+    {
+      "id": "ma-slope",
+      "type": "choice",
+      "prompt": "Slope is computed from a cell and its eight neighbors, so it is a:",
+      "choices": [
+        "Focal operation",
+        "Local operation",
+        "Zonal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "Its neighborhood is 3 × 3."
+    },
+    {
+      "id": "tomlin",
+      "type": "choice",
+      "prompt": "Who introduced map algebra as a vocabulary for raster operations?",
+      "choices": [
+        "Dana Tomlin",
+        "Waldo Tobler",
+        "Danie Krige",
+        "Berthold Horn"
+      ],
+      "answer": 0,
+      "explain": "Tomlin's 1990 book."
+    },
+    {
+      "id": "con",
+      "type": "choice",
+      "prompt": "What does Con(\"slope\" > 15, 1, 0) produce?",
+      "choices": [
+        "1 where slope is over 15 and 0 elsewhere",
+        "The slope of cells over 15",
+        "The mean slope",
+        "Slope in percent"
+      ],
+      "answer": 0,
+      "explain": "Con is a conditional, local operation."
+    },
+    {
+      "id": "lidar",
+      "type": "choice",
+      "prompt": "Lidar measures elevation by:",
+      "choices": [
+        "Timing laser pulses to the ground and back",
+        "Measuring air pressure",
+        "Comparing photos from two angles only",
+        "Interpolating weather stations"
+      ],
+      "answer": 0,
+      "explain": "Each pulse can return several times."
+    },
+    {
+      "id": "returns",
+      "type": "choice",
+      "prompt": "A single lidar pulse can return from:",
+      "choices": [
+        "The treetop, branches, and the ground beneath",
+        "Only the ground",
+        "Only buildings",
+        "Only water"
+      ],
+      "answer": 0,
+      "explain": "First returns hit the highest surfaces."
+    },
+    {
+      "id": "ground",
+      "type": "fill",
+      "prompt": "In the standard lidar point classes, ground points are class number:",
+      "answers": [
+        "2"
+      ],
+      "explain": "Class 2 is ground.",
+      "numeric": true
+    },
+    {
+      "id": "dem",
+      "type": "choice",
+      "prompt": "A DEM made from lidar ground points shows:",
+      "choices": [
+        "Bare earth, as if trees and buildings were removed",
+        "Treetops and roofs",
+        "Land cover",
+        "Building heights"
+      ],
+      "answer": 0,
+      "explain": "Some call it a digital terrain model."
+    },
+    {
+      "id": "dsm",
+      "type": "choice",
+      "prompt": "A DSM shows:",
+      "choices": [
+        "The tops of trees, roofs, and other surfaces",
+        "Bare earth only",
+        "Water depth",
+        "Slope"
+      ],
+      "answer": 0,
+      "explain": "Made from first or highest returns."
+    },
+    {
+      "id": "ndsm",
+      "type": "choice",
+      "prompt": "Subtracting the DEM from the DSM gives:",
+      "choices": [
+        "The height of whatever stands on the ground",
+        "Slope",
+        "Aspect",
+        "Elevation above sea level"
+      ],
+      "answer": 0,
+      "explain": "A normalized DSM, used to map tree and building heights."
+    },
+    {
+      "id": "las2ras",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool turns a LAS dataset into a DEM or DSM?",
+      "choices": [
+        "LAS Dataset To Raster",
+        "Kernel Density",
+        "Raster To Polygon",
+        "Zonal Statistics"
+      ],
+      "answer": 0,
+      "explain": "Filter the points to choose a DEM or DSM."
+    },
+    {
+      "id": "hydroflat",
+      "type": "choice",
+      "prompt": "Hydro-flattening in a lidar DEM means:",
+      "choices": [
+        "Water surfaces are set to a flat level",
+        "All slopes are flattened",
+        "Buildings are removed",
+        "Streams are deepened"
+      ],
+      "answer": 0,
+      "explain": "Bridges and culverts can still act as dams in Chapter 15."
+    },
+    {
+      "id": "navd",
+      "type": "choice",
+      "prompt": "Elevations in North Carolina's lidar use which vertical datum?",
+      "choices": [
+        "NAVD 88",
+        "NAD 83",
+        "WGS 84 ellipsoid",
+        "Mean sea level at Wilmington"
+      ],
+      "answer": 0,
+      "explain": "Chapter 2 covers vertical datums."
+    },
+    {
+      "id": "tin",
+      "type": "choice",
+      "prompt": "Compared with a raster DEM, a TIN is better at:",
+      "choices": [
+        "Following sharp breaks such as ridges and road cuts",
+        "Storing land cover",
+        "Running map algebra",
+        "Making hillshades fast"
+      ],
+      "answer": 0,
+      "explain": "Its triangle corners are measured points."
+    },
+    {
+      "id": "slope-pct",
+      "type": "fill",
+      "prompt": "A slope of 45 degrees is how many percent?",
+      "answers": [
+        "100"
+      ],
+      "explain": "The rise equals the run, a 100% slope.",
+      "numeric": true
+    },
+    {
+      "id": "slope-pct2",
+      "type": "fill",
+      "prompt": "A road rises 6 m over a horizontal distance of 100 m. What is its slope in percent?",
+      "answers": [
+        "6"
+      ],
+      "explain": "6 / 100 = 6%.",
+      "numeric": true
+    },
+    {
+      "id": "horn",
+      "type": "choice",
+      "prompt": "ArcGIS Pro's Slope tool estimates slope from:",
+      "choices": [
+        "The cell and its eight neighbors, using Horn's method",
+        "Only the cell itself",
+        "The whole raster",
+        "A TIN"
+      ],
+      "answer": 0,
+      "explain": "Surface Parameters can use a larger neighborhood."
+    },
+    {
+      "id": "aspect",
+      "type": "choice",
+      "prompt": "Aspect is:",
+      "choices": [
+        "The direction a slope faces, clockwise from north",
+        "The steepness of a slope",
+        "Elevation above the datum",
+        "The curvature of a slope"
+      ],
+      "answer": 0,
+      "explain": "Flat cells get −1."
+    },
+    {
+      "id": "aspect-circ",
+      "type": "choice",
+      "prompt": "Why shouldn't you average aspect values like ordinary numbers?",
+      "choices": [
+        "Aspect is circular, so 359° and 1° both face north",
+        "Aspect has no units",
+        "Aspect is always negative",
+        "Aspect is categorical text"
+      ],
+      "answer": 0,
+      "explain": "The average of 359 and 1 is 180, which faces south."
+    },
+    {
+      "id": "aspect-e",
+      "type": "fill",
+      "prompt": "A slope facing due east has an aspect of how many degrees?",
+      "answers": [
+        "90"
+      ],
+      "explain": "North is 0, east 90, south 180, west 270.",
+      "numeric": true
+    },
+    {
+      "id": "profile",
+      "type": "choice",
+      "prompt": "Profile curvature, along the slope, tells you:",
+      "choices": [
+        "Whether flowing water speeds up or slows down",
+        "Whether flow converges or diverges",
+        "Which way the slope faces",
+        "The elevation"
+      ],
+      "answer": 0,
+      "explain": "Plan curvature, across the slope, tells convergence."
+    },
+    {
+      "id": "plan",
+      "type": "choice",
+      "prompt": "Plan curvature, across the slope, tells you:",
+      "choices": [
+        "Whether flow converges, as in a hollow, or diverges, as on a ridge",
+        "Whether water speeds up",
+        "Elevation",
+        "Aspect"
+      ],
+      "answer": 0,
+      "explain": "Hollows gather water."
+    },
+    {
+      "id": "hillshade",
+      "type": "choice",
+      "prompt": "The default hillshade lights the terrain from:",
+      "choices": [
+        "The northwest, at 45° above the horizon",
+        "Directly overhead",
+        "The south at 10°",
+        "The east at 90°"
+      ],
+      "answer": 0,
+      "explain": "Azimuth 315°, altitude 45°."
+    },
+    {
+      "id": "hs-display",
+      "type": "truefalse",
+      "prompt": "A hillshade is mainly for display, under other layers.",
+      "answer": true,
+      "explain": "Its values depend on the lighting you choose."
+    },
+    {
+      "id": "zfactor",
+      "type": "choice",
+      "prompt": "A z-factor is needed when:",
+      "choices": [
+        "Horizontal units are degrees and vertical units are meters",
+        "The DEM is in meters both ways",
+        "The DEM is a TIN",
+        "The raster is an integer"
+      ],
+      "answer": 0,
+      "explain": "Projecting the DEM first avoids it."
+    },
+    {
+      "id": "resolution",
+      "type": "choice",
+      "prompt": "Compared with slope from a 5 m DEM, slope from a 30 m DEM of the same land is usually:",
+      "choices": [
+        "Gentler, with the steepest slopes reduced most",
+        "Steeper",
+        "Identical",
+        "Random"
+      ],
+      "answer": 0,
+      "explain": "Coarse cells average away small steep features."
+    },
+    {
+      "id": "viewshed",
+      "type": "choice",
+      "prompt": "A viewshed is:",
+      "choices": [
+        "The set of cells visible from one or more observers",
+        "A watershed",
+        "A hillshade",
+        "A buffer"
+      ],
+      "answer": 0,
+      "explain": "Each cell is checked for a clear line of sight."
+    },
+    {
+      "id": "obs-off",
+      "type": "choice",
+      "prompt": "For a viewshed of a proposed 40 m tower, the observer offset should be:",
+      "choices": [
+        "40 m",
+        "1.5 m",
+        "0 m",
+        "The cell size"
+      ],
+      "answer": 0,
+      "explain": "The lines of sight start at the top of the tower."
+    },
+    {
+      "id": "tgt-off",
+      "type": "choice",
+      "prompt": "A target (surface) offset of 1.5 m in a tower viewshed means:",
+      "choices": [
+        "Asking whether a person standing at each cell could see the tower",
+        "Raising the tower 1.5 m",
+        "Lowering the terrain",
+        "Smoothing the DEM"
+      ],
+      "answer": 0,
+      "explain": "It is about eye height."
+    },
+    {
+      "id": "obs-raise",
+      "type": "choice",
+      "prompt": "Raising the observer offset usually makes the visible area:",
+      "choices": [
+        "Larger",
+        "Smaller",
+        "Unchanged",
+        "Zero"
+      ],
+      "answer": 0,
+      "explain": "A taller tower sees over more terrain."
+    },
+    {
+      "id": "dem-dsm-vs",
+      "type": "choice",
+      "prompt": "A viewshed on a bare-earth DEM, compared with one on a DSM in a wooded area, usually shows:",
+      "choices": [
+        "More visible area, because it ignores trees and buildings",
+        "Less visible area",
+        "The same area",
+        "Only water"
+      ],
+      "answer": 0,
+      "explain": "Many analysts run both."
+    },
+    {
+      "id": "geodesic",
+      "type": "choice",
+      "prompt": "Which Spatial Analyst tool takes observer and target heights as parameters and can count how many observers see each cell?",
+      "choices": [
+        "Geodesic Viewshed",
+        "Hillshade",
+        "Aspect",
+        "Aggregate"
+      ],
+      "answer": 0,
+      "explain": "Also called Viewshed 2."
+    },
+    {
+      "id": "curv",
+      "type": "truefalse",
+      "prompt": "Earth curvature and refraction matter more for long sight lines than short ones.",
+      "answer": true,
+      "explain": "They matter over several kilometers."
+    },
+    {
+      "id": "zonal-table",
+      "type": "choice",
+      "prompt": "Zonal Statistics as Table produces:",
+      "choices": [
+        "One row of statistics per zone",
+        "A raster of slopes",
+        "A point cloud",
+        "A hillshade"
+      ],
+      "answer": 0,
+      "explain": "Join the table back to the zone polygons."
+    },
+    {
+      "id": "zonal-cat",
+      "type": "choice",
+      "prompt": "To summarize land cover classes by county, use:",
+      "choices": [
+        "The majority statistic or Tabulate Area",
+        "The mean of the class codes",
+        "The standard deviation of the codes",
+        "Slope"
+      ],
+      "answer": 0,
+      "explain": "A mean of category codes is meaningless."
+    },
+    {
+      "id": "zonal-small",
+      "type": "choice",
+      "prompt": "When polygon zones are converted to cells, small or thin polygons:",
+      "choices": [
+        "May get few cells or none, so their statistics are unreliable or missing",
+        "Always get exactly one cell",
+        "Are enlarged",
+        "Are ignored by design"
+      ],
+      "answer": 0,
+      "explain": "Use a smaller cell size or Tabulate Area."
+    },
+    {
+      "id": "zonal-share",
+      "type": "fill",
+      "prompt": "A viewshed raster has 1 for visible cells and 0 for hidden cells. Zonal Statistics gives a mean of 0.35 for a ring around the tower. What percent of the ring is visible?",
+      "answers": [
+        "35"
+      ],
+      "explain": "The mean of a 0/1 raster is the share of 1s.",
+      "numeric": true
+    },
+    {
+      "id": "order-lidar",
+      "type": "order",
+      "prompt": "Put these steps in order to make a viewshed of a tower over the trees from lidar.",
+      "answer": [
+        "Create a LAS dataset from the lidar tiles",
+        "Run LAS Dataset To Raster with first or highest returns to make a DSM",
+        "Add the tower point with its observer offset",
+        "Run Geodesic Viewshed on the DSM"
+      ],
+      "explain": "Build the surface first, then run the viewshed."
+    }
+  ]
+}

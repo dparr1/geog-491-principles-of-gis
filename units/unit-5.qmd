@@ -1,0 +1,13 @@
+---
+title: "Unit 5: Surfaces, water, and imagery"
+---
+
+Much of geography is continuous: elevation, water flowing over the land, and the reflected light that satellites record. This unit works with rasters. It starts with the rules that make raster tools consistent and with terrain from lidar, including what can be seen from where. It then follows water downhill to delineate streams and watersheds and map flood exposure, and ends with satellite imagery, classifying land cover and measuring how it changes over time.
+
+## Chapter 14: [Rasters and Terrain](../chapters/rasters-terrain.qmd)
+
+Who would see a proposed tower on a ridge near Hillsborough, and how much do the trees hide it? This chapter revisits raster cell size, NoData, and the environment settings that line outputs up, and sorts raster operations into local, focal, zonal, and global map algebra. It explains how lidar becomes a bare-earth DEM or a surface model, computes slope, aspect, curvature, and hillshade and shows how cell size changes them, and runs viewsheds with observer and target heights before summarizing rasters by zones.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 14 lab exercise](../chapters/rasters-terrain-exercise.qmd) · [Chapter 14 quiz](../chapters/rasters-terrain-quiz.qmd)
+:::
