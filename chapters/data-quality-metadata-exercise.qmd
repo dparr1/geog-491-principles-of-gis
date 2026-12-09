@@ -73,7 +73,7 @@ You need ArcGIS Pro 3.x and an ArcGIS Online sign-in (your UNC account) for the 
 #### Get the data
 
 1. Make a new folder for this lab, such as `GEOG491_Ch4`, and create a new ArcGIS Pro project (**Map** template) in it.
-2. Right-click the map > **Properties > Coordinate Systems**, and set the map to **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**, WKID 6543.
+2. Right-click the map > **Properties > Coordinate Systems**, and set the map to **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**, WKID 6542.
 3. Still in Map Properties, open **Transformation**. Pro needs a transformation between WGS 1984 (the basemap) and NAD 1983 (2011) (the map). Record the one it chooses. **(Q1)**
 4. Add the orthoimagery and the OpenStreetMap basemap. Zoom to Chapel Hill and Carrboro. Open the imagery's metadata or service description and record its date, its pixel size, and any stated accuracy. **(Q1)**
 
@@ -90,7 +90,7 @@ You need ArcGIS Pro 3.x and an ArcGIS Online sign-in (your UNC account) for the 
 
 #### Part 1. Set up the layers and the study area (8 minutes)
 
-1. In the project geodatabase, create two point feature classes (**Create Feature Class**), both in WKID 6543: `ref_pts` and `osm_pts`. Give each a short integer field `CP_ID` and a text field `DESCRIP` (50 characters).
+1. In the project geodatabase, create two point feature classes (**Create Feature Class**), both in WKID 6542: `ref_pts` and `osm_pts`. Give each a short integer field `CP_ID` and a text field `DESCRIP` (50 characters).
 2. Draw a rectangle about 3 km on a side that covers downtown Chapel Hill and Carrboro, with UNC's campus near the middle. Divide it into four quarters in your head (or draw a quick polygon grid with **Generate Tessellation**, square, 1.5 km). You will need at least 5 checkpoints in each quarter. **(Q2)**
 3. Turn off snapping (**Edit** tab > **Snapping**), so your points go where you click, not onto other features.
 
@@ -118,7 +118,7 @@ You need ArcGIS Pro 3.x and an ArcGIS Online sign-in (your UNC account) for the 
 
 #### Part 4. Map the error vectors (7 minutes)
 
-1. Run **XY To Line** on `checkpoints`, with start fields `X_REF` and `Y_REF`, end fields `X_OSM` and `Y_OSM`, line type **Planar**, and the spatial reference set to WKID 6543. Name it `error_vectors`.
+1. Run **XY To Line** on `checkpoints`, with start fields `X_REF` and `Y_REF`, end fields `X_OSM` and `Y_OSM`, line type **Planar**, and the spatial reference set to WKID 6542. Name it `error_vectors`.
 2. Symbolize the lines with an arrow at the end. The arrows are only a few meters long, so look at a few close up, and then at all of them at 1:20,000. Do they point the same way? **(Q4)**
 3. Look at the three largest errors (sort `checkpoints` by `DR`). For each, decide whether the error is OSM's or yours: is the OSM line off the road, or was the intersection hard to place? **(Q4)**
 

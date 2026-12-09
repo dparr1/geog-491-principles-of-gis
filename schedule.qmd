@@ -79,7 +79,7 @@ You are in **one** recitation section, and both sections do the same lab each we
 
 | Week | Mon (601) | Thu (602) | In recitation | On your own | Due (5 pm) |
 |:-:|:--|:--|:--|:--|:--|
-| 2 | Mon Jan 11 | Thu Jan 14 | [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2) | Scale and the MAUP (Ch 1) | Wed Jan 20 |
+| 2 | Mon Jan 11 | Thu Jan 14 | [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2) | [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) (Ch 1) | Wed Jan 20 |
 | 3 | none | Thu Jan 21 | [Parcel Topology](chapters/data-models-topology-exercise.qmd) (Ch 3) | [OpenStreetMap Accuracy](chapters/data-quality-metadata-exercise.qmd) (Ch 4) | Mon Jan 25 |
 | 4 | Mon Jan 25 | Thu Jan 28 | [A Reproducible Food Access Model](chapters/reproducible-workflows-exercise.qmd) (Ch 5) |  | Mon Feb 1 |
 | 5 | Mon Feb 1 | Thu Feb 4 | [Food Access with ArcPy](chapters/python-arcpy-exercise.qmd) (Ch 6) |  | Wed Feb 10 |
@@ -154,7 +154,7 @@ Capstone presentation sessions are highlighted.
 
 **Read before class:** [Ch 5 Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2); Exercise: Scale and the MAUP (Ch 1)
+**Due by 5 pm:** Exercise: [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2); Exercise: [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) (Ch 1)
 
 :::
 
@@ -548,7 +548,7 @@ Each exercise takes about an hour and is due at **5 pm** on the date below. Ever
 | # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |
 |:-:|:--|:--|:--|:--|:--|
 | 1 | [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) | Ch 2 | Recitation | Wed Jan 20 | Mon Jan 25 |
-| 2 | Scale and the MAUP | Ch 1 | On your own | Wed Jan 20 | Mon Jan 25 |
+| 2 | [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) | Ch 1 | On your own | Wed Jan 20 | Mon Jan 25 |
 | 3 | [Parcel Topology](chapters/data-models-topology-exercise.qmd) | Ch 3 | Recitation | Mon Jan 25 | Fri Jan 29 |
 | 4 | [OpenStreetMap Accuracy](chapters/data-quality-metadata-exercise.qmd) | Ch 4 | On your own | Mon Jan 25 | Fri Jan 29 |
 | 5 | [A Reproducible Food Access Model](chapters/reproducible-workflows-exercise.qmd) | Ch 5 | Recitation | Mon Feb 1 | Fri Feb 5 |

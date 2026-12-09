@@ -38,6 +38,7 @@ book:
     - part: units/unit-1.qmd
       chapters:
         - chapters/giscience-foundations.qmd
+        - chapters/giscience-foundations-exercise.qmd
         - chapters/giscience-foundations-quiz.qmd
         - chapters/geodesy-datums-projections.qmd
         - chapters/geodesy-datums-projections-exercise.qmd

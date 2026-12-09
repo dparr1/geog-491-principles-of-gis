@@ -1,0 +1,196 @@
+# Lab exercise: Scale, Zones, and the MAUP {.unnumbered}
+
+This lab goes with [Chapter 1, Foundations of Geographic Information Science](giscience-foundations.qmd). It takes about an hour in ArcGIS Pro, and you do it on your own in Week 2. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch1_Scale_and_MAUP_ArcGIS_Pro.docx)
+- **Data:** [ch1_simulated_households.csv](../exercises/data/ch1_simulated_households.csv), 12,000 simulated households around Durham, each marked for whether it is below the poverty line and whether it has no car.
+:::
+
+A county commissioner has a map of poverty rates and a map of households without a car, and the two look almost the same. "So the poor households are the ones without cars," the commissioner says, "and a bus pass program for low-income families will reach nearly everyone who needs one." You will test that claim. You will count the same 12,000 households into zones of three sizes and two shapes, and watch the relationship between poverty and car ownership grow, shrink, and change with nothing but the zones. Then you will look at the households themselves. Fill in the answer sheet at the end as you go.
+
+::: {.callout-note appearance="simple"}
+**These households are made up.** The data were simulated so that you can see the whole truth, household by household, which real census data never shows you. They are placed around Durham so that they sit on a real basemap, but no point is a real home. The rates are made up, but they are in a realistic range.
+:::
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the numbers, and the written answers must be your own work.
+:::
+
+## Purpose
+
+Chapter 1 says that results can change, sometimes dramatically, when the same data are grouped into different zones. That is the modifiable areal unit problem (MAUP), and it has two parts. The **scale effect** is the change you see when zones get bigger or smaller. The **zoning effect** is the change you see when zones stay the same size but their boundaries move. This lab measures both with data where you know the answer.
+
+It also tests a related trap, the **ecological fallacy**: concluding something about individuals from a pattern among zones. Almost every map you make from census data is a map of zones, and almost every question someone asks of it is about people. After this lab you should be able to say what a zone-level map can and cannot tell you, and to explain that to someone who isn't a GIS analyst.
+
+**Knowledge you will use and build**
+
+- Spatial dependence, and why nearby places are alike (Chapter 1, What is special about spatial data?).
+- Cartographic and geographic scale, resolution, and measurements that depend on scale (Scale, resolution, and detail).
+- The modifiable areal unit problem (Measurements that depend on scale).
+- Uncertainty that comes from the data, not from carelessness (Uncertainty).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet.
+- Reports rates as percentages to one decimal place and R² to two decimal places.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 1 and this lab (scale effect, zoning effect, MAUP, ecological fallacy, spatial dependence).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Make points from a table and describe the data | 2 |
+| Q2 | Measure the relationship at the household level | 2 |
+| Q3 | Measure the scale effect | 3 |
+| Q4 | Measure the zoning effect | 2 |
+| Q5 | Pool counts correctly, and compare with an average of rates | 2 |
+| Q6 | Explain the small-numbers problem | 2 |
+| Q7 | Explain the ecological fallacy to a decision maker (create/evaluate) | 2 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Make points from a table with x and y coordinates in a projected coordinate system.
+- Count points and sum their attributes in zones with Summarize Within.
+- Build square and hexagon zones with Generate Tessellation.
+- Calculate rates from counts, and use a definition query to leave out zones with too few cases.
+- Measure a relationship with a scatter plot and its R².
+- Tell the difference between a pattern among zones and a pattern among people.
+
+#### Task
+
+You will make the 12,000 households into points, count them into square zones of 1, 9, and 36 km², and measure how strongly the poverty rate and the no-car rate are related at each size. Then you will redraw the 36 km² zones as hexagons and measure again. Finally you will look at the households themselves. Work through Parts 1 to 5 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| File | What it is |
+|---|---|
+| ch1_simulated_households.csv | 12,000 simulated households. `hh_id` is an ID. `x` and `y` are coordinates in meters in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542. `poor` is 1 if the household's income is below the poverty line and 0 if not. `nocar` is 1 if the household has no vehicle and 0 if it has one or more. |
+
+You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
+
+#### Get the data
+
+1. Make a new folder for this lab, such as `GEOG491_Ch1`.
+2. Download [ch1_simulated_households.csv](../exercises/data/ch1_simulated_households.csv) into it.
+3. Create a new ArcGIS Pro project (**Map** template) in the folder.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Make the households and look at them |
+| 10 to 32 | Part 2. Count the households into squares of three sizes |
+| 32 to 42 | Part 3. Same size, different zones |
+| 42 to 48 | Part 4. Two ways to get a rate |
+| 48 to 58 | Part 5. Back to the households, and a note to the commissioner |
+| 58 to 60 | Finish and submit the answer sheet |
+
+#### Part 1. Make the households and look at them (10 minutes)
+
+1. Run **XY Table To Point**. Set:
+    - Input Table: `ch1_simulated_households.csv`
+    - Output Feature Class: `households` in the project geodatabase
+    - X Field: `x`; Y Field: `y`
+    - Coordinate System: click the globe button, search for `6542`, and choose **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**. The coordinates are in meters, so a geographic coordinate system or the US feet version (6543) would put the points in the wrong place.
+2. Check that the points land around Durham on the basemap. Symbolize `households` by `poor` (**Unique Values**) with small dots, and look at where the poor households are. Then do the same for `nocar`.
+3. Right-click `households` > **Attribute Table**. Record the number of households. **(Q1)**
+4. Run **Summary Statistics** on `households`, with `poor` **SUM** and `nocar` **SUM** as the statistics fields and no case field. Output Table: `hh_totals`. Divide each sum by the number of households to get the share of all households that are poor and the share that have no car, as percentages. **(Q1)**
+
+#### Part 2. Count the households into squares of three sizes (22 minutes)
+
+You will do the same four steps three times, once for each size. Do the 1 km² grid carefully first; the other two go faster.
+
+1. Run **Generate Tessellation**. Set:
+    - Output Feature Class: `sq1` (for 1 km²)
+    - Extent: choose **As Specified Below** and type **Top** `261000`, **Left** `606000`, **Right** `630000`, **Bottom** `237000`. Typing the extent makes everyone's grid line up the same way.
+    - Shape Type: **Square**
+    - Size: `1` **Square Kilometers**
+    - Spatial Reference: **6542**
+2. Run **Summarize Within**. Set:
+    - Input Polygons: `sq1`
+    - Input Summary Features: `households`
+    - Output Feature Class: `sq1_sum`
+    - Keep all input polygons: checked
+    - Summary Fields: `poor` **Sum** and `nocar` **Sum**
+
+    The output has a `Point_Count` field (the number of households in each square) and `SUM_poor` and `SUM_nocar`. If your version names the count field differently, use that name in the steps below.
+3. Add two **Double** fields to `sq1_sum`, `pct_poor` and `pct_nocar`. Select the squares with at least one household (**Select By Attributes**, `Point_Count > 0`), then use **Calculate Field** on the selection:
+    - `pct_poor` = `!SUM_poor! / !Point_Count! * 100`
+    - `pct_nocar` = `!SUM_nocar! / !Point_Count! * 100`
+
+    Clear the selection.
+4. A rate from a handful of households can swing wildly, so set a **definition query** on `sq1_sum` (**Properties > Definition Query**): `Point_Count` is greater than or equal to `20`. Record how many squares have at least one household and how many have 20 or more. **(Q3)** Before you set the query, also note the highest `pct_poor` among squares with fewer than 20 households, and how many of them have a poverty rate of 0. **(Q6)**
+5. Right-click `sq1_sum` > **Create Chart > Scatter Plot**. Put `pct_nocar` on the x-axis and `pct_poor` on the y-axis. The chart shows a trend line and its **R²**, the share of the variation in one rate that goes along with the other. Record R², and the lowest and highest `pct_poor` among the squares in the chart. **(Q3)**
+6. Repeat steps 1 to 5 with a size of `9` square kilometers (`sq9`, 3 km on a side) and then `36` square kilometers (`sq36`, 6 km on a side). Use the same typed extent each time. **(Q3)**
+7. Look at the three charts side by side. Note how the number of points, the spread of the rates, and R² change as the squares get bigger. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** R² is not a property of the households. It is a property of the households *and* the zones you drew. That is the whole lesson of the MAUP.
+:::
+
+#### Part 3. Same size, different zones (10 minutes)
+
+1. Run **Generate Tessellation** again with the same typed extent and spatial reference, but set Shape Type to **Hexagon** and Size to `36` **Square Kilometers**. Name it `hex36`.
+2. Repeat Part 2 steps 2 to 5 on `hex36` (`hex36_sum`). Hexagons along the edge stick out past the study area, and some hold only a few households; the definition query takes care of those. Record the number of hexagons with 20 or more households and R². **(Q4)**
+3. Compare R² for `hex36` with R² for `sq36`. The households and the zone size are the same; only the boundaries moved. **(Q4)**
+4. If a classmate's hexagon R² differs from yours, check the extent you each typed. A different extent shifts the whole grid, and that, too, is the zoning effect.
+
+#### Part 4. Two ways to get a rate (6 minutes)
+
+Use the 9 km² squares, where every square has at least 20 households.
+
+1. Run **Summary Statistics** on `sq9_sum` with `pct_poor` **MEAN**, `SUM_poor` **SUM**, and `Point_Count` **SUM**. Output Table: `sq9_stats`. **(Q5)**
+2. The **mean of the rates** is `MEAN_pct_poor`. The **pooled rate** is `SUM_SUM_poor` divided by `SUM_Point_Count`, times 100. Record both. **(Q5)**
+
+#### Part 5. Back to the households, and a note to the commissioner (10 minutes)
+
+The zones have shown you one relationship. Now look at the people.
+
+1. Run **Summary Statistics** on `households`, with `hh_id` **COUNT** as the statistic and **both** `poor` and `nocar` as case fields. Output Table: `hh_crosstab`. It has four rows, one for each combination. Copy the counts into the table on the answer sheet. **(Q2)**
+2. Calculate the share of poor households that have no car, and the share of households that are *not* poor that have no car. **(Q2)**
+3. Calculate how many of all the households without a car are poor. This is the number the commissioner's bus pass plan depends on. **(Q2)**
+4. Write your note to the commissioner. **(Q7)**
+
+::: {.callout-note appearance="simple"}
+**The ecological fallacy:** a strong relationship among zones does not mean a strong relationship among the people in them. Two rates can rise and fall together across neighborhoods because both depend on the neighborhood (its jobs, its housing, its bus routes) even when, inside any one neighborhood, the poor households and the car-free households are mostly different people.
+:::
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** How many households are there? What share are poor, and what share have no car (percentages, one decimal place)? Why did you set the coordinate system to 6542 and not to a geographic coordinate system? *(2 pts)*
+
+**Q2.** Fill in the household table and the shares. *(2 pts)*
+
+|   | Has a car (`nocar` = 0) | No car (`nocar` = 1) |
+|---|---|---|
+| Not poor (`poor` = 0) |   |   |
+| Poor (`poor` = 1) |   |   |
+
+Share of poor households with no car: ____%. Share of households that are not poor with no car: ____%. Share of all car-free households that are poor: ____%. Are poor households more likely to be car-free? Is the relationship strong enough that "the poor households are the ones without cars"?
+
+**Q3.** Fill in the table (R² to two decimal places, rates to one). *(3 pts)*
+
+| Zones | Squares with any households | Squares with 20 or more | Lowest `pct_poor` | Highest `pct_poor` | R² |
+|---|---|---|---|---|---|
+| 1 km² squares |   |   |   |   |   |
+| 9 km² squares |   |   |   |   |   |
+| 36 km² squares |   |   |   |   |   |
+
+Describe how the spread of the rates and R² change as the squares get bigger, and explain why in terms of what averaging does to many households. Which part of the MAUP is this?
+
+**Q4.** Give R² for the 36 km² hexagons and for the 36 km² squares, and the number of hexagons with 20 or more households. What changed between the two, and what didn't? Which part of the MAUP is this? If a report gave you only one of these two numbers, what would you want to know before trusting it? *(2 pts)*
+
+**Q5.** Give the mean of the 9 km² square rates and the pooled rate (one decimal place each), and compare them with the share of all households from Q1. Why is the mean of the rates different? Which would you report as the poverty rate for the whole area, and why? *(2 pts)*
+
+**Q6.** How many 1 km² squares have between 1 and 19 households? What was the highest poverty rate among them, and how many had a rate of 0? Explain why rates from small counts are unreliable, and why leaving those squares out (or merging them) is not the same as hiding data. *(2 pts)*
+
+**Q7.** Write a note of four to six sentences to the commissioner. Say what the zone maps do show, what they don't, and what the household numbers from Q2 say about the bus pass plan. Use one number from Q3 or Q4 and one from Q2, and suggest one better way to decide who gets a bus pass. Avoid jargon: if you use "ecological fallacy" or "MAUP," explain it in plain words. *(2 pts)*

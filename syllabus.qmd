@@ -5,8 +5,10 @@ University of North Carolina at Chapel Hill
 
 ```{=html}
 <!--
-  Draft. Grading and the schedule are placeholders until the
-  GEOG 491 syllabus is set. Laid out like the geog370.org syllabus: the units
+  Draft for Spring 2027. Grading follows the specifications grading of
+  geog370.org (ESRN marks, grade bundles, tokens), with this course's
+  components: 20 exercises, 7 unit quizzes, the capstone, and a reflection
+  essay. The bundle numbers are a proposal for Dr. Parr to set. Laid out like the geog370.org syllabus: the units
   and modules and class meetings moved here from the old Course resources
   page (materials.qmd, now office-hours.qmd). Course staff and their office
   hours are on office-hours.qmd (sign-in required); the day-by-day plan is
@@ -16,7 +18,7 @@ University of North Carolina at Chapel Hill
 ```
 
 ::: {.callout-note appearance="simple"}
-This syllabus is a draft. Grading and the full schedule will be posted before the semester starts. Changes are announced in class and on Canvas. The course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first), and the day-by-day plan is on the [Schedule](schedule.qmd) page.
+This syllabus is a draft until the semester starts. Changes are announced in class and on Canvas. The course staff and their office hours are on the [Office Hours](office-hours.qmd) page (sign in first), and the day-by-day plan is on the [Schedule](schedule.qmd) page.
 :::
 
 Assignments, slides, readings, and quizzes are on **Canvas**.
@@ -45,12 +47,38 @@ A second course in GIS. The introductory course teaches students to *use* GIS: l
 
 ## Units and modules
 
-<!-- Add links to textbook chapters in the last column as chapters are
-     written, e.g. [Chapter 1](chapters/giscience-foundations.qmd). -->
+The course has seven units and a capstone project that runs through all of them. Each chapter has a lab exercise in ArcGIS Pro and a short quiz, and each unit ends with a unit quiz.
 
-| Unit | Module or project | In the textbook |
+| Unit | Chapter | Lab and quiz |
 |:--|:--|:--|
-| 1. Foundations | Module 1: Geographic information science | [Chapter 1: Foundations of Geographic Information Science](chapters/giscience-foundations.qmd) |
+| 1. Foundations | [Chapter 1: Foundations of Geographic Information Science](chapters/giscience-foundations.qmd) | [Exercise](chapters/giscience-foundations-exercise.qmd) · [Quiz](chapters/giscience-foundations-quiz.qmd) |
+|  | [Chapter 2: Geodesy, Datums, and Projections in Depth](chapters/geodesy-datums-projections.qmd) | [Exercise](chapters/geodesy-datums-projections-exercise.qmd) · [Quiz](chapters/geodesy-datums-projections-quiz.qmd) |
+|  | [Chapter 3: Data Models, Topology, and Geometry](chapters/data-models-topology.qmd) | [Exercise](chapters/data-models-topology-exercise.qmd) · [Quiz](chapters/data-models-topology-quiz.qmd) |
+|  | [Chapter 4: Data Quality, Uncertainty, and Metadata](chapters/data-quality-metadata.qmd) | [Exercise](chapters/data-quality-metadata-exercise.qmd) · [Quiz](chapters/data-quality-metadata-quiz.qmd) |
+| | [Unit 1 quiz](units/unit-1-quiz.qmd) | 20 questions from the whole unit |
+| 2. Reproducible workflows and AI | [Chapter 5: Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) | [Exercise](chapters/reproducible-workflows-exercise.qmd) · [Quiz](chapters/reproducible-workflows-quiz.qmd) |
+|  | [Chapter 6: Automating GIS with Python and ArcPy](chapters/python-arcpy.qmd) | [Exercise](chapters/python-arcpy-exercise.qmd) · [Quiz](chapters/python-arcpy-quiz.qmd) |
+| | [Unit 2 quiz](units/unit-2-quiz.qmd) | 20 questions from the whole unit |
+| 3. Geodatabases and data acquisition | [Chapter 7: Geodatabases and Spatial SQL](chapters/geodatabases-sql.qmd) | [Exercise](chapters/geodatabases-sql-exercise.qmd) · [Quiz](chapters/geodatabases-sql-quiz.qmd) |
+|  | [Chapter 8: Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats](chapters/data-acquisition.qmd) | [Exercise](chapters/data-acquisition-exercise.qmd) · [Quiz](chapters/data-acquisition-quiz.qmd) |
+| | [Unit 3 quiz](units/unit-3-quiz.qmd) | 20 questions from the whole unit |
+| 4. Spatial statistics | [Chapter 9: Spatial Weights and Global Autocorrelation](chapters/spatial-autocorrelation.qmd) | [Exercise](chapters/spatial-autocorrelation-exercise.qmd) · [Quiz](chapters/spatial-autocorrelation-quiz.qmd) |
+|  | [Chapter 10: Local Statistics and Hot Spots](chapters/hot-spot-analysis.qmd) | [Exercise](chapters/hot-spot-analysis-exercise.qmd) · [Quiz](chapters/hot-spot-analysis-quiz.qmd) |
+|  | [Chapter 11: Point Pattern Analysis](chapters/point-patterns.qmd) | [Exercise](chapters/point-patterns-exercise.qmd) · [Quiz](chapters/point-patterns-quiz.qmd) |
+|  | [Chapter 12: Spatial Interpolation and Geostatistics](chapters/interpolation.qmd) | [Exercise](chapters/interpolation-exercise.qmd) · [Quiz](chapters/interpolation-quiz.qmd) |
+|  | [Chapter 13: Spatial Regression and Geographically Weighted Regression](chapters/spatial-regression.qmd) | [Exercise](chapters/spatial-regression-exercise.qmd) · [Quiz](chapters/spatial-regression-quiz.qmd) |
+| | [Unit 4 quiz](units/unit-4-quiz.qmd) | 20 questions from the whole unit |
+| 5. Surfaces, water, and imagery | [Chapter 14: Rasters and Terrain](chapters/rasters-terrain.qmd) | [Exercise](chapters/rasters-terrain-exercise.qmd) · [Quiz](chapters/rasters-terrain-quiz.qmd) |
+|  | [Chapter 15: Hydrologic Modeling](chapters/hydrology.qmd) | [Exercise](chapters/hydrology-exercise.qmd) · [Quiz](chapters/hydrology-quiz.qmd) |
+|  | [Chapter 16: Remote Sensing and Change Detection](chapters/remote-sensing.qmd) | [Exercise](chapters/remote-sensing-exercise.qmd) · [Quiz](chapters/remote-sensing-quiz.qmd) |
+| | [Unit 5 quiz](units/unit-5-quiz.qmd) | 20 questions from the whole unit |
+| 6. Networks and decisions | [Chapter 17: Network Analysis and Accessibility](chapters/network-analysis.qmd) | [Exercise](chapters/network-analysis-exercise.qmd) · [Quiz](chapters/network-analysis-quiz.qmd) |
+|  | [Chapter 18: Suitability and Multi-Criteria Decisions](chapters/suitability.qmd) | [Exercise](chapters/suitability-exercise.qmd) · [Quiz](chapters/suitability-quiz.qmd) |
+| | [Unit 6 quiz](units/unit-6-quiz.qmd) | 20 questions from the whole unit |
+| 7. Communication, ethics, and GeoAI | [Chapter 19: Cartography and Web GIS for Analysis](chapters/web-gis.qmd) | [Exercise](chapters/web-gis-exercise.qmd) · [Quiz](chapters/web-gis-quiz.qmd) |
+|  | [Chapter 20: Ethics, Privacy, and GeoAI](chapters/ethics-geoai.qmd) | [Exercise](chapters/ethics-geoai-exercise.qmd) · [Quiz](chapters/ethics-geoai-quiz.qmd) |
+| | [Unit 7 quiz](units/unit-7-quiz.qmd) | 20 questions from the whole unit |
+| Capstone | [Appendix A: Capstone Project Guide](capstone.qmd) | Six milestones across the semester and a talk in the last week |
 
 ## Class meetings
 
@@ -60,8 +88,8 @@ Spring 2027. Each student is in **one** recitation section (it's in ConnectCarol
 |:--|:--|:--|
 | **Class** (Section 006) | Mondays, Wednesdays, and Fridays, 12:20–1:10 pm | Carolina Hall 220 |
 | **Recitation 601** | Mondays, 3:35–4:25 pm | Carolina Hall 322 |
-| **Recitation 602** | Tuesdays and Thursdays, 11:15 am–12:05 pm | Carolina Hall 322 |
-| **Final exam** | Thursday, May 6, 12–3 pm | Carolina Hall 220 |
+| **Recitation 602** | Thursdays, 11:15 am–12:05 pm | Carolina Hall 322 |
+| **Final exam slot** | Thursday, May 6, 12–3 pm (capstone files due; no written exam) | Carolina Hall 220 |
 
 See the [Schedule](schedule.qmd) for the day-by-day plan.
 
@@ -72,26 +100,6 @@ Three threads run through every unit:
 1.  **Representation:** how the continuous, messy world becomes discrete data, and what is lost along the way.
 2.  **Analysis and inference:** spatial methods as models with assumptions, not as buttons.
 3.  **Reproducibility:** moving from point-and-click toward scripted, documented, repeatable workflows.
-
-## Topics
-
-<!-- Tentative. Replace with the units chosen for the semester. -->
-
-The course draws its units from these topics. The final list and order will be set in the schedule.
-
-- Foundations: geographic information science
-- Coordinate systems, projections, and geodesy
-- Data models and data structures
-- Spatial databases and data management
-- Data acquisition and creation
-- Vector analysis
-- Raster analysis and map algebra
-- Terrain and surface analysis
-- Spatial interpolation and geostatistics
-- Spatial statistics and pattern analysis
-- Network analysis
-- Automation, scripting, and reproducible GIS
-- Ethics, privacy, and critical GIS
 
 ## Learning objectives
 
@@ -107,13 +115,115 @@ By the end of the course, students will be able to:
 
 ## Computers and software
 
-The course uses **ArcGIS Pro** and **QGIS**. ArcGIS Pro runs on Windows and is installed in the department's computer labs; UNC students can install it on their own Windows computers with the university's license. QGIS is free and open source, and runs on Windows, Mac, and Linux.
+The course uses **ArcGIS Pro** for every exercise and the capstone. ArcGIS Pro runs on Windows and is installed in the department's computer labs and on the recitation computers in Carolina Hall 322. UNC students can install it on their own Windows computers with the university's license; on a Mac, use the lab computers. Some chapters use Python in ArcGIS Pro's notebooks, which come with the software.
 
-## Grading
+- **ArcGIS Pro sign-in:** check in the first week that you can sign in with your UNC ArcGIS account (it's on the [Semester Checklist](checklist.qmd)).
+- [**Poll Everywhere**](https://pollev.com/drparr)**:** in-class discussions, attendance, and tokens.
+- **Canvas:** turning in work, quizzes, and grades.
 
-<!-- Fill in from the GEOG 491 syllabus. -->
+## Grading: how this class works
 
-Grading, assignments, and projects will be described here before the semester starts.
+### Specifications grading
+
+This course uses ***specifications grading***, as in GEOG 370. Instead of points, each piece of work is assessed with the ESRN scale (below), based on whether it meets the specifications in its instructions. Work is grouped into bundles, and your final grade is the highest bundle whose requirements you meet. The grades are not the goal of the course: they show which learning goals you have shown that you reached.
+
+### Course assessment components
+
+| Component | Total | Assessed |
+|:--|:-:|:--|
+| Lab exercises | 20 | ESRN, from the exercise's 15 points (see [Lab exercises](#lab-exercises)) |
+| Unit quizzes | 7 | Pass at 100%; retake once a day |
+| Capstone milestones (M1 to M5) | 5 | ESRN, against the [capstone guide](capstone.qmd) |
+| Capstone final report and package (M6) | 1 | ESRN |
+| Capstone presentation | 1 | Complete or not |
+| Reflection essay | 1 | Complete or not |
+
+There are no exams. Our final exam slot (Thursday, May 6, 12–3 pm) is when the capstone files are due, and we meet then only if the presentations need more time. You do not need to complete every component to pass this class.
+
+### Grade bundles
+
+You choose how much to take on. You might decide that a C is enough for your goals, and that is a reasonable choice, especially if it frees time for other things. If you aim for an A, know that you are taking on the capstone at an *Excellent* level and nearly every exercise, and make sure your semester leaves room for that.
+
+You must meet **every** requirement in a row to earn that grade.
+
+::: grade-bundles
+| Final grade | Reflection essay (1) | Unit quizzes (7) | Exercises scored S or E (20) | Absences allowed | Capstone milestones scored S or E (5) | Capstone final (M6) | Capstone presentation |
+|:------:|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
+| A | 1 | 7 | 18 | 3 | 5 | E | 1 |
+| A- | 1 | 7 | 17 | 4 | 5 | S | 1 |
+| B+ | 1 | 6 | 16 | 5 | 4 | S | 1 |
+| B | 1 | 6 | 15 | 6 | 4 | S | 1 |
+| C+ | 1 | 5 | 13 | 7 | 3 | – | 0 |
+| C | 1 | 5 | 11 | – | 2 | – | 0 |
+| D | 1 | 4 | 8 | – | 0 | – | 0 |
+| F | 0 | 0 | 0 | – | 0 | – | 0 |
+:::
+
+Exercises, capstone milestones, and the capstone final are assessed on this scale (the number is how each mark appears in the Canvas gradebook):
+
+- **E (3): Excellent.** Exemplary work showing mastery of the material.
+- **S (2): Satisfactory.** Work with some minor errors, omissions, or misunderstandings.
+- **R (1): Revision needed.** Work with major errors, omissions, or misunderstandings.
+- **N (0): Not assessable.** Work that is incomplete, incomprehensible, or shows little understanding of the material.
+
+Graduate students complete the additional readings listed on Canvas, and their capstone final must meet the graduate specifications in the capstone guide.
+
+### Lab exercises
+
+Each chapter has a lab exercise in ArcGIS Pro. Most take about an hour. You do one in your weekly recitation with the TA, and some weeks a second on your own (the [Schedule](schedule.qmd) shows which). Each exercise's questions show how much each part is worth, out of 15. The total sets the mark: **E** for 14 or 15, **S** for 11 to 13, **R** for 6 to 10, and **N** for 5 or less. Exercises are due at **5 pm** on the Monday after your recitation week, with a free 4-day extension (see [Tokens](#tokens)).
+
+### Unit quizzes
+
+There are 7 online **unit quizzes**, one at the end of each unit, each with 20 questions drawn from that unit's chapter quizzes. They are untimed, and you may retake a quiz once a day. To pass a quiz, you need 100% correct. Every unit quiz is due by the last day of class, **Monday, April 26**. The short chapter quizzes are for practice and don't count toward your grade.
+
+### Capstone project
+
+The capstone is an analysis of your own, built in six milestones across the semester (see [Appendix A: Capstone Project Guide](capstone.qmd)): a project idea, a proposal and data inventory, a first analysis, draft results, a full draft that classmates review in a workshop, and the final report, memo, web map, and project package. You present your project in one of the three presentation sessions in the last week of class.
+
+### Reflection essay
+
+A short essay on what you learned and how you worked, due with the capstone final in the final exam slot. Instructions are on Canvas.
+
+### Feedback and revising work
+
+Feedback that helps you improve is worth more than a grade, and this system is designed to separate the two. Feedback focuses on what will most improve your work, tied to each assignment's learning goals. Learning is a process, and nobody gets everything right the first time: if work isn't yet *Satisfactory*, you can revise and resubmit it (see [Tokens](#tokens)).
+
+## Tokens
+
+Every student starts the course with **1 token** that can be exchanged for some leniency or a chance to revise. Your tokens are tracked in the Canvas gradebook. Tokens are not grades: **apart from attendance, you can't trade tokens for a better grade.**
+
+**Earn tokens by:**
+
+- Being in the course: everyone starts with 1.
+- Turning in an exercise or capstone milestone at least 3 days before it is due.
+- Getting an Excellent mark on an exercise or capstone milestone.
+- Coming to class and answering questions in Poll Everywhere.
+- At the instructor's discretion: for example, asking good questions, helping classmates, or sharing relevant, cool class-related things.
+
+**Use tokens to:**
+
+- Turn in work late (the cost goes up the longer you wait).
+- Resubmit an exercise or capstone milestone (2 tokens per resubmission).
+- Replace an absence from class (2 tokens).
+
+### Late and early work
+
+Everything is due at **5 pm Eastern** on Canvas, on the date in the [Schedule](schedule.qmd).
+
+- **Exercises** have a free, no-penalty **4-day extension**. After the extension, late work costs **2 tokens** for up to 3 days, **4 tokens** for up to 7 days, and **8 tokens** for up to 10 days. After that, it isn't accepted.
+- **Capstone milestones** have no free extension, because each one feeds the next class workshop. Late milestones cost 2, 4, then 8 tokens on the same 3, 7, and 10 day steps.
+- **The capstone final, the presentation, and the reflection essay** can't be late: they are due in the final exam slot.
+- **Resubmissions** are accepted up to 4 weeks after you first turned the work in, and no later than the last day of class. Work turned in late can't be resubmitted.
+
+There is no grade penalty for late work, only a token cost, so turning work in late is better than not turning it in. If you turn in work late for any reason (a poor internet connection, the wrong submission site, Canvas issues), it is late. If you run out of tokens, late work won't count toward your final grade.
+
+### Negative tokens
+
+If you have negative tokens at the end of the semester, the work that used the most tokens for late work or resubmission won't count toward your final grade. It is removed, starting with the piece that used the most tokens, until your balance is zero or positive. If you didn't use tokens for late work or resubmission, negative tokens won't affect your grade.
+
+## Attendance
+
+Attendance is taken in class with Poll Everywhere. Class time is for activities, discussion, and capstone workshops, so you and your classmates learn more when you are there. Attendance can affect your grade (see *Absences allowed* in the grade bundles). If you miss class for any reason, you are still responsible for what was covered; ask a classmate what you missed.
 
 ## Artificial intelligence (AI) use
 

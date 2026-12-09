@@ -127,7 +127,7 @@ First you will move the points *correctly* into NAD27, then pretend you received
 
 1. Run **Project** four times on `ref_nad83_2011`. Find each coordinate system by typing its WKID in the picker's search box (the names can differ a little between versions of Pro), and accept Pro's suggested transformation each time:
     - **3857**, WGS 1984 Web Mercator (auxiliary sphere), as `ref_3857`
-    - **6543**, NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), as `ref_32119`. This is the same projection as EPSG:32119 in Chapter 2, on the NAD83(2011) realization.
+    - **6542**, NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), as `ref_32119`. This is the same projection as EPSG:32119 in Chapter 2, on the NAD83(2011) realization.
     - **5070**, NAD 1983 Conus Albers, as `ref_5070`
     - **6346**, NAD 1983 (2011) UTM Zone 17N, as `ref_26917`. This is the same projection as EPSG:26917.
 2. Run **Generate Near Table** on `ref_32119`, with `ref_32119` as both the input and near features. Set:

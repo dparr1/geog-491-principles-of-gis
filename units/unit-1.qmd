@@ -9,7 +9,7 @@ This unit sets up the ideas the rest of the book is built on. It separates GIS a
 Why do two careful analysts, with the same software, get different answers? This chapter introduces GIScience and the two properties that make spatial data special, spatial dependence (Tobler's First Law) and spatial heterogeneity. It compares the field and object views of the world and how they relate to raster and vector data. It untangles the two meanings of scale, shows how resolution changes measurements such as the length of a coastline, introduces the modifiable areal unit problem, and treats uncertainty as a property of all geographic data that must be measured and reported.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
+[Chapter 1 lab exercise](../chapters/giscience-foundations-exercise.qmd) · [Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
 :::
 
 ## Chapter 2: [Geodesy, Datums, and Projections in Depth](../chapters/geodesy-datums-projections.qmd)
