@@ -1,0 +1,197 @@
+---
+title: "Spatial Interpolation and Geostatistics"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain what spatial interpolation does and when a variable is suitable for it.
+2.  Describe inverse distance weighting and the effect of its power and search neighborhood.
+3.  Read a semivariogram, and explain the nugget, sill, and range.
+4.  Explain how kriging uses a semivariogram to make a prediction and a standard error, and what Empirical Bayesian Kriging adds.
+5.  Compare interpolation methods with cross-validation, and judge a surface's reliability from its standard error and the station network.
+:::
+
+Suppose a county's emergency manager is planning where to open cooling centers before a summer heat wave. She wants a map of how hot it got across the Triangle on last July's hottest afternoon, for every neighborhood. What she has is a few dozen weather stations: some at airports, some at research farms and universities, some in volunteers' yards, spread unevenly across five counties. Between the stations there is no measurement at all. How should she fill in the gaps, and how much should she trust the result in the places farthest from any station?
+
+That is a problem of **spatial interpolation**: estimating the values of a continuous surface at places where it wasn't measured, from places where it was. This chapter covers the deterministic methods most GIS users reach for first, then **geostatistics**, which models how a variable changes with distance and uses that model to predict, and to say how uncertain each prediction is.
+
+## Filling in the gaps {#sec-interp}
+
+Interpolation rests on the idea that opened Chapter 9: near things are more related than distant things [@tobler1970]. If the temperature at the Raleigh-Durham airport is 35 °C, a place two kilometers away was probably close to 35 °C as well, and a place fifty kilometers away could have been quite different. Every interpolation method is a way to turn that idea into weights.
+
+Interpolation makes sense only for a variable that forms a **continuous surface**, a value that exists at every point, such as temperature, elevation, rainfall, air pollution, or the depth to groundwater. It doesn't make sense for counts in areas (the number of people in a tract) or for things that exist only at points (store sales). If you find yourself interpolating median income from tract centroids, stop and ask whether a surface of income between tracts means anything.
+
+Methods differ in three ways:
+
+- **Deterministic or geostatistical.** Deterministic methods use a fixed formula based on distance or smoothness. Geostatistical methods fit a statistical model of how values vary with distance, and use it to give a prediction and a measure of its uncertainty.
+- **Exact or inexact.** An exact method returns the measured value at each sample point. An inexact method may not, which can be better when measurements contain error.
+- **Local or global.** A local method uses only the samples near each prediction location. A global method fits one function, such as a trend surface, to all the samples.
+
+## Inverse distance weighting {#sec-idw}
+
+**Inverse distance weighting** (**IDW**) estimates the value at a location as a weighted average of nearby samples, with weights that fall off with distance [@shepard1968]:
+
+$$
+\hat{z}(s_0) = \frac{\sum_{i} w_i \, z(s_i)}{\sum_{i} w_i}, \qquad w_i = \frac{1}{d_{i0}^{\,p}}
+$$
+
+where *d~i0~* is the distance from sample *i* to the prediction location and *p* is the **power**. A larger power gives the nearest samples more weight. The **search neighborhood** sets which samples count: the nearest 12, say, or all within 10 km.
+
+@fig-idw shows IDW along a line with three powers. With power 1, the surface is pulled toward the average of many samples and dips into sharp points at each station. With power 8, each station's value spreads across a flat plateau and then jumps to the next station's value. Power 2, the usual default, lies between. Two properties hold for every power. IDW is exact: it returns each station's own value at the station. And IDW can never predict a value higher than the highest sample or lower than the lowest one, so a peak or valley between stations is always cut off.
+
+![Inverse distance weighting along a transect with eight stations and three powers, compared with the true surface. Power 1 sags toward the average and makes sharp points at the stations; power 8 makes flat steps. None of them can reach the true low near distance 5.6 or the true high near distance 2.2, because IDW never goes beyond the range of the samples.](../images/interpolation/idw-power.png){#fig-idw fig-alt="A line graph of temperature from 15 to 23 degrees along a transect from 0 to 10. A thick gray curve is the true surface, rising and falling smoothly. Eight dark dots are stations on the curve. A green line for power 1 dips into sharp V points at each station. A blue line for power 2 follows the true curve more closely. A red line for power 8 is a staircase of flat steps that jump halfway between stations. Between stations at 1.6 and 4.2, the true curve rises to about 19 while all three lines stay below the station values."}
+
+In ArcGIS Pro, you can run IDW as a Spatial Analyst tool or in the **Geostatistical Wizard** (Geostatistical Analyst), which can choose the power that gives the smallest cross-validation error (@sec-cv) and shows you the result before you make a surface.
+
+Other deterministic methods are listed in @tbl-interp-methods. Each has its uses, but none says how uncertain its predictions are.
+
+| Method | How it works | Good for | Watch out for |
+|---|---|---|---|
+| Inverse distance weighting | Weighted average of nearby samples, weights falling with distance | A quick, simple surface | Bull's-eyes; can't exceed the data's range |
+| Natural Neighbor | Weights from the areas of Thiessen polygons that a new point would take | Irregularly spaced data, no settings to choose | Can't extrapolate beyond the samples' outer hull |
+| Spline | A flexible surface that passes through the samples with the least curvature | Smooth surfaces such as water tables | Can overshoot far above or below the data |
+| Global polynomial (trend) | One smooth polynomial fitted to all samples | A regional trend, such as temperature falling from east to west | Misses local detail; inexact |
+| Kriging | Weights from a model of how values vary with distance | A prediction with a standard error | Needs enough samples to model the variation |
+
+: Common interpolation methods in ArcGIS Pro {#tbl-interp-methods}
+
+## The semivariogram {#sec-semivariogram}
+
+Geostatistics starts by measuring how much values differ as a function of distance. For every pair of samples, compute half the squared difference of their values, and plot it against the distance between them, the **lag**. Group the pairs into distance bins and average them, and you have the **empirical semivariogram** [@isaaks1989]:
+
+$$
+\gamma(h) = \frac{1}{2N(h)} \sum_{(i,j)\,:\,d_{ij} \approx h} \left( z(s_i) - z(s_j) \right)^2
+$$
+
+where *N*(*h*) is the number of pairs about distance *h* apart. If near things are more related, pairs close together differ little, so γ(*h*) is small at short lags and grows with distance. Eventually, pairs are far enough apart that they are no more alike than any two random samples, and the curve levels off.
+
+A smooth **semivariogram model**, such as the spherical, exponential, or Gaussian model, is then fitted to the points (@fig-semivariogram). Three numbers describe it:
+
+- The **nugget** is the value where the model meets the vertical axis. It is the variation at distances shorter than the closest pairs of samples, plus measurement error. The name comes from gold mining: two samples taken side by side can differ if one holds a nugget.
+- The **sill** is the level where the model flattens out, the total variance of values that are far apart.
+- The **range** is the distance at which the model reaches the sill. Samples farther apart than the range are effectively unrelated.
+
+![An empirical semivariogram from 220 sample points, with a fitted spherical model. The model starts at a nugget of about 0.35, rises with distance, and levels off at a sill of about 0.81 at a range of about 3.8 distance units. Beyond the range, pairs of points are no more alike than any two points chosen at random.](../images/interpolation/semivariogram.png){#fig-semivariogram fig-alt="A scatter of 14 dark points, the empirical semivariance, against distance from 0 to 7. The points rise from about 0.37 at the shortest distance to about 0.8 by distance 4, then stay near 0.8. A green curve, the fitted spherical model, starts at 0.35 on the vertical axis, rises, and becomes flat at 0.81 at distance 3.8. A red double arrow from 0 to 0.35 at the left is labeled nugget. A dashed horizontal line at 0.81 is labeled sill, and a dashed vertical line at 3.8 is labeled range."}
+
+The semivariogram can also differ by direction. Temperatures may change slowly along a coast and quickly away from it. That is **anisotropy**, and the model can allow for it.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+What would a semivariogram look like for a variable with no spatial pattern at all, such as values shuffled at random among the stations? What would that mean for interpolating it?
+:::
+
+## Kriging {#sec-kriging}
+
+**Kriging** uses the semivariogram model to choose the weights [@oliver1990]. Like IDW, it predicts with a weighted average of nearby samples. Unlike IDW, the weights come from the model and from how the samples are arranged, and they are chosen to make the prediction error as small as possible on average. Two things follow. Samples that are bunched together share weight, rather than each counting fully, so a cluster of stations in one town doesn't swamp a lone station in another. And kriging gives a **standard error** for every prediction, a measure of how uncertain it is.
+
+@fig-kriging shows a prediction surface and its standard error from 30 stations. The standard error depends on where the stations are and on the semivariogram, not on the values themselves. It is lowest near stations and in places where they are dense, and highest in the gaps and beyond the edges of the network. A standard error map is often the most useful thing kriging gives you, because it tells you where not to trust the prediction.
+
+![Ordinary kriging from 30 stations, using a spherical semivariogram model. The prediction (left) is smooth between stations. The standard error (right) is lowest near stations, especially where they are close together in the upper left, and highest in the wide gaps in the middle and lower right.](../images/interpolation/kriging.png){#fig-kriging fig-alt="Two squares with the same 30 white station dots. The left square, Prediction, shades temperatures from about 15 degrees in blue to 19 degrees in red, with smooth warm areas in the upper left, upper right, and lower middle and a cool spot in the lower right. The right square, Standard error, is light near the stations and dark navy in the large empty areas in the middle and lower right, ranging from about 1.35 to 1.85 degrees."}
+
+**Ordinary kriging** assumes the mean is constant but unknown across the study area. **Universal kriging** allows a trend. **Indicator** and **probability kriging** predict the probability of exceeding a threshold, such as 35 °C. Choosing and fitting the semivariogram model by hand takes experience, and the result depends on those choices.
+
+**Empirical Bayesian Kriging** (**EBK**), in ArcGIS Pro's Geostatistical Analyst, automates the hardest part [@krivoruchko2011]. It divides the data into overlapping subsets, and for each subset it simulates many semivariograms rather than fitting one, so the standard errors include the uncertainty in the semivariogram itself. It needs few settings and is usually a sound first choice. **EBK Regression Prediction** adds explanatory rasters, such as elevation or land cover, which helps a great deal when the variable depends strongly on them. Temperature, for example, usually falls with elevation and is higher over pavement.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Kriging is named after Danie Krige, a South African mining engineer who in the 1950s worked out better ways to estimate the gold content of ore between boreholes. The French mathematician Georges Matheron built the theory on Krige's work and named the method after him. Nuggets, sills, and much of the vocabulary of geostatistics still show its mining roots.
+:::
+
+## Cross-validation {#sec-cv}
+
+How do you know whether a surface is any good, when there are no measurements between stations to check it against? **Cross-validation** removes each sample in turn, predicts its value from all the others, and compares the prediction with the measurement. The differences are summarized in a few statistics:
+
+- The **mean error** should be close to 0. A positive mean says the method predicts too high on average.
+- The **root mean square error** (**RMSE**) is the typical size of an error, in the variable's units. Smaller is better. Use it to compare methods on the same data.
+- For kriging, the **average standard error** should be close to the RMSE, and the **root mean square standardized error** should be close to 1. If it is greater than 1, the standard errors are too small, and the method is more confident than it should be; if less than 1, they are too large.
+
+ArcGIS Pro's Geostatistical Wizard shows these statistics, with a graph of predicted against measured values, and the **Cross Validation** tool writes them to a table for any geostatistical layer. Cross-validation is a fair test only where the stations are. It can't tell you how well a method does in a gap with no stations, which is exactly where the standard error map is worth reading.
+
+## Using interpolated surfaces with care {#sec-interp-care}
+
+- **The network matters more than the method.** With dense, even stations, most methods give similar surfaces. With sparse, clustered stations, no method can invent what happened in the gaps. Map the stations and the standard error beside any surface you share.
+- **Know where stations are and why.** Airport stations sit on open, flat ground. Urban rooftops and parking lots run hotter. A surface from airport stations alone can miss an urban heat island entirely.
+- **Don't extrapolate.** Predictions beyond the outer stations are guesses about the trend. Clip the surface to the area the stations cover, or say plainly where it doesn't apply.
+- **Use what drives the variable.** Where elevation, distance to the coast, or land cover controls the variable, a method that uses them as covariates (EBK Regression Prediction, or regression kriging) will beat any method that uses distance alone.
+- **Check the time.** Readings must be from the same time to make one surface. Daily maximum temperatures from stations that record at different times of day aren't quite the same measurement.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Which of these is suitable for interpolation? <select class='webex-select'><option value='blank'></option><option value='answer'>Air temperature measured at weather stations</option><option value=''>The number of people in each census tract</option><option value=''>Sales at each store</option><option value=''>The number of crashes at each intersection</option></select>
+
+2.  In IDW, a larger power gives: <select class='webex-select'><option value='blank'></option><option value='answer'>More weight to the nearest samples</option><option value=''>Equal weight to all samples</option><option value=''>A smoother surface</option><option value=''>A standard error</option></select>
+
+3.  IDW can predict a value higher than every sample. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+4.  The distance at which a semivariogram model levels off is the: <select class='webex-select'><option value='blank'></option><option value=''>Nugget</option><option value=''>Sill</option><option value='answer'>Range</option><option value=''>Lag</option></select>
+
+5.  The nugget includes: <select class='webex-select'><option value='blank'></option><option value='answer'>Variation at very short distances and measurement error</option><option value=''>The total variance</option><option value=''>The number of samples</option><option value=''>The search neighborhood</option></select>
+
+6.  A kriging standard error is lowest: <select class='webex-select'><option value='blank'></option><option value='answer'>Near stations, where they are dense</option><option value=''>Where the predicted value is highest</option><option value=''>In gaps between stations</option><option value=''>Beyond the outer stations</option></select>
+
+7.  In cross-validation for kriging, a root mean square standardized error of 1.6 means the standard errors are: <select class='webex-select'><option value='blank'></option><option value='answer'>Too small, so the model is overconfident</option><option value=''>Too large</option><option value=''>About right</option><option value=''>Exactly correct</option></select>
+
+<div class='webex-solution'><button>Show hint for question 7</button>
+
+Standardized errors divide each error by its standard error. If the errors are larger than the standard errors promised, what happens to the ratio?
+
+</div>
+
+8.  Which method adds explanatory rasters, such as elevation, to kriging in ArcGIS Pro? <select class='webex-select'><option value='blank'></option><option value=''>Natural Neighbor</option><option value=''>Global Polynomial Interpolation</option><option value='answer'>EBK Regression Prediction</option><option value=''>IDW</option></select>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Spatial interpolation** estimates a **continuous surface** at unsampled places from samples, using the idea that near things are more alike. It suits temperature or elevation, not counts in areas.
+- **Inverse distance weighting** is a weighted average with weights 1/*d*^*p*^. A larger **power** favors the nearest samples. IDW is exact and can't go beyond the data's range.
+- The **semivariogram** shows how half the squared difference between pairs grows with distance. A fitted model has a **nugget**, a **sill**, and a **range**.
+- **Kriging** chooses weights from the semivariogram to minimize error, shares weight among clustered samples, and gives a **standard error** for every prediction. **Empirical Bayesian Kriging** automates the semivariogram and accounts for its uncertainty; **EBK Regression Prediction** adds covariates.
+- **Cross-validation** predicts each sample from the others. Compare methods by **RMSE**; for kriging, the average standard error should be near the RMSE and the RMS standardized error near 1.
+- The station network matters more than the method: map the stations and the standard error, don't extrapolate, and use covariates that drive the variable.
+
+Go back to the emergency manager at the start of the chapter. Which method would you use, and what would you put beside the temperature map so that she knows where to trust it?
+
+## Exercises
+
+1.  **IDW by hand.** Two stations 1 km and 3 km from a location read 30 °C and 34 °C. Compute the IDW prediction with power 1 and with power 2. Which station has more influence as the power grows?
+2.  **Suitable or not.** For each variable, say whether interpolation is appropriate and why: ozone at monitors, median home value by tract, depth to groundwater at wells, the number of students at each school.
+3.  **Read a semivariogram.** A semivariogram for rainfall has a nugget of 2, a sill of 10, and a range of 25 km. Explain each number in a sentence, and say what share of the total variance is in the nugget.
+4.  **Compare methods.** Make IDW and EBK surfaces from one set of points, and compare their cross-validation statistics. Which would you use, and why?
+5.  **Standard error.** On an EBK standard error map, find the place with the highest standard error. Explain why it is high, and where you would add one station to lower it most.
+6.  **Station siting.** Find where three weather stations in your county are sited (airport, farm, rooftop, yard). How might their settings bias a temperature surface?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Read @oliver1990 and explain the conditions under which kriging is the best linear unbiased predictor. Which of them are least likely to hold for air temperature in a city?
+2.  Compare EBK with EBK Regression Prediction for a variable that depends on elevation or land cover. Report cross-validation statistics for both, and map where the two surfaces differ most.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Edward Isaaks and Mohan Srivastava, *An Introduction to Applied Geostatistics* [-@isaaks1989], the classic introduction.
+- Konstantin Krivoruchko, *Spatial Statistical Data Analysis for GIS Users* [-@krivoruchko2011], which explains geostatistics with ArcGIS.
+- Margaret Oliver and Richard Webster on kriging for GIS [-@oliver1990].
+
+### Online resources
+
+- The State Climate Office of North Carolina, which runs a network of research weather stations across the state and explains how they are sited.
+- NOAA's Climate Data Online, where daily summaries from airport and cooperative weather stations can be downloaded.
+
+### ArcGIS Pro help
+
+- "How inverse distance weighted interpolation works", "Understanding a semivariogram", "What is Empirical Bayesian Kriging?", and "Performing cross-validation and validation" in the ArcGIS Pro help.

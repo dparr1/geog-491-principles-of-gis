@@ -75,6 +75,9 @@ book:
         - chapters/point-patterns.qmd
         - chapters/point-patterns-exercise.qmd
         - chapters/point-patterns-quiz.qmd
+        - chapters/interpolation.qmd
+        - chapters/interpolation-exercise.qmd
+        - chapters/interpolation-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

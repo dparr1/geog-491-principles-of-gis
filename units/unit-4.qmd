@@ -27,3 +27,11 @@ Are pedestrian crashes in Durham really clustered, at what scale, and where are 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 11 lab exercise](../chapters/point-patterns-exercise.qmd) · [Chapter 11 quiz](../chapters/point-patterns-quiz.qmd)
 :::
+
+## Chapter 12: [Spatial Interpolation and Geostatistics](../chapters/interpolation.qmd)
+
+How hot did it get across the Triangle on the hottest day of summer, when there are only a few dozen weather stations? This chapter explains how to estimate a continuous surface from measurements at scattered points, and when a variable is suitable for it. It covers inverse distance weighting and other deterministic methods, then the semivariogram and its nugget, sill, and range, and kriging, which gives a standard error for every prediction. It shows how to compare methods with cross-validation, and why the station network and the things that drive a variable matter more than the method.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 12 lab exercise](../chapters/interpolation-exercise.qmd) · [Chapter 12 quiz](../chapters/interpolation-quiz.qmd)
+:::

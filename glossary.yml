@@ -925,3 +925,72 @@ terms:
       as walking or traffic volume for pedestrian crashes; dividing counts by
       exposure gives a rate.
     chapters: [point-patterns]
+
+  - term: spatial interpolation
+    definition: >-
+      Estimating the values of a continuous surface at places where it
+      wasn't measured, from samples at places where it was.
+    chapters: [interpolation]
+
+  - term: inverse distance weighting
+    aliases: [IDW]
+    definition: >-
+      An interpolation method that predicts with a weighted average of
+      nearby samples, using weights of one over distance raised to a power.
+    chapters: [interpolation]
+
+  - term: semivariogram
+    definition: >-
+      A graph of half the squared difference between pairs of samples
+      against the distance between them, used to model how a variable
+      changes with distance.
+    chapters: [interpolation]
+
+  - term: nugget
+    definition: >-
+      The value at which a semivariogram model meets the vertical axis,
+      from variation at very short distances and measurement error.
+    chapters: [interpolation]
+
+  - term: sill
+    definition: >-
+      The level at which a semivariogram model flattens out, the variance of
+      samples far apart.
+    chapters: [interpolation]
+
+  - term: range (semivariogram)
+    definition: >-
+      The distance at which a semivariogram model reaches its sill; samples
+      farther apart are effectively unrelated.
+    chapters: [interpolation]
+
+  - term: kriging
+    definition: >-
+      A geostatistical interpolation method that chooses weights from a
+      semivariogram model to minimize prediction error, and gives a
+      standard error for each prediction.
+    chapters: [interpolation]
+
+  - term: Empirical Bayesian Kriging
+    aliases: [EBK]
+    definition: >-
+      A kriging method in ArcGIS Pro that simulates many semivariograms for
+      overlapping subsets of the data, so its standard errors include the
+      uncertainty in the semivariogram.
+    chapters: [interpolation]
+
+  - term: cross-validation
+    definition: >-
+      Removing each sample in turn, predicting it from the others, and
+      comparing the prediction with the measured value to judge an
+      interpolation method.
+    chapters: [interpolation]
+
+  - term: root mean square error
+    aliases: [RMSE]
+    definition: >-
+      The square root of the mean squared difference between predicted and
+      measured values; the typical size of an error, in the variable's
+      units.
+    chapters: [interpolation]
+
