@@ -11,3 +11,11 @@ Why can't a classmate get your answer from your own project folder? This chapter
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 5 lab exercise](../chapters/reproducible-workflows-exercise.qmd) · [Chapter 5 quiz](../chapters/reproducible-workflows-quiz.qmd)
 :::
+
+## Chapter 6: [Automating GIS with Python and ArcPy](../chapters/python-arcpy.qmd)
+
+What if the health department wants the food access map for four counties, then again with a different distance, then again next year? This chapter moves the workflow from clicks and models into Python. It shows where Python runs in ArcGIS Pro, how ArcPy runs tools and sets environments, and how Describe, List functions, and cursors let a script check and change data row by row. It covers catching errors so that one bad input doesn't stop a run, using `arcpy.mp` to export a map for each county, and sharing a script as a notebook or a script tool.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 6 lab exercise](../chapters/python-arcpy-exercise.qmd) · [Chapter 6 quiz](../chapters/python-arcpy-quiz.qmd)
+:::

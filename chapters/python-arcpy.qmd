@@ -1,0 +1,296 @@
+---
+title: "Automating GIS with Python and ArcPy"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain when a Python script is a better record of a workflow than clicks or a model, and name the places Python runs in ArcGIS Pro.
+2.  Run geoprocessing tools from ArcPy, set environments, and read a tool's result and messages.
+3.  Describe and list data, and read and change attribute values with search, update, and insert cursors.
+4.  Catch and report geoprocessing errors so that a script fails in a way you can understand.
+5.  Use the `arcpy.mp` module to change a layout and export it as a PDF, and share a script as a script tool.
+:::
+
+Suppose a county health department asks for the food access map from Chapter 5, but for all four counties of the Triangle: Durham, Orange, Wake, and Chatham. Then it asks for the same four maps with a half-mile walking threshold instead of one mile. Then it asks again next year, when a new list of stores comes out. With a model, each request is an afternoon of setting parameters and exporting layouts by hand. With a script, it is a change to two numbers and one press of Run, and the script itself shows exactly what was done.
+
+This chapter is about that move from clicks to code. It does not teach Python from the beginning; it assumes you have seen variables, lists, loops, and functions, perhaps in an earlier course or tutorial, and it reviews them briefly. It focuses on **ArcPy**, the Python package that comes with ArcGIS Pro, and on the handful of patterns that cover most day-to-day automation: run a tool, loop over inputs, read and change attributes, handle errors, and make maps.
+
+## Why script? {#sec-why-script}
+
+Chapter 5 built the food access workflow as a ModelBuilder model. A model is a good record and a good tool, but a script does three things better.
+
+- **Scale.** A loop runs the same steps over four counties or four hundred, with no limit of one iterator per model.
+- **Logic.** Code can make decisions (skip a county with no stores, warn when a count looks wrong), compute values, and call tools from outside ArcGIS, such as Python's own `csv` and `statistics` modules.
+- **Record.** A script is plain text. It can be read on any computer, compared line by line with an earlier version, and tracked with Git, which a binary model or project file cannot (Chapter 5).
+
+A script is not always the right choice. For a one-off analysis that you will never repeat, clicking through the tools is faster. For a workflow that colleagues who don't code will run and change, a model with clear parameters may serve them better. Many analysts build a workflow as a model, check it, and then move it to Python once it is stable [@zandbergen2020].
+
+### Where Python runs in ArcGIS Pro
+
+ArcGIS Pro installs its own copy of Python 3, with ArcPy and a few hundred other packages, in a **conda** environment named `arcgispro-py3`. You can run Python against it in four places (@tbl-where-python).
+
+| Where | What it is good for | How to open it |
+|:--|:--|:--|
+| Python window | Trying one tool or a few lines | Analysis tab > Python > Python Window |
+| ArcGIS Notebook | Building and documenting a workflow step by step, with notes, code, and output together | Insert tab > New Notebook (saved as `.ipynb` in the project) |
+| Standalone script | Running a finished workflow outside Pro, on a schedule or on many files | A `.py` file run with `propy.bat` or an editor set to Pro's Python |
+| Script tool | Sharing a script as a geoprocessing tool with a dialog | Right-click a toolbox > New > Script |
+
+: Four ways to run Python with ArcGIS Pro. {#tbl-where-python}
+
+The default environment is read-only. To install a package that is not in it, clone the environment in **Package Manager** (Project > Package Manager) and install into the clone. Record the clone's name and packages in your README, because a script that needs them won't run on a computer that lacks them.
+
+### A short review of Python
+
+The patterns below are all the Python you need for this chapter and its lab.
+
+```python
+counties = {"063": "Durham", "135": "Orange", "183": "Wake", "037": "Chatham"}  # a dictionary
+for fips, name in counties.items():          # a loop over its keys and values
+    out_name = f"low_access_{name}"          # an f-string puts values into text
+    print(fips, out_name)
+
+def miles(meters):                           # a function with one argument
+    return meters / 1609.344
+```
+
+Indentation is part of the language: the lines indented under `for` or `def` belong to it. In Windows paths, either use forward slashes (`"C:/GIS/food_access"`), double backslashes, or a raw string (`r"C:\GIS\food_access"`), because a single backslash starts an escape code such as `\t` for a tab. Better still, build paths with `os.path.join`, which picks the right separator.
+
+## ArcPy basics {#sec-arcpy}
+
+### Tools are functions
+
+Every geoprocessing tool is a function in ArcPy, named by its toolbox and its tool name without spaces: Select is `arcpy.analysis.Select`, Add Field is `arcpy.management.AddField`, and Near is `arcpy.analysis.Near`. Arguments come in the same order as the boxes in the tool's dialog, and you can name them to skip the optional ones.
+
+```python
+import arcpy
+arcpy.env.workspace = r"C:\GIS\food_access\food_access.gdb"
+arcpy.env.overwriteOutput = True
+
+arcpy.analysis.Select("snap_stores", "supermarkets",
+                      "Store_Type IN ('Supermarket', 'Super Store')")
+arcpy.analysis.Near("tract_centers", "supermarkets", method="GEODESIC")
+```
+
+The store type values here are examples: use the categories that you recorded in the Chapter 5 lab.
+
+The easiest way to learn a tool's ArcPy form is to run it once from its dialog, then open the **History** pane, right-click the entry, and choose **Copy Python Command** (Chapter 5). Every tool's help page also ends with a Python code sample and a table of its parameters.
+
+### Environments
+
+**Environment settings** are the defaults that every tool reads: where to find inputs, where to put outputs, what coordinate system and cell size to use. In ArcPy they are properties of `arcpy.env`.
+
+- `arcpy.env.workspace` sets the folder or geodatabase where tools look for inputs and write outputs given by name alone.
+- `arcpy.env.overwriteOutput = True` lets a tool replace an output that already exists. Without it, a script stops the second time you run it.
+- `arcpy.env.outputCoordinateSystem` projects every output on the fly. Set it on purpose, as a decision you can defend (Chapter 2), or leave it unset.
+- `arcpy.env.scratchGDB` gives the path of a scratch geodatabase for temporary outputs, and the `memory` workspace keeps temporary outputs in RAM, which is faster but lost when Pro closes.
+
+Settings made in the Python window or a notebook in Pro last for that session, and project-wide settings made under **Analysis > Environments** apply too. A standalone script starts from the defaults, which is one more reason to set every environment you rely on at the top of the script.
+
+### Results and messages
+
+A tool returns a **Result** object. Its first item is usually the output's path, and its messages are the same ones you see in the tool's details in Pro.
+
+```python
+result = arcpy.management.GetCount("durham_tracts")
+n = int(result[0])            # GetCount returns the count as text
+print(n, "tracts")
+print(result.getMessages())   # start time, the tool's messages, and elapsed time
+```
+
+## Describing and listing data {#sec-describe}
+
+A script often has to ask questions about data before it acts on it. ArcPy's **Describe** and **List** functions answer them.
+
+```python
+desc = arcpy.Describe("durham_tracts")
+print(desc.shapeType)                  # Polygon
+print(desc.spatialReference.name)      # GCS_North_American_1983
+print(desc.spatialReference.factoryCode)
+
+for fc in arcpy.ListFeatureClasses("low_access_*"):    # every match in the workspace
+    fields = [f.name for f in arcpy.ListFields(fc)]
+    print(fc, "has DIST_MI" if "DIST_MI" in fields else "is missing DIST_MI")
+
+if not arcpy.Exists("supermarkets"):
+    print("Run the Select step first")
+```
+
+These checks are how a script catches the silent problems from Chapter 2: two layers in different coordinate systems, a field that was never added, or an input that isn't there. A few lines that print the coordinate system and the feature count of each input at the start of a script are cheap insurance.
+
+## Cursors {#sec-cursors}
+
+Tools work on whole datasets. When you need to read or change values row by row, use a **cursor**, from the data access module `arcpy.da`. A cursor walks through a table one row at a time and hands you the values of the fields you asked for, in that order (@fig-cursor).
+
+![A cursor moves through a table one row at a time. A search cursor reads the fields you list; an update cursor can also change them; an insert cursor adds new rows at the end.](../images/python-arcpy/cursor.png){#fig-cursor fig-alt="A table of five census tract rows with columns GEOID10, Urban, DIST_MI, and LOW_ACC. An arrow labeled cursor points at the third row, which is highlighted. To the right, three labeled boxes: a search cursor reads (Urban, DIST_MI) from the row as a tuple such as (1, 1.42); an update cursor reads the same row and writes LOW_ACC = 1 back with updateRow; an insert cursor adds a new row below the table with insertRow."}
+
+| Cursor | What it does | Key method |
+|:--|:--|:--|
+| `arcpy.da.SearchCursor` | Reads rows | iterate with `for` |
+| `arcpy.da.UpdateCursor` | Reads rows and changes or deletes them | `updateRow(row)`, `deleteRow()` |
+| `arcpy.da.InsertCursor` | Adds new rows | `insertRow(values)` |
+
+: The three data access cursors. {#tbl-cursors}
+
+Always open a cursor in a `with` block, which closes it and releases its lock on the data even if something goes wrong. Ask only for the fields you need, and let a where clause filter rows inside the database, which is faster than testing every row in Python.
+
+```python
+# Read: the mean distance for urban tracts
+dists = []
+with arcpy.da.SearchCursor("low_access_Durham", ["DIST_MI"], "Urban = 1") as cur:
+    for (d,) in cur:
+        dists.append(d)
+print(round(sum(dists) / len(dists), 2), "miles")
+
+# Update: a distance class for every tract
+with arcpy.da.UpdateCursor("low_access_Durham", ["DIST_MI", "DIST_CLASS"]) as cur:
+    for row in cur:
+        row[1] = "under 1 mi" if row[0] < 1 else "1 to 10 mi" if row[0] <= 10 else "over 10 mi"
+        cur.updateRow(row)
+```
+
+Besides field names, cursors accept **tokens** that stand for parts of a feature: `OID@` for the object ID, `SHAPE@XY` for a point's coordinates, `SHAPE@AREA` and `SHAPE@LENGTH` for measures in the data's units, and `SHAPE@` for the whole geometry object. Geometry objects have their own methods, such as `distanceTo`, `buffer`, and `projectAs`, for work too small to need a tool.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The update cursor above writes "under 1 mi" for a rural tract 0.5 miles from a supermarket, and Calculate Field could have done the same job in one line. When would you choose a cursor over Calculate Field, and when the other way around?
+:::
+
+Field names in where clauses need different delimiters in different databases: none in a file geodatabase, double quotes in some others. `arcpy.AddFieldDelimiters(dataset, "Urban")` adds the right ones, so a script still works when the data moves.
+
+## When things go wrong {#sec-errors}
+
+Every script eventually meets an error. Read the last line of the message first: ArcPy errors carry a number and a description, such as **ERROR 000732: Dataset does not exist or is not supported** (a misspelled name, or the wrong workspace) or **ERROR 000725: Dataset already exists** (set `overwriteOutput`). The tool's help page and Esri's error reference explain each number.
+
+A script that will run many times, or unattended, should catch errors so that one bad county doesn't stop the other three, and so that the message says which input failed.
+
+```python
+for fips, name in counties.items():
+    try:
+        low_access(fips, name)
+        print(name, "done")
+    except arcpy.ExecuteError:           # a geoprocessing tool failed
+        print(name, "failed:", arcpy.GetMessages(2))   # severity 2 means errors
+    except Exception as e:               # anything else, such as a typo in the code
+        print(name, "failed:", e)
+```
+
+Two habits prevent most errors before they happen. Test a new script on one small input, such as one county, before you run it on all of them. And print what the script is about to do, with the counts of what it read, so you can see where it went wrong.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+ArcPy is not the only Python package from Esri. The **ArcGIS API for Python**, imported as `arcgis`, works with web GIS: it can search ArcGIS Online, publish and update hosted layers, and run analysis in the cloud. It is installed in `arcgispro-py3` as well. ArcPy works with data on your computer through ArcGIS Pro; the ArcGIS API for Python works with items on a portal. Many workflows use both.
+:::
+
+## Making maps with arcpy.mp {#sec-arcpy-mp}
+
+Automating analysis is only half the job if someone still has to export a map for each county by hand. The **`arcpy.mp`** module (mp for mapping) opens an ArcGIS Pro project and changes its maps, layers, and layouts. It replaced the ArcMap module `arcpy.mapping`, which is why code that uses `arcpy.mapping` won't run in Pro (Chapter 5).
+
+![The objects in arcpy.mp, from the project down. A script starts from the project, lists the map or layout it needs, and then changes a layer, the map frame's extent, or a text element before exporting.](../images/python-arcpy/arcpy-mp.png){#fig-arcpy-mp fig-alt="A tree diagram. At the top, ArcGISProject, opened with ArcGISProject CURRENT or a path to an aprx file. It branches to Maps, reached with listMaps, and Layouts, reached with listLayouts. Maps branches to Layers, with properties such as definitionQuery and visible. Layouts branches to Elements, reached with listElements, which include a map frame element, with a camera whose extent can be set, and text elements, whose text can be changed. Layouts also points to an output box: exportToPDF and exportToPNG."}
+
+A script that makes one PDF per county follows the tree in @fig-arcpy-mp:
+
+```python
+aprx = arcpy.mp.ArcGISProject("CURRENT")       # the open project; use a path outside Pro
+m = aprx.listMaps("Food Access")[0]
+lyr = m.listLayers("triangle_low_access")[0]
+lyt = aprx.listLayouts("Food Access Layout")[0]
+mf = lyt.listElements("MAPFRAME_ELEMENT")[0]
+title = lyt.listElements("TEXT_ELEMENT", "Title")[0]
+
+for fips, name in counties.items():
+    lyr.definitionQuery = f"COUNTYFP10 = '{fips}'"         # show one county
+    mf.camera.setExtent(mf.getLayerExtent(lyr))            # zoom to it
+    title.text = f"Low food access, {name} County"
+    lyt.exportToPDF(os.path.join(out_dir, f"low_access_{name}.pdf"))
+```
+
+The `list` functions take a name or a wildcard and return a list, which is why each line ends in `[0]`. If the list is empty, because the map or the element is named differently, `[0]` fails with an IndexError, so name your layout elements in the **Element** pane before you script them. `"CURRENT"` works only inside Pro (the Python window or a notebook); a standalone script opens a project by its path, and must call `aprx.save()` if it should keep its changes.
+
+For a set of maps that differ only in their extent, ArcGIS Pro's **map series** may be simpler than a script: it makes one page per feature of an index layer. Scripts earn their place when each page needs its own query, symbology, text, or file name.
+
+## Sharing a script {#sec-sharing}
+
+A script that only you can run is half shared. There are three common ways to hand one to others.
+
+- **A notebook** in the project, with notes between the code cells that explain each step, is the easiest for a reader to follow and to rerun one step at a time.
+- **A script tool** wraps a `.py` file in a geoprocessing dialog. In the script, `arcpy.GetParameterAsText(0)` reads the first box in the dialog, and `arcpy.AddMessage` writes to the tool's messages. You set the parameters' types and order in the tool's properties, and the tool then works like any other: in the History pane, in models, and in other scripts.
+- **A Python toolbox** (`.pyt`) defines the tools and their parameters entirely in Python, which makes the whole toolbox plain text and easy to track with Git.
+
+Whichever you choose, the habits from Chapter 5 still apply: relative paths (`os.path.dirname(__file__)` or `aprx.homeFolder` gives the folder you are in), a README that says which ArcGIS Pro version and environment the script needs, and a record of any AI help with the code. AI tools write ArcPy fluently and wrongly in equal measure, with invented parameters and ArcMap-era functions, so check every function you didn't write against its help page, and test on a county you can check by hand. Good practice for scientific code is less about clever programming than about these small, steady habits [@wilson2017].
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  The ArcPy function for the Add Field tool is: <select class='webex-select'><option value='blank'></option><option value='answer'>arcpy.management.AddField</option><option value=''>arcpy.analysis.AddField</option><option value=''>arcpy.AddFieldTool</option><option value=''>arcpy.da.AddField</option></select>
+
+2.  Which setting lets a script replace an output that already exists? <select class='webex-select'><option value='blank'></option><option value=''>arcpy.env.workspace</option><option value='answer'>arcpy.env.overwriteOutput</option><option value=''>arcpy.env.scratchGDB</option><option value=''>arcpy.env.outputCoordinateSystem</option></select>
+
+3.  To change a value in every row of a table, row by row, you would use a ___ cursor. <input class='webex-solveme nospaces ignorecase' size='10' data-answer='["update", "UpdateCursor"]'/>
+
+4.  The cursor token for a feature's whole geometry is: <select class='webex-select'><option value='blank'></option><option value=''>OID@</option><option value=''>SHAPE@XY</option><option value='answer'>SHAPE@</option><option value=''>GEOM</option></select>
+
+5.  `int(arcpy.management.GetCount("tracts")[0])` returns the count as a number because GetCount gives it as text. <select class='webex-select'><option value='blank'></option><option value='answer'>TRUE</option><option value=''>FALSE</option></select>
+
+6.  Which exception does a failed geoprocessing tool raise? <select class='webex-select'><option value='blank'></option><option value=''>IndexError</option><option value='answer'>arcpy.ExecuteError</option><option value=''>ValueError</option><option value=''>arcpy.ToolError</option></select>
+
+7.  `arcpy.mp.ArcGISProject("CURRENT")` works in a standalone script run outside ArcGIS Pro. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+8.  In a script tool, the function that reads the first parameter as text is `arcpy.___(0)`. <input class='webex-solveme nospaces' size='20' data-answer='["GetParameterAsText"]'/>
+
+<div class='webex-solution'><button>Show hint for question 7</button>
+
+Think about which project is "current" when no copy of ArcGIS Pro is open.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A script is a better record than clicks or a model when a workflow must run at **scale**, needs **logic**, or should be tracked as plain text. Python runs in the **Python window**, **ArcGIS Notebooks**, **standalone scripts**, and **script tools**, all in Pro's `arcgispro-py3` environment.
+- In ArcPy, each tool is a **function** named by toolbox and tool (`arcpy.analysis.Near`). **Environments** in `arcpy.env` set the workspace, overwriting, and coordinate system, and tools return a **Result** with the output and messages.
+- **Describe**, the **List** functions, and **Exists** let a script check its inputs before it uses them.
+- **Search**, **update**, and **insert cursors** read, change, and add rows. Open them in a `with` block, ask only for the fields you need, and use tokens such as `SHAPE@XY` for geometry.
+- Catch **arcpy.ExecuteError** and print `arcpy.GetMessages(2)` so a failure names its input, and test on one small case first.
+- **`arcpy.mp`** opens a project, lists its maps, layers, layouts, and elements, and exports layouts, which makes one map per county a loop. Share scripts as notebooks, **script tools**, or Python toolboxes, with the records from Chapter 5.
+
+Go back to the health department's three requests at the start of the chapter. Which lines of a script would change for each one?
+
+## Exercises
+
+1.  **Copy the history.** Rerun the Chapter 5 model once, then copy the Python command for each tool from the History pane into a notebook. Run the cells in order and check that you get the same count of low-access tracts.
+2.  **Describe everything.** Write a loop that prints the name, geometry type, coordinate system, and feature count of every feature class in your food access geodatabase.
+3.  **Cursor practice.** Use a search cursor to find the tract in Durham County that is farthest from a supermarket, and print its GEOID and distance.
+4.  **Insert.** Make an empty table with fields `COUNTY`, `TRACTS`, and `LOW_ACC`, and use an insert cursor to add one row per county from a dictionary of results.
+5.  **Fail on purpose.** Misspell an input name and run a tool inside `try` and `except arcpy.ExecuteError`. What error number and message do you get?
+6.  **One map per value.** Use `arcpy.mp` to export one PNG of a layout for each of three values of a field in a layer of your choice, with the value in the title.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Turn the lab's `low_access` function into a script tool with parameters for the tracts, the stores, the counties, and the two distances. Write its help text so that a colleague who has never seen the code can run it.
+2.  Read Wilson and colleagues [-@wilson2017] and score your own thesis code, or a script from a published GIS study, against their recommendations for software. Which three changes would make the biggest difference?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Paul Zandbergen, *Python Scripting for ArcGIS Pro* [@zandbergen2020], a full introduction to ArcPy, from tools and cursors to geometry and script tools.
+- Greg Wilson and colleagues, "Good enough practices in scientific computing" [@wilson2017], short, practical advice on data, code, and collaboration.
+
+### ArcGIS Pro help
+
+- The ArcPy pages in the ArcGIS Pro help: "What is ArcPy?", "Accessing data using cursors", "Error handling with Python", and the `arcpy.mp` introduction and class pages (ArcGISProject, Layout, MapFrame).
+- "ArcGIS Notebooks in ArcGIS Pro" and "Create a script tool" in the ArcGIS Pro help.

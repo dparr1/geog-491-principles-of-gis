@@ -523,3 +523,49 @@ terms:
       A single file (.ppkx) that bundles an ArcGIS Pro project with its
       maps, toolboxes, and local data.
     chapters: [reproducible-workflows]
+
+  - term: ArcPy
+    definition: >-
+      The Python package that comes with ArcGIS Pro, through which scripts
+      run geoprocessing tools, read and change data, and work with maps and
+      layouts.
+    chapters: [python-arcpy]
+
+  - term: environment setting
+    aliases: [environments]
+    definition: >-
+      A default that geoprocessing tools read, such as the workspace, whether
+      outputs may be overwritten, or the output coordinate system; in ArcPy,
+      a property of arcpy.env.
+    chapters: [python-arcpy]
+
+  - term: workspace
+    definition: >-
+      The folder or geodatabase where tools look for inputs and write outputs
+      that are given by name alone.
+    chapters: [python-arcpy]
+
+  - term: cursor
+    definition: >-
+      An object that moves through a table one row at a time; a search cursor
+      reads rows, an update cursor changes or deletes them, and an insert
+      cursor adds them.
+    chapters: [python-arcpy]
+
+  - term: ArcGIS Notebook
+    definition: >-
+      A Jupyter notebook (.ipynb) inside an ArcGIS Pro project, which keeps
+      notes, Python code, and its output together.
+    chapters: [python-arcpy]
+
+  - term: script tool
+    definition: >-
+      A geoprocessing tool, stored in a toolbox, that runs a Python script and
+      gives it a dialog with parameters.
+    chapters: [python-arcpy]
+
+  - term: arcpy.mp
+    definition: >-
+      The ArcPy module for working with ArcGIS Pro projects, maps, layers, and
+      layouts, including exporting layouts; it replaced ArcMap's arcpy.mapping.
+    chapters: [python-arcpy]

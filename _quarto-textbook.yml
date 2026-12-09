@@ -35,6 +35,7 @@ book:
     - part: units/unit-2.qmd
       chapters:
         - chapters/reproducible-workflows.qmd
+        - chapters/python-arcpy.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #
