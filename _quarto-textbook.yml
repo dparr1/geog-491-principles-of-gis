@@ -56,6 +56,9 @@ book:
       chapters:
         - chapters/network-analysis.qmd
         - chapters/suitability.qmd
+    - part: units/unit-7.qmd
+      chapters:
+        - chapters/web-gis.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

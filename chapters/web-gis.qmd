@@ -1,0 +1,189 @@
+---
+title: "Cartography and Web GIS for Analysis"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Share analysis results from ArcGIS Pro as web layers and a web map, and choose who can see them.
+2.  Choose a classification, a color scheme, and a measure (count or rate) that show a result honestly, and explain how each choice changes the map.
+3.  Compute the reliability of American Community Survey estimates from their margins of error, and map an estimate together with its uncertainty.
+4.  Decide when a result needs a dashboard, a story, or a single map, and design a dashboard around one question.
+5.  Apply web accessibility practices, such as alternative text, contrast, and not relying on color alone, to maps and apps.
+:::
+
+Suppose the health council from Chapter 17 liked your clinic access results and now asks for something its members can use themselves: a map they can open on a phone before a meeting, click on their own neighborhood, and see the travel time, the 2SFCA score, and how many people live there. One member adds a caution. Last year someone showed the council a census map of households without a car, and the numbers for some small rural tracts turned out to be little better than guesses. Can your map show which numbers to trust?
+
+That is a question about **communicating analysis**. This chapter covers the step that comes after the analysis: sharing results to the web, making the cartographic choices that decide what a map seems to say, showing the uncertainty that comes with every estimate, and building dashboards and stories that let people explore without being misled.
+
+## From ArcGIS Pro to the web {#sec-web-map}
+
+**Web GIS** puts maps and data on servers that people reach through a browser or an app. In the ArcGIS system, the server is ArcGIS Online (or an organization's own ArcGIS Enterprise), and the pieces are **items** in a content library:
+
+- **Web layers** hold the data. A **hosted feature layer** stores features and their attributes on ArcGIS Online, so the browser can query them, show pop-ups, and filter them. **Tile layers** and **vector tile layers** are pre-drawn for fast display of large or detailed data, such as a basemap, but can't be queried the same way.
+- A **web map** is a saved map that references layers, with their symbols, pop-ups, and scale ranges. It is the shared view.
+- **Apps** such as dashboards, StoryMaps, and Instant Apps present one or more web maps for a purpose.
+
+From ArcGIS Pro, **Share > Web Layer** publishes a layer, and **Share > Web Map** publishes the whole map with its layers. Before sharing, Pro's analyzer checks the map for problems, such as a layer in a coordinate system the basemap doesn't use (web basemaps use Web Mercator, Chapter 2) or symbols the web can't draw. Hosted layers use storage in your organization's account, which costs credits, so publish what the map needs, not every intermediate layer.
+
+Every item has a **sharing level**: only you, specific **groups**, your whole **organization**, or **everyone** (public). A web map can only show layers its viewers are allowed to see, so share the map and its layers at the same level. Treat "everyone" as publishing: anyone can find, copy, and keep public data. Results built from health records, or any data about identifiable people, should be aggregated and reviewed before they leave your organization (Chapter 20).
+
+**Pop-ups** are often the most-used part of a web map, because they answer "what about here?". Configure them to show a few fields with plain labels and units rather than every attribute, and use **Arcade**, ArcGIS's expression language, to compute values on the fly, such as a rounded percentage or a sentence like "About 1,240 people here live 34 minutes from a clinic."
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A council member opens your web map on a phone, on a rural cell signal. What would you leave out of the map, and what would you make sure the pop-up says?
+:::
+
+## Cartographic choices for analysis results {#sec-carto}
+
+GEOG 370 introduced map design. For analysis results, three choices matter most, because each can change what a map seems to say.
+
+**Counts or rates.** A choropleth map shades areas, so large areas draw the eye. Shading areas by a count, such as the number of people more than 30 minutes from a clinic, mostly shows which areas have more people. Map a **rate or density**, such as the share of people beyond 30 minutes, with choropleths, and show counts with proportional symbols.
+
+**Classification.** Most choropleth maps group values into classes, and the method changes the picture (@fig-classification):
+
+- **Equal interval** divides the range into equal steps. It is easy to read, but with skewed data most areas fall in a few classes.
+- **Quantile** puts the same number of areas in each class. Every class is used, but areas with very different values can share a class, and nearly equal values can be split.
+- **Natural breaks (Jenks)** places breaks where they minimize the variation within classes [@jenks1967]. It fits this data set, so breaks change when the data change, which makes two maps hard to compare.
+- **Meaningful breaks** are set by hand at values that matter, such as 10, 20, and 30 minutes. They are the best choice when a standard or a policy defines a threshold.
+
+![The same made-up travel times, in minutes, for 143 tracts, mapped with four classifications into five classes. The share of tracts in the two darkest classes ranges from 28% with equal intervals to 58% with breaks set at 10, 15, 20, and 30 minutes. The number in parentheses is the number of tracts in each class.](../images/web-gis/classification.png){#fig-classification fig-alt="Four hexagon maps of the same area, each with five classes from pale yellow to purple. With equal intervals most hexagons are yellow or orange, and only a small cluster in the lower right and a few in the upper left are purple. With quantiles each color covers about the same number of hexagons, and the upper left and lower right corners are purple. Natural breaks looks similar to quantiles. With meaningful breaks at 10, 15, 20, and 30 minutes, more than half the hexagons are red or purple, and only small areas around two towns are pale."}
+
+**Color.** Use a **sequential** scheme (light to dark in one or two hues) for values that go from low to high, a **diverging** scheme (two hues from a neutral middle) when a midpoint matters, such as a change of zero or the regional average, and a **qualitative** scheme (distinct hues) for categories. ColorBrewer's schemes [@brewer2003], which ArcGIS Pro includes, were designed for these uses and include schemes that people with common forms of color blindness can tell apart.
+
+Whatever you choose, say it in the legend: the classes, the units, and the date and source of the data. A reader can't judge a map whose breaks they can't see.
+
+## Mapping uncertainty {#sec-uncertainty}
+
+Every result in this book comes with uncertainty: the standard error of a kriged surface (Chapter 12), the accuracy of a land cover classification (Chapter 16), and the error in a geocoded address (Chapter 4). Census data are a common case. The **American Community Survey** (ACS) is a sample, so each estimate comes with a **margin of error** (MOE) at the 90% confidence level [@census2020acs]. For small areas such as tracts and block groups, the margins can be large compared with the estimates.
+
+A useful summary is the **coefficient of variation** (CV), the standard error as a percentage of the estimate:
+
+$$
+CV = \frac{MOE / 1.645}{\text{estimate}} \times 100
+$$
+
+A common rule of thumb, used in Esri's ACS layers, sorts estimates into high reliability (CV under 12%), medium (12% to 40%), and low (over 40%). An estimate of 20% of households without a car with an MOE of ±13 points has a CV of about 40%: the true value could plausibly be anywhere from 7% to 33%.
+
+Uncertainty can be shown in several ways [@maceachren2005]:
+
+- **Side by side:** a map of the estimates next to a map of their reliability.
+- **Combined in one map:** the estimate as color and the reliability as a pattern, transparency, or a second color scale (a bivariate map), as in @fig-uncertainty.
+- **Withheld:** estimates too unreliable to use are hatched or shown as "not shown" rather than given a color that looks certain.
+- **Interactive:** a pop-up that gives the estimate with its margin of error and reliability.
+
+![A made-up map of the share of households without a car, from ACS-style estimates. On the left, every tract gets a confident color. On the right, tracts with medium reliability are dotted, and the 13 tracts with low reliability (a coefficient of variation over 40%) are hatched and their estimates not shown.](../images/web-gis/uncertainty.png){#fig-uncertainty fig-alt="Two hexagon maps of the same area shaded in five blues from pale, under 10 percent of households without a car, to navy, 25 percent or more. The share is higher toward the top of the map. The left map shows every hexagon as a solid color. In the right map, about a third of the hexagons are solid, for high reliability, most of the rest are dotted, for medium reliability, and 13 hexagons scattered mostly in the lower half are white with diagonal hatching, for low reliability, with no estimate shown."}
+
+When you compare two estimates, such as two tracts or two years, check whether their difference is larger than its own margin of error. The Census Bureau's handbook gives the formulas. Many differences that look large on a map are not statistically different.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The American Community Survey replaced the census "long form" after 2000. Instead of asking one household in six detailed questions once a decade, it asks about 3.5 million addresses a year, so small areas get new estimates every year from five years of pooled responses, at the cost of larger margins of error.
+:::
+
+## Dashboards, stories, and maps {#sec-dashboards}
+
+A single well-designed web map is often enough. Two kinds of apps add more:
+
+- An **ArcGIS Dashboard** puts a map beside **indicators** (single numbers), **charts**, **lists**, and **selectors** that filter each other. Clicking a county in a list can zoom the map and update the numbers. Dashboards suit monitoring and exploring: people come back to them, often with their own questions.
+- An **ArcGIS StoryMap** tells a story in order, mixing text, maps, images, and charts as the reader scrolls. StoryMaps suit explaining a result once, with the reasoning, to people who won't explore on their own.
+
+Good dashboards start with **one question** and a small number of elements. For the council, the question might be "where are people far from a clinic, and how many?": a map of travel time, an indicator of the number of people beyond 30 minutes, a chart of that number by county, and a selector for county. Every element should answer part of the question. A dashboard with twelve charts usually means the question wasn't decided.
+
+Interactivity has costs. Filters can hide the context a reader needs, and a number on an indicator loses its margin of error unless you put it there. Test the app with someone who wasn't part of the analysis, ideally on a phone.
+
+## Designing for everyone {#sec-web-design}
+
+Web maps reach people with different eyes, screens, and abilities. **Web accessibility** practices make sure they can all use them:
+
+- **Don't rely on color alone.** Pair color with labels, patterns, or shapes, as the hatching does in @fig-uncertainty.
+- **Use enough contrast** between text and its background, and between adjacent classes.
+- **Write alternative text** for maps and charts in StoryMaps and on web pages: what the map shows and what it means, not "a map". Screen readers read it aloud.
+- **Give the numbers another way,** such as a table or a list, so the result doesn't depend on reading the map.
+- **Check on a phone,** where legends shrink and pop-ups cover the map.
+
+These practices also help everyone else: a map that a screen reader user can follow is usually a map whose point is clear.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A layer on ArcGIS Online that the browser can query, filter, and show pop-ups for is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Hosted feature layer</option><option value=''>Tile layer</option><option value=''>Basemap</option><option value=''>Layout</option></select>
+
+2.  Sharing an item with "everyone" means: <select class='webex-select'><option value='blank'></option><option value=''>Only your organization can see it</option><option value='answer'>Anyone can find and use it, as a public item</option><option value=''>Only your groups can see it</option><option value=''>It is deleted after 30 days</option></select>
+
+3.  Which should usually be mapped with a choropleth? <select class='webex-select'><option value='blank'></option><option value=''>The number of people in each county</option><option value='answer'>The share of people more than 30 minutes from a clinic</option><option value=''>The number of clinics in each county</option><option value=''>The total area of each county</option></select>
+
+4.  Which classification puts the same number of areas in each class? <select class='webex-select'><option value='blank'></option><option value=''>Equal interval</option><option value='answer'>Quantile</option><option value=''>Natural breaks</option><option value=''>Meaningful breaks</option></select>
+
+5.  A change from last year, positive or negative, is best shown with a: <select class='webex-select'><option value='blank'></option><option value=''>Sequential color scheme</option><option value='answer'>Diverging color scheme</option><option value=''>Qualitative color scheme</option><option value=''>Single color</option></select>
+
+6.  An ACS estimate is 25% with a margin of error of ±8.2 points. What is its coefficient of variation, in percent, to the nearest whole number? <input class='webex-solveme nospaces' data-tol='1' size='6' data-answer='["20"]'/>
+
+7.  Under the common rule of thumb, an estimate with a CV of 45% has: <select class='webex-select'><option value='blank'></option><option value=''>High reliability</option><option value=''>Medium reliability</option><option value='answer'>Low reliability</option><option value=''>No margin of error</option></select>
+
+8.  Which app suits explaining a result once, in order, with text and maps? <select class='webex-select'><option value='blank'></option><option value=''>Dashboard</option><option value='answer'>StoryMap</option><option value=''>Tile layer</option><option value=''>Pop-up</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+Divide the margin of error by 1.645 to get the standard error, then divide by the estimate and multiply by 100.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Web GIS** shares results as **web layers**, **web maps**, and **apps**. Publish what the map needs, and set the **sharing level** deliberately: public means public.
+- Configure **pop-ups** with a few plain fields, and use **Arcade** for computed values.
+- Map **rates** with choropleths and **counts** with symbols. **Classification** changes the picture: equal interval, quantile, and natural breaks each have uses, and **meaningful breaks** suit policy thresholds.
+- Choose **sequential**, **diverging**, or **qualitative** color by the data, and state classes, units, and sources.
+- ACS estimates come with **margins of error**. The **coefficient of variation** sorts them by reliability, and maps can show uncertainty side by side, combined, withheld, or in pop-ups.
+- **Dashboards** suit exploring around one question, and **StoryMaps** suit explaining. Test both with outsiders.
+- **Web accessibility** practices, such as not relying on color alone and writing alternative text, make maps usable by everyone.
+
+Go back to the council. What would your web map show for a rural tract whose estimate has low reliability, and how would a council member know?
+
+## Exercises
+
+1.  **Four classifications.** Map one variable for North Carolina counties with equal interval, quantile, natural breaks, and breaks you choose. Which tells the most honest story, and why?
+2.  **Count or rate.** Map the number and the share of households without a car by tract. Write two sentences on how the maps differ.
+3.  **Reliability.** Download an ACS table with margins of error for your county's tracts, compute the CV, and count the tracts with low reliability. Are they in particular places?
+4.  **Pop-up.** Write an Arcade expression that turns a travel time and a population into a sentence for a pop-up.
+5.  **Dashboard design.** Sketch a dashboard for one question about your capstone project, with at most five elements, and say what each answers.
+6.  **Alternative text.** Write alternative text for @fig-classification in no more than 60 words.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Read about value-by-alpha and bivariate maps of uncertainty, and design a user test that compares how accurately people read estimates from two uncertainty maps.
+2.  Compare tract and block group estimates of the same ACS variable for one county. At which scale would you report it to a council, and how would you explain the trade-off between detail and reliability?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- George Jenks on classifying data for statistical maps [-@jenks1967].
+- Cynthia Brewer and colleagues on color schemes for maps [-@brewer2003].
+- Alan MacEachren and colleagues on visualizing uncertainty [-@maceachren2005].
+- The Census Bureau's handbook on using ACS data and margins of error [-@census2020acs].
+
+### Online resources
+
+- ColorBrewer, for choosing and testing color schemes.
+- The Census Bureau's ACS handbooks, which include formulas for comparing estimates.
+- The Web Content Accessibility Guidelines (WCAG), which set contrast and alternative text standards.
+
+### ArcGIS Pro help
+
+- "Share a web map", "Share a web layer", "Introduction to ArcGIS Dashboards", "What is ArcGIS StoryMaps?", "Data classification methods", and "Get started with Arcade" in the ArcGIS Pro and ArcGIS Online help.

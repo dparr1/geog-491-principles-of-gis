@@ -1426,3 +1426,85 @@ terms:
       Testing how much a model's result changes when its inputs or choices,
       such as weights, are changed.
     chapters: [suitability]
+
+  - term: web GIS
+    definition: >-
+      Maps, data, and analysis delivered from servers to browsers and apps,
+      such as ArcGIS Online.
+    chapters: [web-gis]
+
+  - term: hosted feature layer
+    aliases: [hosted feature layers]
+    definition: >-
+      A layer whose features and attributes are stored on ArcGIS Online, so a
+      browser can query, filter, and show pop-ups for them.
+    chapters: [web-gis]
+
+  - term: web map
+    aliases: [web maps]
+    definition: >-
+      A saved map on ArcGIS Online or Enterprise that references layers with
+      their symbols, pop-ups, and scale ranges.
+    chapters: [web-gis]
+
+  - term: sharing level
+    aliases: [sharing levels]
+    definition: >-
+      Who can see an ArcGIS Online item: only its owner, specific groups, the
+      whole organization, or everyone.
+    chapters: [web-gis]
+
+  - term: Arcade
+    case_sensitive: true
+    definition: >-
+      ArcGIS's expression language for computing values in pop-ups, labels,
+      and symbols.
+    chapters: [web-gis]
+
+  - term: choropleth map
+    aliases: [choropleth, choropleths, choropleth maps]
+    definition: >-
+      A map that shades areas by a value, best used for rates or densities
+      rather than counts.
+    chapters: [web-gis]
+
+  - term: natural breaks
+    aliases: [Jenks natural breaks]
+    definition: >-
+      A classification that places class breaks to minimize the variation of
+      values within classes.
+    chapters: [web-gis]
+
+  - term: quantile classification
+    aliases: [quantile]
+    definition: >-
+      A classification that puts the same number of areas in each class.
+    chapters: [web-gis]
+
+  - term: margin of error
+    aliases: [margins of error, MOE]
+    definition: >-
+      The range around a survey estimate that holds the true value at a given
+      confidence level, 90% for the American Community Survey.
+    chapters: [web-gis]
+
+  - term: coefficient of variation
+    aliases: [CV]
+    definition: >-
+      An estimate's standard error as a percentage of the estimate, used to
+      judge how reliable it is.
+    chapters: [web-gis]
+
+  - term: dashboard
+    aliases: [dashboards]
+    definition: >-
+      An app that puts a map beside linked indicators, charts, lists, and
+      selectors, for monitoring and exploring around a question.
+    chapters: [web-gis]
+
+  - term: web accessibility
+    definition: >-
+      Designing web pages, maps, and apps so people with different abilities
+      and devices can use them, for example with alternative text and enough
+      contrast.
+    chapters: [web-gis]

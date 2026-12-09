@@ -1,0 +1,13 @@
+---
+title: "Unit 7: Communication, ethics, and GeoAI"
+---
+
+An analysis is finished only when the people who asked for it can understand it, trust it, and use it, and when it has done no harm along the way. This unit turns to those last steps. It starts with sharing results on the web, with the cartographic choices and the uncertainty that decide what a map seems to say, and with dashboards built around one question. It ends with the ethics of location data, protecting the privacy of the people in a data set, and with artificial intelligence that extracts features from imagery, asking how to check what a model produces.
+
+## Chapter 19: [Cartography and Web GIS for Analysis](../chapters/web-gis.qmd)
+
+Can a health council open its clinic access results on a phone, and tell which census numbers to trust? This chapter shares analysis results from ArcGIS Pro as web layers and web maps, with sharing levels chosen on purpose and pop-ups written in Arcade. It compares classification methods and color schemes, maps rates rather than counts, computes the reliability of American Community Survey estimates from their margins of error and shows it on the map, and designs dashboards and StoryMaps that people with different abilities and devices can use.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 19 lab exercise](../chapters/web-gis-exercise.qmd) · [Chapter 19 quiz](../chapters/web-gis-quiz.qmd)
+:::

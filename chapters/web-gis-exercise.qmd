@@ -1,0 +1,166 @@
+# Lab exercise: Can the Health Council Read Its Own Results? {.unnumbered}
+
+This lab goes with [Chapter 19, Cartography and Web GIS for Analysis](web-gis.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch19_Clinic_Access_Web_Map_ArcGIS_Pro.docx)
+- **Data:** your block group results from the Chapter 17 lab (travel time and 2SFCA score), or the starter layer on Canvas, plus an ACS table you will download in Part 1.
+- **Sharing:** share everything you publish with the **course group** only, never with everyone. Hosted layers use a small amount of the university's ArcGIS Online storage; delete extra copies when you finish.
+:::
+
+In the Chapter 17 lab you measured how far people in Person, Caswell, and Orange counties live from a primary care clinic. Suppose the regional health council now wants a web map and a dashboard its members can open on their phones, and one member asks that the map show which census numbers can be trusted. In this lab you will choose a classification for the travel times, map households without a car together with the reliability of the estimates, publish a web map with clear pop-ups, build a small dashboard around one question, and check it for accessibility. Then you will write the council a short note to go with the link. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help write or debug an Arcade expression if the policy allows it; record it in your AI-use log with how you checked the result.
+:::
+
+## Purpose
+
+Chapter 19 explains web layers and maps, classification and color, margins of error and the coefficient of variation, dashboards, and web accessibility. This lab takes a finished analysis to the people who asked for it, and asks you to make each cartographic choice on purpose and to show the uncertainty that comes with census estimates.
+
+**Knowledge you will use and build**
+
+- Web layers, web maps, sharing levels, pop-ups, and Arcade (Chapter 19, From ArcGIS Pro to the web).
+- Counts and rates, classification, and color (Cartographic choices for analysis results).
+- Margins of error, the coefficient of variation, and mapping uncertainty (Mapping uncertainty).
+- Dashboards (Dashboards, stories, and maps) and web accessibility (Designing for everyone), with travel times and 2SFCA scores from Chapter 17 and the Census Data API from Chapter 8.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a screenshot of the four classifications, the uncertainty map, the pop-up, and the dashboard, and the item link to the dashboard, shared with the course group.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 19 (hosted feature layer, sharing level, classification, rate, margin of error, coefficient of variation, reliability, dashboard, alternative text).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Compute rates and their reliability | 1 |
+| Q2 | Choose a classification for travel time | 2 |
+| Q3 | Map an estimate with its uncertainty | 2 |
+| Q4 | Publish a web map with clear pop-ups | 2 |
+| Q5 | Build a dashboard around one question | 2 |
+| Q6 | Check the map and dashboard for accessibility (evaluate) | 3 |
+| Q7 | Write the note to the council (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Compute a percentage, its margin of error, and its coefficient of variation from ACS data.
+- Compare classification methods and set manual breaks.
+- Show uncertainty with a pattern or a second layer.
+- Share a web map from ArcGIS Pro and configure pop-ups with Arcade.
+- Build an ArcGIS Dashboard with a map, an indicator, a chart, and a selector.
+
+#### Task
+
+You will work with the 2020 block groups of Person, Caswell, and Orange counties. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Block group results | Your Chapter 17 `bg_pts` (with `near_min` and `A`), or the Canvas starter layer `clinic_access_bg` | Travel time and 2SFCA score by `GEOID` |
+| Block group boundaries | Census Bureau 2020 TIGER/Line or cartographic boundary block groups for North Carolina | Polygons by `GEOID` |
+| Vehicles available | ACS 5-year table B08201 for block groups in the three counties, from the Census Data API or data.census.gov | `B08201_001E` and `_001M` (all households), `B08201_002E` and `_002M` (no vehicle) |
+| ArcGIS Online | Your UNC ArcGIS Online account | Publishing and the dashboard |
+
+You need ArcGIS Pro 3.x signed in to your UNC ArcGIS Online account.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Rates and reliability |
+| 8 to 18 | Part 2. Classifying travel time |
+| 18 to 28 | Part 3. Mapping uncertainty |
+| 28 to 38 | Part 4. The web map and its pop-ups |
+| 38 to 50 | Part 5. The dashboard |
+| 50 to 60 | Part 6. Accessibility, and the note |
+
+#### Part 1. Rates and reliability (8 minutes)
+
+1. Create a project `council_web` with a file geodatabase `web.gdb`. Add the block group boundaries for the three counties as `bg`, and join your Chapter 17 results to them by `GEOID`. Export the result as `bg_access`.
+2. Download table B08201 for the block groups and join it to `bg_access` by `GEOID`. Make the join permanent.
+3. Add and compute these fields:
+    - `pct_nocar` = 100 × `B08201_002E` / `B08201_001E`
+    - `moe_pct` = 100 × √(`B08201_002M`² − (`pct_nocar`/100)² × `B08201_001M`²) / `B08201_001E`, using a plus sign instead of the minus if the number under the root is negative
+    - `cv` = (`moe_pct` / 1.645) / `pct_nocar` × 100, left empty where `pct_nocar` is 0
+    - `rel` = "High" if `cv` is under 12, "Medium" if 12 to 40, and "Low" if over 40 or empty
+4. Record the number of block groups in each reliability class, and the range of `pct_nocar`. **(Q1)**
+
+#### Part 2. Classifying travel time (10 minutes)
+
+1. Make four copies of `bg_access` in the map. Symbolize `near_min` with **Graduated Colors**, five classes, and a sequential color scheme, using **Equal Interval**, **Quantile**, **Natural Breaks (Jenks)**, and **Manual Interval** with breaks at 10, 15, 20, and 30 minutes.
+2. Record the number of block groups in the two darkest classes for each method. **(Q2)**
+3. Choose one for the council and explain why. Keep that layer as `travel_time`, with a legend title that gives the units. **(Q2)**
+
+#### Part 3. Mapping uncertainty (10 minutes)
+
+1. Symbolize `pct_nocar` on a new copy with Graduated Colors and manual breaks at 5, 10, 15, and 20%, in a sequential blue scheme, as `no_car`.
+2. Add `bg_access` again as `no_car_low`, with a **definition query** `rel = 'Low'`, and give it a white fill with a dark diagonal hatch, drawn above `no_car`. Label it "Low reliability, estimate not shown" in the legend.
+3. For medium reliability, either add a third copy with a dot pattern, or use **Bivariate Colors** symbology with `pct_nocar` and `cv`. Record which you chose. **(Q3)**
+4. Find one block group whose estimate looks high but has low reliability, and record its estimate and margin of error. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** an estimate's margin of error is at the 90% confidence level. A block group at 18% ± 15 points could plausibly be anywhere from 3% to 33%, so don't rank block groups whose ranges overlap this much.
+:::
+
+#### Part 4. The web map and its pop-ups (10 minutes)
+
+1. Turn off the extra classification copies, leaving `travel_time`, `no_car`, and the reliability layers, and choose a light gray basemap.
+2. Configure the pop-up of `travel_time` in Pro (**Configure Pop-ups**). Show the county, population, travel time, and 2SFCA score with plain labels. Add an **Arcade** expression that writes a sentence such as: `"About " + Text(Round($feature.POPULATION, -1), "#,###") + " people here live " + Round($feature.near_min) + " minutes from the nearest clinic."`
+3. Choose **Share > Web Map**. Name it `Clinic access, Person Caswell Orange (your onyen)`, add a summary and tags, set the configuration to share **Copy all data: Editable or Exploratory** (a hosted feature layer), and share with the **course group only**. Run **Analyze**, fix any errors, and **Share**. **(Q4)**
+4. Open the web map in ArcGIS Online. Check the pop-up on a phone or a narrow browser window, and fix anything that doesn't fit. **(Q4)**
+
+#### Part 5. The dashboard (12 minutes)
+
+1. In ArcGIS Online, create a new **Dashboard** from your web map, around the question "Where are people far from a clinic, and how many?".
+2. Add:
+    - **Map:** your web map.
+    - **Indicator:** the sum of `POPULATION` where `near_min` > 30, titled "People more than 30 minutes from a clinic".
+    - **Serial chart:** that population by county.
+    - **Category selector:** county, filtering the map, the indicator, and the chart.
+3. Add a short text element that says where the data came from, the year, and that the travel times assume a car. Save the dashboard and share it with the course group. **(Q5)**
+
+#### Part 6. Accessibility, and the note (10 minutes)
+
+1. Check the dashboard against the practices in Chapter 19: color alone, contrast, numbers available without the map, and how it reads on a phone. Fix what you can. **(Q6)**
+2. Write alternative text for the travel time map, in no more than 60 words. **(Q6)**
+3. Write the note to the council. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table and give the range of `pct_nocar`. Why are block group estimates of households without a car often unreliable? *(1 pt)*
+
+| Reliability | Block groups |
+|---|---|
+| High (CV under 12%) |   |
+| Medium (12 to 40%) |   |
+| Low (over 40%, or no estimate) |   |
+
+**Q2.** Paste the four classifications and complete the table. Which did you choose for the council, and why? *(2 pts)*
+
+| Method | Block groups in the two darkest classes |
+|---|---|
+| Equal interval |   |
+| Quantile |   |
+| Natural breaks |   |
+| Manual (10, 15, 20, 30) |   |
+
+**Q3.** Paste the uncertainty map. Say how you showed medium reliability. Give the block group you found in Part 3 with its estimate and margin of error, and say what the council should conclude about it. *(2 pts)*
+
+**Q4.** Paste a screenshot of the pop-up on a narrow screen, and give your Arcade expression. What sharing level did you choose, and why not everyone? *(2 pts)*
+
+**Q5.** Paste a screenshot of the dashboard and give its item link. How does each element help answer the dashboard's question? *(2 pts)*
+
+**Q6.** List what you checked for accessibility and what you fixed. Give your alternative text. What would someone using a screen reader still miss, and how could you fix it? *(3 pts)*
+
+**Q7.** Write a note of five to eight sentences to the council to go with the dashboard link. Say what the dashboard shows and how to use it, what the hatched areas mean, what the travel times assume, and one thing members should not conclude from the map. *(3 pts)*

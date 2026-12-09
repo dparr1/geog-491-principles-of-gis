@@ -1,0 +1,624 @@
+{
+  "id": "web-gis",
+  "title": "Cartography and Web GIS for Analysis",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "webgis",
+      "type": "choice",
+      "prompt": "Web GIS puts maps and data:",
+      "choices": [
+        "On servers that people reach through a browser or app",
+        "Only on printed maps",
+        "Only on your own computer",
+        "In a file geodatabase"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Online is one such server."
+    },
+    {
+      "id": "item",
+      "type": "choice",
+      "prompt": "In ArcGIS Online, a web map, a layer, or a dashboard is stored as an:",
+      "choices": [
+        "Item",
+        "Attribute",
+        "Feature class",
+        "Geoprocessing tool"
+      ],
+      "answer": 0,
+      "explain": "Items live in your content."
+    },
+    {
+      "id": "hosted",
+      "type": "choice",
+      "prompt": "A hosted feature layer:",
+      "choices": [
+        "Stores features on ArcGIS Online so the browser can query and filter them",
+        "Is a picture of a map",
+        "Can't have pop-ups",
+        "Lives only in ArcGIS Pro"
+      ],
+      "answer": 0,
+      "explain": "Tile layers are pre-drawn instead."
+    },
+    {
+      "id": "tile",
+      "type": "choice",
+      "prompt": "Tile layers are best for:",
+      "choices": [
+        "Fast display of large or detailed data, such as a basemap",
+        "Editing attributes",
+        "Running queries",
+        "Storing tables"
+      ],
+      "answer": 0,
+      "explain": "They are pre-drawn."
+    },
+    {
+      "id": "webmap",
+      "type": "choice",
+      "prompt": "A web map:",
+      "choices": [
+        "References layers with their symbols, pop-ups, and scale ranges",
+        "Is a copy of all the data",
+        "Is a printed layout",
+        "Is a dashboard"
+      ],
+      "answer": 0,
+      "explain": "It is the shared view."
+    },
+    {
+      "id": "share-layer",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which command publishes the whole map with its layers?",
+      "choices": [
+        "Share > Web Map",
+        "Share > Web Layer",
+        "Export > Layout",
+        "Save As"
+      ],
+      "answer": 0,
+      "explain": "Web Layer publishes one layer."
+    },
+    {
+      "id": "mercator",
+      "type": "choice",
+      "prompt": "Web basemaps use which coordinate system?",
+      "choices": [
+        "Web Mercator",
+        "NAD 1983 StatePlane North Carolina",
+        "UTM zone 17",
+        "Albers equal area"
+      ],
+      "answer": 0,
+      "explain": "Pro's analyzer warns about mismatches."
+    },
+    {
+      "id": "credits",
+      "type": "choice",
+      "prompt": "Hosted layers on ArcGIS Online:",
+      "choices": [
+        "Use storage in your organization's account, which costs credits",
+        "Are always free",
+        "Can't be deleted",
+        "Are public by default"
+      ],
+      "answer": 0,
+      "explain": "Publish what the map needs."
+    },
+    {
+      "id": "levels",
+      "type": "choice",
+      "prompt": "Which is NOT an ArcGIS Online sharing level?",
+      "choices": [
+        "Only people with ArcGIS Pro",
+        "Owner only",
+        "Groups",
+        "Everyone"
+      ],
+      "answer": 0,
+      "explain": "Owner, groups, organization, everyone."
+    },
+    {
+      "id": "public",
+      "type": "truefalse",
+      "prompt": "Sharing an item with everyone is a form of publishing.",
+      "answer": true,
+      "explain": "Anyone can find, copy, and keep public data."
+    },
+    {
+      "id": "layers-level",
+      "type": "choice",
+      "prompt": "A web map shared with your organization shows a layer shared only with you:",
+      "choices": [
+        "Only to you",
+        "To everyone in the organization",
+        "To the public",
+        "To no one, including you"
+      ],
+      "answer": 0,
+      "explain": "Share the map and its layers at the same level."
+    },
+    {
+      "id": "popup",
+      "type": "choice",
+      "prompt": "A good pop-up for a council member shows:",
+      "choices": [
+        "A few fields with plain labels and units",
+        "Every attribute with field names",
+        "Only the object ID",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Pop-ups answer what about here."
+    },
+    {
+      "id": "arcade",
+      "type": "choice",
+      "prompt": "Arcade is:",
+      "choices": [
+        "ArcGIS's expression language for pop-ups, labels, and symbols",
+        "A basemap",
+        "A classification method",
+        "A type of tile layer"
+      ],
+      "answer": 0,
+      "explain": "It computes values on the fly."
+    },
+    {
+      "id": "counts",
+      "type": "choice",
+      "prompt": "Why shouldn't a choropleth usually show counts?",
+      "choices": [
+        "Large areas draw the eye, so the map mostly shows which areas have more people",
+        "Counts can't be classified",
+        "Counts are always wrong",
+        "Choropleths can't show numbers"
+      ],
+      "answer": 0,
+      "explain": "Map rates or densities instead."
+    },
+    {
+      "id": "counts-symbol",
+      "type": "choice",
+      "prompt": "Counts are better shown with:",
+      "choices": [
+        "Proportional symbols",
+        "A choropleth",
+        "A hillshade",
+        "A diverging color scheme"
+      ],
+      "answer": 0,
+      "explain": "Symbol size shows the amount."
+    },
+    {
+      "id": "equal",
+      "type": "choice",
+      "prompt": "Which classification divides the range into equal steps?",
+      "choices": [
+        "Equal interval",
+        "Quantile",
+        "Natural breaks",
+        "Standard deviation"
+      ],
+      "answer": 0,
+      "explain": "With skewed data, most areas fall in a few classes."
+    },
+    {
+      "id": "quantile",
+      "type": "choice",
+      "prompt": "Which classification puts the same number of areas in each class?",
+      "choices": [
+        "Quantile",
+        "Equal interval",
+        "Natural breaks",
+        "Manual"
+      ],
+      "answer": 0,
+      "explain": "Very different values can share a class."
+    },
+    {
+      "id": "jenks",
+      "type": "choice",
+      "prompt": "Natural breaks (Jenks) places breaks to:",
+      "choices": [
+        "Minimize the variation within classes",
+        "Make classes equal in width",
+        "Put equal numbers in each class",
+        "Match policy thresholds"
+      ],
+      "answer": 0,
+      "explain": "Breaks change when the data change."
+    },
+    {
+      "id": "jenks-compare",
+      "type": "choice",
+      "prompt": "Why are two maps with natural breaks hard to compare?",
+      "choices": [
+        "Each has breaks fitted to its own data",
+        "They use different colors",
+        "They have no legend",
+        "They can't have five classes"
+      ],
+      "answer": 0,
+      "explain": "Use the same breaks for comparisons."
+    },
+    {
+      "id": "meaningful",
+      "type": "choice",
+      "prompt": "Breaks set by hand at 10, 20, and 30 minutes are best when:",
+      "choices": [
+        "A standard or policy defines a threshold",
+        "The data are categories",
+        "You want equal counts",
+        "You don't know the data"
+      ],
+      "answer": 0,
+      "explain": "Meaningful breaks."
+    },
+    {
+      "id": "sequential",
+      "type": "choice",
+      "prompt": "Values that go from low to high suit a:",
+      "choices": [
+        "Sequential color scheme",
+        "Qualitative scheme",
+        "Diverging scheme",
+        "Random colors"
+      ],
+      "answer": 0,
+      "explain": "Light to dark."
+    },
+    {
+      "id": "diverging",
+      "type": "choice",
+      "prompt": "A change from last year, positive or negative, suits a:",
+      "choices": [
+        "Diverging color scheme",
+        "Sequential scheme",
+        "Qualitative scheme",
+        "Single hue"
+      ],
+      "answer": 0,
+      "explain": "Two hues from a neutral middle."
+    },
+    {
+      "id": "qualitative",
+      "type": "choice",
+      "prompt": "Land cover categories suit a:",
+      "choices": [
+        "Qualitative color scheme",
+        "Sequential scheme",
+        "Diverging scheme",
+        "Grayscale ramp"
+      ],
+      "answer": 0,
+      "explain": "Distinct hues for categories."
+    },
+    {
+      "id": "brewer",
+      "type": "choice",
+      "prompt": "ColorBrewer schemes were designed:",
+      "choices": [
+        "For maps, including schemes that people with common color blindness can tell apart",
+        "For printing photographs",
+        "By Esri for basemaps",
+        "For 3D scenes only"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Pro includes them."
+    },
+    {
+      "id": "legend",
+      "type": "choice",
+      "prompt": "A legend for an analysis map should state:",
+      "choices": [
+        "The classes, the units, and the source and date of the data",
+        "Only the title",
+        "Only the colors",
+        "The analyst's name only"
+      ],
+      "answer": 0,
+      "explain": "Readers can't judge breaks they can't see."
+    },
+    {
+      "id": "acs",
+      "type": "choice",
+      "prompt": "ACS estimates come with margins of error because:",
+      "choices": [
+        "The ACS is a sample",
+        "The census counts everyone",
+        "Maps are generalized",
+        "Coordinates are rounded"
+      ],
+      "answer": 0,
+      "explain": "Small areas have large margins."
+    },
+    {
+      "id": "moe-level",
+      "type": "fill",
+      "prompt": "At what confidence level, in percent, are ACS margins of error published?",
+      "answers": [
+        "90"
+      ],
+      "explain": "Divide by 1.645 to get the standard error.",
+      "numeric": true
+    },
+    {
+      "id": "se",
+      "type": "fill",
+      "prompt": "An ACS margin of error is 16.45. What is its standard error?",
+      "answers": [
+        "10"
+      ],
+      "explain": "16.45 / 1.645 = 10.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "cv",
+      "type": "choice",
+      "prompt": "The coefficient of variation is:",
+      "choices": [
+        "The standard error as a percentage of the estimate",
+        "The margin of error times the estimate",
+        "The estimate divided by the population",
+        "The number of samples"
+      ],
+      "answer": 0,
+      "explain": "CV = (MOE / 1.645) / estimate × 100."
+    },
+    {
+      "id": "cv-calc",
+      "type": "fill",
+      "prompt": "An estimate is 20% with an MOE of ±6.58 points. What is its CV, in percent?",
+      "answers": [
+        "20"
+      ],
+      "explain": "6.58 / 1.645 = 4; 4 / 20 × 100 = 20.",
+      "numeric": true,
+      "tolerance": 0.5
+    },
+    {
+      "id": "rel-high",
+      "type": "choice",
+      "prompt": "Under the common rule of thumb, a CV under 12% means:",
+      "choices": [
+        "High reliability",
+        "Medium reliability",
+        "Low reliability",
+        "No estimate"
+      ],
+      "answer": 0,
+      "explain": "12 to 40% is medium, over 40% low."
+    },
+    {
+      "id": "rel-low",
+      "type": "choice",
+      "prompt": "Under the common rule of thumb, a CV of 50% means:",
+      "choices": [
+        "Low reliability",
+        "High reliability",
+        "Medium reliability",
+        "The estimate is exact"
+      ],
+      "answer": 0,
+      "explain": "Consider not showing it."
+    },
+    {
+      "id": "range-ci",
+      "type": "choice",
+      "prompt": "An estimate of 18% has an MOE of ±15 points. The true value could plausibly be:",
+      "choices": [
+        "Anywhere from 3% to 33%",
+        "Exactly 18%",
+        "From 15% to 18%",
+        "Over 33%"
+      ],
+      "answer": 0,
+      "explain": "Estimate minus and plus the MOE."
+    },
+    {
+      "id": "show-unc",
+      "type": "choice",
+      "prompt": "Which is a way to show uncertainty on a map?",
+      "choices": [
+        "Hatching estimates with low reliability",
+        "Removing the legend",
+        "Using quantiles",
+        "Making all colors darker"
+      ],
+      "answer": 0,
+      "explain": "Also side by side, bivariate, or in pop-ups."
+    },
+    {
+      "id": "bivariate",
+      "type": "choice",
+      "prompt": "A bivariate map of uncertainty shows:",
+      "choices": [
+        "The estimate and its reliability with two combined color scales",
+        "Two time periods",
+        "Two basemaps",
+        "Only the margin of error"
+      ],
+      "answer": 0,
+      "explain": "One of several ways to combine them."
+    },
+    {
+      "id": "compare",
+      "type": "choice",
+      "prompt": "Before saying two tracts differ, you should check:",
+      "choices": [
+        "Whether their difference is larger than its own margin of error",
+        "Whether they have the same color",
+        "Whether they touch",
+        "Their area"
+      ],
+      "answer": 0,
+      "explain": "Many map differences aren't significant."
+    },
+    {
+      "id": "other-unc",
+      "type": "choice",
+      "prompt": "Which earlier result also comes with uncertainty you could map?",
+      "choices": [
+        "A kriging standard error",
+        "A county name",
+        "A basemap",
+        "A legend title"
+      ],
+      "answer": 0,
+      "explain": "Also classification accuracy and geocoding error."
+    },
+    {
+      "id": "dashboard",
+      "type": "choice",
+      "prompt": "An ArcGIS Dashboard is best for:",
+      "choices": [
+        "Monitoring and exploring around a question, with linked elements",
+        "Telling a story in order",
+        "Printing a poster",
+        "Editing geometry"
+      ],
+      "answer": 0,
+      "explain": "People come back to dashboards."
+    },
+    {
+      "id": "storymap",
+      "type": "choice",
+      "prompt": "An ArcGIS StoryMap is best for:",
+      "choices": [
+        "Explaining a result once, in order, with text and maps",
+        "Monitoring live data",
+        "Editing attributes",
+        "Running geoprocessing"
+      ],
+      "answer": 0,
+      "explain": "Readers scroll through it."
+    },
+    {
+      "id": "indicator",
+      "type": "choice",
+      "prompt": "A dashboard element that shows a single number is an:",
+      "choices": [
+        "Indicator",
+        "Serial chart",
+        "Selector",
+        "List"
+      ],
+      "answer": 0,
+      "explain": "Such as people beyond 30 minutes."
+    },
+    {
+      "id": "selector",
+      "type": "choice",
+      "prompt": "A dashboard element that filters the other elements is a:",
+      "choices": [
+        "Selector",
+        "Indicator",
+        "Gauge",
+        "Text element"
+      ],
+      "answer": 0,
+      "explain": "Such as a county selector."
+    },
+    {
+      "id": "one-question",
+      "type": "choice",
+      "prompt": "Good dashboards start with:",
+      "choices": [
+        "One question and a few elements",
+        "As many charts as possible",
+        "Every field in the data",
+        "No map"
+      ],
+      "answer": 0,
+      "explain": "Twelve charts usually means no question was decided."
+    },
+    {
+      "id": "indicator-moe",
+      "type": "truefalse",
+      "prompt": "A number on a dashboard indicator shows its margin of error automatically.",
+      "answer": false,
+      "explain": "Put it there if it matters."
+    },
+    {
+      "id": "color-alone",
+      "type": "choice",
+      "prompt": "Which practice helps people who can't tell colors apart?",
+      "choices": [
+        "Pair color with labels or patterns",
+        "Use more colors",
+        "Use red and green only",
+        "Remove the legend"
+      ],
+      "answer": 0,
+      "explain": "Don't rely on color alone."
+    },
+    {
+      "id": "alt-text",
+      "type": "choice",
+      "prompt": "Alternative text for a map should say:",
+      "choices": [
+        "What the map shows and what it means",
+        "\"A map\"",
+        "The file name",
+        "The software used"
+      ],
+      "answer": 0,
+      "explain": "Screen readers read it aloud."
+    },
+    {
+      "id": "table",
+      "type": "choice",
+      "prompt": "Giving the numbers in a table as well as on the map helps:",
+      "choices": [
+        "People who can't read the map",
+        "Only print readers",
+        "No one",
+        "The basemap load faster"
+      ],
+      "answer": 0,
+      "explain": "The result shouldn't depend on reading the map."
+    },
+    {
+      "id": "phone",
+      "type": "choice",
+      "prompt": "Why check a web map on a phone?",
+      "choices": [
+        "Legends shrink and pop-ups cover the map",
+        "Phones use a different projection",
+        "Phones can't show pop-ups",
+        "Dashboards don't work on phones"
+      ],
+      "answer": 0,
+      "explain": "Many people will open it there."
+    },
+    {
+      "id": "privacy",
+      "type": "choice",
+      "prompt": "Results built from health records should be shared publicly only after:",
+      "choices": [
+        "Aggregation and review",
+        "Converting to a tile layer",
+        "Adding a basemap",
+        "Classifying with quantiles"
+      ],
+      "answer": 0,
+      "explain": "See Chapter 20."
+    },
+    {
+      "id": "order-publish",
+      "type": "order",
+      "prompt": "Put the steps of sharing a result in order.",
+      "answer": [
+        "Design the map and pop-ups in Pro",
+        "Run Analyze and fix errors",
+        "Share the web map with a group",
+        "Build a dashboard from the web map"
+      ],
+      "explain": "Test with someone outside the analysis."
+    }
+  ]
+}
