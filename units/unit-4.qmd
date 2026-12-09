@@ -35,3 +35,11 @@ How hot did it get across the Triangle on the hottest day of summer, when there 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 12 lab exercise](../chapters/interpolation-exercise.qmd) · [Chapter 12 quiz](../chapters/interpolation-quiz.qmd)
 :::
+
+## Chapter 13: [Spatial Regression and Geographically Weighted Regression](../chapters/spatial-regression.qmd)
+
+Do Durham and Wake neighborhoods with more tree canopy have less asthma, once poverty is accounted for, and is the answer the same everywhere? This chapter fits and checks ordinary least squares models in ArcGIS Pro, and shows why residuals that cluster on the map are both a clue and a warning. It explains when spatial lag and spatial error models are needed, then lets relationships vary from place to place with geographically weighted regression and multiscale GWR. It ends with what regression on area data can and can't show, from the ecological fallacy to modeled health estimates.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 13 lab exercise](../chapters/spatial-regression-exercise.qmd) · [Chapter 13 quiz](../chapters/spatial-regression-quiz.qmd)
+:::

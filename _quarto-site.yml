@@ -78,6 +78,9 @@ book:
         - chapters/interpolation.qmd
         - chapters/interpolation-exercise.qmd
         - chapters/interpolation-quiz.qmd
+        - chapters/spatial-regression.qmd
+        - chapters/spatial-regression-exercise.qmd
+        - chapters/spatial-regression-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

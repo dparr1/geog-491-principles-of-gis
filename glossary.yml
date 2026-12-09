@@ -994,3 +994,67 @@ terms:
       units.
     chapters: [interpolation]
 
+  - term: ordinary least squares
+    aliases: [OLS, OLS regression]
+    definition: >-
+      A regression method that estimates coefficients by making the sum of
+      squared residuals as small as possible.
+    chapters: [spatial-regression]
+
+  - term: residual
+    definition: >-
+      The difference between a feature's observed value and the value a
+      model predicts for it.
+    chapters: [spatial-regression]
+
+  - term: variance inflation factor
+    aliases: [VIF]
+    definition: >-
+      A measure of how much an explanatory variable overlaps with the
+      others in a regression; large values signal multicollinearity.
+    chapters: [spatial-regression]
+
+  - term: multicollinearity
+    definition: >-
+      Explanatory variables in a regression that measure nearly the same
+      thing, which makes their coefficients unstable.
+    chapters: [spatial-regression]
+
+  - term: nonstationarity
+    definition: >-
+      A relationship between variables that changes from place to place.
+    chapters: [spatial-regression]
+
+  - term: spatial lag model
+    definition: >-
+      A regression that includes the neighbors' values of the dependent
+      variable, for outcomes that spill over to nearby places.
+    chapters: [spatial-regression]
+
+  - term: spatial error model
+    definition: >-
+      A regression whose errors are autocorrelated among neighbors, for
+      unmeasured influences shared by nearby places.
+    chapters: [spatial-regression]
+
+  - term: geographically weighted regression
+    aliases: [GWR]
+    definition: >-
+      A method that fits a separate regression at each feature using its
+      distance-weighted neighbors, giving local coefficients that can be
+      mapped.
+    chapters: [spatial-regression]
+
+  - term: multiscale geographically weighted regression
+    aliases: [MGWR, multiscale GWR]
+    definition: >-
+      A form of GWR that finds a separate bandwidth for each explanatory
+      variable, so each relationship can vary at its own scale.
+    chapters: [spatial-regression]
+
+  - term: ecological fallacy
+    definition: >-
+      The mistake of concluding something about individuals from a
+      relationship observed among areas or groups.
+    chapters: [spatial-regression]
+

@@ -1,0 +1,563 @@
+{
+  "id": "spatial-regression",
+  "title": "Spatial Regression and Geographically Weighted Regression",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "ols",
+      "type": "choice",
+      "prompt": "OLS regression models a dependent variable as:",
+      "choices": [
+        "A weighted sum of explanatory variables plus an error",
+        "The average of its neighbors",
+        "A kernel density surface",
+        "A semivariogram"
+      ],
+      "answer": 0,
+      "explain": "Ordinary least squares."
+    },
+    {
+      "id": "dep",
+      "type": "choice",
+      "prompt": "In a model of asthma prevalence by tract with poverty and tree canopy, asthma is the:",
+      "choices": [
+        "Dependent variable",
+        "Explanatory variable",
+        "Residual",
+        "Bandwidth"
+      ],
+      "answer": 0,
+      "explain": "Poverty and canopy are explanatory variables."
+    },
+    {
+      "id": "coef",
+      "type": "choice",
+      "prompt": "A coefficient says:",
+      "choices": [
+        "How much y changes for a one-unit change in that x, holding the others constant",
+        "The share of y explained",
+        "Whether residuals cluster",
+        "The number of neighbors"
+      ],
+      "answer": 0,
+      "explain": "Its units are units of y per unit of x."
+    },
+    {
+      "id": "coef-calc",
+      "type": "fill",
+      "prompt": "A model has a coefficient of −0.04 on tree canopy (percent). How much does it predict asthma prevalence (percent) changes for a 20-point increase in canopy?",
+      "answers": [
+        "-0.8"
+      ],
+      "explain": "−0.04 × 20 = −0.8 percentage points.",
+      "numeric": true
+    },
+    {
+      "id": "resid",
+      "type": "choice",
+      "prompt": "A residual is:",
+      "choices": [
+        "The observed value minus the predicted value",
+        "The predicted value",
+        "The coefficient's p-value",
+        "The bandwidth"
+      ],
+      "answer": 0,
+      "explain": "Map residuals to see what the model misses."
+    },
+    {
+      "id": "r2",
+      "type": "choice",
+      "prompt": "R² is:",
+      "choices": [
+        "The share of the variation in y the model explains",
+        "The slope",
+        "The number of variables",
+        "Moran's I of the residuals"
+      ],
+      "answer": 0,
+      "explain": "Adjusted R² penalizes variables that don't help."
+    },
+    {
+      "id": "aicc",
+      "type": "choice",
+      "prompt": "When comparing models of the same y, a lower AICc means:",
+      "choices": [
+        "A better balance of fit and simplicity",
+        "A worse model",
+        "More variables",
+        "Clustered residuals"
+      ],
+      "answer": 0,
+      "explain": "Use it to compare OLS and GWR, or two bandwidths."
+    },
+    {
+      "id": "glr",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tools fit an OLS model?",
+      "choices": [
+        "Ordinary Least Squares and Generalized Linear Regression",
+        "Kernel Density and IDW",
+        "Collect Events",
+        "Hot Spot Analysis"
+      ],
+      "answer": 0,
+      "explain": "Both are in Modeling Spatial Relationships."
+    },
+    {
+      "id": "vif",
+      "type": "choice",
+      "prompt": "A high variance inflation factor (VIF) means:",
+      "choices": [
+        "Explanatory variables measure nearly the same thing",
+        "Residuals are normal",
+        "The model fits well",
+        "Relationships vary by place"
+      ],
+      "answer": 0,
+      "explain": "Values above about 7.5 are a warning."
+    },
+    {
+      "id": "vif-fix",
+      "type": "choice",
+      "prompt": "Tree canopy and impervious surface have VIFs of 15 and 14. What is a reasonable fix?",
+      "choices": [
+        "Drop one of them",
+        "Add a third similar variable",
+        "Ignore it",
+        "Use a larger IDW power"
+      ],
+      "answer": 0,
+      "explain": "They measure much the same thing."
+    },
+    {
+      "id": "koenker",
+      "type": "choice",
+      "prompt": "A significant Koenker statistic suggests:",
+      "choices": [
+        "Relationships vary across the study area (nonstationarity)",
+        "Residuals are normal",
+        "No multicollinearity",
+        "The model is perfect"
+      ],
+      "answer": 0,
+      "explain": "Use robust p-values and consider GWR."
+    },
+    {
+      "id": "jb",
+      "type": "choice",
+      "prompt": "A significant Jarque-Bera statistic suggests:",
+      "choices": [
+        "Residuals are not normally distributed",
+        "Variables are collinear",
+        "Residuals are random",
+        "The bandwidth is too small"
+      ],
+      "answer": 0,
+      "explain": "A variable or a transformation may be missing."
+    },
+    {
+      "id": "exploratory",
+      "type": "choice",
+      "prompt": "Exploratory Regression is:",
+      "choices": [
+        "A tool that tries many combinations of variables and reports which pass diagnostics",
+        "A replacement for choosing variables with reasons",
+        "A spatial lag model",
+        "A kind of kriging"
+      ],
+      "answer": 0,
+      "explain": "Useful for exploring, no substitute for reasons."
+    },
+    {
+      "id": "ecofall",
+      "type": "choice",
+      "prompt": "Concluding something about individuals from a relationship among areas is:",
+      "choices": [
+        "The ecological fallacy",
+        "Nonstationarity",
+        "The MAUP",
+        "Multicollinearity"
+      ],
+      "answer": 0,
+      "explain": "Tract results describe tracts, not people."
+    },
+    {
+      "id": "maup",
+      "type": "choice",
+      "prompt": "That regression coefficients can change with the size and shape of the areas is:",
+      "choices": [
+        "The modifiable areal unit problem",
+        "The ecological fallacy",
+        "Anisotropy",
+        "Local multicollinearity"
+      ],
+      "answer": 0,
+      "explain": "Chapter 9 introduced it."
+    },
+    {
+      "id": "assume",
+      "type": "choice",
+      "prompt": "Which OLS assumption is often false for spatial data?",
+      "choices": [
+        "Errors are independent",
+        "Variables have names",
+        "The model has an intercept",
+        "y is a number"
+      ],
+      "answer": 0,
+      "explain": "Nearby features are often off in the same direction."
+    },
+    {
+      "id": "cluster-why",
+      "type": "choice",
+      "prompt": "Residuals usually cluster on the map because:",
+      "choices": [
+        "The model leaves out something that varies smoothly across the map",
+        "The map uses the wrong colors",
+        "OLS can't fit numbers",
+        "There are too many features"
+      ],
+      "answer": 0,
+      "explain": "Map the residuals and ask what the clusters share."
+    },
+    {
+      "id": "cluster-p",
+      "type": "choice",
+      "prompt": "Clustered residuals make OLS p-values:",
+      "choices": [
+        "Too small, so variables look more significant than they are",
+        "Too large",
+        "Exactly right",
+        "Undefined"
+      ],
+      "answer": 0,
+      "explain": "There are fewer independent observations than features."
+    },
+    {
+      "id": "cluster-test",
+      "type": "choice",
+      "prompt": "How do you test residuals for spatial autocorrelation in ArcGIS Pro?",
+      "choices": [
+        "Run Spatial Autocorrelation (Global Moran's I) on them",
+        "Run Kernel Density on them",
+        "Run IDW on them",
+        "Check the VIF"
+      ],
+      "answer": 0,
+      "explain": "Use the same kind of weights you would use for the data."
+    },
+    {
+      "id": "resid-clue",
+      "type": "truefalse",
+      "prompt": "Clustered residuals can be a useful clue to a missing variable.",
+      "answer": true,
+      "explain": "Ask what the features in each cluster have in common."
+    },
+    {
+      "id": "lag",
+      "type": "choice",
+      "prompt": "The spatial lag model adds:",
+      "choices": [
+        "The neighbors' values of y as an explanatory variable",
+        "Autocorrelated errors",
+        "A separate bandwidth for each variable",
+        "A trend surface"
+      ],
+      "answer": 0,
+      "explain": "It fits outcomes that spill over."
+    },
+    {
+      "id": "err",
+      "type": "choice",
+      "prompt": "The spatial error model:",
+      "choices": [
+        "Lets the errors be autocorrelated",
+        "Adds the neighbors' y",
+        "Fits a local model at each feature",
+        "Removes all spatial pattern"
+      ],
+      "answer": 0,
+      "explain": "It fits unmeasured influences shared by neighbors."
+    },
+    {
+      "id": "lag-ex",
+      "type": "choice",
+      "prompt": "Which question fits a spatial lag model?",
+      "choices": [
+        "House prices depend on the prices next door",
+        "A highway not in the model raises pollution nearby",
+        "Temperatures fall with elevation",
+        "Crashes happen on roads"
+      ],
+      "answer": 0,
+      "explain": "The outcome itself spills over."
+    },
+    {
+      "id": "err-ex",
+      "type": "choice",
+      "prompt": "Air pollution from a highway that isn't in the model affects neighboring tracts alike. Which model fits?",
+      "choices": [
+        "Spatial error model",
+        "Spatial lag model",
+        "Kernel density",
+        "Global polynomial"
+      ],
+      "answer": 0,
+      "explain": "An unmeasured, smoothly varying influence."
+    },
+    {
+      "id": "lm",
+      "type": "choice",
+      "prompt": "Which tests on OLS residuals help choose between lag and error models?",
+      "choices": [
+        "Lagrange multiplier tests",
+        "Koenker test",
+        "Jarque-Bera test",
+        "Cross-validation"
+      ],
+      "answer": 0,
+      "explain": "They compare evidence for each kind of dependence."
+    },
+    {
+      "id": "effects",
+      "type": "choice",
+      "prompt": "In a spatial lag model, results are reported as direct and indirect effects because:",
+      "choices": [
+        "A change in one place also changes its neighbors' outcomes through the lag",
+        "Coefficients are always zero",
+        "The model has no coefficients",
+        "GWR requires it"
+      ],
+      "answer": 0,
+      "explain": "Coefficients don't mean quite what they mean in OLS."
+    },
+    {
+      "id": "where-lag",
+      "type": "choice",
+      "prompt": "Where can you fit spatial lag and error models, since ArcGIS Pro's standard tools don't?",
+      "choices": [
+        "GeoDa or PySAL",
+        "Kernel Density",
+        "The Geostatistical Wizard",
+        "Collect Events"
+      ],
+      "answer": 0,
+      "explain": "Both are free and read data exported from Pro."
+    },
+    {
+      "id": "nonstat",
+      "type": "choice",
+      "prompt": "A relationship that changes from place to place is called:",
+      "choices": [
+        "Nonstationarity",
+        "Multicollinearity",
+        "Heteroscedasticity only",
+        "The ecological fallacy"
+      ],
+      "answer": 0,
+      "explain": "GWR is built for it."
+    },
+    {
+      "id": "gwr",
+      "type": "choice",
+      "prompt": "Geographically weighted regression:",
+      "choices": [
+        "Fits a separate regression at each feature using its distance-weighted neighbors",
+        "Fits one regression for the whole area",
+        "Adds a spatial lag",
+        "Interpolates a surface"
+      ],
+      "answer": 0,
+      "explain": "Each feature gets its own coefficients."
+    },
+    {
+      "id": "bw",
+      "type": "choice",
+      "prompt": "In GWR, the bandwidth sets:",
+      "choices": [
+        "How far, or how many neighbors, each local regression uses",
+        "The number of variables",
+        "The p-value threshold",
+        "The cell size"
+      ],
+      "answer": 0,
+      "explain": "A small bandwidth lets coefficients change quickly."
+    },
+    {
+      "id": "bw-large",
+      "type": "choice",
+      "prompt": "A very large GWR bandwidth makes the results approach:",
+      "choices": [
+        "OLS",
+        "A spatial lag model",
+        "Kernel density",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Every local model then uses nearly all features."
+    },
+    {
+      "id": "adaptive",
+      "type": "choice",
+      "prompt": "Why is a number of neighbors often better than a fixed distance for tracts?",
+      "choices": [
+        "Tracts are small downtown and large in the countryside, so it adapts to their density",
+        "It is faster to type",
+        "It removes multicollinearity",
+        "It makes coefficients global"
+      ],
+      "answer": 0,
+      "explain": "A fixed distance would hold very different numbers of tracts."
+    },
+    {
+      "id": "golden",
+      "type": "choice",
+      "prompt": "How can ArcGIS Pro's GWR tool choose the bandwidth?",
+      "choices": [
+        "Golden search to minimize AICc",
+        "By the largest coefficient",
+        "By the map extent",
+        "At random"
+      ],
+      "answer": 0,
+      "explain": "Manual intervals and user-defined values are also options."
+    },
+    {
+      "id": "local-r2",
+      "type": "choice",
+      "prompt": "GWR's local R² shows:",
+      "choices": [
+        "How well the local model fits at each feature",
+        "The global fit only",
+        "The VIF",
+        "The number of neighbors"
+      ],
+      "answer": 0,
+      "explain": "Map it to see where the model works."
+    },
+    {
+      "id": "local-mc",
+      "type": "choice",
+      "prompt": "Local multicollinearity in GWR means:",
+      "choices": [
+        "Two variables are nearly the same within a small neighborhood, so coefficients swing wildly",
+        "Variables are collinear across the whole area",
+        "Residuals are normal",
+        "The bandwidth is too large"
+      ],
+      "answer": 0,
+      "explain": "A larger bandwidth or fewer variables can help."
+    },
+    {
+      "id": "gwr-each",
+      "type": "truefalse",
+      "prompt": "Every GWR local coefficient should be mapped and read as meaningful on its own.",
+      "answer": false,
+      "explain": "Look for patterns, and show where coefficients differ from zero."
+    },
+    {
+      "id": "gwr-use",
+      "type": "choice",
+      "prompt": "GWR is strongest as:",
+      "choices": [
+        "A way to explore where relationships change",
+        "Proof that a cause varies",
+        "A prediction tool for new areas",
+        "A test of CSR"
+      ],
+      "answer": 0,
+      "explain": "It prompts questions about why."
+    },
+    {
+      "id": "mgwr",
+      "type": "choice",
+      "prompt": "Multiscale GWR adds:",
+      "choices": [
+        "A separate bandwidth for each variable",
+        "A spatial lag of y",
+        "A semivariogram",
+        "A hexagon grid"
+      ],
+      "answer": 0,
+      "explain": "Each relationship can work at its own scale."
+    },
+    {
+      "id": "mgwr-bw",
+      "type": "choice",
+      "prompt": "In MGWR, a variable with a bandwidth close to the number of features has a relationship that is:",
+      "choices": [
+        "Nearly the same everywhere, as in OLS",
+        "Very local",
+        "Not significant",
+        "Collinear"
+      ],
+      "answer": 0,
+      "explain": "The bandwidths are themselves findings."
+    },
+    {
+      "id": "gwr-origin",
+      "type": "choice",
+      "prompt": "Where was GWR developed?",
+      "choices": [
+        "Newcastle University, England, in the 1990s",
+        "Esri in the 1970s",
+        "The Census Bureau",
+        "MIT in the 1960s"
+      ],
+      "answer": 0,
+      "explain": "By Fotheringham, Brunsdon, and Charlton."
+    },
+    {
+      "id": "cause",
+      "type": "choice",
+      "prompt": "A significant negative coefficient on tree canopy in a model of asthma shows:",
+      "choices": [
+        "That canopy and asthma go together after accounting for the other variables in the model",
+        "That trees prevent asthma",
+        "That every person near trees has less asthma",
+        "That poverty doesn't matter"
+      ],
+      "answer": 0,
+      "explain": "Association, not cause."
+    },
+    {
+      "id": "places-circ",
+      "type": "choice",
+      "prompt": "Why can regressing CDC PLACES estimates on census poverty overstate the relationship?",
+      "choices": [
+        "PLACES estimates are predicted partly from demographic variables like poverty",
+        "Census data are always wrong",
+        "PLACES uses tree canopy",
+        "Poverty can't be mapped"
+      ],
+      "answer": 0,
+      "explain": "Part of what you find is the PLACES model coming back."
+    },
+    {
+      "id": "always",
+      "type": "choice",
+      "prompt": "What belongs in every report of a regression on spatial data?",
+      "choices": [
+        "A map of residuals and Moran's I of residuals",
+        "A kernel density surface",
+        "A semivariogram",
+        "A hexagon grid"
+      ],
+      "answer": 0,
+      "explain": "Check residuals every time."
+    },
+    {
+      "id": "workflow",
+      "type": "order",
+      "prompt": "Put these steps of a careful spatial regression in order.",
+      "answer": [
+        "Choose variables with reasons and check their correlations",
+        "Fit OLS and read the diagnostics",
+        "Test and map the residuals",
+        "Explore varying relationships with GWR or MGWR"
+      ],
+      "explain": "Start global, then check, then go local."
+    }
+  ]
+}

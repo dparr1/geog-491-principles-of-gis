@@ -46,6 +46,7 @@ book:
         - chapters/hot-spot-analysis.qmd
         - chapters/point-patterns.qmd
         - chapters/interpolation.qmd
+        - chapters/spatial-regression.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #
