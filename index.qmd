@@ -58,7 +58,7 @@ Sign in inside the app by typing the 6-digit code from the sign-in email (the li
 - **Final exam:** Thursday, May 6, 12–3 pm, in our classroom
 - **Credit hours:** 3
 - **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
-- **Software:** ArcGIS Pro and QGIS
+- **Software:** ArcGIS Pro and ArcGIS Online
 - **Assignments and grades:** on Canvas
 
 :::

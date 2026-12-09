@@ -1,0 +1,35 @@
+---
+title: "Unit 4: Surfaces: terrain, 3D, and interpolation"
+---
+
+Much of geography is continuous: the height of the land, the water flowing over it, the buildings rising from it, and the temperature of the air above it. This unit works with surfaces. It starts with lidar and the elevation models built from it, and with what they reveal: slope, what can be seen from where, and the paths water takes to streams and floodplains. It then adds the third dimension to features, building a model of a town from footprints and lidar and sharing it on the web. It ends with interpolation, estimating a whole surface from measurements at scattered points, and with geostatistics, which also says how uncertain each estimate is.
+
+## Chapter 9: [Terrain and Surface Analysis](../chapters/terrain-analysis.qmd)
+
+Which buildings along Ellerbe Creek in Durham sit low enough to flood, and how does that compare with FEMA's map? This chapter follows the land's surface from laser pulses to point clouds, to LAS datasets in ArcGIS Pro, and to DEMs built from ground returns and checked against USGS 3DEP. It computes slope, aspect, curvature, and hillshade, shows how cell size changes them, and runs viewsheds with observer and target heights. It then follows water downhill: filling sinks and breaching road embankments, tracing D8 flow direction and flow accumulation, choosing a stream threshold, and delineating watersheds. It ends with height above the nearest drainage, and what it can and can't say about flood exposure.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 9 lab exercise](../chapters/terrain-analysis-exercise.qmd) · [Chapter 9 quiz](../chapters/terrain-analysis-quiz.qmd) · [Extra lab: Tower viewshed](../chapters/terrain-analysis-extra-viewshed.qmd)
+:::
+
+## Chapter 10: [3D Modeling and Visualization](../chapters/modeling-3d.qmd)
+
+How far would an eight-story building on Franklin Street shade the sidewalk across the street in winter, and which downtown roofs get the most sun? This chapter separates 2.5D surfaces from true 3D multipatches and voxels, and compares where 3D data come from: lidar, photogrammetry, drones, and building information models. It builds a model of a town by extruding footprints with heights measured from lidar, and places it on the CityGML levels of detail. It chooses among 3D analyses such as line of sight, shadows, solar radiation, and cut and fill, sets up local and global scenes in ArcGIS Pro, and shares a web scene to ArcGIS Online. It ends with digital twins and the ways realistic 3D can mislead.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 10 lab exercise](../chapters/modeling-3d-exercise.qmd) · [Chapter 10 quiz](../chapters/modeling-3d-quiz.qmd)
+:::
+
+## Chapter 11: [Spatial Interpolation and Geostatistics](../chapters/interpolation.qmd)
+
+How hot did it get across the Triangle on the hottest afternoon of summer, when there are only a few dozen weather stations? This chapter explains how to estimate a continuous surface from measurements at scattered points, and when a variable is suitable for it. It covers inverse distance weighting, splines, and natural neighbor, then the semivariogram with its nugget, sill, and range, and kriging, which gives a standard error for every prediction, including Empirical Bayesian Kriging. It compares methods with cross-validation, and shows why the station network matters more than the method, and why a surface shared to ArcGIS Online should carry its standard error with it.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 11 lab exercise](../chapters/interpolation-exercise.qmd) · [Chapter 11 quiz](../chapters/interpolation-quiz.qmd)
+:::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 4 quiz
+
+Review the whole unit with the [Unit 4 quiz](unit-4-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

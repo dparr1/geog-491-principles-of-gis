@@ -1,0 +1,239 @@
+---
+title: "Spatial Diffusion and Spread Modeling"
+---
+
+*Estimated reading time: about 25 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Tell contagious, hierarchical, relocation, and expansion diffusion apart on a map, and say what each implies about how something spreads.
+2.  Explain Hägerstrand's Monte Carlo model of innovation diffusion, including the mean information field, distance decay, and barriers, and run a simple version of it.
+3.  Explain why adoption often follows an S-shaped curve over time while a diffusion front moves across space.
+4.  Describe a spatial SIR or SEIR epidemic model, the basic reproduction number, and how a mobility network changes where and when an outbreak arrives.
+5.  Compare cellular automata, agent-based models, and physical spread models such as wildfire and plume models, and say which fits a question.
+6.  Calibrate and validate a spread model against observed spread, and explain why repeated runs, sensitivity analysis, and equifinality matter.
+:::
+
+Suppose an invasive insect that feeds on trees and vines is confirmed for the first time in North Carolina, at a rail yard in the Piedmont. The state's plant protection staff ask a GIS analyst two questions. Where is it likely to be next summer, so that survey crews know where to look? And where should they put quarantine checkpoints so that it doesn't hitch a ride on a truck or a train car to the coast or the mountains, far ahead of its natural spread?
+
+Those are questions about **spatial diffusion**, the spread of something (an idea, a product, a disease, a pest, a fire, a pollutant) from where it is to where it isn't yet. This chapter starts with the ways geographers describe spread and with Torsten Hägerstrand's Monte Carlo model, which turned diffusion into a simulation you can run. It then covers the S-shaped adoption curve, epidemic models on grids and networks, cellular automata, and physical spread, and it ends with how to check any of these models against what actually happened.
+
+## Kinds of diffusion {#sec-dif-kinds}
+
+Geographers sort spread along two lines. The first asks whether the thing being spread stays where it was. In **expansion diffusion**, it does: a new phone app is still used in the town where it started after it reaches the next town, and the area that has it grows. In **relocation diffusion**, the carriers move and leave the old place behind, as when a group of families migrates and takes a dialect, a church, or a recipe to a new region.
+
+The second line asks how expansion moves. **Contagious diffusion** spreads by direct contact, so it reaches the nearest places first and spreads outward like a ripple, as rumors and many infections do. **Hierarchical diffusion** jumps down a ladder of places, from large cities to smaller cities to towns, skipping the countryside between them, because the people and links that carry it are concentrated in big places. Fashions, new technology, and diseases that travel by air often spread this way. @fig-dif-types sketches the three patterns, and @tbl-dif-types gives examples.
+
+![Three kinds of spread. In contagious expansion, places adopt in rings outward from where it started. In hierarchical expansion, it jumps from the largest place to mid-sized places and then to small towns near them. In relocation, the carriers move, and the places they left are empty. Colors show the time step when each place adopted.](../images/spatial-diffusion/diffusion-types.png){#fig-dif-types fig-alt="Three schematic panels. Left, titled Contagious expansion: a cloud of dots, dark navy near the center (time 1), teal in a ring around them (time 2), light blue in a wider ring (time 3), and hollow gray dots at the outside (not yet). Middle, titled Hierarchical expansion: one large navy circle in the center with arrows to three teal circles far apart, and short gray arrows from each teal circle to small light blue dots near it, with a few hollow gray dots between the clusters. Right, titled Relocation: a hollow navy cluster of small circles at the lower left labeled Time 1, an arrow to a hollow teal cluster labeled Time 2, and an arrow to a solid light blue cluster labeled Time 3. A legend at the bottom gives Time 1, Time 2, Time 3, and Not yet."}
+
+| Kind | How it spreads | North Carolina example |
+|---|---|---|
+| Expansion | Grows outward; the origin keeps it | A wildfire, or a new crop variety among neighboring farms |
+| Relocation | Carriers move and leave the origin | Families moving from one region to another and taking a dialect with them |
+| Contagious | Contact with neighbors; nearest places first | A pest that walks or flies short distances from tree to tree |
+| Hierarchical | From large places to smaller ones, skipping the land between | A new service that opens in Raleigh and Charlotte, then in Greenville and Wilmington, then in small towns |
+
+: Kinds of spatial diffusion. Real spread is often a mix of them. {#tbl-dif-types}
+
+Real spread usually mixes them. An invasive insect spreads contagiously by its own flight a few hundred meters a year, and in relocation jumps when people move firewood or freight. Gerald Pyle showed that cholera spread through the United States along rivers and canals in 1832, mostly contagiously, but along the railroads in 1866, jumping between cities [@pyle1969]. The pattern on the map is evidence about the mechanism, which is why it matters to tell them apart.
+
+## Hägerstrand's Monte Carlo model {#sec-dif-hagerstrand}
+
+In his dissertation in 1953, translated into English in 1967, the Swedish geographer Torsten Hägerstrand studied how farm innovations, such as a government subsidy for improving pasture, spread among farmers in a rural district of Sweden [@hagerstrand1967]. He argued that people adopt an innovation mostly after hearing about it from someone they know, and that the people we talk to are mostly nearby. He then built a model that played out that idea with chance, a **Monte Carlo simulation**: a model run many times with random draws, so that you see the range of outcomes rather than one answer.
+
+The model's key part is the **mean information field** (MIF), a small grid of probabilities centered on a person who has adopted, giving the chance that their next conversation is with someone in each surrounding cell. Hägerstrand estimated his MIF from migration and telephone call records, which showed how contact falls off with distance, an example of **distance decay**. His 5 × 5 MIF, with cells about 5 km on a side, is shown at the top left of @fig-dif-hagerstrand. The center cell holds 0.4432, so 44% of conversations stay in the teller's own cell, and each corner holds less than 1%. The 25 values sum to 1.
+
+Each **generation** (a time step) of the model works like this:
+
+1.  Every adopter tells one person. Center the MIF on the adopter's cell and draw a random number to choose the cell where the listener lives.
+2.  Pick a household at random in that cell. If it hasn't adopted, it adopts. If it has, the message is wasted.
+3.  Repeat for every adopter, then move to the next generation.
+
+Hägerstrand added **barriers**. Lakes and forests with no people **absorb** messages, so a message that lands there is lost. Some boundaries are **permeable**, letting only part of the messages across, as a river with few bridges might. He also tried **resistance**, in which a household must hear about an innovation more than once before it adopts. His first runs were done by hand with tables of random numbers. Today the same model takes a few lines of Python with numpy, which is what you will write in the lab.
+
+![A Hägerstrand-style Monte Carlo simulation on a made-up grid of 31 × 31 cells with about 30 households each, starting from 3 adopters in the center cell and using Hägerstrand's mean information field (top left). Four maps show the share of households that have adopted in each cell at generations 8, 14, 20, and 26. The lake (pale blue) has no households, so it absorbs messages. The last map shows the generation in which each cell got its first adopter, with lines every five generations.](../images/spatial-diffusion/hagerstrand-simulation.png){#fig-dif-hagerstrand fig-alt="Six panels. Top left: a 5 by 5 grid of numbers, the mean information field, with 0.4432 in a dark center cell, 0.0547 in the four cells beside it, 0.0301 in the diagonal neighbors, and values from 0.0096 to 0.0168 in the outer ring. The next four panels are square maps colored from white (no adopters) through yellow and orange to dark purple (all households adopted), with a pale blue oval lake to the upper right of the center. At generation 8, 1.8% have adopted in a small speckled patch at the center. At generation 14, 13% have adopted in a patch with a purple core. At generation 20, 37% have adopted in a large purple blob with a ragged orange and yellow edge, dented where the lake is. At generation 26, 72% have adopted and the purple area covers most of the map, with an orange and yellow band along the edges. The last panel, titled The front, colors each cell by the generation of its first adopter, from dark navy at the center to pale yellow at the corners, with contour lines at 5, 10, 15, and 20 forming rough rings that bend around the lake, arriving later on its far side."}
+
+In the maps, adoption grows outward from the start in a ragged ring. Behind the edge, cells fill up until nearly everyone has adopted, and the edge itself is a band of cells with only a few adopters each. The lake slows the spread on its side: messages that land in it are lost, so the cells beyond it adopt several generations later than cells the same distance away in other directions. Run the model again with a different random seed and the details change (which cell gets an early outlier, how ragged the edge is), but the overall shape does not.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Hägerstrand's MIF uses the same probabilities everywhere. Would the chance of talking to someone 10 km away be the same for a farmer in rural Caswell County and for a graduate student in Chapel Hill? How could you let the MIF vary from place to place?
+:::
+
+## The S-curve and the moving front {#sec-dif-scurve}
+
+Count the adopters in every generation of the simulation and plot the running total, and you get an **S-shaped adoption curve** (@fig-dif-scurve). It rises slowly at first, because there are few adopters to tell anyone. It speeds up as adopters multiply, and it slows again near the top, because most of the people adopters talk to have already adopted. Everett Rogers made the curve the center of his work on the diffusion of innovations [@rogers2003], and the economist Zvi Griliches used S-curves fitted to each state to explain why hybrid corn spread faster in some places than others [@griliches1957]. A simple form is the **logistic curve**, in which the rate of new adoption is proportional to the number who have adopted times the number who haven't yet.
+
+![Adoption curves from repeated runs of the simulation in @fig-dif-hagerstrand, 20 runs with Hägerstrand's MIF (teal) and 20 with a flat MIF that gives every cell in the 5 × 5 window the same chance (orange). Left: the share of households that have adopted, with a thin line for each run and a thick line for the mean. Right: the mean number of new adopters in each generation.](../images/spatial-diffusion/adoption-curves.png){#fig-dif-scurve fig-alt="Two line charts with generation from 0 to 34 on the horizontal axis. Left: share of households adopted from 0 to 1. Both sets of curves are S-shaped and nearly flat until about generation 8. The orange flat-MIF curves rise steeply and cross one half at about generation 18, reaching nearly 1 by generation 28. The teal Hägerstrand curves rise more slowly and cross one half at about generation 24, reaching about 0.97 by generation 34. The thin lines for single runs lie close around each thick mean line. Right: new adopters per generation. The orange curve is a tall, narrow hump peaking at about 2,300 new adopters around generation 19. The teal curve rises more slowly, nearly in a straight line, to a lower, later peak of about 1,700 around generation 25, then falls."}
+
+Space shapes the curve. With Hägerstrand's MIF, half of the households have adopted by generation 23 to 25 in every run. With the flat MIF, which still keeps every message within two cells but spreads conversations evenly across the window, half is reached by generation 18 or 19. Strong distance decay means that adopters keep telling people who live near them, and near them most people have already heard. So the curve stretches out, and its middle is nearly a straight line while the front moves steadily across the map. Only when the whole area is reached at once, as with a TV advertisement or a flat MIF over a small area, does the curve look like a textbook logistic.
+
+The **diffusion front** (sometimes called the diffusion wave) is the edge between where most people have adopted and where few have. Hägerstrand described spread in stages: a primary stage with a few scattered first adopters, a diffusion stage of fast growth around them as the front moves out, a condensing stage as places behind the front fill in, and saturation. Geographers who followed him noticed that the front usually weakens as it moves, because it gets farther from where it started and meets more barriers. Lawrence Brown added that the agencies and firms that supply an innovation, by where they open outlets and whom they advertise to, shape where it can be adopted at all [@brown1981]. A map of the generation of first arrival, as in the last panel of @fig-dif-hagerstrand, shows the front as a set of contour lines, like a map of travel time, and it is one of the best ways to compare a model with what happened.
+
+Two points about **randomness** follow from the model. First, one run is one possible history, not a forecast. Run it many times, as in @fig-dif-scurve, and report the mean and the spread. Second, fix the **random seed** for each run (the number that starts the random number generator), so that you or anyone else can repeat it exactly. The spread across runs is small here for the whole region, but for one cell, such as "when will the insect reach this county?", it can be large.
+
+## Epidemics in space {#sec-dif-epidemics}
+
+Epidemic models describe spread with **compartments**. The classic **SIR model** of William Kermack and Anderson McKendrick [@kermack1927] divides people into the susceptible (S), the infectious (I), and the recovered or removed (R). Each day, susceptible people become infected at a rate proportional to their contacts with infectious people, and infectious people recover at a fixed rate:
+
+$$\frac{dS}{dt} = -\beta \frac{S I}{N}, \qquad \frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I, \qquad \frac{dR}{dt} = \gamma I$$
+
+Here $N$ is the population, $\beta$ is the transmission rate, and $\gamma$ is the recovery rate, so $1/\gamma$ is the average number of days a person stays infectious. Their ratio is the **basic reproduction number**, $R_0 = \beta / \gamma$, the average number of people one infectious person infects in a fully susceptible population. If $R_0$ is above 1, an outbreak grows. The **SEIR model** adds an exposed compartment (E) for people who are infected but not yet infectious, which matters for diseases with an incubation period, such as measles or COVID-19. Like the adoption curve, the number of people ever infected follows an S-curve, and the number infectious at once rises and falls in a hump.
+
+The plain SIR model assumes everyone mixes with everyone. A **spatial SIR** model drops that assumption in one of two ways. On a **grid**, each cell has its own S, I, and R, and most contact is within the cell or with its neighbors, so the outbreak spreads contagiously as a wave. In a **metapopulation** model, places such as counties are nodes in a network, and people move between them along links weighted by commuting, flights, or phone-based mobility data. Then the disease can jump: a city linked by heavy travel to the source is reached early, even if it is far away. This is hierarchical diffusion, made explicit as a network (Chapter 13 covers networks).
+
+@fig-dif-sir shows both on a made-up region with two cities. With $R_0 = 4$ and a commuting link between the cities, city B's outbreak peaks on day 44, only five days after city A's. Without the link, the infection must travel cell by cell through the countryside, and city B's peak comes on day 182. Andrew Cliff, Peter Haggett, and their colleagues traced exactly these two paths in measles epidemics in Iceland, where each wave arrived through Reykjavík and spread both along the roads and down the settlement hierarchy [@cliff1981diffusion]. Dirk Brockmann and Dirk Helbing later showed that if you replace kilometers with an **effective distance** based on air travel, the global spread of diseases such as SARS looks like a regular wave again [@brockmann2013].
+
+![A spatial SIR model on a made-up 40 × 40 grid with two cities, A (upper left) and B (lower right), outlined where more than 5,000 people live in a cell. The outbreak starts in city A, with R~0~ = 4, and a commuting link joins the two city centers. The maps show the share of people infectious in each cell on days 30, 45, 100, and 160. The chart shows the whole region's susceptible, infectious, and recovered shares, and the infectious share in city B with the commuting link and without it.](../images/spatial-diffusion/spatial-sir.png){#fig-dif-sir fig-alt="Top row: four square maps colored from white (no one infectious) through yellow and orange to purple (30% or more infectious), each with circles marking city A in the upper left and city B in the lower right. On day 30, city A is orange and city B is pale yellow, already touched through the commuting link. On day 45, both cities are solid purple disks with orange edges, while the land between them is white. On day 100, the cities themselves are white again, each surrounded by a broad purple ring spreading outward, and the two rings have met in the middle. On day 160, only the far upper right and lower left corners still show purple bands. Bottom: a line chart of share of people from 0 to 1 against day from 0 to 220. The susceptible line falls from 1 to near 0, steeply around day 40 and then slowly. The recovered line rises in the same way to about 0.98. The infectious line for the whole region peaks at about 0.23 around day 43. A dashed line for city B with the commuting link peaks at about 0.41 on day 44. A dotted line for city B without the link stays at zero until about day 150 and peaks at about 0.3 around day 182."}
+
+The figure also shows what makes spatial models useful for planning: the whole-region curve is one hump, but it hides a sequence of local outbreaks at different times. A county health department cares about its own hump, and when it arrives. Spatial models answer that, and they let you test what closing a link, or vaccinating where the wave will arrive next, would do.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The name "Monte Carlo" comes from the casino in Monaco. Stanislaw Ulam and John von Neumann worked out the method in the 1940s at Los Alamos, and Ulam later said the idea came to him while he was playing solitaire and wondering about his chances of winning. A few years later, Hägerstrand, working without a computer, was drawing random numbers from printed tables to spread pasture subsidies across Swedish farms.
+:::
+
+## Cellular automata and agents {#sec-dif-ca}
+
+Hägerstrand's model is close kin to a **cellular automaton** (CA): a grid of cells, each in one of a few states, that changes state at each time step according to rules about its own state and its neighbors' states. A forest fire CA might say that a burning cell burns out, and a forest cell next to a burning cell catches fire with some probability. Simple local rules repeated over many steps can make complex patterns, which is why Michael Batty and others used CA to study how cities grow [@batty2005].
+
+The best-known urban CA in GIS is **SLEUTH**, developed by Keith Clarke and colleagues [@clarke1997]. Its name lists its input layers: **S**lope, **L**and use, **E**xclusion (land where building is not allowed, such as parks and water), **U**rban extent, **T**ransportation, and **H**illshade (for display). Each year, four growth rules run in turn: spontaneous growth anywhere, new spreading centers, edge growth outward from existing urban land, and growth that follows roads. Five coefficients (diffusion, breed, spread, slope resistance, and road gravity) set how strong each rule is. SLEUTH learns its coefficients by **calibration**: it is run thousands of times over historical urban maps, and the coefficients that best reproduce the observed growth are kept to forecast the future. At NC State, Ross Meentemeyer and colleagues built a related urban growth model, FUTURES, and applied it to the fast-growing region around Charlotte [@meentemeyer2013].
+
+In an **agent-based model** (ABM), the units are not cells but individuals (people, households, animals, vehicles) that each have their own attributes and rules and move through a landscape. A household agent might adopt rooftop solar only after two neighbors have, if its roof faces south and its income is high enough. ABMs can represent differences among people that grids and compartments average away, at the cost of many more assumptions to justify. Chapter 15 is about ABMs. @tbl-dif-models compares the families of spread models in this chapter.
+
+| Model family | What it represents | Example | In ArcGIS Pro |
+|---|---|---|---|
+| Hägerstrand Monte Carlo | Adopters telling others, chosen by an MIF | Spread of a farm practice or a new product | numpy in a Pro notebook, written out as rasters or a time-enabled feature class |
+| Compartment (SIR, SEIR) | Counts of S, E, I, R in each place, linked by contact or travel | An outbreak across counties | Python with tables of counties and commuting flows; join results to polygons |
+| Cellular automaton | Cell states changed by neighborhood rules | Urban growth (SLEUTH), fire spread | Map algebra in a loop (Chapter 7), or numpy arrays |
+| Agent-based | Individuals with attributes, rules, and movement | Evacuation, household decisions | Python in a Pro notebook (Chapter 15) |
+| Physical spread | Movement of fire, organisms, or chemicals by physical processes | Wildfire, invasive species, a pollutant plume | Distance Accumulation for arrival time (Chapter 8), specialist models outside Pro |
+
+: Families of spread models. ArcGIS Pro has no single diffusion tool, so most models run in Python while Pro supplies the data, the maps, and time-enabled display. {#tbl-dif-models}
+
+## Physical diffusion {#sec-dif-physical}
+
+Some spread is driven by physics and biology more than by people talking.
+
+- **Wildfire** spreads by heat moving from burning fuel to unburned fuel. Richard Rothermel's equations give a rate of spread from fuel, moisture, wind, and slope [@rothermel1972], and models such as FARSITE grow a fire's perimeter over time from them [@finney1998]. A useful link to Chapter 8: if each cell's cost is the minutes fire needs to cross it, the accumulated cost from the ignition point is the fire's arrival time, so **Distance Accumulation** with a cost surface is a simple fire spread model, without the effects of changing wind. In North Carolina, fires in the pocosin peatlands of the coastal plain and in the mountains are the usual concern.
+- **Invasive species** spread by their own movement, which gives a front that, in the reaction-diffusion models of John Skellam, moves at a roughly constant speed [@skellam1951], plus long jumps carried by people. The jumps usually matter more for management, which is why checkpoints and "don't move firewood" campaigns exist.
+- **Pollutant plumes** in air and water move with the wind or current (advection) and spread out as they go (dispersion). Air quality models often use a Gaussian plume, in which concentration falls off across the plume like a bell curve and drops with distance downwind. Groundwater and river plumes, such as PFAS compounds like GenX carried down the Cape Fear River, follow the flow of water, so the "distance" that matters is along the flow path (Chapter 9 covers flow across terrain).
+
+Physical models usually have better-known mechanisms than social ones, but they need more input data (fuels, weather, soils, currents), and their parameters still need calibrating against real events.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+For the insect in the opening scenario, which kinds of diffusion are at work, and which model in @tbl-dif-models would you start with? What would you need to add to represent trucks and trains?
+:::
+
+## Calibrating and validating against observed spread {#sec-dif-calibration}
+
+A spread model is a hypothesis about how something spreads. To trust it, you compare it with what happened, in two steps.
+
+**Calibration** is choosing the model's parameters (the MIF, $\beta$ and $\gamma$, SLEUTH's coefficients) so that the model reproduces observed spread. **Validation** is then checking the calibrated model against data it was not fitted to, such as a later period or a different region. A common plan is to calibrate on the first part of the record (say, the first two years after a pest was found) and validate on the rest. A model that fits only the data it was calibrated on has been tuned, not tested.
+
+What you compare matters as much as how. Good measures for spread include:
+
+- The **adoption or case curve** over time, for the whole region and for subregions.
+- The **arrival time** in each place, such as the first week with a case in each county, compared as a map of differences.
+- **Cell-by-cell agreement** of the modeled and observed extent at a date, such as the share of cells that agree or the overlap of the two areas divided by their union (one of SLEUTH's fit measures works this way).
+- **Pattern statistics**, such as the number and size of separate clusters, or whether new cases are near old ones (contagious) or in large places first (hierarchical). Chapter 12's spatial statistics apply here.
+
+Because the models are random, compare the observed spread with the **range** of many runs, not with one run: a good model is one whose envelope contains what happened. **Sensitivity analysis** asks how much the results change when each parameter changes, which tells you which parameters the data need to pin down. And beware of **equifinality**, Keith Beven's term for the common case in which quite different sets of parameters, or even different model structures, fit the observations equally well [@beven2006]. A fast contagious process and a slower one with a few long jumps can draw the same map at one date while forecasting very different futures. Report the set of parameters that fit, not just the single best one.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You calibrate an MIF to the first two years of a pest's spread in the Piedmont. What would make you hesitate before using it to forecast spread in the mountains?
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A rumor that spreads from neighbor to neighbor, reaching the nearest places first, is an example of: <select class='webex-select'><option value='blank'></option><option value='answer'>Contagious diffusion</option><option value=''>Hierarchical diffusion</option><option value=''>Relocation diffusion</option><option value=''>Advection</option></select>
+
+2.  A new store chain opens in the largest cities first, then in mid-sized cities, then in small towns. This is: <select class='webex-select'><option value='blank'></option><option value=''>Contagious diffusion</option><option value='answer'>Hierarchical diffusion</option><option value=''>Relocation diffusion</option><option value=''>A permeable barrier</option></select>
+
+3.  In Hägerstrand's model, the mean information field gives: <select class='webex-select'><option value='blank'></option><option value=''>The number of adopters in each cell</option><option value='answer'>The probability that an adopter's next contact is in each nearby cell</option><option value=''>The population of each cell</option><option value=''>The generation in which each cell adopted</option></select>
+
+4.  A message in Hägerstrand's model that lands in a lake with no people is lost. The lake is: <select class='webex-select'><option value='blank'></option><option value='answer'>An absorbing barrier</option><option value=''>A permeable barrier</option><option value=''>A reflecting barrier</option><option value=''>A spreading center</option></select>
+
+5.  Why does the adoption curve flatten near the top? <select class='webex-select'><option value='blank'></option><option value=''>Adopters stop telling people</option><option value='answer'>Most people adopters talk to have already adopted</option><option value=''>The MIF gets smaller</option><option value=''>The random seed runs out</option></select>
+
+6.  In an SIR model, β = 0.3 per day and γ = 0.1 per day. What is R~0~? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["3"]'/>
+
+7.  SLEUTH is an example of: <select class='webex-select'><option value='blank'></option><option value=''>An SIR model</option><option value=''>A Gaussian plume model</option><option value='answer'>A cellular automaton for urban growth</option><option value=''>An agent-based evacuation model</option></select>
+
+8.  Two quite different sets of parameters fit the observed spread equally well. This is called: <select class='webex-select'><option value='blank'></option><option value=''>Validation</option><option value='answer'>Equifinality</option><option value=''>Distance decay</option><option value=''>Resistance</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+The basic reproduction number is the transmission rate divided by the recovery rate.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Spatial diffusion** is spread from where something is to where it isn't. In **expansion diffusion** the origin keeps it; in **relocation diffusion** the carriers move. Expansion is **contagious** (nearest first) or **hierarchical** (large places first), and real spread often mixes them.
+- **Hägerstrand's model** is a **Monte Carlo simulation**: each adopter tells one person a generation, in a cell chosen by the **mean information field**, which encodes **distance decay**. **Barriers** absorb or let through only part of the messages.
+- Adoption over time follows an **S-shaped curve**. Strong distance decay stretches the curve while a **diffusion front** moves across the map. Run random models many times, with fixed seeds, and report the range.
+- **SIR** and **SEIR** models divide people into compartments. **R~0~** = β/γ. On grids they spread as waves; on **mobility networks** they jump to well-linked places.
+- **Cellular automata** such as **SLEUTH** and **agent-based models** simulate spread with local rules or individual agents. Physical spread (wildfire, invasive species, plumes) follows fuels, movement, and flow.
+- **Calibrate** on part of the record and **validate** on the rest, comparing curves, arrival times, and patterns. Use **sensitivity analysis**, and expect **equifinality**.
+
+Go back to the plant protection staff. Which kind of diffusion would make survey crews look close to the rail yard, which would send them to truck stops and freight yards far away, and how would you calibrate a model with next summer's survey results?
+
+## Exercises
+
+1.  **Name the process.** For three things that spread in North Carolina (for example, a new restaurant chain, a flu season, and a dialect word), say which kinds of diffusion are involved and what map would show it.
+2.  **MIF by hand.** Using Hägerstrand's MIF, what is the probability that an adopter's next contact is outside their own cell? In one of the four cells that share an edge with it? In the outer ring of 16 cells?
+3.  **A paper simulation.** On a 7 × 7 grid with one adopter in the center, run three generations of Hägerstrand's model with a die or random numbers, using a simplified MIF of 0.5 for the center cell and 0.125 for each of the four edge neighbors. Count adopters each generation, assuming one household per cell.
+4.  **Contagious or hierarchical?** Map weekly counts of a disease or of an adoption (such as broadband subscriptions) by county from a public source. Plot each county's week of first arrival against its distance from the first county and against its population. Which explains arrival better?
+5.  **R~0~ and the peak.** Run a simple SIR model in a spreadsheet or in Python with γ = 0.1 and β of 0.15, 0.3, and 0.5. How do the peak's height and timing change? What share of people are never infected?
+6.  **Fire as cost distance.** Build a cost surface of minutes to burn across each cell from a land cover raster, and run Distance Accumulation from an ignition point. Which assumptions of a real fire spread model does this leave out?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Space-time pattern mining.** Aggregate a real spread dataset (case counts by county and week, or dated observations of an invasive species) into a space-time cube with **Create Space Time Cube By Aggregating Points** or **Create Space Time Cube From Defined Locations**. Run **Emerging Hot Spot Analysis** and **Time Series Clustering**, view the cube with **Visualize Space Time Cube in 3D**, and say which categories of hot spot (new, intensifying, sporadic, and so on) match contagious and which match hierarchical spread.
+2.  **SIR on a commuting network.** Couple a county SIR or SEIR model to the Census Bureau's county-to-county commuting flows for North Carolina, so that each county's force of infection includes infectious people in the counties its workers commute to. Compare arrival times with and without the network, and with an effective distance in the spirit of Brockmann and Helbing [-@brockmann2013].
+3.  **Sensitivity, calibration, and equifinality.** For the lab model or your own, sample the parameters (the MIF's decay, barrier permeability, starting locations) over a range, run each set many times, and keep every set whose runs contain the observed spread. How wide is the set that fits, and do its members forecast the same future? Relate your answer to Beven's argument [-@beven2006].
+4.  **Readings.** Read Hägerstrand [-@hagerstrand1967], Cliff, Haggett, Ord and Versey on epidemics in Iceland [-@cliff1981diffusion], and Batty on cities and complexity [-@batty2005]. In two pages, trace how the idea of simulating spread on a grid changed from hand-drawn random numbers to CA and ABMs, and what each step gained and lost.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Torsten Hägerstrand's *Innovation Diffusion as a Spatial Process* [-@hagerstrand1967], the source of the Monte Carlo model and the MIF.
+- Lawrence Brown's *Innovation Diffusion: A New Perspective* [-@brown1981], on the role of the organizations that supply an innovation.
+- Everett Rogers's *Diffusion of Innovations* [-@rogers2003], on adopter categories and the S-curve, and Zvi Griliches on hybrid corn [-@griliches1957].
+- Gerald Pyle on cholera in the nineteenth-century United States [-@pyle1969].
+- Andrew Cliff, Peter Haggett, Keith Ord, and Graham Versey on measles in Iceland [-@cliff1981diffusion], and Kermack and McKendrick's original SIR paper [-@kermack1927].
+- Michael Batty's *Cities and Complexity* [-@batty2005], and Clarke, Hoppen, and Gaydos on SLEUTH [-@clarke1997].
+- Keith Beven on equifinality [-@beven2006].
+
+### Online resources
+
+- Project Gigalopolis, Keith Clarke's site for the SLEUTH model, with its source code and calibration guide.
+- NC State's Center for Geospatial Analytics, whose researchers develop spread and growth models such as FUTURES and forecasts of pest and pathogen spread.
+- The Census Bureau's county-to-county commuting flows from the American Community Survey, for coupling epidemic models to a network.
+- The U.S. Forest Service's fire modeling software, such as FlamMap and FARSITE, from its fire research programs.
+
+### ArcGIS Pro and ArcGIS Online help
+
+- In the ArcGIS Pro help: "What is a space-time cube?", "How Emerging Hot Spot Analysis works", "How Time Series Clustering works", "Distance Accumulation (Spatial Analyst)", "NumPyArrayToRaster" and "RasterToNumPyArray" in the ArcPy reference, "Notebooks in ArcGIS Pro", the topics on enabling time on a layer and using the time slider, and "Create an animation" for exporting a movie.
+- In the ArcGIS Online help: "Publish hosted feature layers", "Configure time settings" for time-enabled layers in Map Viewer, and "Understand credits".

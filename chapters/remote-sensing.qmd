@@ -1,0 +1,239 @@
+---
+title: "Remote Sensing Integration"
+---
+
+*Estimated reading time: about 23 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain the electromagnetic spectrum and how passive and active sensors record it, and compare images by their spatial, spectral, temporal, and radiometric resolution.
+2.  Choose among Landsat, Sentinel-2, and NAIP imagery for a question, and use Sentinel-2 and Landsat image services from ArcGIS Living Atlas in ArcGIS Pro and ArcGIS Online.
+3.  Read spectral signatures, and compute and interpret NDVI, NDWI, and NBR.
+4.  Classify an image with unsupervised, supervised, and object-based methods in ArcGIS Pro's Image Classification Wizard.
+5.  Assess a classification with a confusion matrix, user's and producer's accuracy, kappa, and quantity and allocation disagreement.
+6.  Measure change between two dates with the Change Detection Wizard, and explain why errors in each map and differences between images can look like change.
+:::
+
+Suppose a nonprofit that works to protect Jordan Lake, the reservoir that supplies drinking water to much of the Triangle, asks how much land in the New Hope Creek part of its watershed has been paved since 2001. Pavement and roofs send rain straight to streams, carrying nutrients that feed algae blooms in the lake, and the state's rules for the lake limit how much new development can add. Nobody has surveyed every new driveway. But satellites have photographed the watershed every few days for decades. How do you turn those images into acres of new pavement, and how sure can you be?
+
+That is the work of **remote sensing**: measuring the earth from a distance, usually from the light it reflects. GEOG 370 introduced imagery as a basemap. This chapter treats images as data: how sensors record them, how to read and combine their bands, how to classify them into land cover, how to measure the accuracy of the result (Chapter 4 named the confusion matrix as the measure of thematic accuracy; here you build and read one), and how to detect change between two dates, including the damage left by a hurricane.
+
+## How sensors see {#sec-sensors}
+
+Light is one part of the **electromagnetic spectrum**, the range of energy that travels as waves, ordered by wavelength. Our eyes see only the visible part, from about 0.4 micrometers (µm, thousandths of a millimeter) for blue to about 0.7 µm for red. Beyond red lie the **near infrared** (NIR, about 0.7 to 1.3 µm) and the **shortwave infrared** (SWIR, about 1.3 to 3 µm), which are still reflected sunlight; the **thermal infrared** (about 8 to 14 µm), which is heat given off by the surface itself; and, at wavelengths of centimeters, the **microwaves** that radar uses. Shorter than blue are ultraviolet, X-rays, and gamma rays, which the atmosphere mostly blocks.
+
+Sunlight reaches the ground, and different surfaces reflect different shares of it at different wavelengths. A sensor on a satellite or aircraft measures the reflected light in several **bands**, each a range of wavelengths, and stores each band as one layer of a multiband raster (Chapter 3). Most sensors record the visible bands (blue, green, red) and the NIR, which our eyes can't see; many add SWIR, and Landsat also records thermal infrared. Sensors like these are **passive**, recording sunlight or emitted heat; **active** sensors such as lidar (Chapter 9) and radar send their own signal and time its return, and radar sees through clouds.
+
+Four kinds of resolution describe an image:
+
+- **Spatial resolution** is the size of a pixel on the ground.
+- **Spectral resolution** is the number and width of the bands.
+- **Temporal resolution** is how often the sensor revisits a place.
+- **Radiometric resolution** is how finely each pixel's brightness is recorded, such as 8 bits (256 levels) or 12 bits (4,096).
+
+No sensor is best at all four, so the choice depends on the question (@tbl-sensors).
+
+| Source | Pixel size | Bands | Revisit | Good for |
+|---|---|---|---|---|
+| NAIP aerial imagery | 0.6 to 1 m | 4 (blue, green, red, NIR) | Every 2 to 3 years, in summer | Seeing buildings and trees, and checking classifications |
+| Sentinel-2 (European Space Agency) | 10 m (visible and NIR), 20 m (SWIR) | 13 | About 5 days | Recent land cover and vegetation |
+| Landsat 8 and 9 (USGS and NASA) | 30 m | 11 | 8 days combined | Long records: Landsat images go back to 1972 |
+| NLCD (from Landsat) | 30 m | Land cover classes and percent impervious | Several years, or yearly | Land cover and change across the United States |
+
+: Some sources of imagery and land cover for North Carolina, all free. {#tbl-sensors}
+
+The **National Land Cover Database** (NLCD) is not an image but a product made from Landsat: a classified land cover map with about 16 classes, plus a raster of the percent of each 30 m cell that is impervious [@homer2020]. It has been released for a series of years since 2001, and a newer Annual NLCD gives a map for each year since 1985. For many questions about change across a county or a watershed, NLCD is the place to start, before you classify anything yourself.
+
+Images also need preparing. **Surface reflectance** products, such as Sentinel-2 Level-2A and Landsat Collection 2 Level-2, have been corrected for the atmosphere, so values are comparable between dates; use them for change detection. Clouds and their shadows must be masked, and the products come with a quality band to do it. ### Imagery from ArcGIS Living Atlas {#sec-rs-living-atlas}
+
+You don't have to download whole scenes to use Sentinel-2 or Landsat. **ArcGIS Living Atlas of the World** offers both as **image services**, such as **Sentinel-2 Views** and **Landsat Level-2 Views**: collections of surface reflectance scenes, updated as new images arrive, that stream to ArcGIS Pro or to a web map in ArcGIS Online. An image service applies **raster functions** on the server as you view it, so the same service can show natural color, color infrared, or NDVI without making a new raster. You filter it to a date range or a single scene with little cloud over your area, then export only your area, at full resolution, when you need pixels to analyze. In ArcGIS Online, the same services work in Map Viewer and in Esri's Sentinel-2 and Landsat explorer apps, which are good for finding a clear date before you start in Pro. Viewing and exporting from these services uses no credits, but running raster analysis tools in ArcGIS Online does use credits, so do the analysis in ArcGIS Pro.
+
+## Spectral signatures and indices {#sec-signatures}
+
+A plot of a surface's reflectance across wavelengths is its **spectral signature** (@fig-signatures). The most important pattern is vegetation's: chlorophyll absorbs red light for photosynthesis, while the structure of leaves reflects near infrared strongly. So healthy vegetation is dark in red and bright in NIR. Water absorbs almost all NIR and SWIR. Pavement and roofs are moderately bright and fairly flat. Bare soil rises steadily toward the SWIR.
+
+![Simplified spectral signatures of five surfaces, with the bands of Sentinel-2 and Landsat shaded. Healthy vegetation is dark in red and bright in near infrared (NIR), which gives it a high NDVI; water reflects almost no NIR and has a negative NDVI. Gray bands mark wavelengths where water vapor in the air absorbs light, which sensors avoid.](../images/remote-sensing/spectral-signatures.png){#fig-signatures fig-alt="A line chart of reflectance from 0 to 0.6 against wavelength from 0.4 to 2.5 micrometers, with shaded bands labeled Blue, Green, Red, NIR, SWIR 1, and SWIR 2, and two gray bands labeled water vapor absorbs. Healthy vegetation, in green, is low in blue and red with a small green peak, then jumps to about 0.45 in the NIR, and falls in the SWIR. Dry grass and bare soil rise gradually to about 0.3 to 0.4. Pavement and roofs are flat near 0.1 to 0.18. Clear water starts near 0.07 in blue and falls to almost zero beyond 0.75 micrometers. The legend gives NDVI values: healthy vegetation 0.79, dry grass 0.29, bare soil 0.13, pavement and roofs 0.06, clear water minus 0.63."}
+
+**Band combinations** take advantage of these signatures. A **natural color** display puts the red, green, and blue bands in the red, green, and blue channels of the screen. A **color infrared** display puts NIR in the red channel, red in green, and green in blue, so vegetation shows bright red and pavement blue-gray. ArcGIS Pro's image layers offer these as named band combinations.
+
+A **spectral index** combines bands into one number. The best known is the **normalized difference vegetation index** [@tucker1979]:
+
+$$
+\text{NDVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}}
+$$
+
+NDVI ranges from −1 to 1. Dense, healthy vegetation is typically 0.6 to 0.9, grass and crops lower, soil and pavement near 0.1, and water negative.
+
+Other **normalized differences** work the same way, each pairing a band where a surface is bright with one where it is dark (@tbl-rs-indices). The **normalized difference water index** (NDWI) of McFeeters [-@mcfeeters1996] uses green and NIR: water reflects some green and almost no NIR, so open water is positive and land negative, which makes it a quick way to map ponds, reservoirs, and floodwater. A second index with the same name, from Gao [-@gao1996], uses NIR and SWIR to measure the water in leaves; check which one a tool computes before you interpret it. The **normalized burn ratio** (NBR) uses NIR and the longer SWIR band. Healthy vegetation is bright in NIR and dark in SWIR, while burned ground is the reverse, so NBR drops sharply after a fire. The difference between NBR before and after a fire (dNBR) is the usual measure of burn severity, used for fires such as those in the western North Carolina mountains in the fall of 2016.
+
+| Index | Formula | Sentinel-2 bands | Landsat 8 and 9 bands | Picks out |
+|---|---|---|---|---|
+| NDVI | (NIR − Red) / (NIR + Red) | B8, B4 | B5, B4 | Green, healthy vegetation |
+| NDWI (McFeeters) | (Green − NIR) / (Green + NIR) | B3, B8 | B3, B5 | Open water, floodwater |
+| NBR | (NIR − SWIR 2) / (NIR + SWIR 2) | B8, B12 | B5, B7 | Burned areas, by their drop in NBR |
+
+: Three spectral indices and the bands that compute them. Band numbers differ between sensors, so check them before you compute an index. {#tbl-rs-indices}
+
+In ArcGIS Pro, the **Indices** raster functions and the **Band Arithmetic** function compute these without writing a new raster until you need one; tell them which band is which, since the band numbers differ between Sentinel-2 and Landsat.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+NDVI in a Piedmont pasture is 0.75 in June and 0.25 in January. A neighboring parking lot is 0.1 in both. If you compared a June image from 2005 with a January image from 2024, what would you conclude about the pasture, and why would you be wrong?
+:::
+
+## Classifying an image {#sec-classify}
+
+**Image classification** assigns each pixel, or each patch of pixels, to a land cover class. There are three broad approaches:
+
+- **Unsupervised** classification groups pixels into clusters with similar values (ArcGIS Pro's ISO Cluster method), and you then decide what each cluster is. It needs no training data, but clusters don't always match the classes you want.
+- **Supervised** classification starts from **training samples**: polygons you draw around examples of each class. A classifier learns what each class looks like and labels every pixel. Common classifiers are **maximum likelihood**, which assumes each class's values are normally distributed, and machine learning methods such as **random trees** (random forest) and **support vector machines**, which handle more complex patterns.
+- **Object-based** classification first **segments** the image into patches of similar pixels, and then classifies the patches using their color, shape, and texture. It reduces the speckled "salt and pepper" look of pixel-by-pixel maps, especially in high-resolution images where one roof spans many pixels.
+
+ArcGIS Pro's **Image Classification Wizard** (the **Classification Wizard** button on the **Imagery** tab) walks through these steps: choose the method and a **classification schema** (the list of classes), segment the image if you want objects, draw training samples, train and classify, merge classes, and then check accuracy and fix errors by hand. The same steps can be run as separate geoprocessing tools, such as **ISO Cluster Unsupervised Classification**, **Segment Mean Shift**, **Train Random Trees Classifier**, and **Classify Raster**, which is how you would script them (Chapter 17). Deep learning models, which can map buildings or trees directly, are a newer approach; Chapter 19 covers using pretrained GeoAI models from ArcGIS Living Atlas.
+
+Good training samples matter more than the choice of classifier. Draw many small samples spread across the image rather than a few big ones, include the variety within each class (shaded and sunlit roofs, new and old asphalt, pine and hardwood forest), and keep separate points for checking accuracy that you never trained on. Classes that look alike in the bands will be confused whatever you do: dark roofs and asphalt, shaded pavement and water, bare fields and construction sites [@jensen2015].
+
+## How accurate is the map? {#sec-accuracy}
+
+A **confusion matrix** (also called an error matrix) cross-tabulates what the map says against what is really there, at a sample of points. Chapter 4 named it as the measure of thematic accuracy; here is how to build and read one. For a classified image, you check a sample of points against a reference that is better than the map, such as NAIP imagery or field visits [@congalton1991]. ArcGIS Pro's **Create Accuracy Assessment Points** draws a stratified random sample, you record the true class of each point (by looking at higher-resolution imagery), and **Compute Confusion Matrix** builds the table (@tbl-rs-confusion).
+
+| | Ref: Water | Ref: Developed | Ref: Forest | Ref: Grass and crops | Map total | User's accuracy |
+|:--|--:|--:|--:|--:|--:|--:|
+| **Map: Water** | 47 | 0 | 1 | 0 | 48 | 97.9% |
+| **Map: Developed** | 0 | 44 | 2 | 9 | 55 | 80.0% |
+| **Map: Forest** | 1 | 3 | 52 | 4 | 60 | 86.7% |
+| **Map: Grass and crops** | 0 | 5 | 3 | 29 | 37 | 78.4% |
+| **Reference total** | 48 | 52 | 58 | 42 | 200 | |
+| **Producer's accuracy** | 97.9% | 84.6% | 89.7% | 69.0% | | **Overall: 86.0%** |
+
+: A confusion matrix for a classified Sentinel-2 image (made-up numbers). Developed land is mapped well from the producer's side, but one in five pixels mapped as developed is really something else, mostly grass and crops. {#tbl-rs-confusion}
+
+Read the matrix by class. In @tbl-rs-confusion, the map found 84.6% of the real developed land (producer's accuracy), but only 80% of what it calls developed is developed (user's accuracy): the map **commits** grass and crops to developed, a common confusion between bare fields and construction. Quantity disagreement is small, 2.5% (half the sum of the differences between the map and reference totals, 10 of 200 samples, divided by 200), so the map's total amounts are about right; most of the 14% error is allocation disagreement, 11.5%, the right amounts in the wrong places [@pontius2011].
+
+Many reports also give **kappa** (Cohen's kappa), which compares the observed agreement $p_o$ with the agreement $p_e$ you would expect by chance from the row and column totals [@cohen1960]:
+
+$$
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_k \frac{\text{map total}_k \times \text{reference total}_k}{N^2}
+$$
+
+For @tbl-rs-confusion, $p_e = (48 \times 48 + 55 \times 52 + 60 \times 58 + 37 \times 42) / 200^2 = 0.255$, so $\kappa = (0.86 - 0.255) / (1 - 0.255) = 0.81$. **Compute Confusion Matrix** reports kappa with the other measures. Kappa is widely asked for, but it compares the map with random guessing, which no one would make a map by, and it can't tell you whether the errors are in the amounts or the places. Pontius and Millones argue for reporting quantity and allocation disagreement instead [-@pontius2011]. A good habit is to report overall, user's, and producer's accuracy and the two disagreements, and to give kappa as well when a reader or reviewer expects it.
+
+The sample design matters. A simple random sample puts few points in rare classes such as new development, so sample by class (stratified), and then weight each class's results by its area to estimate the true area of each class with a confidence interval [@olofsson2014]. A map's pixel count is not an unbiased estimate of area when the map has errors.
+
+## Detecting change {#sec-change}
+
+The simplest way to measure **land cover change** is to compare two classified maps of the same place from different dates, cell by cell, and tabulate every **from-to** combination: forest to developed, grass to developed, forest to grass, and so on (@fig-change). In ArcGIS Pro, the **Change Detection Wizard** on the **Imagery** tab walks through the steps. For **categorical change**, it takes a from raster and a to raster of classes and writes a from-to raster whose attribute table lists the area of every combination. For **pixel value change**, it compares continuous values, such as NDVI or one band, between two dates, as a difference, and lets you keep only changes above a threshold. It can also look for change through a **time series** of many images. The wizard runs **Compute Change Raster**, which you can run directly or script, and **Tabulate Area** sums a from-to raster by zones such as subwatersheds.
+
+![Land cover on a synthetic landscape in two years 20 years apart, and the change between them. Developed land grows from 6% to 26% of the land, along the road and around the town, and about three quarters of the new development replaced forest. Forest also became grass and crops in a few new clearings.](../images/remote-sensing/change.png){#fig-change fig-alt="Three square maps. The first, Year 1, 6 percent of land developed, is mostly dark green forest with yellow patches of grass and crops, a blue lake on the right, a small red town in the upper left, and a thin red road running diagonally to the lake. The second, Year 20, 26 percent of land developed, shows a large red developed area spreading from the town along the road, and a new red patch in the lower middle. The third, Change from year 1 to year 20, is light gray for no change, red for forest to developed along the road and around the town, orange for grass and crops to developed, and purple for a few patches of forest to grass and crops."}
+
+Two kinds of error can masquerade as change:
+
+- **Errors in either map.** If each map is 86% accurate, a comparison of the two can show change in many places where there was none. Real change is usually rare, so a small share of errors can be a large share of the apparent change. Assess the accuracy of the change map itself, with reference points sampled in the change classes.
+- **Differences between the images** that aren't changes on the ground: season, sun angle, clouds and haze, a different sensor, or images that don't line up exactly. Compare images from the same season, use surface reflectance, and check that they are registered to each other.
+
+For these reasons, products made for change, such as NLCD, are built to be consistent between years: later maps are updated only where change was detected, rather than classified fresh. If you need change across years, compare editions of the same product rather than your own classification and someone else's.
+
+### Example: Helene in western North Carolina {#sec-rs-helene}
+
+In late September 2024, the remnants of Hurricane Helene brought days of extreme rain to the mountains of western North Carolina. Rivers such as the Swannanoa and the French Broad flooded towns along their banks, and landslides and debris flows tore long scars down mountainsides. Satellite images are one of the fastest ways to see where. A pixel value change analysis works well: export a Sentinel-2 image from just before the storm and one from just after it, compute NDVI for each, and subtract. Where forest became bare soil, rock, or mud, NDVI falls by half a unit or more. Where a river scoured its floodplain, the drop follows the channel.
+
+@fig-rs-storm shows the idea on a simulated 2 km square of forested slopes and a river. The two images are a few weeks apart, and the leaves have begun to change in the second, so NDVI over undamaged forest also falls, from about 0.80 to 0.73 on average. With a threshold of −0.3, the difference finds 53.6 ha of change, 99% of the 54.1 ha of scars and scoured floodplain, and almost nothing else. With a threshold of −0.1, it flags 107.7 ha, half of it healthy forest whose leaves were simply turning. The threshold, and the season, decide what counts as damage.
+
+![Simulated NDVI on a 2 km square of forested slopes before and after a storm (10 m cells, as in Sentinel-2), and the difference between them. Landslide scars and a scoured river corridor drop by 0.5 or more; the forest around them drops a little because of autumn color. The dark outlines mark a drop of more than 0.3.](../images/remote-sensing/storm-change.png){#fig-rs-storm fig-alt="Three square maps. The first, NDVI before the storm, is dark green forest everywhere except a winding blue river crossing from left to right with a light green strip of fields along it. The second, NDVI after the storm, shows the same forest with about fourteen long, narrow cream streaks running down the slopes toward the river from above and below, and a wider cream band of bare ground along the river banks. The third, the difference, is pale pink over the forest and bright red over the streaks and the river banks, each outlined in a thin dark line, with a color bar from minus 0.8 in red to plus 0.8 in green."}
+
+Real storm images bring their own problems. Clouds linger for days after a hurricane, so the first clear image may come weeks later, after the season has changed. Shadows on steep mountain slopes change with the sun's angle. And a drop in NDVI doesn't say what happened: a landslide, a flooded field, a logged stand, and leaves turning all lower it. Check a sample of the change against post-storm aerial photographs, such as NOAA's emergency response imagery, before you report acres of damage. For floods under clouds, as on the coastal plain after Hurricane Florence in 2018, radar images from Sentinel-1 can map standing water when optical images can't see the ground.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A county emergency manager in the mountains wants a map of every landslide from a storm within a week, and the sky is still cloudy. What could optical images, radar images, and aerial photographs each tell them in that week, and what would you tell them not to trust yet?
+:::
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The Landsat archive is free. Until 2008, a single Landsat scene cost hundreds of dollars, and researchers used a handful at a time. When the USGS opened the archive, downloads jumped to millions of scenes a year, and studies of change across whole continents and decades became routine.
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Healthy vegetation reflects strongly in which band? <select class='webex-select'><option value='blank'></option><option value=''>Red</option><option value=''>Blue</option><option value='answer'>Near infrared</option><option value=''>Thermal</option></select>
+
+2.  The time between a sensor's visits to the same place is its: <select class='webex-select'><option value='blank'></option><option value=''>Spatial resolution</option><option value=''>Spectral resolution</option><option value='answer'>Temporal resolution</option><option value=''>Radiometric resolution</option></select>
+
+3.  A pixel has NIR reflectance 0.40 and red reflectance 0.05. Its NDVI, to two decimal places, is <input class='webex-solveme nospaces' size='5' data-tol='0.01' data-answer='["0.78"]'/>.
+
+4.  Which index uses NIR and the longer SWIR band to find burned areas? <select class='webex-select'><option value='blank'></option><option value=''>NDVI</option><option value=''>NDWI</option><option value='answer'>NBR</option><option value=''>Kappa</option></select>
+
+5.  Supervised classification starts from: <select class='webex-select'><option value='blank'></option><option value=''>Clusters the computer finds</option><option value='answer'>Training samples of each class</option><option value=''>A DEM</option><option value=''>A confusion matrix</option></select>
+
+6.  The share of the map's "developed" pixels that are really developed is the developed class's: <select class='webex-select'><option value='blank'></option><option value=''>Producer's accuracy</option><option value='answer'>User's accuracy</option><option value=''>Overall accuracy</option><option value=''>Kappa</option></select>
+
+7.  For change detection, the two images should ideally be: <select class='webex-select'><option value='blank'></option><option value='answer'>Surface reflectance from the same season</option><option value=''>From different seasons, to show more variety</option><option value=''>One raw and one corrected</option><option value=''>At different resolutions</option></select>
+
+8.  Two maps that are each 86% accurate are compared. Most of the apparent change between them could be: <select class='webex-select'><option value='blank'></option><option value='answer'>Error, since real change is rare</option><option value=''>Real, since both maps are accurate</option><option value=''>Impossible</option><option value=''>Exactly 14%</option></select>
+
+<div class='webex-solution'><button>Show hint for question 3</button>
+
+NDVI = (NIR − Red) / (NIR + Red) = 0.35 / 0.45.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Sensors record parts of the **electromagnetic spectrum** in **bands**. Images differ in **spatial**, **spectral**, **temporal**, and **radiometric resolution**, and NAIP, Sentinel-2, Landsat, and NLCD each fit different questions. Use **surface reflectance** and mask clouds. **Living Atlas image services** stream Sentinel-2 and Landsat to ArcGIS Pro and ArcGIS Online without credits; raster analysis in ArcGIS Online uses credits.
+- **Spectral signatures** explain band combinations and indices. Vegetation is dark in red and bright in NIR, so **NDVI** is high for vegetation and negative for water. **NDWI** picks out open water, and a drop in **NBR** marks burned ground.
+- **Classification** in the **Image Classification Wizard** can be unsupervised, supervised with training samples, or object-based. Training samples that capture each class's variety matter more than the classifier.
+- Assess a map with a stratified sample and a **confusion matrix**: user's and producer's accuracy by class, **kappa** when a reader expects it, and **quantity** and **allocation disagreement**. Estimate areas from the sample, not the pixel count.
+- **Change detection** compares dates cell by cell, as categorical from-to change or as pixel value change, in the **Change Detection Wizard**. A storm's damage shows as a drop in NDVI, but the threshold and the season decide what counts. Errors in each map and differences between images can look like change, so use consistent products and assess the change map itself.
+
+Go back to the Jordan Lake nonprofit. Which source would you use to measure new pavement since 2001, and what would you tell them about how sure the number is?
+
+## Exercises
+
+1.  **Resolution.** Which source in @tbl-sensors would you use to map new houses in a subdivision, to track crop greenness every week, and to measure forest loss since 1990? Explain each choice.
+2.  **Indices by hand.** Compute NDVI for a pixel with NIR 0.30 and red 0.10, and for one with NIR 0.08 and red 0.06. What might each be? Then compute NBR for a pixel with NIR 0.35 and SWIR 2 0.10 before a fire and NIR 0.15 and SWIR 2 0.25 after it, and the dNBR.
+3.  **Band combinations.** Display a Sentinel-2 image of the Triangle in natural color and in color infrared. Find a golf course, a parking lot, and a pond, and describe how each looks in each.
+4.  **Confusion matrix.** Using @tbl-rs-confusion, compute the commission error for grass and crops and the omission error for developed land. Which would matter more for a study of new pavement? If the map had called every developed sample grass and crops instead, what would happen to overall accuracy and to kappa?
+5.  **Training samples.** Classify the same small area twice, once with three large training samples per class and once with fifteen small ones. Compare the maps.
+6.  **Helene from space.** In Sentinel-2 Views, find a clear image of the Swannanoa valley east of Asheville from before late September 2024 and the first clear one after it. Compute NDVI for each and use the Change Detection Wizard's pixel value change to map drops of more than 0.3. Find two landslide scars and one stretch of scoured riverbank, and one place where the drop is probably autumn color or shadow. What threshold would you report, and why?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Time series with multidimensional rasters.** Two dates show a difference; many dates show a trajectory. ArcGIS Pro stores a stack of images through time as a **multidimensional raster**, with time as a dimension, and Image Analyst tools work on the whole stack: **Generate Trend Raster** fits a trend to each pixel, and **Analyze Changes Using CCDC** fits a model of each pixel's seasonal cycle and finds the dates when it breaks, following the continuous change detection method of Zhu and Woodcock [-@zhu2014]. Build a multidimensional raster of NDVI from several years of Landsat images of a Triangle county, find where and when forest was cleared, and compare your dates and areas with Annual NLCD. What does the time series see that two dates miss, and what does it get wrong?
+2.  **Random Trees, deep learning, and their pitfalls.** **Random Trees** is ArcGIS Pro's name for random forests [@breiman2001], an ensemble of decision trees trained on random subsets of the samples and bands; **Train Random Trees Classifier** builds it, and **Train Deep Learning Model** with **Classify Pixels Using Deep Learning** trains your own neural network from labeled chips. Both can look excellent and still fail. Test points drawn from inside or next to the training polygons share their spatial autocorrelation (Chapter 12), so accuracy measured on them is inflated; hold out whole areas instead. Rare classes, such as new construction, are swamped by common ones. A model trained on one county, season, or sensor often fails on another. Classify a NAIP or Sentinel-2 scene with Random Trees, assess it once with test points mixed among the training areas and once with points from a separate area, and explain the difference. Chapter 19 covers pretrained GeoAI models from Living Atlas, which carry the same risks.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- John Jensen, *Introductory Digital Image Processing* [-@jensen2015].
+- Compton Tucker on red and infrared combinations for vegetation [-@tucker1979], the origin of NDVI, and Stuart McFeeters on the NDWI for open water [-@mcfeeters1996].
+- Russell Congalton on assessing the accuracy of classifications [-@congalton1991], Robert Gilmore Pontius and Marco Millones on kappa and its alternatives [-@pontius2011], and Pontus Olofsson and colleagues on good practice for estimating the area of land change [-@olofsson2014].
+- Zhe Zhu and Curtis Woodcock on continuous change detection with every Landsat image [-@zhu2014], and Leo Breiman on random forests [-@breiman2001].
+- Collin Homer and colleagues on land cover change in the NLCD [-@homer2020].
+
+### Online resources
+
+- The Multi-Resolution Land Characteristics Consortium (MRLC), which distributes the NLCD, and the USGS EarthExplorer for Landsat.
+- Sentinel-2 and Landsat imagery in ArcGIS Living Atlas, as image services you can add to ArcGIS Pro or a web map, and Esri's Sentinel-2 and Landsat explorer apps in ArcGIS Online for finding clear dates.
+- NOAA's emergency response imagery, aerial photographs flown after hurricanes such as Helene, for checking storm damage.
+
+### ArcGIS Pro help
+
+- "The Image Classification Wizard", "Assess classification accuracy", "Compute Change Raster", "The Change Detection Wizard", "Indices functions", "Multidimensional raster data", and "Introduction to deep learning" in the ArcGIS Pro help.
+- The ArcGIS Online help on imagery layers in Map Viewer, and on the credits used by raster analysis.

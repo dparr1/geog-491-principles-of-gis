@@ -1,0 +1,375 @@
+---
+title: "Coordinate Systems, Projections, and Geodesy"
+---
+
+*Estimated reading time: about 31 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain the difference between an ellipsoid, a geoid, a datum, a reference frame, and a realization, and why a coordinate is only complete with all of them (and sometimes a date).
+2.  Trace NAD27, the realizations of NAD83, WGS 84, and the coming NATRF2022, and estimate how far apart they put the same point.
+3.  Choose a datum transformation in ArcGIS Pro, and diagnose the quiet errors that come from a wrong label, a wrong unit, or no transformation at all.
+4.  Read distortion from Tissot's indicatrix and from scale factors, and choose a projection for an analysis of area, distance, or direction.
+5.  Use North Carolina State Plane and UTM, and tell apart the codes you will meet for them (2264, 32119, 6543, 6542, and the UTM zones).
+6.  Tell grid, ground, and geodesic distances apart, and write a projection audit that records and justifies every coordinate choice in a project.
+:::
+
+A county GIS office is building a map of fire hydrants. A summer intern walks the streets with a phone and collects 4,000 hydrant locations. Back in the office, the points are dropped onto the county's parcel layer, and nearly every hydrant sits a meter or two off the curb, a few in people's front yards. A colleague then adds an old sewer map, digitized in the 1980s, and its manholes land tens of meters away from the streets they serve. Nothing was "wrong" with the phone, the parcels, or the old map. Each one was right in its own datum. The software simply did not know, or was not told, how to move between them.
+
+GEOG 370 introduced the shape of the Earth, datums, and map projections, and gave you a rule of thumb: measure in a projected coordinate system, and pick one that suits your area. That rule will carry you through most map-making. This chapter is about the cases where it isn't enough: when two layers disagree by a meter or by fifty, when a distance has to be right to the centimeter, or when you need to defend a coordinate choice in a report. It looks at datums as living things that are updated over time, at the transformations that move data between them, and at distortion as a number you can calculate rather than a picture you look at.
+
+## From a model of the Earth to a coordinate {#sec-datum-review}
+
+Recall the three surfaces from your introductory course. The **ellipsoid** is a smooth mathematical model of the Earth's shape, flattened at the poles. The **geoid** is the lumpy surface of equal gravity potential that mean sea level would follow if the oceans could flow under the continents. The terrain is the ground you stand on. Latitude and longitude are measured on the ellipsoid; elevations are usually measured from the geoid.
+
+An ellipsoid alone is not enough to give a place coordinates. You also have to say where the ellipsoid sits: where its center is, how it is turned, and what scale it uses. That is a **datum**. Geodesists split the idea into two parts, and the split explains most of the trouble in this chapter.
+
+- A **reference system** is the set of rules: which ellipsoid, where the origin should be (for example, at the Earth's center of mass), and how the axes should point.
+- A **reference frame** is how those rules are made real on the ground: a network of physical marks, and now GPS stations, whose coordinates have been measured and published. Every time the network is measured again and its coordinates are recomputed, the result is a new **realization** of the frame.
+
+So "NAD83" is not one thing. It names a system that has been realized several times, and each realization gives the same brass disk a slightly different coordinate. A complete coordinate says which realization it is in, such as NAD83(2011), and for the most precise work, which **epoch**: the date the coordinate refers to.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A survey marker on the UNC campus has not moved, yet its published latitude and longitude have changed several times since the 1980s. How can a fixed object have changing coordinates? What has changed instead?
+:::
+
+## Datums are realized, and realizations change {#sec-realizations}
+
+### North American datums
+
+**NAD27**, the North American Datum of 1927, used the Clarke 1866 ellipsoid and was fixed to one survey station, Meades Ranch in Kansas. Its coordinates came from triangulation: chains of angle measurements across the continent. It was a fine achievement for its time, but errors built up with distance from Kansas, and its ellipsoid was not centered on the Earth.
+
+**NAD83**, first published in 1986, used the new GRS 80 ellipsoid with its center placed close to the Earth's center of mass. Moving from NAD27 to NAD83 shifted latitudes and longitudes in the conterminous United States by 10 to 100 meters on the ground, and UTM coordinates by around 200 meters [@usgsnad]. That is why the old sewer map in our opening example lands so far from the streets.
+
+Since 1986, NAD83 has been re-realized as GPS made measurements far better than the triangulation they replaced:
+
+| Realization | Year | What changed |
+|:--|:--|:--|
+| NAD83(1986) | 1986 | Original adjustment of triangulation networks on the GRS 80 ellipsoid |
+| NAD83(HARN) | 1990s | State-by-state high-accuracy GPS networks; shifts of up to about a meter |
+| NAD83(NSRS2007) | 2007 | One national adjustment of GPS marks |
+| NAD83(2011) | 2012 | Readjustment tied to continuously operating GPS stations; epoch 2010.00 |
+| NATRF2022 | beta, 2026 | Replaces NAD83 in the modernized National Spatial Reference System |
+
+: The main realizations of NAD83 and its replacement. {#tbl-nad83}
+
+NAD83 is fixed to the North American tectonic plate. As the plate drifts a couple of centimeters a year, the whole frame drifts with it, so a point on stable ground in North Carolina keeps the same NAD83(2011) coordinates year after year. For most GIS work, that is exactly what you want.
+
+### WGS 84 and ITRF
+
+**WGS 84** is the datum of the GPS satellites, maintained by the U.S. Department of Defense. **ITRF**, the International Terrestrial Reference Frame, is the scientific frame that geodesists around the world maintain. Neither is fixed to a plate. Both are tied to the Earth as a whole, so the coordinates of a building in Chapel Hill change slowly in them as North America moves.
+
+WGS 84 has its own realizations, named after the GPS week they began, such as G1762. Recent WGS 84 realizations and the matching ITRF agree to a few centimeters at the same epoch. NAD83(2011) and WGS 84 (G1762), however, differ by up to one or two meters in the conterminous United States [@vansickle_psu]. That is the meter-or-two error in the hydrant example. Your phone reports positions close to WGS 84 (or ITRF); the county's parcels are in NAD83(2011).
+
+![The realizations of NAD83 and WGS 84 over time. Arrows show the typical size of the shift when moving data from one to the next.](../images/geodesy-datums-projections/realizations-timeline.png){#fig-realizations fig-alt="A timeline from 1927 to 2026. The upper row shows NAD27, NAD83(1986), NAD83(HARN), NAD83(NSRS2007), NAD83(2011), and NATRF2022. Between NAD27 and NAD83(1986) the shift is labeled 10 to 100 meters; between later NAD83 realizations it is labeled centimeters to about a meter. The lower row shows WGS 84 and ITRF realizations, with NAD83(2011) and WGS 84 differing by 1 to 2 meters."}
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Because ITRF and WGS 84 are not fixed to any plate, the published WGS 84 coordinates of a point in North Carolina change by a couple of centimeters every year. A GPS position from 2010 and one from 2030 of the same, unmoving survey marker would differ by several tens of centimeters in those frames, but not in NAD83(2011).
+:::
+
+## Moving between datums: transformations {#sec-transformations}
+
+A **projection** turns latitude and longitude into flat x and y coordinates on the same datum. A **datum transformation** (ArcGIS Pro calls it a *geographic transformation*) moves latitude and longitude from one datum to another. They are separate steps, and a common workflow uses both: transform from WGS 84 to NAD83(2011), then project to North Carolina State Plane.
+
+### Kinds of transformations
+
+- A **geocentric translation** shifts the ellipsoid's center by three distances (x, y, and z). It is simple, and good to a few meters at best.
+- A **Helmert transformation** adds three rotations and a scale change, for seven parameters in all. Time-dependent versions add the rate of each, for fourteen. These link global frames such as ITRF and WGS 84 to NAD83.
+- A **grid-based transformation** interpolates shifts from a grid of measured differences. NADCON and its successor NADCON 5 do this for NAD27 to NAD83 and between NAD83 realizations, because the differences between those datums vary irregularly from place to place and no formula can capture them.
+
+### Transformations in ArcGIS Pro
+
+ArcGIS Pro will draw layers in different datums together on one map. When it does, it applies a transformation on the fly, chosen in the map's **Properties > Transformation** tab. When you run the **Project** tool, you choose the transformation in its **Geographic Transformation** parameter. Pro suggests one, and the suggestion is usually sensible, but it is a suggestion. Check it against your data's real datum.
+
+Two mistakes cause most datum errors:
+
+1.  **Mislabeling.** Data in one datum is *defined* as another, so no transformation is ever applied. Defining NAD27 data as NAD83 moves every feature by the full NAD27 to NAD83 shift.
+2.  **The null transformation.** Treating WGS 84 and NAD83 as identical, which some software does by default, ignores the one-to-two-meter difference between them. For a statewide map that is invisible. For a hydrant layer at the curb, or a parcel boundary, it is not.
+
+| Moving data from | To | Typical shift | A good method |
+|:--|:--|:--|:--|
+| NAD27 | NAD83(1986) | 10 to 100 m | Grid-based (NADCON) |
+| NAD83(1986) | NAD83(HARN) | up to about 1 m | Grid-based |
+| NAD83(HARN) | NAD83(2011) | centimeters | Grid-based (NADCON 5) |
+| WGS 84 (recent) | NAD83(2011) | 1 to 2 m | Time-dependent Helmert |
+| WGS 84 (recent) | ITRF2014 | centimeters | Usually treated as equal |
+
+: Typical shifts between datums in the conterminous United States, and how to make them [@usgsnad; @vansickle_psu]. {#tbl-shifts}
+
+### How a mismatch silently corrupts analysis {#sec-geo-mismatch}
+
+A datum error rarely announces itself. ArcGIS Pro draws the layers, the tools run, and the numbers come out with as many decimal places as ever. The error shows up only in the answers:
+
+- A **spatial join** of phone-collected hydrants to 15 m parcels, made with the null transformation, attaches some hydrants to the neighbor's parcel. Nothing fails; a few percent of the records are simply wrong.
+- A **buffer** around NAD27 wells that were defined as NAD83 counts the homes within 300 m of each well, but every buffer is drawn 20 or 30 m from where the well really is, so the counts are wrong for the homes near the edge.
+- A **change analysis** that subtracts a 1990s land cover layer from a recent one finds a thin band of "change" along every road and stream. That band is the datum shift, not new development.
+
+A wrong *unit* is louder. If State Plane coordinates in US survey feet are labeled as meters, every number is read as 3.28 times too large, and the layer lands hundreds of kilometers away, often in the ocean. A wrong *datum* is quiet, because the shift is meters, not kilometers. To find either kind of bug, check four things: the layer's metadata or delivery note, the size of its coordinates (State Plane meters in North Carolina run from about 120,000 to 950,000 in x; the same places in feet are about 3.28 times larger), its position against a layer you trust, such as a basemap or survey control, and whether the offset is the same size and direction everywhere, which points to a datum or unit problem rather than careless digitizing. Then fix it with **Define Projection** if the label is wrong, or **Project** if the label is right and you need the data in another system. Never use Project to fix a wrong label: it would carry the error into the new coordinates.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A colleague says, "WGS 84 and NAD83 are the same thing, so I never bother with transformations." For which of these projects would that be fine, and for which would it cause trouble: a statewide map of COVID-19 rates by county; a map of tree canopy for a city park; a survey of a property line for a legal dispute?
+:::
+
+## Heights and vertical datums {#sec-heights}
+
+Horizontal coordinates are only half the story. A GPS receiver measures **ellipsoid height** (*h*), the height above the ellipsoid. Maps and flood studies need **orthometric height** (*H*), roughly the height above mean sea level, measured from the geoid. The difference between the two surfaces is the **geoid height** (*N*), and the three are related by:
+
+$$
+h = H + N
+$$
+
+In North Carolina, as across the conterminous United States, the geoid lies below the ellipsoid, so *N* is negative and a point's ellipsoid height is several tens of meters *less* than its elevation above sea level. A drone survey processed with ellipsoid heights, and then compared with a lidar elevation model in NAVD 88, can be off by that much: enough to put a whole neighborhood underwater on a flood map.
+
+The current vertical datum in the United States is **NAVD 88**, the North American Vertical Datum of 1988, and geoid models such as GEOID18 convert between ellipsoid heights and NAVD 88. In ArcGIS Pro, a layer's vertical coordinate system is set separately from its horizontal one, and the Project tool has its own **Vertical** option. You will use this in Chapter 9, when you combine lidar and GPS elevations and when a few centimeters of elevation decide where water flows.
+
+### Why heights matter on the North Carolina coast
+
+On the coastal plain and the Outer Banks, much of the land is only one to three meters above sea level, so vertical datum mistakes that would be invisible in the mountains decide who is in a flood zone. Three habits keep coastal work honest:
+
+- **Know which height you have.** State lidar elevation models, FEMA flood elevations, and the North Carolina Floodplain Mapping Program's products are in NAVD 88. A drone or GPS survey may be in ellipsoid heights, and a phone's "altitude" may be either. Mixing them shifts every elevation by the geoid height, tens of meters.
+- **Don't confuse land datums with tidal datums.** Shorelines, marsh boundaries, and navigation charts use **tidal datums** such as mean higher high water (MHHW) or mean lower low water, which are defined by local tide gauges and differ from NAVD 88 by different amounts along the coast. NOAA's VDatum software converts between NAVD 88, ellipsoid heights, and tidal datums. A sea-level-rise map that adds 0.5 m to the wrong datum can be off by a large share of the rise it claims to show.
+- **Expect the coast to change under the datum.** Parts of the coast are slowly sinking (subsidence), so a benchmark's NAVD 88 height from decades ago may no longer be right. This is one reason NGS is replacing NAVD 88 (see below).
+
+## The modernized National Spatial Reference System {#sec-nsrs}
+
+The National Geodetic Survey (NGS) is replacing NAD83 and NAVD 88. The new **North American Terrestrial Reference Frame of 2022 (NATRF2022)** will replace NAD83, and the **North American-Pacific Geopotential Datum of 2022 (NAPGD2022)** will replace NAVD 88. Three things will change for GIS users:
+
+- **Coordinates will shift.** In North Carolina, the move from NAD83(2011) to NATRF2022 will be on the order of one to two meters horizontally, about the same as today's gap between NAD83(2011) and WGS 84, because NATRF2022 is aligned with ITRF instead of the old NAD83 origin. Elevations will change too, because NAVD 88 is known to be tilted and biased by around half a meter to a meter across the country.
+- **Time will become part of a coordinate.** NATRF2022 is still fixed to the North American plate, but it will model the small motions that NAD83 ignores, so precise coordinates will carry an epoch.
+- **State Plane will be redesigned.** New zones, the State Plane Coordinate System of 2022, are being defined to go with the new datum.
+
+As of late 2026, NGS had released beta versions of both new datums for public testing, with official status to follow after a period of public review [@ngs2026update]. Check the NGS website for the current status before you start a long project. For now, NAD83(2011) and NAVD 88 remain the official datums, and they are what North Carolina's state and county data use.
+
+## Distortion you can measure {#sec-scale-factors}
+
+GEOG 370 showed that every flat map distorts shape, area, distance, or direction. In this course you need to know *how much*, at the places you are studying.
+
+### Point scale factors
+
+The **scale factor** (*k*) at a point is the ratio of a tiny distance on the map (in projected units) to the same distance on the ellipsoid. A scale factor of 1 means no distortion. A scale factor of 1.0002 means distances are 0.02 percent too long, or 20 centimeters per kilometer. On many projections the scale factor depends on direction: along a meridian it is called *h*, and along a parallel *k*. The **areal scale factor** is the product of the two. On a conformal projection, *h* equals *k*, so shapes are kept locally but area is not. On an equal-area projection, *h* × *k* is always 1, so area is kept but shapes and distances are not.
+
+The 19th-century French mathematician Nicolas Auguste Tissot showed that a tiny circle on the ellipsoid always becomes an ellipse on a map: **Tissot's indicatrix**. The ellipse's size and shape summarize the distortion at that point. Its two axes are the largest and smallest scale factors there; if they are equal, the ellipse is a circle and angles are kept (the projection is conformal); if their product is 1, the ellipse has the same area everywhere (the projection is equal-area). No projection can do both. @fig-geo-tissot draws the same set of circles, each 150 km across on the ellipsoid, in three projections.
+
+![Tissot's indicatrix over North America. Each ellipse is a circle with a 150 km radius on the GRS 80 ellipsoid, computed with geodesics and projected point by point. Mercator keeps every circle round but enlarges it toward the pole; Albers keeps every area the same but stretches shapes away from its standard parallels; the equirectangular projection keeps north-south scale and lets east-west scale grow.](../images/geodesy-datums-projections/tissot.png){#fig-geo-tissot fig-alt="Three panels of a 10-degree graticule from 20 to 70 degrees north and 130 to 60 degrees west, with an ellipse at each intersection. In the Mercator panel all ellipses are circles, small at 20 degrees north and very large at 70 degrees north, with labels area times 1.33 at 30 degrees and area times 3.98 at 60 degrees. In the Albers equal-area panel the graticule fans out like a cone and the ellipses are all about the same size, slightly flattened at the top and bottom, with labels area times 1.00. In the equirectangular panel the graticule is a rectangular grid and the ellipses get wider but not taller toward the north, with labels area times 1.15 at 30 degrees and 1.99 at 60 degrees."}
+
+Projection software can compute these factors for you; @tbl-old-well lists them at the Old Well in Chapel Hill.
+
+| CRS | EPSG | Scale factor | Areal scale | What it means |
+|:--|:--|:--|:--|:--|
+| Web Mercator | 3857 | 1.2347 | 1.5245 | Distances 23% too long, areas 52% too large |
+| NC State Plane (meters) | 32119 | 0.99994 | 0.99988 | 6 cm short per kilometer |
+| Conus Albers | 5070 | 1.0092 (east-west 0.9909) | 1.0000 | Area exact; distances off by about 1% |
+| UTM zone 17N | 26917 | 0.99998 | 0.99996 | 2 cm short per kilometer |
+
+: Scale factors at the Old Well, Chapel Hill (35.912° N, 79.051° W), calculated with the PROJ library. For Albers the first factor is along the meridian and the one in parentheses along the parallel. {#tbl-old-well}
+
+### Scale across North Carolina
+
+A single point hides how distortion changes across a study area. North Carolina State Plane is a Lambert Conformal Conic projection with standard parallels at 34°20′ N and 36°10′ N, where the scale factor is exactly 1. Between them the map is slightly too small, and outside them slightly too large. Across the whole state its scale factor stays between 0.99987 and 1.00017, an error of at most about 1.3 parts in 10,000. UTM zone 17N is even better near its central meridian at 81° W, but its error grows toward the coast, and east of 78° W the state falls into zone 18N. Conus Albers keeps area exactly everywhere, but its east-west scale is 0.7 to 0.9 percent short across the state, and its north-south scale the same amount too long.
+
+![Scale error across North Carolina in three projected coordinate systems, in parts per million. Zero means no distortion. State Plane stays between about −130 and +170 ppm everywhere; UTM zone 17N is nearly perfect in the west but reaches over 2,500 ppm on the Outer Banks; Conus Albers, which keeps area, is 7,000 to 9,500 ppm short east to west everywhere.](../images/geodesy-datums-projections/scale-error-nc.png){#fig-scale-error fig-alt="Three map panels covering latitude 33.8 to 36.6 degrees north and longitude 84.3 to 75.5 degrees west, colored by scale error in parts per million, with Murphy, Asheville, Charlotte, Chapel Hill, Raleigh, Wilmington, and Manteo marked. The State Plane panel is nearly uniform, with bands of zero error along the two standard parallels. The UTM 17N panel is near zero around 81 degrees west and grows steadily toward the east. The Albers panel shows east-west scale 0.7 to 0.9 percent short everywhere, worst in the north."}
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+North Carolina is wide from east to west and narrow from north to south. Why does that make a conic projection with two standard parallels such a good fit for the whole state, when a single UTM zone is not?
+:::
+
+## State Plane and UTM in North Carolina {#sec-geo-spcs}
+
+Two families of projected coordinate systems do most of the everyday work in the United States, and both were designed with the scale-factor thinking above.
+
+### The State Plane Coordinate System
+
+The **State Plane Coordinate System** was created in the 1930s so that surveyors could work on a flat grid without their distances drifting more than about 1 part in 10,000 from the truth. Each state is divided into one or more zones. A state that is long from east to west, like North Carolina, uses the Lambert Conformal Conic projection; a state that is long from north to south, like Vermont, uses Transverse Mercator. North Carolina fits in a single zone (FIPS code 3200), with the standard parallels you met above, a central meridian at 79° W, and a **false easting** of 609,601.22 m (2,000,000 US survey feet), added so that every x coordinate in the state is positive.
+
+The same zone appears under several codes, because each code pins down a datum realization *and* a unit (@tbl-geo-codes):
+
+| Code (EPSG or Esri WKID) | Datum | Units | Where you will see it |
+|:--|:--|:--|:--|
+| 2264 | NAD83 (unspecified realization) | US survey feet | Older county and city data; the parcels in Chapter 3's lab |
+| 32119 | NAD83 (unspecified realization) | Meters | Older state data; most textbooks |
+| 6543 | NAD83(2011) | US survey feet | Current county parcels, planimetrics, and engineering work |
+| 6542 | NAD83(2011) | Meters | Current state data, and the labs in this book |
+| 26917 or 6346 | NAD83 or NAD83(2011) | Meters | UTM zone 17N, west of 78° W |
+| 26918 or 6347 | NAD83 or NAD83(2011) | Meters | UTM zone 18N, east of 78° W |
+
+: North Carolina State Plane and UTM codes. The projection is identical within each family; only the datum realization and the unit differ. {#tbl-geo-codes}
+
+A layer in 6543 and a layer in 6542 are in the same projection on the same datum, so moving between them is just a change of units and needs no geographic transformation. A layer in 2264 and one in 6542 differ in realization as well, so ArcGIS Pro will offer a transformation between NAD83 and NAD83(2011) when you project one to the other. The shift is centimeters, which matters for parcels and engineering but not for a county map.
+
+Feet bring one more trap. North Carolina's State Plane feet are **US survey feet** (exactly 1200/3937 m), not the slightly shorter international foot (exactly 0.3048 m). They differ by 2 parts per million, which sounds trivial until you multiply it by a coordinate of 2,000,000 feet: about 4 feet. NIST and the National Geodetic Survey deprecated the US survey foot at the start of 2023, and the new State Plane zones of 2022 will use meters, or the international foot where a state wants feet. Data already in NAD83 State Plane feet, like North Carolina's, keep the US survey foot, so always check which foot a file uses.
+
+### Universal Transverse Mercator
+
+**UTM** divides the world into 60 zones, each 6° of longitude wide, numbered eastward from 180°. Each zone uses a Transverse Mercator projection with a scale factor of 0.9996 on its central meridian, so scale is a little too small near the middle of the zone and a little too large near its edges, and a false easting of 500,000 m. North Carolina straddles two zones: 17N (84° W to 78° W, central meridian 81° W) and 18N (78° W to 72° W), with the boundary a little east of Raleigh. That split is why UTM is a fine choice for a project in the mountains or the Triangle, and an awkward one for a statewide analysis: data in two zones can't simply be combined, and forcing the whole state into zone 17N pushes the Outer Banks far outside the zone, where its error reaches the 2,500 ppm shown in @fig-scale-error.
+
+### State Plane, UTM, and ArcGIS Online
+
+ArcGIS Online's basemaps, and most web maps, are in Web Mercator. When you share a layer in NC State Plane to ArcGIS Online, Map Viewer reprojects it on the fly to match the basemap, so it lines up and looks right. But a distance or area computed from Web Mercator coordinates near Chapel Hill is too large by about 23 percent in length and 52 percent in area (@tbl-old-well), unless the tool measures geodesically. Treat Web Mercator as a display projection, and do your measuring in ArcGIS Pro in a coordinate system you chose, or with geodesic methods.
+
+## Grid, ground, and geodesic distances {#sec-grid-ground}
+
+### Three distances
+
+When you measure between two points, you can mean three different things:
+
+- **Geodesic distance** is the shortest path on the ellipsoid. It is the "true" distance for most GIS purposes, and it does not depend on any projection.
+- **Grid distance** is the straight-line distance in a projected coordinate system, using the x and y coordinates. It equals the geodesic distance times the scale factor along the line.
+- **Ground distance** is what a tape measure or a total station measures on the terrain. On a mountain, the ground is farther from the Earth's center than the ellipsoid is, so the same angle spans a longer distance.
+
+@tbl-murphy-manteo shows how much the choice matters for the longest east-west line in the state, from Murphy in the far west to Manteo on the Outer Banks.
+
+| Method | Distance (km) | Difference from geodesic |
+|:--|--:|--:|
+| Geodesic on GRS 80 | 763.30 | |
+| Planar, NC State Plane (32119) | 763.22 | −0.01% |
+| Planar, UTM zone 17N (26917) | 763.54 | +0.03% |
+| Planar, UTM zone 18N (26918) | 765.28 | +0.26% |
+| Planar, Conus Albers (5070) | 756.74 | −0.86% |
+| Planar, Web Mercator (3857) | 936.85 | +22.7% |
+
+: Murphy to Manteo, measured six ways. Calculated with the PROJ library from approximate town-center coordinates. {#tbl-murphy-manteo}
+
+The equal-area projection, a good choice for measuring county areas, gives the worst distance of the four "sensible" coordinate systems. No projection is best for everything.
+
+### Grid to ground
+
+For a surveyor, even State Plane's small error matters. To turn a grid distance into a ground distance, divide by the **combined scale factor**, the product of the grid scale factor and an **elevation factor**. The elevation factor is *R* / (*R* + *h*), where *R* is the Earth's radius (about 6,371 km) and *h* the ellipsoid height. At Chapel Hill, about 150 m up, the elevation factor is 0.99998; on the summit of Mount Mitchell, at 2,037 m, it is 0.99968. Combined with State Plane's scale factor there (0.99991), a 1,000-meter line on the ground measures only 999.59 meters on the grid: 41 centimeters short. That is why surveyors in the mountains, and the engineers who use their work, always state whether a distance is grid or ground.
+
+![Geodesic, grid, and ground distance. A projection's surface cuts through the ellipsoid along two standard lines; between them, grid distances are shorter than geodesic ones. Ground distances on high terrain are longer than both.](../images/geodesy-datums-projections/grid-ground.png){#fig-grid-ground fig-alt="A cross-section showing a curved ellipsoid, a straight projection surface that cuts through it at two standard lines, and a hilly terrain line above. Two points are projected onto each surface, and the distances between them are labeled ground, geodesic, and grid, with ground the longest and grid the shortest between the standard lines."}
+
+### Measuring in ArcGIS Pro
+
+ArcGIS Pro measures in two ways. **Planar** measurement uses the layer's or map's projected coordinates, and is only as good as the projection. **Geodesic** measurement works on the ellipsoid whatever the projection, and is the safe choice for long distances or large areas. You will find the choice in:
+
+- The **Measure** tool on the Map tab, which has Planar and Geodesic modes.
+- **Calculate Geometry**, which offers both *Length* and *Length (geodesic)*, *Area* and *Area (geodesic)*.
+- **Pairwise Buffer**, **Generate Near Table**, and other proximity tools, which have a method parameter (Planar or Geodesic).
+
+Geodesic measurement is slower and cannot be used with every tool, and in a well-chosen local projection the two agree to a few parts in 10,000. For anything statewide or larger, or in a projection you did not choose yourself, measure geodesically.
+
+## Choosing a CRS for analysis {#sec-choosing}
+
+In GEOG 370 you chose a projection for a map. In analysis the question is sharper: which property does *this* calculation depend on, and how much error can it tolerate? Projections are usually sorted by the one property they keep:
+
+- **Equal-area** projections (Albers, Lambert azimuthal equal-area) keep area everywhere. Use them for areas, densities, and land cover totals.
+- **Conformal** projections (Lambert conformal conic, Transverse Mercator, Mercator) keep angles and local shape, so scale is the same in every direction at a point. Over a small area, such as a state, a well-placed conformal projection also keeps distances within a few parts in 10,000, which is why State Plane and UTM are conformal.
+- **Equidistant** projections keep true distance along certain lines only, such as every line from the center of an azimuthal equidistant projection.
+- **Azimuthal** projections keep true direction (azimuth) from their center to every other point. An azimuthal equidistant projection centered on a radio tower or an airport shows both the true distance and the true direction to everything around it.
+
+For direction there is one more distinction. The shortest route between two places is a **great circle** (on the ellipsoid, a geodesic), and its compass bearing changes as you travel along it. A **rhumb line** keeps one compass bearing the whole way, and is longer. On Mercator, and only on Mercator, every rhumb line is straight, which is why it was made for navigation and why it is a poor choice for almost anything else.
+
+| Task | Property that matters | A good choice in North Carolina |
+|:--|:--|:--|
+| County or watershed areas, land cover totals | Area | Conus Albers (5070), or geodesic area |
+| Buffers, distances, nearest facility within the state | Distance | State Plane (6542 or 32119) |
+| Network travel times | Distance along roads | State Plane (6542 or 32119) |
+| Raster terrain analysis (slope, flow) | Shape and distance, in meters | State Plane or UTM 17N/18N |
+| Directions and distances from one site (a tower, a spill, an airport) | Direction | Azimuthal equidistant centered on the site, or geodesic azimuths |
+| Plotting a constant compass bearing | Direction (rhumb line) | Mercator, *for that purpose only* |
+| Multistate or national analysis | Area or distance, depending on task | Albers for area; geodesic for distance |
+| Web map display | Matching a tiled basemap | Web Mercator (3857), *display only* |
+
+: Matching a coordinate system to an analysis. {#tbl-choosing}
+
+### The projection audit
+
+Professional analysts document their coordinate choices so that someone else can check them. A **projection audit** is a short table and paragraph that records, for every layer in a project:
+
+1.  Its source and its coordinate system as received, including the datum *realization* (not just "NAD83").
+2.  Any transformation applied, by name, and why.
+3.  The coordinate system used for analysis, and the property it preserves.
+4.  Whether each measurement was planar or geodesic.
+5.  The largest scale error in the study area, from a scale-factor check like the one in @fig-scale-error.
+
+You will write one in this chapter's lab, and again for your capstone project. It takes fifteen minutes, and it is the first thing a careful reviewer looks for.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Each time a datum's network of marks is measured again and its coordinates recomputed, the result is a new: <select class='webex-select'><option value='blank'></option><option value=''>ellipsoid</option><option value='answer'>realization</option><option value=''>projection</option><option value=''>geoid</option></select>
+
+2.  Roughly how far apart are NAD83(2011) and recent WGS 84 positions in the conterminous United States? <select class='webex-select'><option value='blank'></option><option value=''>A few millimeters</option><option value='answer'>One to two meters</option><option value=''>10 to 100 meters</option><option value=''>About 200 meters</option></select>
+
+3.  A point in Durham has the coordinates x = 2,028,921 and y = 810,589. Which coordinate system are they most likely in? <select class='webex-select'><option value='blank'></option><option value=''>NC State Plane, meters (6542)</option><option value='answer'>NC State Plane, US survey feet (6543)</option><option value=''>UTM zone 17N (6346)</option><option value=''>Latitude and longitude (6318)</option></select>
+
+4.  Which kind of transformation interpolates shifts from a grid of measured differences, and is used between NAD27 and NAD83? <select class='webex-select'><option value='blank'></option><option value=''>Geocentric translation</option><option value=''>Seven-parameter Helmert</option><option value='answer'>Grid-based (NADCON)</option><option value=''>Null transformation</option></select>
+
+5.  Ellipsoid height equals orthometric height plus geoid height. If *H* = 200 m and *N* = −35 m, what is *h* in meters? <input class='webex-solveme nospaces' size='6' data-answer='["165"]'/>
+
+6.  A projection's scale factor at a point is 1.0002. How many centimeters too long is a 1-kilometer grid distance there? <input class='webex-solveme nospaces' size='4' data-answer='["20"]'/>
+
+7.  On a conformal projection, Tissot's indicatrix is a circle at every point, so areas are kept too. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+8.  For a statewide analysis of travel distance to the nearest hospital in North Carolina, which coordinate system is the best choice? <select class='webex-select'><option value='blank'></option><option value=''>Web Mercator (3857)</option><option value=''>Conus Albers (5070)</option><option value='answer'>NC State Plane (32119)</option><option value=''>NAD83 latitude and longitude (4269)</option></select>
+
+<div class='webex-solution'><button>Show hint for question 5</button>
+
+Rearrange *h* = *H* + *N*. A negative geoid height means the geoid is below the ellipsoid.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A **datum** places an ellipsoid relative to the Earth. A **reference frame** makes it real with measured marks, and each new adjustment is a **realization**. A complete coordinate names the realization, and for precise work, its **epoch**.
+- **NAD27** to **NAD83** moved positions 10 to 100 m. Later NAD83 realizations moved them by centimeters to about a meter. **NAD83(2011)** and recent **WGS 84** differ by 1 to 2 m, which matters for anything at the scale of a street or a parcel.
+- A **datum transformation** moves coordinates between datums; a projection flattens them. Grid-based methods such as NADCON handle irregular datum differences; Helmert transformations link global and regional frames. Mislabeled data and the null transformation are the two most common datum errors.
+- Datum mistakes are quiet: joins, buffers, and change maps just come out a little wrong. A wrong **unit** (feet read as meters) is loud. Fix a wrong label with **Define Projection**, never with Project.
+- Ellipsoid height, orthometric height, and geoid height are related by *h* = *H* + *N*. **NAVD 88** is the current U.S. vertical datum; on the low-lying North Carolina coast, mixing it with ellipsoid heights or **tidal datums** can redraw a flood map. **NATRF2022** and **NAPGD2022** will replace NAD83 and NAVD 88.
+- **Tissot's indicatrix** and **scale factors** turn distortion into pictures and numbers. Choose an **equal-area** projection for area, a **conformal** local projection or geodesic measurement for distance, and an **azimuthal** projection for direction from a point. North Carolina State Plane keeps scale within about 1.3 parts in 10,000 across the state; Web Mercator inflates distances by more than 20 percent and areas by about half.
+- **State Plane** (one Lambert zone for North Carolina, in meters or **US survey feet**) and **UTM** (zones 17N and 18N) are the everyday projected systems. Codes 2264, 32119, 6543, and 6542 are the same projection with different realizations and units.
+- **Geodesic**, **grid**, and **ground** distances differ. Use geodesic measurement for long distances or unfamiliar projections, and record which you used in a **projection audit**.
+
+Now go back to the fire hydrants at the start of the chapter. Which layer would you transform, with which transformation, and how would you check that the hydrants now sit on the curb?
+
+## Exercises
+
+1.  **Read the realization.** Download a layer from NC OneMap or your county's GIS website and find its full coordinate system in ArcGIS Pro (**Properties > Source > Spatial Reference**). Which datum realization does it name? If it only says "NAD83," what else could you check to find out which realization it is?
+2.  **The cost of the null transformation.** Collect five points around campus with ArcGIS Field Maps or your phone's GPS. Add them to a map in NC State Plane, once with a WGS 84 to NAD83(2011) transformation and once with none. How far apart are the two versions of each point? Would the difference matter for a map of building entrances?
+3.  **Scale factor by hand.** Using the Murphy to Manteo table, calculate the average scale factor along the line for each projection. Which projection has the smallest error, and why does that make sense given where its standard lines are?
+4.  **Grid to ground.** A surveyor measures a 2,500.000 m grid distance in NC State Plane near Boone, where the grid scale factor is 1.00001 and the ellipsoid height is about 1,000 m. Calculate the elevation factor, the combined factor, and the ground distance.
+5.  **Check a published map.** Find a news or government web map that reports a distance or an area (for example, "the fire covered 12,000 acres"). Can you tell whether it was measured planar or geodesic, and in which coordinate system? Write two sentences explaining how you would check it.
+6.  **Your own audit.** For a project from GEOG 370 or another course, write a projection audit: a table of every layer's source CRS and realization, the transformation used, the analysis CRS, and the measurement method, and a paragraph defending your choices.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Geodesic versus planar in ArcGIS Pro.** Make a table of four city pairs, from Raleigh to Wilmington up to Raleigh-Durham to London and to Tokyo. Use **XY To Line** with the Line Type set to *Geodesic*, then *Great circle*, then *Rhumb line*, and draw the results in a map in Web Mercator and again in an azimuthal equidistant projection centered on Raleigh. Use **Calculate Geometry** to record each line's planar length (in each projection) and its geodesic length. Then run **Buffer** around Raleigh with a 1,000 km distance, once with the Method set to Planar and once to Geodesic, in Web Mercator. Explain where and why the results differ, and write rules of thumb for when planar measurement is safe.
+2.  **The 2022 datums and long-term data.** Read the NGS material on NATRF2022 and NAPGD2022 and write a two-page memo to the manager of a long-running North Carolina dataset (a parcel fabric, a 30-year shoreline or stream monitoring record, repeated lidar collections, or a flood study). What will shift, by how much, and when? How should old and new data be kept comparable (metadata with realization and epoch, transformation records, archived originals)? What should they do first, and what can wait?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- *Map Projections: A Working Manual*, by John P. Snyder [@snyder1987]. The standard reference on how projections work and how to calculate their scale factors. Free from the USGS.
+- *Basic GIS Coordinates*, by Jan Van Sickle [@vansickle2017]. A clear, practical guide to datums, State Plane, UTM, and heights, written for GIS users.
+
+### Online resources
+
+- The NGS page on the [new datums](https://geodesy.noaa.gov/datums/newdatums/index.shtml), with news and frequently asked questions about NATRF2022 and NAPGD2022.
+- Penn State's [GEOG 862: GPS and GNSS for Geospatial Professionals](https://courses.ems.psu.edu/geog862/) explains reference frames, realizations, and transformations in more depth [@vansickle_psu].
+- The USGS FAQ on [the size of the NAD27 to NAD83 shift](https://www.usgs.gov/faqs/how-large-north-american-datum-nad-27-nad-83-shift) [@usgsnad].
+- NOAA's VDatum software and documentation, which convert between NAVD 88, ellipsoid heights, and tidal datums along the coast.
+
+### ArcGIS Pro help
+
+- "Geographic transformations", "Project (Data Management)", "Define Projection (Data Management)", "Calculate Geometry Attributes (Data Management)", "XY To Line (Data Management)", and "Buffer (Analysis)" in the ArcGIS Pro help.
+- For ArcGIS Online, the Map Viewer help on measuring distances and areas.

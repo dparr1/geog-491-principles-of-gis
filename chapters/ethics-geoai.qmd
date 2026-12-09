@@ -1,0 +1,259 @@
+---
+title: "Ethics, Privacy, and Critical GIS"
+---
+
+*Estimated reading time: about 25 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain why location data can identify people, and recognize the ways a map or a linked data set can reveal more than its maker intended.
+2.  Protect people in point data with aggregation, suppression, and geographic masking, and measure the trade-off between privacy and analytic accuracy.
+3.  Describe critical GIS and counter-mapping, and use them to ask whom a map serves and whom it leaves out.
+4.  Explain what the HOLC "redlining" maps were, and overlay them with present-day data while saying clearly what the overlay can and can't show.
+5.  Apply Indigenous data sovereignty (the CARE principles, with FAIR for contrast), professional codes of ethics, and data licenses to a GIS project, including your own.
+:::
+
+Suppose the Orange County Health Department has the home addresses of the children who tested high for lead in their blood last year, and wants a public map that shows neighborhoods where testing should be expanded. A staff member suggests plotting each case as a dot, moved a little so no dot sits on a house. Can a dot that was moved a little still point to a child's home? And how far can you move it before the map stops showing where testing is needed?
+
+The same month, a neighborhood group in Durham asks for help with a presentation to the city council. They have heard that the federal government graded Durham's neighborhoods in the 1930s, and they want to lay that old map over today's tree canopy and summer heat. The overlay may well show a pattern. What would it prove, what wouldn't it, and how should the map say so?
+
+This chapter is about the responsibilities that come with spatial analysis: why location is personal, how to share results about people without exposing them, what critics of GIS have taught the field, how to read the history in old maps, whose data you are using, and the codes and licenses that set the rules. Each part asks for the same habit: check what your map reveals, whom it serves, and what it can't show, before anyone relies on it.
+
+## Location is personal {#sec-location-privacy}
+
+A home address identifies a household almost as well as a name. Locations over time say even more: where someone sleeps, works, worships, and seeks medical care. In a study of mobile phone records for 1.5 million people, four places and times were enough to single out 95% of them [@demontjoye2013]. Sweeney showed that a few ordinary facts, such as a ZIP code, a birth date, and sex, are unique for most Americans, so removing names from a data set doesn't make it anonymous [@sweeney2002]. Working out who a record belongs to is called **re-identification**.
+
+Maps reveal locations in ways their makers may not notice:
+
+- **Point maps.** A dot placed at a geocoded address can be read back to the address, even from a printed map. Researchers recovered the homes behind a published map of Hurricane Katrina deaths by georeferencing the map image and matching the dots to buildings [@curtis2006].
+- **Small areas.** A rate for a block group with three cases, or a table that crosses a small area with age and sex, can point to one family.
+- **Linked data.** Data that are safe alone can identify people when joined to other data by location, such as a list of cases joined to parcel records or a voter file.
+- **False precision.** Coordinates to six decimal places of a degree (about 10 cm) claim far more than a case record needs.
+
+Laws set minimums for some kinds of data. Under the HIPAA Privacy Rule, health data are "de-identified" by the Safe Harbor method only if every geographic unit smaller than a state is removed, except the first three digits of a ZIP code when those digits cover more than 20,000 people. FERPA protects student records. Research with people needs approval from an Institutional Review Board (IRB), which will ask how locations are stored, who sees them, and how results are shared. Meeting the law is the floor, not the goal: data can be legal to publish and still harmful.
+
+## Sharing results without exposing people {#sec-geomasking}
+
+There are four main ways to share results about people while protecting them (@tbl-privacy-methods). Each gives up some detail for privacy, so the right choice depends on what the result is for.
+
+| Method | What it does | What it protects | What it costs |
+|---|---|---|---|
+| Aggregation | Counts cases by area, such as tract or ZIP code | Individual locations | Patterns smaller than the areas; the MAUP (Chapters 1 and 12) |
+| Suppression | Hides counts below a threshold, such as fewer than 11 | People in small areas | Gaps in the map, often in rural areas |
+| Geographic masking | Moves each point a random distance and direction | Exact addresses, while keeping points | Location error up to the maximum distance |
+| Differential privacy | Adds calibrated random noise to published counts | Anyone, against any outside data | Noise in small counts |
+
+: Ways to share results about people. Aggregation and suppression are the most common in public health reports; masking keeps point patterns for analysis; differential privacy protected the 2020 Census. {#tbl-privacy-methods}
+
+**Aggregation** reports counts or rates by area rather than points. **Suppression** hides small counts, because a count of 1 or 2 in a small area can point to a person; the Centers for Medicare and Medicaid Services, for example, suppresses counts below 11. The Census Bureau protected the 2020 Census with **differential privacy**, adding random noise to every published count so that no outside data can confirm who is in it.
+
+**Geographic masking** moves each point before it is shared [@armstrong1999]. **Random displacement** moves each point a random distance, from zero up to a maximum, in a random direction, so a few points barely move. **Donut geomasking** also sets a minimum, so every point moves at least, say, 50 m and at most 250 m [@hampton2010].
+
+How do you know a mask works? Ask how an attacker would undo it. The simplest attack takes each masked point and finds the nearest address; if that is the true home, the mask failed for that case. A second measure, borrowed from **k-anonymity** [@sweeney2002], counts the addresses within the maximum displacement of each case: if the mask could have come from any of *k* homes, an attacker who knows the method can at best guess among *k*. A common goal is a *k* of at least 20 to 50.
+
+![A donut mask for synthetic cases on a suburban street grid with an address every 30 m. Left: one case moved 170 m, inside a donut from 50 to 250 m that holds 93 addresses. Right: the share of 102 cases whose nearest address is the true home, averaged over 20 random masks, falls from 61% with a 25 m maximum to 8% with 100 m and under 2% with 200 m. The donut does a little better than random displacement with the same maximum, because no case stays near its home.](../images/ethics-geoai/geomasking.png){#fig-geomasking fig-alt="Left panel: rows of small gray squares for homes along five horizontal streets. A red dot marks a true case location, surrounded by a white circle 50 meters across and a pale green circle 250 meters across. An arrow leads from the red dot to a dark blue diamond, the masked location, inside the green ring. Right panel: a line chart of the percentage of cases whose nearest address is the true one against maximum displacement from 10 to 300 meters. Both lines start near 100 percent at 10 meters and fall steeply, to about 60 percent at 25 meters, 25 percent at 50 meters, under 10 percent at 100 meters, and near zero by 300 meters. The donut line is slightly below the random line."}
+
+### The privacy and accuracy trade-off {#sec-eth-tradeoff}
+
+A mask that protects more also blurs more. In the dense suburb of @fig-geomasking, a 100 m maximum defeats the nearest-address attack for nine cases in ten, but only about 13 addresses lie within 100 m of a typical case. A larger mask raises *k*, and it also moves more cases out of the block group or grid cell they belong to and can spread a cluster smaller than the displacement until it vanishes [@kwan2004].
+
+@fig-eth-tradeoff measures both sides for a simulated town and the countryside around it. As the maximum grows, fewer cases are re-identified, and fewer stay in their own 500 m grid cell, which is what a count by area would need. The right panel shows the catch: the same distance that hides a town case among 80 homes leaves a rural case with two or three. A fixed distance protects people in town far more than people in the country. **Adaptive masking** fixes this by setting each case's displacement from the density of homes around it, larger where homes are sparse, often aiming for a target *k*.
+
+![The privacy and accuracy trade-off for a donut mask whose minimum is a fifth of its maximum, with 120 simulated town cases and 60 rural cases, averaged over 20 masks. Left: re-identification by the nearest address falls fast for town cases (6% at a 100 m maximum) but slowly for rural cases (88% at 100 m, 20% at 500 m), while the share of cases still in their 500 m grid cell falls for both, to about 60% at 250 m and 5% at 1,000 m. Right: the median k within the maximum reaches 20 at about 120 m in town but only at 1,000 m in the countryside.](../images/ethics-geoai/privacy-accuracy.png){#fig-eth-tradeoff fig-alt="Two line charts with maximum displacement from 25 to 2,000 meters on a log scale. Left, titled privacy rises as accuracy falls: solid lines for the percent of cases re-identified and dashed lines for the percent still in their 500 meter cell, dark blue for town cases and orange for rural cases. The town re-identification line drops from about 60 percent at 25 meters to 6 percent at 100 meters and near zero after 250 meters. The rural re-identification line stays high, near 88 percent at 100 meters and 57 percent at 250 meters, and falls to about 5 percent at 1,000 meters. Both dashed lines fall together from about 94 percent at 25 meters to about 60 percent at 250 meters, 30 percent at 500 meters, and near zero at 2,000 meters. Right, titled the same distance protects rural cases less: median k on a log scale. The town line rises from 2 at 25 meters to 13 at 100 meters, 86 at 250 meters, and nearly 900 at 2,000 meters. The rural line stays at 1 until 100 meters and reaches 20, marked by a dotted red line, only at 1,000 meters."}
+
+So test both sides. Check the protection with the nearest-address and *k* measures, separately for town and country, and check that the analysis you need still works on the masked data, for example by running the hot spot analysis of Chapter 12 on true and masked points and comparing them. A few practices go with any mask. Never publish the true and masked points together, or two different masks of the same data, since averaging them undoes the mask. State the method in the map's notes, without the random seed, so readers know the dots are not homes.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The health department's lead map would show where to expand testing. Would you share masked points, counts by block group, or counts by tract? What would each choice show, who could be identified by each, and which children would a single fixed displacement protect least?
+:::
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+In January 2018, observers noticed that the fitness app Strava's public heat map, which aggregated the GPS tracks of millions of users' runs and rides, outlined military bases in remote parts of the world, where soldiers were among the few people recording their exercise. No one's name was on the map, but the aggregate still revealed what its users never meant to share. Aggregation protects people only where there are enough of them to hide among.
+:::
+
+## Critical GIS and counter-mapping {#sec-ethics}
+
+Privacy is the most concrete ethical question in GIS, but not the only one. In the 1990s, geographers argued about what GIS does to the people it maps. The essays in *Ground Truth* asked whose view of the world a GIS encodes, who can afford to use one, and how it serves surveillance and the military as well as planning [@pickles1995]. Schuurman traced how that debate moved from mutual suspicion toward a field now called **critical GIS**: using GIS while questioning its assumptions, its uses, and its silences [@schuurman2000]. Harley's earlier argument that every map is a statement of power, not a neutral mirror, runs through it [@harley1989].
+
+Critical GIS changed practice as well as theory. Kwan used GIS to draw the daily paths of individual women through space and time, showing constraints that maps of where people live leave out, and argued that GIS could serve feminist research rather than oppose it [@kwan2002]. **Participatory GIS** puts mapping in the hands of the people mapped, and Elwood showed both its promise and its limits: who takes part, whose knowledge is recorded, and who keeps control of the result [@elwood2006]. **Counter-mapping**, a term from Peluso's work with forest communities in Indonesia, means making maps that challenge official ones, often to claim land, resources, or recognition [@peluso1995]. In North Carolina, the 1982 protests against a PCB landfill in Warren County helped start the environmental justice movement, and communities and researchers since have mapped hazards such as industrial hog operations against where people live.
+
+From this work come questions worth asking of any project, including your capstone:
+
+- **Purpose and consent.** Were the data collected for this use? People who gave their address to get a blood test didn't agree to appear on a map, even a masked one. Data collected for one purpose, such as permits or 911 calls, can harm people when reused for another, such as enforcement.
+- **Who benefits, and who bears the risk?** Maps have been used to deny loans, to target neighborhoods, and to track people, as well as to direct help. Ask who will use your map, for what, and what a misuse would cost the people in it [@dignazio2020].
+- **Who is missing?** Data reflect who was counted. Renters, rural households, people without phones, and people who avoid government may be undercounted, and a map built on their absence can steer resources away from them.
+- **Honesty.** Chapter 18 showed how classification and color can mislead. Presenting a model's output as observed fact, or a masked point as a location, misleads too.
+
+## Redlining and the HOLC maps {#sec-eth-redlining}
+
+The **Home Owners' Loan Corporation** (HOLC), a New Deal agency created in 1933 to refinance home mortgages, made "residential security" maps of about two hundred American cities in the late 1930s. Each map graded neighborhoods from A, "Best" (green), through B, "Still Desirable" (blue), and C, "Definitely Declining" (yellow), to D, "Hazardous" (red). The area descriptions that went with the maps recorded the race, ethnicity, and class of residents, and neighborhoods where Black families lived were almost always graded D. Marking areas as too risky for lending is called **redlining**, after the red shading.
+
+The University of Richmond's **Mapping Inequality** project scanned, georeferenced, and digitized these maps and their area descriptions, and shares them as an online atlas with downloadable polygons [@mappinginequality]. North Carolina cities in it include Asheville, Charlotte, Durham, Greensboro, and Winston-Salem. In Durham you can set the grades beside what happened later, such as the urban renewal and the Durham Freeway that cleared much of Hayti, the city's historic Black business district, in the 1960s.
+
+Historians stress that the HOLC maps were one part of a larger system. The Federal Housing Administration's underwriting rules, private lenders, and local zoning did much of the excluding, and some scholars argue that the HOLC maps recorded lenders' existing racist standards more than they created them [@hillier2003; @rothstein2017]. Whatever the mechanism, the graded areas are a useful record of how official judgments sorted neighborhoods by race. Researchers have overlaid them with present-day data: in a study of 108 U.S. urban areas, formerly D-graded neighborhoods were hotter in summer, measured by land surface temperature from satellites, than A-graded ones in most cities [@hoffman2020].
+
+### Reading an overlay with care {#sec-eth-overlay}
+
+An overlay of HOLC grades and a present-day indicator is easy to make in ArcGIS Pro:
+
+1.  Add the graded polygons for your city from Mapping Inequality, and project them to the coordinate system of your other layers (NC State Plane for North Carolina work).
+2.  Add a raster of the indicator, such as tree canopy percent or summer land surface temperature, at 30 m.
+3.  Run **Zonal Statistics as Table** with the grade field as the zones, for the mean of each grade, and again with each area's ID as the zones, to see the spread within each grade.
+4.  For an indicator published by tract, such as the CDC's **PLACES** health estimates, use **Spatial Join** to give each graded area the value of the tract it overlaps most, then summarize by grade.
+
+Saying what the result means is harder. Four cautions go with every such map:
+
+- **Units that don't line up.** Graded areas, tracts, and 30 m raster cells were drawn for different purposes, so a tract's value is spread over several grades and a graded area is split among tracts (@fig-eth-overlay). This is the MAUP of Chapter 12, and results can change with the units you choose.
+- **Ecological inference.** A higher asthma rate in tracts that overlap D areas describes areas, not people. It doesn't show that any resident's asthma came from redlining, or even that the residents with asthma live in the D areas. Reading it that way is the ecological fallacy (Chapter 12).
+- **Other explanations.** D areas were often older, denser, and closer to downtown, rail lines, and industry, and many later drew highways and public housing. Some of today's difference may come from those things, and much of it arose after the 1930s. An overlay shows an association, not a cause.
+- **What the data measure.** PLACES values are modeled estimates, not counts of patients. Land surface temperature is how hot the ground and roofs are from above, not the air temperature people feel. And the HOLC maps covered only the 1930s city, so the areas outside them aren't a fair "ungraded" comparison.
+
+![A made-up city, not a real HOLC map: graded areas shaded A to D around a rail line, with present-day tract boundaries drawn over them. The tract outlined in red contains parts of B, C, and D areas but has one modeled health value, and the four D areas fall in four different tracts. Simulated for illustration.](../images/ethics-geoai/overlay-mismatch.png){#fig-eth-overlay fig-alt="A map of a made-up city divided into about 35 irregular four-sided areas shaded green for grade A, blue for grade B, yellow for grade C, and pink for grade D, each with its letter. Four D areas sit together in the center on both sides of a horizontal rail line, with C and B areas around them and A areas mostly at the top and corners. Dark dashed wavy lines for present-day tract boundaries cut across the areas, three running roughly north to south and two east to west. One tract at the lower left of center is outlined in red and contains parts of B, C, and D areas. Labels at the right say the D areas fall in 4 different tracts, and that one tract has one modeled health value spread over areas of grades B, C, and D."}
+
+Good practice follows from the cautions. Compare areas at more than one scale. Show the spread within each grade, not just the mean. Credit the historians and archive whose work you are using, and give the people who live there now a voice in how their neighborhood is described.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Suppose the Durham overlay shows that formerly D-graded areas have less tree canopy today than A-graded ones. Write one sentence the neighborhood group could say with confidence, and one they shouldn't. What other map would help them make their case?
+:::
+
+## Indigenous data sovereignty {#sec-eth-sovereignty}
+
+**Indigenous data sovereignty** is the right of Indigenous peoples to govern the collection, ownership, and use of data about their communities, lands, and resources. Much of what GIS holds about Indigenous places was collected by outsiders: archaeological sites, sacred places, burial grounds, and harvest areas. Published, such locations can be looted or disturbed, which is why archaeological site locations are usually restricted to qualified researchers. North Carolina recognizes eight tribes, including the Eastern Band of Cherokee Indians in the mountains, which is also federally recognized, and the Lumbee Tribe in Robeson County, so this is a question for GIS work in the state, not only elsewhere.
+
+The **FAIR principles** ask that research data be Findable, Accessible, Interoperable, and Reusable [@wilkinson2016]. They are about data as objects and say nothing about who should benefit or decide. The **CARE principles** were written to go with them, not against them: Collective benefit, Authority to control, Responsibility, and Ethics [@carroll2020]. @tbl-eth-fair-care sets them side by side.
+
+| FAIR (about the data) | CARE (about people and purpose) |
+|---|---|
+| **Findable:** data have identifiers and metadata so others can find them | **Collective benefit:** data are used in ways that benefit Indigenous peoples |
+| **Accessible:** data can be retrieved by standard methods, with clear access rules | **Authority to control:** Indigenous peoples decide how data about them are governed |
+| **Interoperable:** data use shared formats and vocabularies | **Responsibility:** those who use the data are accountable to the people it describes |
+| **Reusable:** data have clear licenses and provenance | **Ethics:** the rights and wellbeing of Indigenous peoples come first at every stage |
+
+: FAIR and CARE. FAIR makes data easier to share and reuse; CARE asks who benefits and who decides. The two are meant to be used together. {#tbl-eth-fair-care}
+
+In practice, CARE means asking the nation, not only the data portal, before you map its places; agreeing on what may be published and at what precision; sharing results back; and following tribal research rules and review boards where they exist. Some communities attach Traditional Knowledge labels, from the Local Contexts project, to records to say how they may be used. "Open by default" is a good rule for government data, but it isn't the right rule for every data set.
+
+## Professional ethics {#sec-eth-codes}
+
+GIS is a profession as well as a science, and it has written down what it expects. The **GIS&T Body of Knowledge**, first published by the University Consortium for Geographic Information Science (UCGIS) and the Association of American Geographers in 2006 [@dibiase2006] and now an online, peer-reviewed reference kept by UCGIS, maps the field's topics and learning outcomes. Its area on GIS&T and society covers ethics, privacy, and critical GIS, and it is a good place to check what a GIS professional is expected to know.
+
+URISA, the association of GIS professionals in government, adopted a **GIS Code of Ethics**, and the GIS Certification Institute (GISCI) asks everyone who holds its GISP certification to follow it. The code is organized around the people a GIS professional owes something to:
+
+- **Society:** do the best work you can, be honest about what the data and results can support, and consider the effects of your work on people and the environment.
+- **Employers and funders:** be competent, keep confidences, and disclose conflicts of interest.
+- **Colleagues and the profession:** credit others' work, share knowledge, and help the field improve.
+- **Individuals in society:** respect privacy, avoid harm, and treat people fairly whatever their circumstances.
+
+None of these has a formula, and they can pull against each other, as when an employer wants a point map that would expose patients. The habit the codes ask for is the one this chapter has practiced: ask the questions early, write down the answers, and revisit them when the project changes.
+
+## Licenses, open data, and attribution {#sec-eth-licensing}
+
+Chapter 5 explained data licenses: federal data are generally in the public domain, Creative Commons licenses add conditions such as credit or no commercial use, OpenStreetMap's Open Database License requires credit and share-alike, and archives may add their own terms. Ethics adds three points. First, **credit is owed** even when a license doesn't demand it: the HOLC polygons exist because historians digitized them, and a map that uses them should say so. In ArcGIS Online, an item's credits (attribution) field and the map's own credit line are where this goes. Second, **open data isn't consequence-free**: data that are legal to share can still expose people when joined with something else. Third, **your derived data carry the terms of their sources**. A layer you build from a licensed or restricted source can't be published more openly than the source allows, so record every source and its terms in your data record.
+
+A credit line names each source in a few words, in a place readers will see it, such as the bottom of a layout or the web map's credits. For the Durham overlay, it might read:
+
+- Redlining areas: Mapping Inequality, University of Richmond Digital Scholarship Lab.
+- Tree canopy: NLCD Tree Canopy Cover, USDA Forest Service.
+- Health estimates: CDC PLACES (modeled estimates).
+- Analysis: your name, with the date and a note that the overlay shows associations among areas.
+
+## AI-made results {#sec-genai}
+
+AI tools are now part of GIS work, and they raise the same questions as any other source. A large language model can draft an ArcPy script, an Arcade expression, or a SQL query in seconds, and it can also be confidently wrong: it may call a tool that doesn't exist or compute the wrong thing in code that runs. A GeoAI model that finds buildings or trees in imagery (Chapter 19) can miss some kinds of homes more than others, so its errors fall unevenly on people. In both cases you are responsible for the result. Check AI output against something you know, record what you used and how you checked it in your AI-use log (Chapter 17), and say in your methods when a result came from a model. Don't paste addresses, health data, or anything your data agreement or IRB protocol restricts into an AI service, since the company that runs it may keep what you send.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Removing names from a data set of addresses and diagnoses: <select class='webex-select'><option value='blank'></option><option value='answer'>Doesn't make it anonymous, because addresses identify households</option><option value=''>Makes it anonymous under any law</option><option value=''>Is the same as geographic masking</option><option value=''>Is required before any analysis</option></select>
+
+2.  Donut geomasking differs from random displacement because it: <select class='webex-select'><option value='blank'></option><option value=''>Moves points along streets only</option><option value='answer'>Sets a minimum distance, so no point stays near its true location</option><option value=''>Aggregates points to areas</option><option value=''>Adds noise to counts</option></select>
+
+3.  A mask could have placed a case's dot from any of 8 homes. In k-anonymity terms, k is: <input class='webex-solveme nospaces' size='4' data-answer='["8"]'/>
+
+4.  Why does the same displacement distance protect rural cases less? <select class='webex-select'><option value='blank'></option><option value=''>Rural maps are drawn at smaller scales</option><option value='answer'>Homes are farther apart, so few homes lie within the distance</option><option value=''>Rural addresses are less accurate</option><option value=''>HIPAA requires it</option></select>
+
+5.  Counter-mapping is: <select class='webex-select'><option value='blank'></option><option value=''>Checking a map against ground control points</option><option value='answer'>Making maps that challenge official ones, often by the people mapped</option><option value=''>Mapping counts instead of rates</option><option value=''>Removing points from a map to protect privacy</option></select>
+
+6.  On the HOLC maps, grade D neighborhoods were: <select class='webex-select'><option value='blank'></option><option value=''>Green and labeled "Best"</option><option value=''>Yellow and labeled "Definitely Declining"</option><option value='answer'>Red and labeled "Hazardous"</option><option value=''>Blue and labeled "Still Desirable"</option></select>
+
+7.  Tracts that overlap D-graded areas have higher modeled asthma rates today. This shows: <select class='webex-select'><option value='blank'></option><option value=''>That redlining caused each resident's asthma</option><option value='answer'>An association among areas, which may have other explanations</option><option value=''>That residents of D areas have asthma</option><option value=''>Nothing, because the data are modeled</option></select>
+
+8.  The A in the CARE principles stands for: <select class='webex-select'><option value='blank'></option><option value=''>Accessible</option><option value=''>Accuracy</option><option value='answer'>Authority to control</option><option value=''>Attribution</option></select>
+
+<div class='webex-solution'><button>Show hint for question 3</button>
+
+*k* is the number of homes a case could have come from, the homes within the mask's maximum distance. An attacker can at best guess among them.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Location identifies people.** Addresses, small areas, and linked data allow **re-identification**, and published maps can be read back to homes. Laws such as **HIPAA** and **FERPA**, and **IRB** review, set minimums.
+- **Aggregation**, **suppression**, **geographic masking**, and **differential privacy** each trade detail for privacy. **Donut geomasking** sets a minimum and a maximum displacement.
+- Test a mask both ways: protection with the **nearest-address attack** and **k-anonymity**, and usefulness by rerunning the analysis on masked data. A fixed distance protects rural people less; **adaptive masking** sets the distance from the density of homes.
+- **Critical GIS** questions whose view a GIS encodes and whom it serves; **participatory GIS** and **counter-mapping** put mapping in the hands of the people mapped.
+- The **HOLC** maps graded neighborhoods A to D in the 1930s, and Black neighborhoods were almost always graded D. **Mapping Inequality** shares them for Durham and other North Carolina cities. An overlay with present-day data shows an **association among areas**, subject to the **MAUP**, the **ecological fallacy**, and other explanations.
+- **Indigenous data sovereignty** and the **CARE principles** ask who benefits and who decides; **FAIR** makes data reusable. Use them together.
+- The **GIS&T Body of Knowledge** and the **URISA/GISCI Code of Ethics** set out what the profession expects. Follow **licenses** (Chapter 5), give **credit**, and remember that open data can still harm.
+- You are responsible for **AI-made results**: check them, log them (Chapter 17), and keep protected data out of AI services.
+
+Go back to the health department and the neighborhood group. How far would you move each case on the lead map, and how would you show that the mask protects the rural children as well as the town ones while the map still shows where to test? And what one sentence would you put under the Durham overlay so the council reads it for what it is?
+
+## Exercises
+
+1.  **What a map reveals.** Find a published map of points about people, such as crimes, cases, or complaints. Could a dot be read back to a home? What would you change?
+2.  **Mask and test.** Generate 50 random points among your county's address points, apply a donut mask, and compute the share whose nearest address is the true one and the median *k*, separately for towns and rural areas. Repeat with two other distances.
+3.  **Your city in Mapping Inequality.** Open the Mapping Inequality atlas for Asheville, Charlotte, Durham, Greensboro, or Winston-Salem. Read the area descriptions for one A area and one D area. What did the surveyors record, and what language did they use?
+4.  **A counter-map.** Find a map made by a community group in North Carolina about a hazard, a history, or a place that official maps leave out. What does it show that an official map doesn't, and how was it made?
+5.  **Ethics memo.** Write a one-page memo on your capstone project's data: what they were collected for, who could be harmed, who might be missing, whose data they are, and which part of the GISCI code applies most.
+6.  **Credit lines.** Write the credit line for a map that uses OpenStreetMap streets, the Mapping Inequality polygons, NLCD tree canopy, and CDC PLACES estimates. Check each source's terms (Chapter 5).
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Seminar on critical GIS.** Read Schuurman on GIS and its critics [-@schuurman2000], Kwan on feminist visualization [-@kwan2002], and Elwood on participatory GIS [-@elwood2006]. Lead a 30-minute discussion: what each author criticizes and proposes, how the field's practice has changed since, and which critique applies most to your own research. Prepare three discussion questions and a one-page summary for the class.
+2.  **Ethics review of a published spatial study.** Choose a published study that maps people, such as a redlining and health study or a study in your own area. Review it as a referee would for ethics: how the data were collected and with what consent, how locations are shown and protected, whether the units support its conclusions (MAUP and ecological inference), who benefits and who bears the risk, and, where relevant, how it meets the CARE principles. Write two pages, ending with what you would ask the authors to change.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Marc Armstrong and colleagues on geographic masking of health data [-@armstrong1999], Kristen Hampton and colleagues on donut geomasking [-@hampton2010], and Mei-Po Kwan and colleagues on how well masks balance privacy and accuracy [-@kwan2004].
+- Latanya Sweeney on k-anonymity [-@sweeney2002], Yves-Alexandre de Montjoye and colleagues on how few locations identify a person [-@demontjoye2013], and Andrew Curtis and colleagues on recovering locations from published maps [-@curtis2006].
+- John Pickles, ed., *Ground Truth* [-@pickles1995]; Nadine Schuurman on GIS and its critics [-@schuurman2000]; J. B. Harley, "Deconstructing the map" [-@harley1989].
+- Mei-Po Kwan on feminist visualization [-@kwan2002], Sarah Elwood on participatory GIS [-@elwood2006], and Nancy Peluso on counter-mapping [-@peluso1995].
+- Catherine D'Ignazio and Lauren Klein, *Data Feminism* [-@dignazio2020].
+- Richard Rothstein, *The Color of Law* [-@rothstein2017]; Amy Hillier on the HOLC maps [-@hillier2003]; Jeremy Hoffman and colleagues on redlining and urban heat [-@hoffman2020].
+- Stephanie Russo Carroll and colleagues on the CARE principles [-@carroll2020], and Mark Wilkinson and colleagues on the FAIR principles [-@wilkinson2016].
+- David DiBiase and colleagues, the first edition of the GIS&T Body of Knowledge [-@dibiase2006].
+
+### Online resources
+
+- Mapping Inequality, from the University of Richmond's Digital Scholarship Lab: the HOLC maps, area descriptions, and downloadable polygons, with its terms of use and how to credit it.
+- The Global Indigenous Data Alliance, which publishes the CARE principles, and the Local Contexts project's Traditional Knowledge labels.
+- The UCGIS GIS&T Body of Knowledge, online and free.
+- The GIS Certification Institute's Code of Ethics and Rules of Conduct.
+- The U.S. Department of Health and Human Services guidance on de-identifying health data under HIPAA, and the Census Bureau's pages on disclosure avoidance in the 2020 Census.
+- The CDC's PLACES data (model-based local health estimates) and the NLCD tree canopy cover data from the USDA Forest Service.
+
+### ArcGIS Pro help
+
+- "Spatial Join", "Calculate Field", "XY Table To Point", "Summary Statistics", and "Zonal Statistics as Table" in the ArcGIS Pro help.
+- In the ArcGIS Online help, "Item details" (the credits field) and "Share your content", for crediting sources and choosing who can see a layer.

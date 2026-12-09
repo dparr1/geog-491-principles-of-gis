@@ -1,0 +1,558 @@
+{
+  "id": "vector-analysis",
+  "title": "Vector Analysis",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "overlay-def",
+      "type": "choice",
+      "prompt": "An overlay in vector GIS:",
+      "choices": [
+        "Combines the geometry of two layers to make a third",
+        "Draws one layer on top of another without changing either",
+        "Converts polygons to rasters",
+        "Joins two tables by a key"
+      ],
+      "answer": 0,
+      "explain": "Overlay tools cut the inputs along each other's boundaries and keep some of the pieces."
+    },
+    {
+      "id": "intersect-logic",
+      "type": "choice",
+      "prompt": "Intersect corresponds to which logical operator?",
+      "choices": [
+        "AND",
+        "OR",
+        "NOT",
+        "XOR"
+      ],
+      "answer": 0,
+      "explain": "It keeps only the areas where both inputs overlap."
+    },
+    {
+      "id": "union-logic",
+      "type": "choice",
+      "prompt": "Union corresponds to which logical operator?",
+      "choices": [
+        "OR",
+        "AND",
+        "NOT",
+        "IF"
+      ],
+      "answer": 0,
+      "explain": "It keeps everything in either input, cut where they overlap."
+    },
+    {
+      "id": "erase-logic",
+      "type": "choice",
+      "prompt": "Erase corresponds to:",
+      "choices": [
+        "A NOT B",
+        "A AND B",
+        "A OR B",
+        "B NOT A, with A's attributes"
+      ],
+      "answer": 0,
+      "explain": "Erase removes the parts of A that lie inside B."
+    },
+    {
+      "id": "identity-keeps",
+      "type": "choice",
+      "prompt": "Identity keeps:",
+      "choices": [
+        "All of the input layer, with the identity layer's attributes where they overlap",
+        "Only the overlap of the two layers",
+        "Everything in both layers",
+        "Only the parts of the identity layer outside the input"
+      ],
+      "answer": 0,
+      "explain": "Identity is all of A, cut by B."
+    },
+    {
+      "id": "clip-vs-intersect",
+      "type": "choice",
+      "prompt": "Clip and Intersect return the same shapes. What is different about Clip's output?",
+      "choices": [
+        "It keeps only the input layer's attributes",
+        "It keeps only the clip layer's attributes",
+        "It has no attributes",
+        "It includes the parts outside the clip layer"
+      ],
+      "answer": 0,
+      "explain": "Clip cuts data to a study area without adding the study area's fields."
+    },
+    {
+      "id": "union-blank",
+      "type": "choice",
+      "prompt": "In a Union of tracts and watersheds, a row with an empty GEOID is:",
+      "choices": [
+        "Part of a watershed that lies outside every tract",
+        "A tract that lies outside every watershed",
+        "A sliver",
+        "An error in the tool"
+      ],
+      "answer": 0,
+      "explain": "Union keeps the parts of either input that the other doesn't cover, with blank fields for the missing layer."
+    },
+    {
+      "id": "identity-blank",
+      "type": "choice",
+      "prompt": "In an Identity of tracts (input) with watersheds, a row with an empty WS_NAME is:",
+      "choices": [
+        "Part of a tract that lies in no watershed",
+        "Part of a watershed outside the tracts",
+        "A duplicate tract",
+        "A tract with no population"
+      ],
+      "answer": 0,
+      "explain": "Identity keeps all of the input; identity fields are blank outside the identity layer."
+    },
+    {
+      "id": "most-features",
+      "type": "choice",
+      "prompt": "For the same two overlapping layers, which output usually has the most features?",
+      "choices": [
+        "Union",
+        "Intersect",
+        "Identity",
+        "Clip"
+      ],
+      "answer": 0,
+      "explain": "Union keeps every piece of both inputs."
+    },
+    {
+      "id": "copies",
+      "type": "choice",
+      "prompt": "After Intersect cuts a tract into three pieces, the POP field on each piece holds:",
+      "choices": [
+        "The whole tract's population, copied",
+        "One third of the population",
+        "The population of that piece, computed by the tool",
+        "Zero"
+      ],
+      "answer": 0,
+      "explain": "Output attributes are copies. Only Shape_Area and Shape_Length are recomputed."
+    },
+    {
+      "id": "save-area",
+      "type": "choice",
+      "prompt": "Why save each source polygon's area in a field before an overlay for areal weighting?",
+      "choices": [
+        "Shape_Area is recomputed for each piece, so the original area is lost",
+        "The overlay deletes the Shape_Area field",
+        "Areal weighting needs perimeter, not area",
+        "So the tool runs faster"
+      ],
+      "answer": 0,
+      "explain": "The weight is the piece's area divided by the original area."
+    },
+    {
+      "id": "site-screen",
+      "type": "choice",
+      "prompt": "In a vector site screening, the natural tool for removing land inside the floodplain is:",
+      "choices": [
+        "Erase",
+        "Union",
+        "Spatial Join",
+        "Buffer"
+      ],
+      "answer": 0,
+      "explain": "Erase is the NOT that removes land failing a rule."
+    },
+    {
+      "id": "sliver-def",
+      "type": "choice",
+      "prompt": "A sliver polygon is:",
+      "choices": [
+        "A long, thin overlay piece made where two versions of a boundary don't match",
+        "Any polygon smaller than a hectare",
+        "A polygon with a hole",
+        "A buffer with a dissolved edge"
+      ],
+      "answer": 0,
+      "explain": "Slivers form wherever separately digitized boundaries cross."
+    },
+    {
+      "id": "sliver-cause",
+      "type": "choice",
+      "prompt": "The most common cause of slivers between tracts and watersheds is:",
+      "choices": [
+        "The same ridge line digitized separately by two agencies",
+        "Using a geodatabase",
+        "A geographic coordinate system",
+        "Too many fields"
+      ],
+      "answer": 0,
+      "explain": "The two lines wobble around each other."
+    },
+    {
+      "id": "sliver-totals",
+      "type": "truefalse",
+      "prompt": "Slivers usually change the total population estimated for a watershed only a little.",
+      "answer": true,
+      "explain": "Their areas are tiny, but they inflate feature counts and break joins."
+    },
+    {
+      "id": "thinness",
+      "type": "choice",
+      "prompt": "The thinness ratio 4\u03c0A/P\u00b2 is close to 0 for:",
+      "choices": [
+        "A sliver",
+        "A circle",
+        "A square",
+        "A hexagon"
+      ],
+      "answer": 0,
+      "explain": "It is 1 for a circle and near 0 for long, thin shapes."
+    },
+    {
+      "id": "tolerance-tradeoff",
+      "type": "choice",
+      "prompt": "Raising the XY tolerance to 3 m in an overlay removes narrow slivers. What is the cost?",
+      "choices": [
+        "Boundaries anywhere in the data may move by up to 3 m",
+        "The tool can no longer run",
+        "Attributes are deleted",
+        "The coordinate system changes"
+      ],
+      "answer": 0,
+      "explain": "Snapping moves vertices that are close together, real ones included."
+    },
+    {
+      "id": "eliminate",
+      "type": "choice",
+      "prompt": "Which tool merges selected small polygons into a neighbor with the longest shared border or the largest area?",
+      "choices": [
+        "Eliminate",
+        "Integrate",
+        "Dissolve",
+        "Clip"
+      ],
+      "answer": 0,
+      "explain": "Eliminate is a common cleanup for slivers."
+    },
+    {
+      "id": "fix-source",
+      "type": "choice",
+      "prompt": "The best way to deal with slivers is to:",
+      "choices": [
+        "Make the layers share the boundary at the source",
+        "Raise the tolerance to 100 m",
+        "Delete every polygon under 1 hectare",
+        "Ignore them"
+      ],
+      "answer": 0,
+      "explain": "Copy one layer's line into the other, or validate a topology."
+    },
+    {
+      "id": "sj-def",
+      "type": "choice",
+      "prompt": "A spatial join:",
+      "choices": [
+        "Transfers attributes between layers by location",
+        "Joins tables by a shared key",
+        "Merges two layers into one table with no geometry",
+        "Converts points to polygons"
+      ],
+      "answer": 0,
+      "explain": "Target features get attributes of join features that meet a spatial condition."
+    },
+    {
+      "id": "one-to-many",
+      "type": "choice",
+      "prompt": "A school on a watershed boundary matches two watersheds. With Join one to many, the output has:",
+      "choices": [
+        "Two rows for that school",
+        "One row for that school",
+        "No row for that school",
+        "A row with both names in one field, always"
+      ],
+      "answer": 0,
+      "explain": "One to many writes one row per matching pair."
+    },
+    {
+      "id": "largest-overlap",
+      "type": "choice",
+      "prompt": "Which match option assigns a parcel that straddles two watersheds to the one covering most of it?",
+      "choices": [
+        "Largest overlap",
+        "Intersect",
+        "Closest",
+        "Within a distance"
+      ],
+      "answer": 0,
+      "explain": "Largest overlap makes the choice visible and repeatable."
+    },
+    {
+      "id": "merge-rule",
+      "type": "choice",
+      "prompt": "With a one to one spatial join, what decides the value a target gets when several join features match?",
+      "choices": [
+        "The field's merge rule, such as Sum or Mean",
+        "The join feature's ObjectID",
+        "The order of the layers in the Contents pane",
+        "Nothing; the tool fails"
+      ],
+      "answer": 0,
+      "explain": "Merge rules are set in the field map."
+    },
+    {
+      "id": "keep-all",
+      "type": "choice",
+      "prompt": "If Keep All Target Features is off, polygons with no matching points:",
+      "choices": [
+        "Disappear from the output",
+        "Get a count of zero",
+        "Get a count of one",
+        "Are merged with a neighbor"
+      ],
+      "answer": 0,
+      "explain": "Turn it on when zero is a meaningful answer."
+    },
+    {
+      "id": "source-target",
+      "type": "choice",
+      "prompt": "In areal interpolation, census tracts that hold the data are the:",
+      "choices": [
+        "Source zones",
+        "Target zones",
+        "Buffers",
+        "Thiessen polygons"
+      ],
+      "answer": 0,
+      "explain": "Target zones are where you want the estimates, such as watersheds."
+    },
+    {
+      "id": "extensive",
+      "type": "choice",
+      "prompt": "Which variable is spatially extensive?",
+      "choices": [
+        "Number of households",
+        "Median household income",
+        "Percent in poverty",
+        "Population density"
+      ],
+      "answer": 0,
+      "explain": "Counts and totals grow with the size of the zone."
+    },
+    {
+      "id": "intensive",
+      "type": "choice",
+      "prompt": "Which variable is spatially intensive?",
+      "choices": [
+        "Percent of housing units vacant",
+        "Number of housing units",
+        "Number of children",
+        "Acres of forest"
+      ],
+      "answer": 0,
+      "explain": "Rates, ratios, averages, and medians don't grow with the zone."
+    },
+    {
+      "id": "intensive-how",
+      "type": "choice",
+      "prompt": "The right way to move median income from tracts to a watershed is:",
+      "choices": [
+        "A mean of the tract medians, weighted by the estimated households from each tract",
+        "Splitting each median by the share of area and adding",
+        "Taking the largest median",
+        "Summing the medians"
+      ],
+      "answer": 0,
+      "explain": "Intensive variables are averaged with count weights, not split."
+    },
+    {
+      "id": "aw-calc",
+      "type": "fill",
+      "prompt": "Tract A has 1,000 people with 50% of its area in a watershed, and tract B has 3,000 people with 20% of its area in it. What is the areal-weighted estimate of the watershed's population?",
+      "answers": [
+        "1100"
+      ],
+      "explain": "1,000 \u00d7 0.5 + 3,000 \u00d7 0.2 = 500 + 600 = 1,100.",
+      "numeric": true
+    },
+    {
+      "id": "aw-hh",
+      "type": "fill",
+      "prompt": "A watershed contains 25% of tract A (2,400 households) and 60% of tract B (1,000 households). How many households does areal weighting give it?",
+      "answers": [
+        "1200"
+      ],
+      "explain": "2,400 \u00d7 0.25 + 1,000 \u00d7 0.6 = 600 + 600 = 1,200.",
+      "numeric": true
+    },
+    {
+      "id": "inc-calc",
+      "type": "fill",
+      "prompt": "Using the households estimated as 600 from a tract with a median income of $52,000 and 600 from a tract with $80,000, what is the household-weighted median income, in dollars?",
+      "answers": [
+        "66000"
+      ],
+      "explain": "(600 \u00d7 52,000 + 600 \u00d7 80,000) / 1,200 = 66,000.",
+      "numeric": true
+    },
+    {
+      "id": "aw-assumption",
+      "type": "choice",
+      "prompt": "Areal weighting assumes that counts are:",
+      "choices": [
+        "Spread evenly across each source zone",
+        "Clustered near roads",
+        "The same in every zone",
+        "Measured without error"
+      ],
+      "answer": 0,
+      "explain": "People are never spread evenly, which is where its error comes from."
+    },
+    {
+      "id": "pycno",
+      "type": "choice",
+      "prompt": "The pycnophylactic property of areal weighting means:",
+      "choices": [
+        "Each source zone's pieces add back up to its total",
+        "Every target zone gets the same count",
+        "The estimates are always exact",
+        "Boundaries are smoothed"
+      ],
+      "answer": 0,
+      "explain": "No one is created or lost. Check the totals every time."
+    },
+    {
+      "id": "dasymetric",
+      "type": "choice",
+      "prompt": "Dasymetric mapping improves areal weighting by:",
+      "choices": [
+        "Spreading counts only over land where people can live",
+        "Using larger source zones",
+        "Ignoring zones that are cut",
+        "Rounding the estimates"
+      ],
+      "answer": 0,
+      "explain": "Residential land, parcels, or building footprints are common ancillary data."
+    },
+    {
+      "id": "aw-over",
+      "type": "truefalse",
+      "prompt": "If a watershed covers half of a tract's area but none of its neighborhoods, areal weighting overestimates the watershed's population from that tract.",
+      "answer": true,
+      "explain": "It gives the watershed half the tract's people, who actually live elsewhere."
+    },
+    {
+      "id": "buffer-dissolve",
+      "type": "choice",
+      "prompt": "You want the land within 1 km of any school, as one shape. Which buffer setting matters?",
+      "choices": [
+        "Dissolve all",
+        "No dissolve",
+        "Geodesic method",
+        "A negative distance"
+      ],
+      "answer": 0,
+      "explain": "Dissolve merges overlapping buffers."
+    },
+    {
+      "id": "select-distance",
+      "type": "choice",
+      "prompt": "You only need to know which parcels are within 150 m of a stream. The simplest tool is:",
+      "choices": [
+        "Select Layer By Location with Within a distance",
+        "Buffer, then Union",
+        "Create Thiessen Polygons",
+        "Simplify Polygon"
+      ],
+      "answer": 0,
+      "explain": "Make a buffer only when you need its shape."
+    },
+    {
+      "id": "thiessen",
+      "type": "choice",
+      "prompt": "Thiessen (Voronoi) polygons assign every location to:",
+      "choices": [
+        "Its nearest point",
+        "The largest point",
+        "The point with the shortest drive",
+        "The first point in the table"
+      ],
+      "answer": 0,
+      "explain": "Boundaries are perpendicular bisectors between neighboring points."
+    },
+    {
+      "id": "thiessen-use",
+      "type": "choice",
+      "prompt": "Which is a classic use of Thiessen polygons?",
+      "choices": [
+        "Assigning the area each rain gauge represents",
+        "Measuring drive time",
+        "Simplifying a coastline",
+        "Joining tables by a key"
+      ],
+      "answer": 0,
+      "explain": "Alfred Thiessen used them for rainfall averages in 1911."
+    },
+    {
+      "id": "near-fields",
+      "type": "choice",
+      "prompt": "The Near tool adds which fields to the input?",
+      "choices": [
+        "NEAR_FID and NEAR_DIST",
+        "FID_1 and FID_2",
+        "SUM_POP and COUNT",
+        "Shape_Area and Shape_Length"
+      ],
+      "answer": 0,
+      "explain": "Generate Near Table writes a separate table instead."
+    },
+    {
+      "id": "near-polygon",
+      "type": "truefalse",
+      "prompt": "The Near distance from a point inside a park polygon to that park is 0.",
+      "answer": true,
+      "explain": "Distance to a polygon is measured from its nearest edge, and is 0 inside it."
+    },
+    {
+      "id": "dp-steps",
+      "type": "choice",
+      "prompt": "In the Douglas-Peucker algorithm, a vertex is kept when:",
+      "choices": [
+        "Its distance from the trial segment is greater than the tolerance",
+        "It is the first vertex after the start",
+        "Its angle is greater than 90 degrees",
+        "It is closer to the segment than the tolerance"
+      ],
+      "answer": 0,
+      "explain": "The farthest vertex beyond the tolerance splits the line, and the algorithm repeats on each half."
+    },
+    {
+      "id": "dp-length",
+      "type": "truefalse",
+      "prompt": "Douglas-Peucker simplification can make a line longer.",
+      "answer": false,
+      "explain": "A straight segment is the shortest path between its ends, so simplified lines are never longer."
+    },
+    {
+      "id": "shared-edges",
+      "type": "choice",
+      "prompt": "Simplifying two neighboring polygons one at a time can:",
+      "choices": [
+        "Open gaps and overlaps along their shared boundary",
+        "Merge them into one polygon",
+        "Change their coordinate system",
+        "Delete their attributes"
+      ],
+      "answer": 0,
+      "explain": "Simplify Shared Edges, or topology options, keep the shared boundary consistent."
+    },
+    {
+      "id": "order-aw",
+      "type": "order",
+      "prompt": "Put the steps of areal weighting in ArcGIS Pro in order.",
+      "answer": [
+        "Save each source zone's area in a field",
+        "Intersect the source zones with the target zones",
+        "Multiply each count by the piece's area divided by the saved area",
+        "Sum the estimates by target zone with Summary Statistics"
+      ],
+      "explain": "The saved area is needed because the overlay recomputes Shape_Area for each piece."
+    }
+  ]
+}

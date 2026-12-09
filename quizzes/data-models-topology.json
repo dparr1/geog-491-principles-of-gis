@@ -1,0 +1,613 @@
+{
+  "id": "data-models-topology",
+  "title": "Data Models and Data Structures",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "sf-standard",
+      "type": "choice",
+      "prompt": "The geometry model most GIS software uses, including ArcGIS Pro, comes from which standard?",
+      "choices": [
+        "OGC and ISO simple features",
+        "The FGDC metadata standard",
+        "The NSSDA accuracy standard",
+        "The GeoTIFF specification"
+      ],
+      "answer": 0,
+      "explain": "Simple features, from the Open Geospatial Consortium and ISO, defines points, line strings, polygons and their multipart versions."
+    },
+    {
+      "id": "ring-def",
+      "type": "choice",
+      "prompt": "In the simple features model, a ring is:",
+      "choices": [
+        "A closed line string whose first and last vertices are the same",
+        "Any polygon with a hole",
+        "A circle stored as a center and a radius",
+        "A multipart polygon"
+      ],
+      "answer": 0,
+      "explain": "Polygons are bounded by rings: one exterior ring and zero or more interior rings (holes)."
+    },
+    {
+      "id": "between-vertices",
+      "type": "choice",
+      "prompt": "Between two vertices of a polyline, ArcGIS Pro (by default) stores:",
+      "choices": [
+        "A straight segment in the layer's coordinate system",
+        "A great-circle arc",
+        "A smooth curve through the neighboring vertices",
+        "Nothing; the line is only its vertices"
+      ],
+      "answer": 0,
+      "explain": "Simple features join vertices with straight segments in the layer's own coordinates, which is why a straight line in degrees is not straight on the ground."
+    },
+    {
+      "id": "m-values",
+      "type": "choice",
+      "prompt": "A highway department stores mileposts with each vertex of its routes. These are stored as:",
+      "choices": [
+        "m (measure) values",
+        "z values",
+        "XY resolution",
+        "Topology rules"
+      ],
+      "answer": 0,
+      "explain": "M values ride along with each vertex and let you place events such as crashes by milepost."
+    },
+    {
+      "id": "multipolygon",
+      "type": "choice",
+      "prompt": "Dare County, with its islands, is best stored as:",
+      "choices": [
+        "One multipolygon feature",
+        "Many unrelated point features",
+        "One polygon with many holes",
+        "A line string"
+      ],
+      "answer": 0,
+      "explain": "A multipart feature holds several parts, such as islands, in one record with one set of attributes."
+    },
+    {
+      "id": "ring-order-shp",
+      "type": "choice",
+      "prompt": "In shapefiles and geodatabases, interior rings (holes) are stored:",
+      "choices": [
+        "Counterclockwise",
+        "Clockwise",
+        "In either direction",
+        "Only as separate features"
+      ],
+      "answer": 0,
+      "explain": "Exterior rings are clockwise and holes counterclockwise; GeoJSON and the OGC standard use the opposite convention."
+    },
+    {
+      "id": "geojson-ring",
+      "type": "truefalse",
+      "prompt": "GeoJSON uses the same ring orientation rule as a shapefile.",
+      "answer": false,
+      "explain": "GeoJSON (RFC 7946) wants exterior rings counterclockwise, the opposite of the shapefile rule. Converters reverse the rings for you."
+    },
+    {
+      "id": "bowtie-valid",
+      "type": "truefalse",
+      "prompt": "A figure-eight (bowtie) polygon is valid as long as its ring is closed.",
+      "answer": false,
+      "explain": "A ring must not cross itself. A bowtie is closed but self-intersecting, so it is invalid."
+    },
+    {
+      "id": "bowtie-area",
+      "type": "choice",
+      "prompt": "Why can a bowtie polygon report an area of zero?",
+      "choices": [
+        "Its two lobes are traced in opposite directions, so their signed areas cancel",
+        "Bowties are stored without vertices",
+        "ArcGIS Pro sets invalid areas to zero on purpose",
+        "The XY tolerance removes its vertices"
+      ],
+      "answer": 0,
+      "explain": "Area formulas sum signed areas around the ring. One lobe runs clockwise and the other counterclockwise, so they cancel."
+    },
+    {
+      "id": "check-tool",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool lists problems such as self-intersections and null geometry without changing the data?",
+      "choices": [
+        "Check Geometry",
+        "Repair Geometry",
+        "Integrate",
+        "Dissolve"
+      ],
+      "answer": 0,
+      "explain": "Check Geometry writes a table of problems; Repair Geometry changes features in place."
+    },
+    {
+      "id": "repair-copy",
+      "type": "choice",
+      "prompt": "Why should you run Repair Geometry on a copy?",
+      "choices": [
+        "It changes features in place and can delete ones it cannot fix",
+        "It only works on shapefiles",
+        "It needs an Advanced license",
+        "It reprojects the data"
+      ],
+      "answer": 0,
+      "explain": "Repairs cannot be undone, and by default features with null geometry are deleted along with their attributes."
+    },
+    {
+      "id": "valid-correct",
+      "type": "truefalse",
+      "prompt": "Once Repair Geometry makes a parcel valid, its shape is correct.",
+      "answer": false,
+      "explain": "A repair makes a shape follow the rules, not match the deed. A repaired bowtie can be valid and still be the wrong shape."
+    },
+    {
+      "id": "null-geom",
+      "type": "choice",
+      "prompt": "A feature that has attributes but no shape has:",
+      "choices": [
+        "Null geometry",
+        "An empty ring",
+        "A self-intersection",
+        "A dangle"
+      ],
+      "answer": 0,
+      "explain": "Null geometry is allowed, for example for a parcel that is recorded but not yet drawn, but analysis tools skip it."
+    },
+    {
+      "id": "xy-res",
+      "type": "choice",
+      "prompt": "The smallest difference between coordinates that a geodatabase stores is its XY:",
+      "choices": [
+        "resolution",
+        "tolerance",
+        "precision factor",
+        "cluster"
+      ],
+      "answer": 0,
+      "explain": "Coordinates are snapped to a grid as fine as the XY resolution."
+    },
+    {
+      "id": "xy-tol-word",
+      "type": "fill",
+      "prompt": "The distance within which ArcGIS Pro treats two coordinates as the same is the XY ___.",
+      "answers": [
+        "tolerance"
+      ],
+      "explain": "The default XY tolerance is 0.001 m, ten times the default resolution.",
+      "ignoreCase": true
+    },
+    {
+      "id": "default-tol",
+      "type": "fill",
+      "prompt": "What is the default XY tolerance in ArcGIS Pro, in meters? Type a decimal number.",
+      "answers": [
+        "0.001"
+      ],
+      "explain": "One millimeter, in the layer's units: 0.001 m.",
+      "numeric": true
+    },
+    {
+      "id": "tol-too-big",
+      "type": "choice",
+      "prompt": "What can happen if a tolerance is set much too large?",
+      "choices": [
+        "Nearby vertices are merged and boundaries shift",
+        "Coordinates are stored with more digits",
+        "Topology validation is skipped",
+        "Features are reprojected"
+      ],
+      "answer": 0,
+      "explain": "Tools that compare geometry snap vertices that lie within the tolerance of each other, so a large tolerance moves things that should stay apart."
+    },
+    {
+      "id": "float",
+      "type": "choice",
+      "prompt": "Why does GIS software compare coordinates within a tolerance instead of testing for exact equality?",
+      "choices": [
+        "Floating-point arithmetic can give slightly different answers for the same calculation",
+        "Exact tests are not allowed by the simple features standard",
+        "Projected coordinates are always rounded to whole meters",
+        "Tolerances make maps draw faster"
+      ],
+      "answer": 0,
+      "explain": "Computers store numbers with finite precision, so two calculations that should agree can differ in the last digit."
+    },
+    {
+      "id": "de9im-parts",
+      "type": "choice",
+      "prompt": "The nine-intersection model describes each shape by its:",
+      "choices": [
+        "Interior, boundary, and exterior",
+        "Vertices, segments, and rings",
+        "x, y, and z",
+        "Nodes, edges, and faces"
+      ],
+      "answer": 0,
+      "explain": "Comparing each of the three parts of A with each of the three parts of B gives nine intersections."
+    },
+    {
+      "id": "de9im-extended",
+      "type": "choice",
+      "prompt": "What does the 'dimensionally extended' version (DE-9IM) add?",
+      "choices": [
+        "The dimension of each intersection: empty, point, line, or area",
+        "A tenth intersection for height",
+        "Distances between the shapes",
+        "Rules for ring orientation"
+      ],
+      "answer": 0,
+      "explain": "DE-9IM records whether each intersection is empty or has dimension 0, 1, or 2."
+    },
+    {
+      "id": "nine",
+      "type": "fill",
+      "prompt": "How many intersections does the nine-intersection model check for two shapes?",
+      "answers": [
+        "9"
+      ],
+      "explain": "Three parts of A times three parts of B: nine.",
+      "numeric": true
+    },
+    {
+      "id": "touches",
+      "type": "choice",
+      "prompt": "Two counties that share a border are related by:",
+      "choices": [
+        "Touches",
+        "Overlaps",
+        "Within",
+        "Crosses"
+      ],
+      "answer": 0,
+      "explain": "Their boundaries meet and their interiors don't: that is touches."
+    },
+    {
+      "id": "overlaps",
+      "type": "choice",
+      "prompt": "Two lakes' interiors share some area, but neither contains the other. That is:",
+      "choices": [
+        "Overlaps",
+        "Touches",
+        "Within",
+        "Equals"
+      ],
+      "answer": 0,
+      "explain": "Overlaps means shared interior of the same dimension, with neither inside the other."
+    },
+    {
+      "id": "crosses",
+      "type": "choice",
+      "prompt": "A greenway trail runs through a park and out the other side. Trail and park are related by:",
+      "choices": [
+        "Crosses",
+        "Touches",
+        "Within",
+        "Disjoint"
+      ],
+      "answer": 0,
+      "explain": "A line passing through a polygon's interior and out again crosses it."
+    },
+    {
+      "id": "within",
+      "type": "choice",
+      "prompt": "Every point of a school lies inside a school district. The school is ___ the district.",
+      "choices": [
+        "Within",
+        "Overlapping",
+        "Touching",
+        "Crossing"
+      ],
+      "answer": 0,
+      "explain": "A is within B when every point of A is in B; then B contains A."
+    },
+    {
+      "id": "intersects-self",
+      "type": "truefalse",
+      "prompt": "Selecting the counties that intersect Orange County returns Orange County itself as well as its neighbors.",
+      "answer": true,
+      "explain": "Intersects means sharing at least one point, and touching neighbors share boundary points."
+    },
+    {
+      "id": "share-segment",
+      "type": "choice",
+      "prompt": "Which Select Layer By Location option returns neighbors that share a border but not those that meet only at a corner?",
+      "choices": [
+        "Share a line segment with",
+        "Intersect",
+        "Boundary touches",
+        "Within a distance"
+      ],
+      "answer": 0,
+      "explain": "Corner neighbors share only a point, so 'share a line segment with' leaves them out."
+    },
+    {
+      "id": "topo-structure",
+      "type": "choice",
+      "prompt": "In a planar graph, a border shared by two parcels is stored:",
+      "choices": [
+        "Once, as an edge with a face on its left and right",
+        "Twice, once in each parcel",
+        "As a point",
+        "Only in the metadata"
+      ],
+      "answer": 0,
+      "explain": "Storing each shared boundary once is the point of a topological data structure."
+    },
+    {
+      "id": "planar-parts",
+      "type": "order",
+      "prompt": "Put the parts of a planar graph in order of dimension, from 0 to 2.",
+      "answer": [
+        "Nodes",
+        "Edges",
+        "Faces"
+      ],
+      "explain": "Nodes are points (0), edges are lines (1), and faces are areas (2)."
+    },
+    {
+      "id": "tiger",
+      "type": "choice",
+      "prompt": "Which widely used U.S. dataset is maintained in a topological database?",
+      "choices": [
+        "The Census Bureau's TIGER",
+        "Landsat imagery",
+        "The NLCD land cover raster",
+        "OpenStreetMap's basemap tiles"
+      ],
+      "answer": 0,
+      "explain": "TIGER is kept as a topological database; the familiar TIGER/Line shapefiles are exported from it."
+    },
+    {
+      "id": "rules-vs-structure",
+      "type": "choice",
+      "prompt": "Shapefiles and geodatabase feature classes handle topology by:",
+      "choices": [
+        "Storing each feature's full outline and checking rules",
+        "Storing each shared edge once",
+        "Ignoring it completely",
+        "Storing it in the .prj file"
+      ],
+      "answer": 0,
+      "explain": "Each polygon keeps its own outline, so topology is checked with rules rather than guaranteed by the structure."
+    },
+    {
+      "id": "feature-dataset",
+      "type": "choice",
+      "prompt": "A geodatabase topology must be built on feature classes that are:",
+      "choices": [
+        "In the same feature dataset",
+        "In different geodatabases",
+        "Shapefiles",
+        "In geographic coordinates"
+      ],
+      "answer": 0,
+      "explain": "A feature dataset holds feature classes that share one coordinate system, which a topology needs."
+    },
+    {
+      "id": "license",
+      "type": "choice",
+      "prompt": "Which license level does creating a geodatabase topology in ArcGIS Pro need?",
+      "choices": [
+        "Standard or Advanced",
+        "Basic",
+        "Any license, including Basic",
+        "Only ArcGIS Online"
+      ],
+      "answer": 0,
+      "explain": "Creating and editing geodatabase topology needs ArcGIS Pro Standard or Advanced."
+    },
+    {
+      "id": "rule-overlap",
+      "type": "choice",
+      "prompt": "Which rule catches two parcels that claim the same land?",
+      "choices": [
+        "Must Not Overlap",
+        "Must Not Have Gaps",
+        "Must Not Have Dangles",
+        "Must Not Self-Intersect"
+      ],
+      "answer": 0,
+      "explain": "Must Not Overlap flags any area shared by two polygons in the same layer."
+    },
+    {
+      "id": "rule-gaps",
+      "type": "choice",
+      "prompt": "Which rule catches a thin sliver between two zoning districts?",
+      "choices": [
+        "Must Not Have Gaps",
+        "Must Not Overlap",
+        "Must Not Have Dangles",
+        "Must Be Covered By Boundary Of"
+      ],
+      "answer": 0,
+      "explain": "Must Not Have Gaps flags boundaries of empty space between polygons."
+    },
+    {
+      "id": "rule-dangles",
+      "type": "choice",
+      "prompt": "Which rule catches a road that stops 5 feet short of the road it should meet?",
+      "choices": [
+        "Must Not Have Dangles",
+        "Must Not Overlap",
+        "Must Not Have Gaps",
+        "Must Be Covered By Feature Class Of"
+      ],
+      "answer": 0,
+      "explain": "A dangle is a line end that touches no other line; undershoots and overshoots both make them."
+    },
+    {
+      "id": "exception",
+      "type": "choice",
+      "prompt": "The outside edge of a county's parcel layer is flagged by Must Not Have Gaps. It should be:",
+      "choices": [
+        "Marked as an exception",
+        "Deleted",
+        "Filled with a new parcel",
+        "Ignored and left as an error"
+      ],
+      "answer": 0,
+      "explain": "Exceptions record that a reported error is not a mistake, so it is not reported again."
+    },
+    {
+      "id": "cul-de-sac",
+      "type": "truefalse",
+      "prompt": "A cul-de-sac flagged as a dangle is a digitizing mistake that should be extended to the nearest road.",
+      "answer": false,
+      "explain": "A cul-de-sac is a real road end. Mark it as an exception."
+    },
+    {
+      "id": "cluster-tol",
+      "type": "choice",
+      "prompt": "The cluster tolerance of a topology should be:",
+      "choices": [
+        "Smaller than the distance between real features, and larger than expected digitizing differences",
+        "As large as possible",
+        "Exactly 1 meter",
+        "Larger than the smallest parcel"
+      ],
+      "answer": 0,
+      "explain": "Too small and real errors are missed; too large and separate features snap together."
+    },
+    {
+      "id": "validate",
+      "type": "choice",
+      "prompt": "After you edit features in a topology, what must you do before the errors list is up to date?",
+      "choices": [
+        "Validate the topology again",
+        "Repair Geometry",
+        "Export the errors",
+        "Rebuild the feature dataset"
+      ],
+      "answer": 0,
+      "explain": "Edits mark areas as dirty; validating rechecks the rules there."
+    },
+    {
+      "id": "merge-fix",
+      "type": "choice",
+      "prompt": "In the Error Inspector, which fix for an overlap gives the shared area to one parcel and removes it from the other?",
+      "choices": [
+        "Merge",
+        "Subtract",
+        "Create Feature",
+        "Mark as Exception"
+      ],
+      "answer": 0,
+      "explain": "Merge keeps the overlap in the parcel you pick. Subtract removes it from every parcel involved, which leaves a gap."
+    },
+    {
+      "id": "create-feature",
+      "type": "choice",
+      "prompt": "Which Error Inspector fix makes a new polygon that fills an enclosed gap?",
+      "choices": [
+        "Create Feature",
+        "Subtract",
+        "Trim",
+        "Extend"
+      ],
+      "answer": 0,
+      "explain": "Create Feature fills the gap, and you can then merge it into the parcel it belongs to."
+    },
+    {
+      "id": "tin",
+      "type": "choice",
+      "prompt": "Which data model represents a surface with triangles whose corners are measured points?",
+      "choices": [
+        "TIN",
+        "Network dataset",
+        "Multipatch",
+        "Mosaic dataset"
+      ],
+      "answer": 0,
+      "explain": "A triangulated irregular network follows sharp breaks in a surface well."
+    },
+    {
+      "id": "network",
+      "type": "choice",
+      "prompt": "Which data model adds connectivity, turn rules, and travel costs to road lines?",
+      "choices": [
+        "Network dataset",
+        "TIN",
+        "Multipatch",
+        "Raster mosaic"
+      ],
+      "answer": 0,
+      "explain": "Network datasets support routing and service areas (Chapter 13)."
+    },
+    {
+      "id": "dm-nodata",
+      "type": "choice",
+      "prompt": "In an elevation raster of Dare County, cells over the ocean beyond the study area should hold:",
+      "choices": [
+        "NoData",
+        "0",
+        "-9999 stored as an ordinary elevation",
+        "The average elevation"
+      ],
+      "answer": 0,
+      "explain": "NoData means no value. Zero is a real elevation (sea level), and most tools skip NoData cells rather than averaging them in."
+    },
+    {
+      "id": "dm-bitdepth",
+      "type": "fill",
+      "prompt": "How many different values can a cell in an 8-bit unsigned raster hold?",
+      "answers": [
+        "256"
+      ],
+      "explain": "2 to the 8th power is 256, the values 0 to 255.",
+      "numeric": true
+    },
+    {
+      "id": "dm-lattice",
+      "type": "choice",
+      "prompt": "How does a lattice differ from a raster as a model of a surface?",
+      "choices": [
+        "A lattice stores values at regularly spaced points; a raster stores a value for each cell",
+        "A lattice uses triangles of different sizes",
+        "A lattice stores only contour lines",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "A lattice is a grid of point samples; values between points are interpolated. A raster's value describes a whole cell."
+    },
+    {
+      "id": "dm-filter-refine",
+      "type": "choice",
+      "prompt": "A spatial index answers a query in two steps. What happens in the first (filter) step?",
+      "choices": [
+        "Bounding boxes are used to find candidate features near the query area",
+        "Every feature's exact geometry is tested",
+        "Attributes are sorted alphabetically",
+        "Features are reprojected"
+      ],
+      "answer": 0,
+      "explain": "The filter step is cheap and approximate. The exact geometry test (refine) then runs only on the candidates."
+    },
+    {
+      "id": "dm-cog",
+      "type": "choice",
+      "prompt": "What makes a Cloud-Optimized GeoTIFF suited to cloud storage?",
+      "choices": [
+        "Internal tiles and overviews let software read just the part it needs over the web",
+        "It stores vector features in tiles",
+        "It is always lossy-compressed",
+        "It can only be read by ArcGIS Online"
+      ],
+      "answer": 0,
+      "explain": "Software can request only the tiles and the overview level it needs, instead of downloading the whole file."
+    },
+    {
+      "id": "dm-vector-tile",
+      "type": "choice",
+      "prompt": "A statewide parcel layer is shown in a public web map that nobody edits or queries. Which ArcGIS Online layer type is fastest and cheapest to store?",
+      "choices": [
+        "Hosted vector tile layer",
+        "Hosted feature layer",
+        "Shapefile in a public folder",
+        "Hosted table"
+      ],
+      "answer": 0,
+      "explain": "Vector tiles draw fast at every zoom and tile storage uses fewer credits per megabyte than feature storage, but they can't be queried or edited."
+    }
+  ]
+}

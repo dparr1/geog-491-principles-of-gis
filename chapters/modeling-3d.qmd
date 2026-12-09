@@ -1,0 +1,239 @@
+---
+title: "3D Modeling and Visualization"
+---
+
+*Estimated reading time: about 24 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Distinguish 2.5D surfaces from true 3D features (multipatches) and volumetric data (voxels), and say which kind a question needs.
+2.  Compare the main sources of 3D data (lidar, photogrammetry and structure from motion, drone imagery, and building information models) by what they capture and how accurate they are.
+3.  Build a building model by extruding footprints with heights measured from lidar, and place it on the CityGML levels of detail, LOD0 to LOD4.
+4.  Choose and interpret 3D analyses: line of sight, shadows and solar radiation, skylines, and volumes such as cut and fill.
+5.  Set up local and global scenes in ArcGIS Pro, share a web scene and its scene layers to ArcGIS Online, and explain what that costs in storage and credits.
+6.  Explain how subsurface voxel models, indoor maps, BIM, and digital twins extend GIS, and where realistic 3D can mislead.
+:::
+
+Suppose a developer proposes an eight-story building on the south side of Franklin Street in downtown Chapel Hill. At the public hearing, people ask questions that a flat map can't answer. Would the building shade the sidewalk cafés across the street on winter afternoons? Would it rise above the trees in views from campus? And if the town is going to change its skyline anyway, which downtown roofs get enough sun to be worth covering with solar panels?
+
+Those are **three-dimensional** questions. This chapter builds on Chapter 9, which made elevation surfaces from lidar, and adds the third dimension to features: buildings with heights, models of what lies underground, and interiors. It explains where 3D data come from, how to build a model of a town from footprints and lidar, which analyses only make sense in 3D, and how to share a 3D scene on the web, along with the ways a realistic picture can promise more than its data hold.
+
+## Two and a half dimensions, and three {#sec-m3d-dimensions}
+
+Most "3D" GIS data are really **2.5D**. A DEM, a TIN, or a lidar surface model stores one height (z) for each location (x, y). You can drape a map over it and tilt the view, but a surface can't hold two heights at one place, so it can't show a bridge with a road beneath it, an overhanging roof, a tunnel, or a cave. Points and lines can carry z values too, such as a hiking trail with an elevation at every vertex, and they are still only lines in space.
+
+**True 3D** features can have several z values at one x, y. In ArcGIS, the main true 3D feature type is the **multipatch** (Chapter 3), a feature built from flat faces, such as triangles and rings, that can enclose a volume and carry colors or photo textures. A building modeled as a closed multipatch has walls, a roof, and a floor, and the GIS can compute its volume or test whether a sight line passes through it.
+
+**Volumetric** data go one step further and give a value to every part of a volume, not just its boundary. The 3D version of a raster cell is a **voxel** (volume element), a small box with a value, such as the clay content of the soil, the temperature of the air, or the concentration of a pollutant at one depth or altitude. @fig-m3d-dimensions compares the three.
+
+![Three ways to represent the third dimension. Left, a 2.5D surface stores one height at each location, so a vertical line meets it once. Center, a true 3D multipatch model of two towers joined by a sky bridge, where a vertical line meets the bridge twice, at its floor and its roof. Right, a block of voxels, each holding a value, here a made-up model of soil, clay, water-bearing sand, and bedrock with a corner cut away to show the inside.](../images/modeling-3d/dimensions.png){#fig-m3d-dimensions fig-alt="Three 3D drawings side by side. The first, titled 2.5D surface, is a green wavy surface with a red dashed vertical line that touches it at one red dot. The second, titled True 3D multipatch, shows two gray box-shaped towers joined by a smaller box high between them, and a red dashed vertical line through the small box with red dots on its bottom and top. The third, titled Voxels volumetric, is a stack of small cubes eight by eight by six, colored in layers: tan sandy soil on top, yellow clay below, a blue water-bearing sand lens visible where a corner is cut away, and dark gray bedrock at the bottom. A legend names the four colors."}
+
+The choice matters for analysis. A shadow or line of sight computed on a 2.5D surface treats every building as a solid block down to the ground, which is usually fine. The volume of a stockpile can be computed from two surfaces. But a question about a pedestrian bridge, the floors inside a building, or a plume of contaminated groundwater needs true 3D or voxels.
+
+## Where 3D data come from {#sec-m3d-sources}
+
+Chapter 9 showed how airborne **lidar** becomes a classified point cloud, and how ground returns make a DEM and first returns make a digital surface model (DSM). The same point cloud is the most common source of 3D building and tree data. North Carolina's statewide lidar was collected to at least the USGS **quality level 2** (QL2) specification, two or more pulses per square meter, which is enough to measure a roof's height and its main slopes but not its chimneys.
+
+**Photogrammetry** measures 3D shape from overlapping photographs. A point seen in two photos taken from different places appears shifted between them, and the shift (the parallax) gives its distance, which is how stereo aerial photos have been turned into topographic maps for a century. **Structure from motion** (SfM) automates this: software finds thousands of matching features across many overlapping photos, solves for where each camera was, and then builds a dense point cloud and a textured **mesh** [@westoby2012]. A drone flying a grid with large overlaps between photos, often 70 percent or more, can model a construction site, a quarry, or a stream bank to a few centimeters, at much lower cost than lidar.
+
+@tbl-m3d-sources compares these sources with two others, mobile lidar and BIM. Lidar and photogrammetry differ in a way that matters for analysis. Lidar pulses pass through gaps in a tree canopy and record the ground beneath it, while photogrammetry only sees what the camera sees, so under trees it models the canopy, not the ground. Photogrammetric models are also only as accurate as their **ground control**, surveyed points that tie the model to real coordinates. Without them a model can be beautifully detailed and still meters off in position and height.
+
+| Source | What it captures well | Typical uses | Watch out for |
+|---|---|---|---|
+| Airborne lidar | Ground under trees, roof heights, tree heights, over large areas | DEMs, building heights, forest structure | Point density (QL2 is coarse for roof detail), date of collection |
+| Mobile and terrestrial lidar | Facades, streets, poles, interiors, at very high density | Street inventories, as-built surveys | Huge files, gaps behind obstacles |
+| Aerial photogrammetry | Textured models of whole cities, oblique views of facades | Integrated meshes, true orthophotos | Little ground under canopy, smearing on glass and water |
+| Drone imagery with SfM | Small sites in fine detail, flown on demand | Stockpiles, construction progress, erosion | Needs ground control, flight rules, and processing software |
+| BIM and CAD models | Designed buildings, inside and out, with their parts | New buildings, campus facilities | Local coordinates that must be georeferenced |
+
+: Common sources of 3D data and what each is good for. {#tbl-m3d-sources}
+
+In ArcGIS Pro, the **ArcGIS Reality for ArcGIS Pro** extension processes drone and aerial photos into DSMs, true orthophotos, point clouds, and meshes, and **ArcGIS Drone2Map** is a separate desktop app for drone projects. Both need their own licenses, which a university may or may not have, so check before you plan a project around them. Open-source tools such as OpenDroneMap do the same job, and their outputs (LAS point clouds, GeoTIFF DSMs, and meshes) can be brought into Pro.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A drone survey of a wooded stream bank in Duke Forest and a QL2 lidar survey of the same bank disagree about the ground elevation by more than a meter under the trees. Which would you trust there, and where would you trust the other one more?
+:::
+
+## Building and city models {#sec-m3d-buildings}
+
+The quickest way to model a town in 3D is to **extrude** its building footprints, raising each polygon by a height stored in an attribute. Footprints are easy to get: Chapel Hill, Durham, and most counties publish them, and statewide and national sets exist too. Heights are harder. Assessor's records may list the number of stories, which you can multiply by a typical story height of 3 to 4 meters, but they miss many buildings.
+
+Lidar gives measured heights. Subtract the DEM from the DSM, and the difference, the **normalized DSM** (nDSM), is the height of whatever stands on the ground. Then summarize the nDSM inside each footprint with **Zonal Statistics As Table**. Which statistic to use is a real choice (@fig-m3d-heights). The maximum catches antennas, rooftop equipment, and overhanging trees. A high percentile, such as the 90th, ignores small spikes and usually lands on the main roof, while the median gives a middle height that is better for gabled roofs. A tree covering much of a small roof fools every statistic but the median, so look at the buildings whose statistics disagree most.
+
+![Building heights from lidar along a made-up 300 m transect. Top, the bare-earth DEM and the first-return DSM over three footprints with roofs 12, 18, and 7 m high, with trees between them, an antenna on building B, and an oak crown over part of building C. Bottom, the nDSM (DSM minus DEM) with three statistics computed within each footprint.](../images/modeling-3d/heights.png){#fig-m3d-heights fig-alt="Two stacked line charts sharing a horizontal axis of distance from 0 to 300 meters. The top chart shows a dark ground line falling gently from 148 to 138 meters, and a green first-return line that follows the ground except where it rises into three flat roofs inside gray bands labeled Footprint A, B, and C, and into rounded tree crowns between them. A spike on roof B is labeled Antenna, and a tree crown rising over the left half of roof C is labeled Oak over roof. The bottom chart shows height above ground. Over footprint A the maximum, 90th percentile, and median lines all sit at about 12 meters. Over footprint B the maximum line is at 27 meters because of the antenna, while the 90th percentile and median are at 18 meters. Over footprint C the maximum and 90th percentile are near 19 meters because of the oak, while the median is at 7 meters, the true roof height."}
+
+In this made-up example the 90th percentile gets buildings A and B right (12.1 and 18.2 m against true heights of 12 and 18 m), while the maximum makes B 26.9 m because of one antenna. Building C, with an oak covering 40 percent of its roof, comes out 18.8 m at the 90th percentile and 7.1 m at the median. Real data add other problems: a building built after the lidar was flown has no height at all, and an old footprint may outline a building that is gone.
+
+Extrusion gives every building a flat roof. Pro can do better from the point cloud itself: **LAS Building Multipatch** fits roof planes to the lidar points classified as buildings within each footprint and builds a multipatch with sloped roofs. Procedural rules, written for Esri's **CityEngine** and usable in Pro as rule packages, generate facades and roof forms from attributes, which is how planners sketch alternatives for a block before anything is designed.
+
+The amount of detail in a building model is described by its **level of detail** (LOD), from the **CityGML** standard of the Open Geospatial Consortium, an open data model for exchanging semantic 3D city models in which walls, roofs, doors, and rooms are named objects, not just faces [@groger2012]. @fig-m3d-lod shows the five levels of CityGML 2.0. **LOD0** is the footprint (or roof outline), **LOD1** a block with a flat top, which is what extrusion makes, **LOD2** adds roof shapes, **LOD3** adds facade details such as windows and doors, and **LOD4** adds the interior. Researchers have refined this into finer steps, such as LOD1.2 and LOD2.2, because "LOD2" alone hides large differences in quality [@biljecki2016], and CityGML 3.0 lets interiors be modeled at any level instead of only at LOD4.
+
+![The five CityGML 2.0 levels of detail for one small building, from left to right: LOD0, a footprint; LOD1, a block model; LOD2, the same building with a gable roof; LOD3, with windows, a door, and a chimney; and LOD4, with transparent walls showing floors, an inner wall, and stairs.](../images/modeling-3d/lod.png){#fig-m3d-lod fig-alt="Five drawings of the same small building in a row, each labeled. LOD0 Footprint is a flat gray rectangle. LOD1 Block model is a gray box. LOD2 Roof shapes is a box with a red gable roof. LOD3 Facade detail adds blue windows on two walls, a blue door, and a dark chimney. LOD4 Interior shows the walls and roof see-through, with two yellow floor slabs, a green interior wall, and orange stairs inside."}
+
+## Analysis in three dimensions {#sec-m3d-analysis}
+
+Chapter 9 computed viewsheds on DEMs and DSMs. With buildings as 3D features, several more questions open up. Most of these tools are in the **3D Analyst** extension, and the **Exploratory 3D Analysis** tools on the Analysis tab let you try a sight line or viewshed interactively in a scene before you run a tool.
+
+- **Line of sight.** **Construct Sight Lines** draws lines from observers to targets, and **Line Of Sight** tests each against a surface and, optionally, multipatch buildings, marking the visible and blocked parts. It answers "can a guard on this roof see that door?" or "can the transmitter reach that tower?" one line at a time, where a viewshed answers for a whole area.
+- **Shadows.** In a scene, the illumination settings place the sun for any date and time and draw the shadows that buildings and terrain cast. **Sun Shadow Volume** turns those shadows into closed multipatch volumes that you can intersect with sidewalks, parks, or neighboring windows. The geometry is simple: on flat ground a building of height $h$ casts a shadow of length $L = h / \tan(\alpha)$, where $\alpha$ is the sun's altitude above the horizon.
+- **Solar radiation.** **Area Solar Radiation** in Spatial Analyst computes, for every cell of a surface, the sunlight it receives over a period, in watt hours per square meter, from the sun's path, the slope and aspect of the cell, and shading by everything around it within a set number of directions [@fu2002]. Run on a DSM, it maps which roofs get the most sun across a year, and with Zonal Statistics it gives each roof a mean.
+- **Skyline.** **Skyline** traces the line where buildings and terrain meet the sky as seen from an observer, **Skyline Graph** reports how much of the sky is visible, and **Skyline Barrier** builds a surface that a new building must stay under to protect a view.
+- **Volume.** **Surface Volume** measures the volume between a surface and a reference height, **Cut Fill** compares surfaces from two dates and maps where material was removed or added, and **Stockpile Volume** measures piles of gravel, mulch, or coal from a drone DSM. A grading contractor uses cut and fill to balance a site, and a county uses it to check how much a landslide or a construction project moved.
+
+@fig-m3d-shadow applies the shadow formula to a 27 m building at Chapel Hill's latitude. At solar noon on the winter solstice the sun is only 30.7 degrees above the horizon, and the shadow reaches 45.6 m north, enough to cross Franklin Street. At noon on the spring equinox it is 20.1 m, and at the summer solstice only 6.0 m. At 10:00 and 14:00 solar time in December it is 60 m, slanting northwest and then northeast. Real shadows also fall across slopes, other buildings, and trees, which is why the tools work on the 3D model and not on a formula.
+
+![Shadows of a hypothetical 27 m building, 30 m by 20 m, at the latitude of Chapel Hill (35.9 degrees north), computed from the sun's position in solar time. Left, the shadow on flat ground at 10:00, 12:00, and 14:00 on December 21, and at noon on March 20 and June 21. Right, the length of the noon shadow through the year.](../images/modeling-3d/shadows.png){#fig-m3d-shadow fig-alt="Two panels. The left panel is a plan view in meters with north up. A dark rectangle labeled 27 meter building sits near the origin. Five translucent shadow shapes extend north from it. Measured from the building's north wall, the noon shadows reach about 46 meters on December 21, about 20 meters on March 20, and about 6 meters on June 21. At 10:00 and 14:00 on December 21, long shadows of about 60 meters slant to the northwest and the northeast. A legend lists the five times. The right panel is a line chart of noon shadow length against day of the year, high at about 45 meters in late December and early January, falling to about 6 meters at the June solstice, and rising again."}
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A solar map made from a DSM flown in March, with the trees bare, shows a roof in a leafy Durham neighborhood as excellent for panels. Why might the owner be disappointed in July, and how would you check?
+:::
+
+## Below the surface: volumes and voxels {#sec-m3d-subsurface}
+
+Geologists, hydrologists, and environmental engineers work in volumes. Boreholes and well logs describe the layers beneath a site at a few points, and the task is to estimate what lies between them, much as Chapter 11 interpolates a surface from points, but in three dimensions. The result can be a stack of surfaces, such as the top of bedrock and the base of a clay layer, which are each 2.5D and can be shown as layers in a scene. It can also be a **voxel model**, in which every cell of a 3D grid holds an estimate, such as the probability of sand or the concentration of a contaminant.
+
+ArcGIS Pro draws a **voxel layer** from a netCDF file holding a regular 3D grid, and lets you slice it, draw it as isosurfaces (3D contours at one value), or filter it to show only the voxels above a threshold, such as groundwater nitrate above the drinking water standard. **Empirical Bayesian Kriging 3D** in Geostatistical Analyst interpolates point samples taken at different depths or altitudes, and its result can be exported to netCDF for a voxel layer. The same tools serve atmospheric data, such as temperature or ozone at different heights above the Triangle, and ocean data, such as salinity in Pamlico Sound. Subsurface scenes need care with the **vertical datum** (Chapter 2), since depths below the surface and elevations above NAVD 88 are easily mixed, and with **vertical exaggeration**, which helps show thin layers but distorts slopes and volumes.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+In 2006, researchers built 3D models of places such as Notre Dame in Paris and the Trevi Fountain in Rome from thousands of tourists' photos found online, matching features across pictures taken by strangers with different cameras on different days [@snavely2006]. The same structure from motion methods now run on the photos from a drone.
+:::
+
+## Scenes in ArcGIS Pro and ArcGIS Online {#sec-m3d-scenes}
+
+In ArcGIS Pro, a 3D view is a **scene**. Insert a new map and choose one of two kinds:
+
+- A **global scene** shows the curved earth. It suits large areas, data that cross many projections, and things in the atmosphere or orbit, and it is what most web scenes use.
+- A **local scene** shows a flat, projected area, such as a project in NC State Plane meters. It suits a town, a campus, or a site, and it is the usual choice for subsurface data and voxels.
+
+A scene sorts its layers into **2D layers**, draped on the ground, **3D layers**, which have heights, and **elevation surfaces**. The **ground** surface defaults to Esri's world elevation service, and you can add your own lidar DEM for a more accurate ground in a small area. Each 3D layer's elevation can be **on the ground**, **relative to the ground** (a balloon 50 m up), or **at an absolute height** (a GPS point with a NAVD 88 elevation). Extrusion is set on a layer's Appearance tab with a height field or expression, and **Layer 3D To Feature Class** saves the extruded result as multipatch features that tools can use. The **Exploratory 3D Analysis** tools, cut-away slices, and the scene's illumination settings all work in both kinds of scene.
+
+To share a scene, Pro publishes **scene layers**, which store 3D content in a cache of tiles at several levels of detail so a browser can stream only what is in view. Scene layers follow the Indexed 3D Scene Layer (I3S) specification, an OGC community standard, and come in several types (@tbl-m3d-layers). **Share > Web Scene** publishes the scene's layers and saves a **web scene** that opens in ArcGIS Online's Scene Viewer, and you can add it to apps and story maps (Chapter 19).
+
+| Scene layer type | What it holds | Made from |
+|---|---|---|
+| 3D object | Textured or plain 3D features | Multipatch buildings, extruded footprints |
+| Point | Many points drawn as 3D symbols | Trees, street lights, signs |
+| Point cloud | Colored or classified points | LAS datasets |
+| Integrated mesh | One continuous textured surface of everything | Photogrammetric meshes of a city or site |
+| Building | A building's parts by discipline and floor | Revit and other BIM files |
+| Voxel | A 3D grid of values | netCDF voxel layers |
+
+: Types of scene layers that can be shared to ArcGIS Online. {#tbl-m3d-layers}
+
+Scene layers are large. Hosted scene layers count against your organization's **storage** in ArcGIS Online, which costs **credits** every month, and publishing a 3D object scene layer also creates a hosted feature layer behind it. Before you publish, clip to the area you need, drop intermediate layers, and ask your instructor or administrator about the organization's limits. A scene shared as a **scene layer package** (`.slpk`) file is another option for large models.
+
+## Indoors, BIM, and digital twins {#sec-m3d-twins}
+
+People spend most of their time indoors, where GPS doesn't work and a 2D map stacks every floor on top of the others. **Indoor mapping** models floors, rooms, doors, and stairs as features with a level, so that a **floor-aware** map in Pro or ArcGIS Online can show one floor at a time with a floor filter. ArcGIS Indoors uses such models for wayfinding on large campuses and for managing space, such as which offices are empty, and indoor positioning systems locate phones with Bluetooth beacons or Wi-Fi.
+
+Architects and engineers design buildings in **building information modeling** (BIM) software such as Autodesk Revit, and exchange them in the open IFC (Industry Foundation Classes) format. A BIM model is a 3D database of a building's parts (walls, ducts, doors, structural beams) with their materials and specifications, usually in a local engineering coordinate system. ArcGIS Pro reads BIM files and can place them on the map, and building scene layers show them by discipline and floor. Bringing BIM into GIS lets a campus see its buildings in the context of utilities, terrain, and the neighborhood, and the most common trouble is georeferencing: a model drawn around an arbitrary origin has to be moved, rotated, and scaled to the right place.
+
+A **digital twin** is a digital model of a real system (a building, a campus, a city, a watershed) that is kept up to date with data from the real thing, such as sensors, permits, and new lidar, and used to analyze and simulate it [@batty2018]. A 3D city model is not a twin by itself. It becomes one when it is connected to data that change, such as energy use by building or water levels in streams, and when people use it to test decisions, such as how a new building changes shade and wind. Many products called digital twins are really detailed 3D models, and it is fair to ask what in them is updated, how often, and by whom.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+UNC wants a "digital twin" of its campus. List three kinds of data that would have to flow into it regularly for it to deserve the name, and one question it could answer that a static 3D model couldn't.
+:::
+
+## Limits of 3D {#sec-m3d-limits}
+
+3D models persuade. A textured model of downtown Chapel Hill looks like the real thing, and viewers tend to trust a realistic display more than its data deserve, an effect sometimes called naive realism [@smallman2005]. Keep these limits in mind:
+
+- **Detail is not accuracy.** A photo-textured mesh can be meters off in position if its ground control was poor, and a flat-roofed LOD1 model with measured heights may be more accurate for a shadow study than a detailed one that was sketched.
+- **Dates differ.** Footprints, lidar, and imagery are collected in different years. New buildings, demolished ones, and grown trees all show up as errors.
+- **The view chooses.** In a perspective view, nearby features hide distant ones and the camera angle decides what looks large. A 3D scene that makes a proposed building look modest from one angle can make it look huge from another, so show several, including plan views with numbers [@shepherd2008].
+- **Vertical exaggeration** helps show low relief and thin layers but makes slopes look steeper and buildings look taller. Always say when it is on.
+- **Cost.** 3D data are large, scene layers use storage and credits, and older computers and phones may struggle to draw them. Ask whether the question needs 3D before building it.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A lidar DEM, which stores one elevation for each cell, is an example of: <select class='webex-select'><option value='blank'></option><option value='answer'>A 2.5D surface</option><option value=''>A true 3D multipatch</option><option value=''>A voxel model</option><option value=''>A building scene layer</option></select>
+
+2.  Which can represent a pedestrian bridge with a street passing beneath it? <select class='webex-select'><option value='blank'></option><option value=''>A DEM</option><option value=''>A TIN</option><option value='answer'>A multipatch</option><option value=''>A hillshade</option></select>
+
+3.  Structure from motion builds a 3D model from: <select class='webex-select'><option value='blank'></option><option value='answer'>Many overlapping photographs taken from different positions</option><option value=''>Laser pulses timed from an aircraft</option><option value=''>Building permits</option><option value=''>A single satellite image</option></select>
+
+4.  In CityGML, the level of detail that first adds roof shapes to a block model is: <select class='webex-select'><option value='blank'></option><option value=''>LOD0</option><option value=''>LOD1</option><option value='answer'>LOD2</option><option value=''>LOD4</option></select>
+
+5.  Why use a high percentile of the nDSM within a footprint, rather than the maximum, as a building's height? <select class='webex-select'><option value='blank'></option><option value='answer'>It ignores small spikes such as antennas and rooftop equipment</option><option value=''>It is always the lowest value</option><option value=''>It removes the need for a DEM</option><option value=''>It works for buildings built after the lidar was flown</option></select>
+
+6.  A 20 m building stands on flat ground when the sun is 45 degrees above the horizon. How long is its shadow, in meters? <input class='webex-solveme nospaces' data-tol='0.1' size='6' data-answer='["20"]'/>
+
+7.  A local scene, rather than a global scene, is the usual choice for: <select class='webex-select'><option value='blank'></option><option value=''>Satellite orbits around the earth</option><option value='answer'>A voxel model of the ground beneath a single site</option><option value=''>Hurricane tracks across the Atlantic</option><option value=''>A map of every country</option></select>
+
+8.  Publishing hosted scene layers to ArcGIS Online: <select class='webex-select'><option value='blank'></option><option value='answer'>Uses your organization's storage, which costs credits</option><option value=''>Is free and unlimited</option><option value=''>Needs no internet connection</option><option value=''>Can only be done from a global scene</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+On flat ground a shadow's length is the height divided by the tangent of the sun's altitude, and the tangent of 45 degrees is 1.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Most "3D" GIS data are **2.5D** surfaces with one height per location. **Multipatch** features are true 3D, and **voxels** give values to a whole volume.
+- **Lidar** measures the ground under trees and the heights of roofs and trees. **Photogrammetry** and **structure from motion** build textured models from overlapping photos, including drone photos, but need **ground control** and can't see under canopy.
+- **Extruding** footprints by heights from the **normalized DSM** gives an LOD1 model. The statistic used within each footprint matters, and roofs, trees, and dates should be checked.
+- **CityGML** names levels of detail from **LOD0** (footprints) to **LOD4** (interiors).
+- 3D analyses include **line of sight**, **shadows** ($L = h / \tan \alpha$), **solar radiation** on roofs, **skylines**, and **volumes** by **cut and fill**.
+- **Voxel layers** model geology, groundwater, and the atmosphere, with care for vertical datums and exaggeration.
+- Pro has **local** and **global scenes**. **Scene layers** and **web scenes** share 3D content to ArcGIS Online, using storage and credits.
+- **Indoor maps**, **BIM**, and **digital twins** extend GIS into buildings and over time, and realistic 3D can persuade beyond its accuracy.
+
+Go back to the hearing on Franklin Street. Which parts of the public's three questions would you answer with a shadow study, a skyline or line-of-sight analysis, and a rooftop solar map, and what would you show to keep the 3D model from looking more certain than it is?
+
+## Exercises
+
+1.  **Two, two and a half, or three.** For each of these, say whether a 2.5D surface, multipatch features, or voxels fit best, and why: a flood depth map, a parking deck, the plume of a leaking fuel tank, a forest canopy height map, and the floors of a hospital.
+2.  **Shadow arithmetic.** A building is 15 m tall. How long is its shadow on flat ground when the sun's altitude is 30, 45, and 60 degrees? At which altitude does the shadow equal the height?
+3.  **Height statistics.** On a lidar nDSM, compute the maximum, 90th percentile, and median within 20 building footprints. List the buildings where the maximum and median differ by more than 3 m and explain each from the imagery.
+4.  **LOD audit.** Find a 3D city model available online for a U.S. city and describe it by CityGML level of detail. What questions could it answer that an LOD1 model couldn't, and what would it cost to keep up to date?
+5.  **Cut and fill.** Make two DEMs of a construction site from lidar or drone flights on two dates. Use Cut Fill to map where material was removed and added, and report the net volume in cubic meters.
+6.  **One scene, two views.** In a scene of a proposed building, save one view that makes it look small and one that makes it look large, without changing the model. What does this tell you about presenting 3D at a public meeting?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Accuracy of a photogrammetric model.** Compare a photogrammetric DSM or point cloud, from a drone survey you process or from a public drone dataset, against QL2 lidar and against surveyed checkpoints if you have them. Report the vertical bias and RMSE separately for open ground, pavement, and vegetation, following the ASPRS positional accuracy standards [@asprs2023], and explain where and why the two sources disagree. Processing drone imagery in Pro needs the ArcGIS Reality extension, and Drone2Map needs its own license, which UNC may not have, so plan to use an open-source tool such as OpenDroneMap if neither is available.
+2.  **Voxel modeling.** Build a voxel model of a subsurface or atmospheric variable, such as clay content from well logs, groundwater nitrate from monitoring wells, or air temperature at several heights from a netCDF reanalysis product. Use Empirical Bayesian Kriging 3D or another 3D interpolator, assess it by cross-validation (Chapter 11), and show the uncertainty as well as the estimate.
+3.  **Readings and essay.** Read Batty on digital twins [-@batty2018], Shepherd's critique of 3D geographic visualization [-@shepherd2008], and Smallman and St. John on naive realism [-@smallman2005]. Write two to three pages on what a 3D model or digital twin in your own field can and can't show, and how you would present it honestly to a public audience.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Gerhard Gröger and Lutz Plümer's overview of CityGML [-@groger2012], and Filip Biljecki and colleagues on refining its levels of detail [-@biljecki2016] and on the many uses of 3D city models [-@biljecki2015].
+- M. J. Westoby and colleagues on structure from motion photogrammetry for geoscience [-@westoby2012], and Noah Snavely and colleagues' Photo Tourism paper [-@snavely2006].
+- Pinde Fu and Paul Rich's solar radiation model, which ArcGIS's solar radiation tools are based on [-@fu2002].
+- Michael Batty's short essay on digital twins [-@batty2018].
+
+### Online resources
+
+- North Carolina's lidar point clouds and elevation data, distributed by the state's spatial data download site and through the USGS 3D Elevation Program (3DEP).
+- The Open Geospatial Consortium's pages for CityGML and for the I3S and 3D Tiles community standards.
+- Building footprint layers from the Town of Chapel Hill, Orange County, and NC OneMap.
+- OpenDroneMap, open-source software for processing drone imagery into point clouds, DSMs, and meshes.
+
+### ArcGIS Pro help
+
+- "What is a scene?", "Elevation surfaces", "Extrude features to 3D symbology", "What is a multipatch?", "An overview of the 3D Analyst toolbox", "How solar radiation is calculated", "Sun Shadow Volume", "Line Of Sight", "Skyline", "Cut Fill", "What is a voxel layer?", "Use BIM data in ArcGIS Pro", "What is ArcGIS Reality for ArcGIS Pro?", and "Share a web scene" in the ArcGIS Pro help.
+- "Get started with Scene Viewer", "Scene layers", "Publish hosted scene layers", and "Understand credits" in the ArcGIS Online help.

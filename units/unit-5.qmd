@@ -1,0 +1,27 @@
+---
+title: "Unit 5: Spatial statistics and networks"
+---
+
+Maps invite the eye to find patterns, and the eye finds them whether they are there or not. This unit gives you the statistics to check, and then turns to the networks people travel along. It tests points and values against chance, asks who counts as a neighbor, finds where the clusters, outliers, and hot spots are, and shows how results change with the zones you count into. It fits regressions that respect spatial dependence and let relationships vary from place to place. It ends with network analysis: measuring how long it takes people to reach services along real roads, weighing the supply of a service against the demand for it, and choosing where a new facility would help most.
+
+## Chapter 12: [Spatial Statistics and Pattern Analysis](../chapters/spatial-statistics.qmd)
+
+Where in the Triangle should a health department put two diabetes prevention programs? This chapter, the longest in the book, gathers the methods that test what a map seems to say. It compares point patterns with complete spatial randomness using quadrats, the nearest neighbor ratio, Ripley's K, and kernel density, builds spatial weights, and measures global autocorrelation with Moran's I and Geary's C. It finds clusters, outliers, and hot spots with Local Moran's I and Getis-Ord Gi\*, and controls false hot spots with the false discovery rate. It explains the modifiable areal unit problem and the ecological fallacy, and ends with regression on spatial data: residual checks, spatial lag and error models, and GWR and MGWR.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 12 lab exercise](../chapters/spatial-statistics-exercise.qmd) · [Chapter 12 quiz](../chapters/spatial-statistics-quiz.qmd) · [Extra lab: Scale and the MAUP](../chapters/spatial-statistics-extra-maup.qmd) · [Extra lab: Income clustering](../chapters/spatial-statistics-extra-morans-i.qmd) · [Extra lab: Pedestrian crash patterns](../chapters/spatial-statistics-extra-point-patterns.qmd) · [Extra lab: Trees and asthma](../chapters/spatial-statistics-extra-regression.qmd)
+:::
+
+## Chapter 13: [Network Analysis and Accessibility](../chapters/network-analysis.qmd)
+
+Who in Person, Caswell, and Orange counties lives more than 30 minutes from a primary care clinic, and where would one new clinic help most? This chapter treats roads as a graph of nodes and edges with impedance, and compares a network dataset in ArcGIS Pro's Network Analyst with ArcGIS Online's routing services and the credits they use. It contrasts drive-time service areas with buffers, and measures each neighborhood's travel time to its nearest clinic with an origin-destination cost matrix, summarized for people rather than places. It computes two-step floating catchment area scores that weigh providers against the people who compete for them, chooses a new site with location-allocation, and introduces linear referencing for events located by milepost.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 13 lab exercise](../chapters/network-analysis-exercise.qmd) · [Chapter 13 quiz](../chapters/network-analysis-quiz.qmd)
+:::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 5 quiz
+
+Review the whole unit with the [Unit 5 quiz](unit-5-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

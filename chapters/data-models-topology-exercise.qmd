@@ -1,0 +1,216 @@
+# Lab exercise: Fixing a Broken Parcel Layer {.unnumbered}
+
+This lab goes with [Chapter 3, Data Models and Data Structures](data-models-topology.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch3_Parcel_Topology_ArcGIS_Pro.docx)
+- **Data:** [GEOG491_Ch3_practice_subdivision.zip](../exercises/data/GEOG491_Ch3_practice_subdivision.zip), a small made-up subdivision of 20 lots and its streets, in North Carolina State Plane (feet).
+:::
+
+A developer has sent the county a parcel layer for a new 20-lot subdivision, Practice Hill, along with its street centerlines. It looks fine on a map. It isn't. Someone digitized it in a hurry, and it has the kinds of problems that break analysis and confuse tax bills: shapes that aren't valid, parcels that overlap, slivers between lots, and streets that don't quite meet. Your job is to find every problem, fix the ones that are mistakes, mark the ones that aren't, and report what you did. Before you start, you will also test how the choice of storage format and a spatial index change file size and query speed. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the checks, the fixes, and the written answers must be your own work.
+:::
+
+## Purpose
+
+Chapter 3 separates two kinds of problems: a geometry that breaks the rules for a single shape (it isn't *valid*), and a set of shapes that break the rules for how neighbors should fit together (a *topology* error). This lab finds both kinds in the same layer, with the tools a county GIS office uses: Check Geometry and Repair Geometry for the first, and a geodatabase topology with the Error Inspector for the second.
+
+You will also see the limits of automatic repair. A tool can make a broken shape valid without making it *right*, and some "errors" a rule reports are not mistakes at all. Deciding which is which is the part only a person can do.
+
+**Knowledge you will use and build**
+
+- The simple features model and what makes a polygon valid, including ring order (Chapter 3, The geometry model).
+- XY resolution, XY tolerance, and cluster tolerance (Precision, resolution, and tolerance).
+- Topology as a set of rules, geodatabase topology, errors and exceptions (Topology).
+- Storage formats and spatial indexes (Storage formats; Spatial indexing).
+- Feature datasets and file geodatabases from GEOG 370.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, naming parcels by their PARCEL_ID and streets by their NAME.
+- Gives areas in square feet (to the nearest whole number) or acres (three decimal places) as asked.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 3 (valid, ring, tolerance, topology rule, error, exception).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a count is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Read the tolerance settings, and compare formats and a spatial index | 2 |
+| Q2 | Find invalid geometry with two validation methods | 2 |
+| Q3 | Repair geometry and judge the result | 2 |
+| Q4 | Choose topology rules and validate them | 1 |
+| Q5 | Fix overlaps and gaps in the parcels | 3 |
+| Q6 | Sort the street dangles into errors and exceptions | 2 |
+| Q7 | Write a short data quality report for the county (create/evaluate) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Check a layer's geometry with the Esri and OGC validation methods.
+- Repair geometry on a copy, and judge whether the repair is correct.
+- Build a file geodatabase and feature dataset, and read their tolerance settings.
+- Store the same points as a shapefile, a file geodatabase feature class, and a GeoPackage, and compare their sizes.
+- Time a spatial query with and without a spatial index.
+- Create a geodatabase topology, add rules, and validate it.
+- Use the Error Inspector to fix errors and mark exceptions.
+- Compare recorded (deed) areas with computed areas.
+
+#### Task
+
+You will compare three storage formats and a spatial index, check and repair the parcels, import them and the streets into a feature dataset, build a topology with three rules, and work through every error it reports. Work through Parts 1 to 5 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| File | What it is |
+|---|---|
+| practice_parcels.shp | 21 polygon records for a 20-lot subdivision. Fields: PARCEL_ID, OWNER (placeholder names), and DEED_AC, the area on the recorded deed in acres. Each lot is meant to be 100 by 150 feet. |
+| practice_streets.shp | 3 street centerline records: Practice Hill Dr and two pieces of Cedar Ct. |
+
+Both layers are in NAD 1983 StatePlane North Carolina FIPS 3200 (US Feet), WKID 2264. The subdivision is made up, so don't look for it on a basemap.
+
+You need ArcGIS Pro 3.x with a **Standard** or **Advanced** license, because creating a geodatabase topology needs one. Check yours under **Project > Licensing**. The lab computers in Carolina Hall have Advanced.
+
+#### Get the data
+
+1. Make a new folder for this lab, such as `GEOG491_Ch3`.
+2. Download [GEOG491_Ch3_practice_subdivision.zip](../exercises/data/GEOG491_Ch3_practice_subdivision.zip) into it and unzip it.
+3. Create a new ArcGIS Pro project (**Map** template) in the folder, and add both shapefiles to the map.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 16 | Part 1. Set up a feature dataset, and compare formats and a spatial index |
+| 16 to 26 | Part 2. Check and repair the geometry |
+| 26 to 34 | Part 3. Build and validate a topology |
+| 34 to 48 | Part 4. Fix the parcel errors |
+| 48 to 55 | Part 5. Sort the street dangles |
+| 55 to 60 | Finish the report and submit the answer sheet |
+
+#### Part 1. Set up a feature dataset, and compare formats and a spatial index (16 minutes)
+
+1. In the **Catalog** pane, right-click the lab folder > **New > File Geodatabase**, and name it `practice_hill.gdb`.
+2. Right-click `practice_hill.gdb` > **New > Feature Dataset**. Name it `subdivision`, and set its coordinate system by searching for `2264`. Accept the default XY tolerance and resolution.
+3. Right-click the `subdivision` feature dataset > **Properties**. Record the coordinate system name, the linear unit, and the XY resolution and XY tolerance with their units. **(Q1)**
+4. Convert those two numbers to millimeters. (One US survey foot is 0.3048006 m.) **(Q1)**
+
+Now a quick experiment with a layer big enough for format and indexing to matter. The 21 parcels are far too small to show any difference, so you will make 500,000 random points (simulated, with no meaning beyond the test).
+
+5. On the **Analysis** tab, click **Environments**, and set **Output Coordinate System** to `2264`. Then run **Create Random Points**. Set Output Location to `practice_hill.gdb` (not the feature dataset), Output Point Feature Class to `rand_pts`, and Number of Points to `500000`. For **Constraining Extent**, enter Left `1950000`, Right `2000000`, Bottom `760000`, Top `810000`: a square about 15 km on a side around the subdivision.
+6. Run **Create SQLite Database**. Name it `practice_hill.gpkg` in the lab folder, and set Spatial Type to **GeoPackage**.
+7. Run **Export Features** twice on `rand_pts`: once to the lab folder as `rand_pts.shp`, and once into `practice_hill.gpkg` as `rand_pts`.
+8. In File Explorer, record the size of the shapefile (add up all the `rand_pts.*` files), of `practice_hill.gpkg`, and of the `practice_hill.gdb` folder (the parcels add almost nothing to it). **(Q1)**
+9. In the lab folder, look for `rand_pts.sbn` and `rand_pts.sbx`. If they are there, run **Remove Spatial Index** on `rand_pts.shp`. Then run **Select Layer By Location** with Input Features `rand_pts.shp`, Relationship **Intersect**, and Selecting Features `practice_parcels`. Run it twice, and record the number of points selected and the elapsed time of the second run (in the **History** pane, hover over the tool to see it). Clear the selection. **(Q1)**
+10. Run **Add Spatial Index** on `rand_pts.shp`, then repeat step 9 and record the time again. **(Q1)**
+
+#### Part 2. Check and repair the geometry (10 minutes)
+
+1. Run **Check Geometry**. Set:
+    - Input Features: `practice_parcels` (the shapefile)
+    - Output Table: `check_esri` in `practice_hill.gdb`
+    - Validation Method: **Esri**
+2. Run it again with Validation Method **OGC**, as `check_ogc`.
+3. Open both tables. Each row is one problem: `FEATURE_ID` is the record's object ID and `PROBLEM` says what is wrong. Join or look up `PARCEL_ID` for each one, and record every parcel and problem the two methods report. **(Q2)**
+4. Run **Export Features** on `practice_parcels` to make `parcels` *inside the* `subdivision` *feature dataset*. Run **Export Features** on `practice_streets` the same way, as `streets`. From now on, work only on these copies.
+5. Run **Repair Geometry** on `parcels`. Set Validation Method to **Esri**, and *uncheck* **Delete Features with Null Geometry**. Then run **Check Geometry** on `parcels` once more, as `check_after`, and record what is left. **(Q3)**
+6. Add a field `CALC_SQFT` (Double) to `parcels`, and use **Calculate Geometry** to fill it with **Area** in **Square feet (US)**. Look at the repaired parcels from step 3. Is each one now *right*, as well as valid? Record the area of each, and anything that still looks wrong. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** Repair Geometry changes features in place and cannot be undone. That is why you ran it on a copy. In your own work, always keep the original.
+:::
+
+#### Part 3. Build and validate a topology (8 minutes)
+
+1. Run **Create Topology**. Set Input Feature Dataset to `subdivision`, Output Topology to `subdivision_topology`, and leave the cluster tolerance at its default.
+2. Run **Add Feature Class To Topology** twice, to add `parcels` and `streets`.
+3. Run **Add Rule To Topology** three times, to add:
+    - `parcels`: **Must Not Overlap (Area)**
+    - `parcels`: **Must Not Have Gaps (Area)**
+    - `streets`: **Must Not Have Dangles (Line)**
+4. Run **Validate Topology** on `subdivision_topology`.
+5. Add `subdivision_topology` to the map. Right-click it > **Properties > Errors**, and click **Generate Summary**. Record the number of errors for each rule. **(Q4)**
+
+#### Part 4. Fix the parcel errors (14 minutes)
+
+1. On the **Edit** tab, in the **Manage Edits** group, open **Error Inspector**. Set the source to `subdivision_topology`. Make sure the list shows the errors for the whole topology, not only the part of the map you can see, and sort it by **Rule Type**.
+2. **Overlaps.** Click each Must Not Overlap error to zoom to it. For each, record which parcels overlap and the overlap's area (select the error and read its shape in the attribute pane, or use the **Measure** tool). Then fix it:
+    - Where one parcel runs a few feet into its neighbor, right-click the error > **Merge**, and choose the parcel that should keep the overlap. Both deeds say 0.344 acres (15,000 sq ft), so pick the one that is the right size without it. Don't use **Subtract**: it removes the overlap from both parcels and leaves a gap.
+    - Where a parcel is in the layer twice, delete the extra record instead of using Subtract. Make sure you keep exactly one feature with that PARCEL_ID.
+    **(Q5)**
+3. **Gaps.** Must Not Have Gaps reports lines, not areas. Look at each one.
+    - The outside edge of each block of lots, and the street right-of-way between the blocks, are not mistakes: nobody owns a parcel there. Right-click each of those errors > **Mark as Exception**.
+    - Any gap *inside* a block is a mistake. For each, right-click > **Create Feature** to make a polygon that fills it, then select that new polygon and the parcel it belongs to and use **Merge** (on the **Edit** tab, under **Modify**) to join them.
+    - Is there a lot in the block with no shape at all? Think about what the null record you kept in Part 2 means for the gaps you see. You do not need to draw the missing lot, but say how the county should fix it. **(Q5)**
+4. Click **Validate** (Edit tab, **Manage Edits** group) on the full extent, and check that only exceptions remain for the two parcel rules. Recalculate `CALC_SQFT` and record the new areas of the parcels you fixed. **(Q5)**
+
+#### Part 5. Sort the street dangles (7 minutes)
+
+1. In the Error Inspector, look at each Must Not Have Dangles error. Zoom in close: some of the problems are a few feet long.
+2. For each dangle, decide whether it is a real road end (a map edge or a cul-de-sac) or a digitizing mistake (an undershoot or an overshoot). Measure the distance to the street it should meet. **(Q6)**
+3. Mark the real road ends as exceptions. Fix the mistakes: right-click > **Extend** for an undershoot, or **Trim** for an overshoot, and type a maximum distance a little longer than the one you measured.
+4. Validate again. Then save your edits (**Edit > Save**). **(Q6)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** What are the feature dataset's coordinate system and linear unit, and its XY resolution and XY tolerance (in its own units and in millimeters)? Could two lot corners digitized 2 mm apart be treated as the same point? Then fill in the table for the 500,000 random points. Which format was largest, and why might it be? How much faster was the query with a spatial index, and why? *(2 pts)*
+
+| Format | Size (MB) |
+|---|---|
+| Shapefile (all files) |   |
+| File geodatabase folder |   |
+| GeoPackage |   |
+
+| Shapefile query | Points selected | Elapsed time (s) |
+|---|---|---|
+| Without a spatial index |   |   |
+| With a spatial index |   |   |
+
+**Q2.** Fill in the table for every parcel that either validation method reported. Which problems did one method find and the other miss? Why might a parcel that draws correctly still be reported? *(2 pts)*
+
+| PARCEL_ID | Problem (Esri) | Problem (OGC) |
+|---|---|---|
+|   |   |   |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+
+**Q3.** What did Repair Geometry change, and what did Check Geometry report afterwards? Give the area (sq ft) of each parcel the repair changed. Is each one now *correct* as well as valid? What happens to the attribute record of a null geometry if you leave **Delete Features with Null Geometry** checked? *(2 pts)*
+
+**Q4.** How many errors did each rule report before you fixed anything? Which rule would have caught the problem at the start of Chapter 3, two neighbors paying tax on the same strip? *(1 pt)*
+
+| Rule | Errors |
+|---|---|
+| Must Not Overlap (parcels) |   |
+| Must Not Have Gaps (parcels) |   |
+| Must Not Have Dangles (streets) |   |
+
+**Q5.** List every parcel error you fixed, the fix you used, and the area before and after. Which gaps did you mark as exceptions, and why? What should the county do about the lot with no shape? *(3 pts)*
+
+| Parcels involved | Error | Fix | Area before (sq ft) | Area after (sq ft) |
+|---|---|---|---|---|
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+
+**Q6.** Fill in the table for every dangle. *(2 pts)*
+
+| Street | Where | Error or exception? | Distance to the street it should meet (ft) | Fix |
+|---|---|---|---|---|
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+
+**Q7.** Write a short data quality report (about 150 words) to the county's GIS manager. Say what was wrong with the developer's layers, what you fixed and how, what you marked as exceptions, and what still needs a person to check against the recorded plat. End with one recommendation for how the county should check the next subdivision it receives. *(3 pts)*

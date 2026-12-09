@@ -20,6 +20,7 @@ project:
     # No quiz pages, not even as unlisted pages.
     - "!units/*-quiz.qmd"
     - "!chapters/*-quiz.qmd"
+    - capstone.qmd
     - glossary.qmd
     - references.qmd
 
@@ -29,6 +30,37 @@ book:
     - part: units/unit-1.qmd
       chapters:
         - chapters/giscience-foundations.qmd
+        - chapters/geodesy-datums-projections.qmd
+        - chapters/data-models-topology.qmd
+    - part: units/unit-2.qmd
+      chapters:
+        - chapters/geodatabases-sql.qmd
+        - chapters/data-acquisition.qmd
+    - part: units/unit-3.qmd
+      chapters:
+        - chapters/vector-analysis.qmd
+        - chapters/raster-analysis.qmd
+        - chapters/cost-distance.qmd
+    - part: units/unit-4.qmd
+      chapters:
+        - chapters/terrain-analysis.qmd
+        - chapters/modeling-3d.qmd
+        - chapters/interpolation.qmd
+    - part: units/unit-5.qmd
+      chapters:
+        - chapters/spatial-statistics.qmd
+        - chapters/network-analysis.qmd
+    - part: units/unit-6.qmd
+      chapters:
+        - chapters/spatial-diffusion.qmd
+        - chapters/agent-based-modeling.qmd
+        - chapters/remote-sensing.qmd
+    - part: units/unit-7.qmd
+      chapters:
+        - chapters/automation-reproducibility.qmd
+        - chapters/cartography.qmd
+        - chapters/web-gis.qmd
+        - chapters/ethics-geoai.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #
@@ -36,6 +68,7 @@ book:
     #   chapters:
     #     - chapters/giscience-foundations.qmd
   appendices:
+    - capstone.qmd
     - glossary.qmd
     - about.qmd
     - references.qmd

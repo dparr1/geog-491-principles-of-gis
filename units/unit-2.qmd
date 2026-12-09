@@ -1,0 +1,27 @@
+---
+title: "Unit 2: Spatial databases and data acquisition"
+---
+
+Every analysis starts with data, and most of the time on a real project goes into finding it, making it, and putting it in a shape you can trust. This unit treats GIS data the way a database professional would. It looks at SQL, the language behind every query, at where data can live, from a file geodatabase to a hosted feature layer in ArcGIS Online, and at the rules, quality tests, and metadata that let other people trust your layers. It then turns to where data come from when no one has made them yet: scanned maps fitted to the earth, addresses turned into points, positions from GNSS, field collection on a phone, OpenStreetMap, and web services and APIs, each with its own kind of error.
+
+## Chapter 4: [Spatial Databases and Data Management](../chapters/geodatabases-sql.qmd)
+
+What share of Durham households without a car can walk to a bus that comes every 15 minutes? This chapter shows that the answer is hidden in a set of linked tables, a GTFS transit feed, and that getting it out takes keys, joins, where clauses, and summaries. It matches each part of an SQL query to a tool in ArcGIS Pro, introduces spatial SQL and areal weighting, and compares shapefiles, geodatabases, and ArcGIS Online hosted feature layers as places for data to live. It designs geodatabases that refuse bad data with domains, subtypes, and attribute rules, describes data quality and tests positional accuracy to the NSSDA, and ends with metadata and open data portals such as NC OneMap.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 4 lab exercise](../chapters/geodatabases-sql-exercise.qmd) · [Chapter 4 quiz](../chapters/geodatabases-sql-quiz.qmd)
+:::
+
+## Chapter 5: [Data Acquisition and Creation](../chapters/data-acquisition.qmd)
+
+How far can you trust a century-old map of Chapel Hill laid over today's streets? This chapter covers the main ways data are acquired and created, starting with finding existing data and reading its license. It georeferences scanned maps with control points and judges the fit from residuals, RMS error, and checkpoints, geocodes addresses and reads their match rates, and explains how GNSS computes a position and what limits its accuracy. It plans field collection with ArcGIS Field Maps and Survey123, sending points to a hosted feature layer in ArcGIS Online and back into ArcGIS Pro. It evaluates OpenStreetMap for quality and bias, reads data from web services and APIs, and ends with the data inventory that traces every layer to its source.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 5 lab exercise](../chapters/data-acquisition-exercise.qmd) · [Chapter 5 quiz](../chapters/data-acquisition-quiz.qmd) · [Extra lab: Data inventory](../chapters/data-acquisition-extra-data-inventory.qmd) · [Extra lab: OpenStreetMap accuracy](../chapters/data-acquisition-extra-osm-accuracy.qmd)
+:::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 2 quiz
+
+Review the whole unit with the [Unit 2 quiz](unit-2-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

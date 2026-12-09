@@ -1,0 +1,187 @@
+# Lab exercise: A Clinic Access Dashboard for the Health Council {.unnumbered}
+
+This lab goes with [Chapter 19, Web GIS, Cloud, and Emerging Technologies](web-gis.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Online](../exercises/GEOG491_Ch19_Clinic_Access_Dashboard_ArcGIS_Online.docx)
+- **Data:** [ch19_simulated_clinic_access.zip](../exercises/data/ch19_simulated_clinic_access.zip), also on Canvas. It holds two tables with longitude and latitude: `ch19_bg_access.csv`, 97 **simulated** block group centers of population in Caswell, Orange, and Person counties with their travel time to the nearest clinic and a 2SFCA score, the kinds of results you computed in the Chapter 13 lab, and `ch19_clinics.csv`, 13 simulated clinics, four of them outside the three counties.
+- **Sharing and credits:** share everything you publish with the **course group** only, never with everyone. Your two hosted feature layers are small, but storing them uses a little of the university's ArcGIS Online credits every month, so delete extra copies when you finish. Nothing else in this lab uses credits.
+:::
+
+**These numbers are made up.** The towns are in their real places so the map looks familiar, but no block group, clinic, travel time, or score in the tables is real, so don't quote them as facts about the three counties. Suppose the regional health council from Chapter 13 wants something its members can use themselves: a web map they can click on a phone, a dashboard that answers "where are people far from a clinic, and how many?", and a short story to send to county commissioners. In this lab you will publish the results as hosted layers, build a web map with clear pop-ups, build a dashboard around that one question, look at how a live Living Atlas layer stays current, check your work for accessibility, and tell the result in a short StoryMap. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI, including the AI assistants in ArcGIS if your account shows them, to help write or debug an Arcade expression if the policy allows it; record it in your AI-use log with how you checked the result.
+:::
+
+## Purpose
+
+Chapter 19 explains how web GIS works, hosted layers and sharing levels, credits, pop-ups and Arcade, the apps built on web maps, live and regularly updated data, and web accessibility. This lab takes a finished analysis to the people who asked for it, and asks you to design each piece for its reader and to be honest about what the numbers assume and how current they are.
+
+**Knowledge you will use and build**
+
+- Servers, services, clients, and hosted and referenced layers (Chapter 19, How web GIS works).
+- Sharing to the web, sharing levels, pop-ups, Arcade, and credits (From ArcGIS Pro to the web; What uses credits).
+- Dashboards, StoryMaps, and other apps (Dashboards, stories, and apps), and web accessibility (Designing for everyone).
+- Live feeds, refresh intervals, and scheduled updates (Real-time and regularly updated data), with travel time and 2SFCA from Chapter 13, classification from Chapter 18, and notebook tasks from Chapter 17.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a screenshot of the pop-up on a narrow screen and of the dashboard, and the item links to the web map, the dashboard, and the StoryMap, all shared with the course group.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 19 (hosted feature layer, referenced layer, sharing level, credits, pop-up, Arcade, indicator, selector, refresh interval, live feed, alternative text).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Check the data before you publish | 1 |
+| Q2 | Publish hosted layers and choose a sharing level | 2 |
+| Q3 | Configure pop-ups with Arcade | 2 |
+| Q4 | Build a dashboard around one question | 3 |
+| Q5 | Check the map and dashboard for accessibility | 2 |
+| Q6 | Judge how current the dashboard is and how to keep it current (evaluate) | 2 |
+| Q7 | Tell the result in a short StoryMap (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Make points from a table with XY Table To Point and project them.
+- Share a web map from ArcGIS Pro, with its layers copied to hosted feature layers.
+- Configure pop-ups in Map Viewer with field formats and Arcade expressions.
+- Build an ArcGIS Dashboard with a map, indicators, a chart, a list, and a category selector.
+- Add a live Living Atlas layer and set a refresh interval.
+- Write alternative text, and build a short ArcGIS StoryMap.
+
+#### Task
+
+You will work with the simulated block groups and clinics of Caswell, Orange, and Person counties. Work through Parts 1 to 7 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `ch19_bg_access.csv` | The lab's zip file (simulated) | `bg_id`, `county`, `population`, `near_min` (minutes by car to the nearest clinic), `nearest_clinic`, `access_10k` (2SFCA score, providers per 10,000 people, 30-minute catchment) |
+| `ch19_clinics.csv` | The lab's zip file (simulated) | `name`, `town`, `county`, `providers`, `ratio_10k` |
+| A live layer (optional) | ArcGIS Living Atlas, for example current weather watches and warnings, or live stream gauges | Its update frequency |
+| ArcGIS Online | Your UNC ArcGIS Online account, with publisher privileges and membership in the course group | Hosting, Map Viewer, Dashboards, StoryMaps |
+
+You need ArcGIS Pro 3.x signed in to your UNC ArcGIS Online account, and a web browser. No extensions are needed.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Check the data in Pro |
+| 8 to 16 | Part 2. Publish hosted layers |
+| 16 to 26 | Part 3. Pop-ups in Map Viewer |
+| 26 to 40 | Part 4. The dashboard |
+| 40 to 46 | Part 5. Regularly updated data |
+| 46 to 52 | Part 6. Accessibility |
+| 52 to 60 | Part 7. A short StoryMap |
+
+#### Part 1. Check the data in Pro (8 minutes)
+
+1. Create a project `council_web` in a folder for this lab, and unzip `ch19_simulated_clinic_access.zip` into the folder. Read `README.txt`.
+2. Run **XY Table To Point** on `ch19_bg_access.csv` with `lon` as the X field, `lat` as the Y field, and the coordinate system GCS WGS 1984, as `bg_xy`. Do the same for `ch19_clinics.csv` as `clinics_xy`.
+3. Run **Project** on each, to NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542, as `bg_access` and `clinics`. Remove the `_xy` layers from the map.
+4. Open the attribute table of `bg_access`. Use **Statistics** on `population`, and **Select By Attributes** with `near_min > 30`, to record the number of block groups, the total population, and the people in block groups more than 30 minutes from a clinic. Count the clinics, and those outside the three counties. **(Q1)**
+5. Symbolize `bg_access` with **Graduated Colors** on `near_min`, with manual breaks at 10, 20, and 30 minutes and a sequential color scheme (Chapter 18), and a legend title that gives the units. Symbolize `clinics` with a simple cross or hospital symbol. Turn on a light gray basemap.
+
+#### Part 2. Publish hosted layers (8 minutes)
+
+1. Rename the map `Clinic access (simulated)`. Give each layer a plain name: `Block groups: travel time to a clinic` and `Clinics`.
+2. On the **Share** tab, choose **Web Map**. Name it `Clinic access, Caswell Orange Person (simulated), your onyen`, add a summary that says the data are simulated, and tags such as `GEOG 491`. Choose the configuration that copies all data to hosted feature layers (Exploratory), and under **Share with**, choose the **course group** only.
+3. Click **Analyze**, fix any errors, read the warnings, and click **Share**.
+4. In ArcGIS Online, open **Content**. Find the web map and the two hosted feature layers it made. On the item page of the block group layer, record its size and its sharing level, and copy the web map's item link. **(Q2)**
+5. In Pro, change one value in `bg_access`, such as a block group's population, but don't overwrite the web layer. Open the web map's pop-up for that block group: has it changed? Undo your edit in Pro. **(Q2)**
+
+#### Part 3. Pop-ups in Map Viewer (10 minutes)
+
+1. Open the web map in **Map Viewer**. Select the block group layer and open **Pop-ups**.
+2. Set the title to `Block group {bg_id}, {county} County`. In **Fields list**, show only `population`, `near_min`, `nearest_clinic`, and `access_10k`, with display names `People`, `Minutes by car to the nearest clinic`, `Nearest clinic`, and `Providers per 10,000 people in reach`. In each field's format, use a thousands separator for `population` and one decimal place for the others. (Field names and formats are set in the layer's **Fields** settings in some versions of Map Viewer.)
+3. Add an **Arcade** expression (**Attribute expressions > Add expression**) named `sentence`:
+
+    ```
+    "About " + Text(Round($feature.population, -1), "#,###") + " people here live " +
+    Round($feature.near_min) + " minutes by car from the nearest clinic (" +
+    $feature.nearest_clinic + ")."
+    ```
+
+4. Add a second expression named `shortage` that returns `"Fewer providers than the federal shortage ratio (2.86 per 10,000)"` when `access_10k` is below 2.86 and `"At or above the federal shortage ratio"` otherwise. Hint: use `IIf`. Add a **Text** element to the pop-up above the fields list, and insert both expressions into it with the text editor's **{}** button, which lists fields and expressions.
+5. Configure the clinics' pop-up to show `name`, `town`, and `providers`. Save the web map.
+6. Narrow your browser window to the width of a phone, or open the map on your phone, and click block group `PER-01`. Fix anything that doesn't fit, and record the sentence the pop-up shows. **(Q3)**
+
+#### Part 4. The dashboard (14 minutes)
+
+1. In ArcGIS Online, open **Dashboards** from the app launcher and create a new dashboard named `Clinic access dashboard (simulated), your onyen`. Its question is: "Where are people far from a clinic, and how many?"
+2. Add these elements:
+    - **Map:** your web map, with the legend turned on.
+    - **Indicator:** the block group layer, statistic **Sum** of `population`, with a filter `near_min` greater than 30, titled "People more than 30 minutes from a clinic".
+    - **Indicator:** the sum of `population` with a filter `access_10k` less than 2.86, titled "People with fewer providers than the shortage ratio".
+    - **Serial chart:** categories from grouped values of `county`, statistic Sum of `population`, with the filter `access_10k` less than 2.86, titled "People below the shortage ratio, by county".
+    - **List:** the block group layer, sorted by `near_min` from highest to lowest, showing `bg_id`, `county`, `near_min` (rounded), and `population`, titled "Farthest block groups".
+3. Add a **Header** with a **Category selector** for `county` (from grouped values), and set its actions to **filter** the map, both indicators, the chart, and the list. In the map element's actions, set the map extent to filter the list, so the list shows only what is in view.
+4. Add a short **Rich text** element that says where the data come from, that they are simulated for a class lab, that travel times assume a car and the nearest clinic, and the date.
+5. Record both indicators with no county selected, then with Person and with Caswell selected. Save the dashboard, share it with the course group, and copy its item link. **(Q4)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** an indicator shows one number with no hint of the assumptions behind it. The travel times assume everyone drives to the nearest clinic, and the 2SFCA scores are only as good as the provider counts. Say so where readers will see it.
+:::
+
+#### Part 5. Regularly updated data (6 minutes)
+
+Your clinic layers change only when you republish them. Many layers change on their own.
+
+1. Open a new map in **Map Viewer**. Choose **Add > Browse layers > Living Atlas** and search for a live layer, such as current weather watches and warnings or live stream gauges for the United States. Add one, zoom to the three counties, and open its item page. Record its name and how often its description says it is updated. **(Q6)**
+2. In the layer's properties, find the **refresh interval** and set it to a few minutes. Save the map as `Live layer test, your onyen` and share it with the course group. Open the item page's details: did adding this layer use credits? **(Q6)**
+3. If no live layer loads, or your account can't add one, skip steps 1 and 2 and say so on the answer sheet. You can still answer Q6 from Chapter 19.
+4. Decide how the council's own layers could be kept current: by overwriting the web layer from Pro when the analysis is rerun (**Share > Overwrite Web Layer**), by a notebook task on a schedule (Chapter 17), or not at all. **(Q6)**
+
+#### Part 6. Accessibility (6 minutes)
+
+1. Check the dashboard against the practices in Chapter 19: color alone, contrast, numbers available without the map, and how it reads on a phone. Narrow your browser window to the width of a phone, or open the dashboard on a phone, and fix what you can. **(Q5)**
+2. Write alternative text for the dashboard's map, in no more than 60 words, that says what it shows and what it means. **(Q5)**
+
+#### Part 7. A short StoryMap (8 minutes)
+
+1. Open **ArcGIS StoryMaps** and create a new story titled for the council, such as `How far is the nearest clinic?`. Say on the cover that the data are simulated for a class lab.
+2. Add three to five short blocks: the question; the result in numbers, with the two indicator values; an embed of your dashboard or web map (**Embed** with its link, or **Map** to choose your web map), with your alternative text; and what the numbers assume and what the council should not conclude from them.
+3. Publish the story, shared with the course group only, and copy its link. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table. Why does the clinic layer include clinics outside the three counties? *(1 pt)*
+
+| Item | Value |
+|---|---|
+| Block groups |   |
+| Total population |   |
+| People in block groups more than 30 minutes from a clinic |   |
+| Clinics (in the three counties, outside them) |   |
+
+**Q2.** Give the web map's item link, the size of the block group layer, and its sharing level. Which of your steps so far used storage or credits? Did the web map change when you edited the layer in Pro in Part 2, and why? Why share with the course group rather than everyone? *(2 pts)*
+
+**Q3.** Paste a screenshot of the pop-up for `PER-01` on a narrow screen, and give your two Arcade expressions. What sentence does the pop-up show? Why is a sentence easier for a council member than the fields list? *(2 pts)*
+
+**Q4.** Paste a screenshot of the dashboard and give its item link. Complete the table, and say how each element helps answer the dashboard's question. Why do the two indicators tell different stories about Caswell County? *(3 pts)*
+
+| Selection | People more than 30 minutes away | People below the shortage ratio |
+|---|---|---|
+| No county selected |   |   |
+| Person |   |   |
+| Caswell |   |   |
+
+**Q5.** List what you checked for accessibility and what you fixed. Give your alternative text. What would someone using a screen reader still miss, and how could you fix it? *(2 pts)*
+
+**Q6.** Name the live layer you added and how often it is updated, or say why you couldn't add one. Which numbers on the council's dashboard would change every day, which once a year or less, and how would you keep them current? Would you put a live layer such as weather warnings on the council's dashboard? Explain. *(2 pts)*
+
+**Q7.** Give your StoryMap's link and a two-sentence summary of what it tells the council. Your story must give the two indicator values, embed the map or dashboard with alternative text, say that the data are simulated, and name one thing the council should not conclude. *(3 pts)*

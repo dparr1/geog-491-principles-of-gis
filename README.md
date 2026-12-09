@@ -129,15 +129,41 @@ two is always active, and `site` is the default. A new chapter goes in both file
 
 ## What's in the book
 
-| Unit | Chapter | Quiz bank |
-|:--|:--|:--|
-| 1. Foundations (`units/unit-1.qmd`) | 1. Foundations of Geographic Information Science (`chapters/giscience-foundations.qmd`) | `quizzes/giscience-foundations.json` (32 questions) |
+The book has **20 chapters in seven units**. Each chapter `chapters/<slug>.qmd` has a graded lab
+(`<slug>-exercise.qmd`, with a Word handout in `exercises/`), a quiz page (`<slug>-quiz.qmd`) and a
+question bank (`quizzes/<slug>.json`). Some chapters also have optional extra labs
+(`<slug>-extra-<name>.qmd`). Each unit has a page (`units/unit-<n>.qmd`) and a unit quiz
+(`units/unit-<n>-quiz.qmd`, with `quizzes/unit-<n>.json` listing the unit's chapter banks). Every
+chapter's figures are drawn by a script in `scripts/figures/`.
 
-Chapter 1 is a sample: GISystems and GIScience, Tobler's First Law, spatial dependence and
-heterogeneity, fields and objects, scale and resolution (with the coastline paradox and the MAUP),
-and uncertainty. Its figures are made from synthetic data by
-`scripts/figures/giscience_foundations.py`. Candidate topics for the rest of the book are in the
-course's topic brainstorm (Units 1–20).
+| Unit | Chapter (slug) | Quiz bank | Extra labs |
+|:--|:--|:--|:--|
+| 1. Foundations, coordinates, and data models (`units/unit-1.qmd`) | 1. Foundations: Geographic Information Science (`giscience-foundations`) | `quizzes/giscience-foundations.json` (42 questions) |  |
+|  | 2. Coordinate Systems, Projections, and Geodesy (`geodesy-datums-projections`) | `quizzes/geodesy-datums-projections.json` (48 questions) |  |
+|  | 3. Data Models and Data Structures (`data-models-topology`) | `quizzes/data-models-topology.json` (50 questions) |  |
+| 2. Spatial databases and data acquisition (`units/unit-2.qmd`) | 4. Spatial Databases and Data Management (`geodatabases-sql`) | `quizzes/geodatabases-sql.json` (50 questions) |  |
+|  | 5. Data Acquisition and Creation (`data-acquisition`) | `quizzes/data-acquisition.json` (43 questions) | `data-acquisition-extra-data-inventory`, `data-acquisition-extra-osm-accuracy` |
+| 3. Vector, raster, and cost distance analysis (`units/unit-3.qmd`) | 6. Vector Analysis (`vector-analysis`) | `quizzes/vector-analysis.json` (45 questions) |  |
+|  | 7. Raster Analysis and Map Algebra (`raster-analysis`) | `quizzes/raster-analysis.json` (48 questions) |  |
+|  | 8. Cost Distance Modeling (`cost-distance`) | `quizzes/cost-distance.json` (45 questions) |  |
+| 4. Surfaces: terrain, 3D, and interpolation (`units/unit-4.qmd`) | 9. Terrain and Surface Analysis (`terrain-analysis`) | `quizzes/terrain-analysis.json` (49 questions) | `terrain-analysis-extra-viewshed` |
+|  | 10. 3D Modeling and Visualization (`modeling-3d`) | `quizzes/modeling-3d.json` (45 questions) |  |
+|  | 11. Spatial Interpolation and Geostatistics (`interpolation`) | `quizzes/interpolation.json` (50 questions) |  |
+| 5. Spatial statistics and networks (`units/unit-5.qmd`) | 12. Spatial Statistics and Pattern Analysis (`spatial-statistics`) | `quizzes/spatial-statistics.json` (59 questions) | `spatial-statistics-extra-maup`, `spatial-statistics-extra-morans-i`, `spatial-statistics-extra-point-patterns`, `spatial-statistics-extra-regression` |
+|  | 13. Network Analysis and Accessibility (`network-analysis`) | `quizzes/network-analysis.json` (50 questions) |  |
+| 6. Modeling processes and remote sensing (`units/unit-6.qmd`) | 14. Spatial Diffusion and Spread Modeling (`spatial-diffusion`) | `quizzes/spatial-diffusion.json` (45 questions) |  |
+|  | 15. Agent-Based Modeling (`agent-based-modeling`) | `quizzes/agent-based-modeling.json` (45 questions) |  |
+|  | 16. Remote Sensing Integration (`remote-sensing`) | `quizzes/remote-sensing.json` (50 questions) |  |
+| 7. Automation, communication, and ethics (`units/unit-7.qmd`) | 17. Automation, Scripting, and Reproducible GIS (`automation-reproducibility`) | `quizzes/automation-reproducibility.json` (55 questions) | `automation-reproducibility-extra-modelbuilder` |
+|  | 18. Cartography and Geovisualization: Beyond the Basics (`cartography`) | `quizzes/cartography.json` (45 questions) |  |
+|  | 19. Web GIS, Cloud, and Emerging Technologies (`web-gis`) | `quizzes/web-gis.json` (49 questions) | `web-gis-extra-building-model` |
+|  | 20. Ethics, Privacy, and Critical GIS (`ethics-geoai`) | `quizzes/ethics-geoai.json` (45 questions) |  |
+
+That is 20 chapters, 958 quiz questions and 9 extra labs. The book uses ArcGIS Pro for
+analysis and ArcGIS Online for sharing (hosted layers, web maps and scenes, field apps, StoryMaps,
+dashboards and online notebooks). The full list of candidate topics is in the course's topic brainstorm,
+which also names the cross-cutting threads (uncertainty, scale and the MAUP, local North Carolina
+data, and reproducibility) that the Preface describes.
 
 To add more:
 
@@ -241,3 +267,16 @@ are copied from the GEOG 370 textbook (itself built from GEOG 215's), with a Mou
 look and app icons made from the new cover. Chapter 1, *Foundations of Geographic Information
 Science*, is added as a sample with its chapter quiz, glossary terms and references. The Welcome,
 Syllabus and Course resources pages are drafts until the GEOG 491 syllabus is set.
+
+**December 9, 2026: the book is reordered.** The 20 chapters are rearranged into seven units:
+foundations, coordinates and data models; spatial databases and data acquisition; vector, raster and
+cost distance analysis; surfaces; spatial statistics and networks; modeling processes and remote
+sensing; and automation, communication and ethics. Data quality and metadata are now part of
+Chapter 4, rasters and terrain and hydrology are one chapter (9), the four spatial statistics chapters
+are one (12), suitability is part of raster analysis (7), and reproducible workflows and Python are
+one chapter (17). New chapters cover vector analysis, cost distance, 3D modeling, spatial diffusion,
+agent-based modeling and cartography. The old chapters `suitability`, `rasters-terrain`, `hydrology`,
+`spatial-autocorrelation`, `hot-spot-analysis`, `point-patterns`, `spatial-regression`,
+`reproducible-workflows`, `python-arcpy` and `data-quality-metadata` were deleted; some of their labs
+live on as extra labs. The unit pages, unit quizzes, Preface and Capstone Project Guide follow the
+new order.

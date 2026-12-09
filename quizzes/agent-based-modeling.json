@@ -1,0 +1,568 @@
+{
+  "id": "agent-based-modeling",
+  "title": "Agent-Based Modeling",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "cas",
+      "type": "choice",
+      "prompt": "A complex adaptive system is made of:",
+      "choices": [
+        "Many interacting individuals that respond to their surroundings",
+        "One large equation",
+        "A single decision maker",
+        "A fixed grid that never changes"
+      ],
+      "answer": 0,
+      "explain": "Many individuals, local information, and interaction are its marks."
+    },
+    {
+      "id": "emergence",
+      "type": "choice",
+      "prompt": "An emergent pattern is one that:",
+      "choices": [
+        "Arises from many individuals' interactions without anyone planning it",
+        "Is written directly into every agent's rules",
+        "Comes only from the input data",
+        "Appears only in maps"
+      ],
+      "answer": 0,
+      "explain": "No agent in Schelling's model wants a segregated city, yet one appears."
+    },
+    {
+      "id": "sweep-runs",
+      "type": "fill",
+      "prompt": "A parameter sweep tries 9 threshold values with 10 runs (seeds) at each. How many model runs is that?",
+      "answers": [
+        "90"
+      ],
+      "explain": "9 values times 10 runs = 90 runs.",
+      "numeric": true
+    },
+    {
+      "id": "agents-count",
+      "type": "fill",
+      "prompt": "A 50 by 50 grid has 10% of its cells empty. How many agents does it hold?",
+      "answers": [
+        "2250",
+        "2,250"
+      ],
+      "explain": "2,500 cells minus 250 empty = 2,250 agents.",
+      "numeric": true
+    },
+    {
+      "id": "emergence-ex",
+      "type": "choice",
+      "prompt": "Which is the best example of emergence?",
+      "choices": [
+        "A traffic jam that travels backward along a highway",
+        "A speed limit sign",
+        "A road centerline file",
+        "A single driver's route"
+      ],
+      "answer": 0,
+      "explain": "The jam is made by many drivers' braking, and no one decides to make it."
+    },
+    {
+      "id": "agent",
+      "type": "choice",
+      "prompt": "In an agent-based model, an agent is:",
+      "choices": [
+        "An individual that senses, decides, and acts",
+        "A raster cell that never changes",
+        "A table of results",
+        "The modeler"
+      ],
+      "answer": 0,
+      "explain": "Agents can be people, households, animals, vehicles, or firms."
+    },
+    {
+      "id": "attribute",
+      "type": "choice",
+      "prompt": "A household's income in an agent-based model is one of its:",
+      "choices": [
+        "Attributes (state variables)",
+        "Rules",
+        "Time steps",
+        "Environments"
+      ],
+      "answer": 0,
+      "explain": "Attributes are values each agent carries, which can differ and change."
+    },
+    {
+      "id": "rule",
+      "type": "choice",
+      "prompt": "\"If fewer than 30% of my neighbors are like me, move to an empty home\" is a:",
+      "choices": [
+        "Rule",
+        "Attribute",
+        "Environment",
+        "Seed"
+      ],
+      "answer": 0,
+      "explain": "Rules say what agents do each time step."
+    },
+    {
+      "id": "environment",
+      "type": "choice",
+      "prompt": "In an evacuation model, the road network is part of the:",
+      "choices": [
+        "Environment",
+        "Agents",
+        "Attributes",
+        "Seed"
+      ],
+      "answer": 0,
+      "explain": "The environment is the space agents live in and move through."
+    },
+    {
+      "id": "heterogeneity",
+      "type": "choice",
+      "prompt": "Letting each agent have its own threshold is an example of:",
+      "choices": [
+        "Heterogeneity",
+        "Synchronous updating",
+        "Validation",
+        "Map algebra"
+      ],
+      "answer": 0,
+      "explain": "Heterogeneity means agents differ from one another."
+    },
+    {
+      "id": "schedule",
+      "type": "choice",
+      "prompt": "Updating agents one after another in a random order is called:",
+      "choices": [
+        "Asynchronous updating",
+        "Synchronous updating",
+        "Calibration",
+        "Interpolation"
+      ],
+      "answer": 0,
+      "explain": "Synchronous updating has every agent act on the same snapshot at once."
+    },
+    {
+      "id": "schelling-finding",
+      "type": "choice",
+      "prompt": "Schelling's segregation model showed that:",
+      "choices": [
+        "Mild preferences can be enough to produce strong segregation",
+        "Segregation requires that everyone wants it",
+        "Random moves never change a pattern",
+        "Two groups always mix evenly"
+      ],
+      "answer": 0,
+      "explain": "Agents content to be a minority still end up in largely separate areas."
+    },
+    {
+      "id": "schelling-cause",
+      "type": "choice",
+      "prompt": "A Schelling model reproduces a city's segregated map. This shows that:",
+      "choices": [
+        "Preferences could be enough to produce it, not that they did",
+        "Preferences are the cause",
+        "Redlining did not matter",
+        "The model is validated"
+      ],
+      "answer": 0,
+      "explain": "Many mechanisms can produce the same pattern, including institutional ones such as redlining."
+    },
+    {
+      "id": "share-like",
+      "type": "fill",
+      "prompt": "An agent has 8 neighboring sites: 3 like it, 3 unlike it, and 2 empty. What share of its occupied neighbors are like it? Give a decimal.",
+      "answers": [
+        "0.5",
+        ".5"
+      ],
+      "explain": "3 like out of 6 occupied neighbors = 0.5. Empty sites don't count.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "unhappy-check",
+      "type": "truefalse",
+      "prompt": "With a similarity threshold of 40%, an agent with 2 like and 4 unlike occupied neighbors is unhappy.",
+      "answer": true,
+      "explain": "2/6 is about 33%, below 40%."
+    },
+    {
+      "id": "sugarscape",
+      "type": "choice",
+      "prompt": "Sugarscape, by Epstein and Axtell, is a model in which agents:",
+      "choices": [
+        "Move over a grid of cells that grow sugar, gather it, and can die if they run out",
+        "Flock like birds",
+        "Drive on a freeway",
+        "Vote in elections"
+      ],
+      "answer": 0,
+      "explain": "Its environment is a raster, and wealth inequality emerges."
+    },
+    {
+      "id": "boids",
+      "type": "choice",
+      "prompt": "Reynolds' boids flock by following which three rules?",
+      "choices": [
+        "Separation, alignment, and cohesion",
+        "Buffer, clip, and dissolve",
+        "Birth, death, and trade",
+        "Sense, store, and share"
+      ],
+      "answer": 0,
+      "explain": "Each boid steers by its neighbors, with no leader."
+    },
+    {
+      "id": "predprey",
+      "type": "choice",
+      "prompt": "A wolf-sheep agent-based model can show what the Lotka-Volterra equations can't, such as:",
+      "choices": [
+        "Local extinctions and the chance that both species die out",
+        "Population cycles",
+        "Births and deaths",
+        "Grass"
+      ],
+      "answer": 0,
+      "explain": "Equations average over space and individuals; agents can go extinct in one place."
+    },
+    {
+      "id": "raster-env",
+      "type": "choice",
+      "prompt": "In an agent-based model, a land cover raster is most often used as:",
+      "choices": [
+        "An environment the agents sense or change",
+        "The agents themselves",
+        "The random seed",
+        "The model's ODD description"
+      ],
+      "answer": 0,
+      "explain": "Sugarscape and many wildlife models put agents on a raster."
+    },
+    {
+      "id": "network-env",
+      "type": "choice",
+      "prompt": "Why couple an evacuation model to a road network?",
+      "choices": [
+        "Vehicles must move along roads, and congestion depends on road capacity",
+        "Networks store land cover",
+        "Networks remove the need for rules",
+        "Networks make models deterministic"
+      ],
+      "answer": 0,
+      "explain": "Route choice and travel times come from the network, as in Chapter 13."
+    },
+    {
+      "id": "parcels",
+      "type": "choice",
+      "prompt": "Which agent-based model most needs parcels as its environment?",
+      "choices": [
+        "A land-use change model of landowners and developers",
+        "A flocking model",
+        "A model of pedestrians in a stadium",
+        "A predator-prey model on a grid"
+      ],
+      "answer": 0,
+      "explain": "Landowners and developers make decisions parcel by parcel."
+    },
+    {
+      "id": "polygon-neighbors",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool lists the polygons that share an edge or corner with each polygon?",
+      "choices": [
+        "Polygon Neighbors",
+        "Buffer",
+        "Dissolve",
+        "Kernel Density"
+      ],
+      "answer": 0,
+      "explain": "Its output table has one row per neighboring pair, with the shared length."
+    },
+    {
+      "id": "no-engine",
+      "type": "choice",
+      "prompt": "How do you usually run an agent-based model with ArcGIS Pro?",
+      "choices": [
+        "Run the rules in Python in a Pro notebook, with Pro supplying data, time-enabled outputs, and maps",
+        "Use Pro's built-in ABM toolbox",
+        "Use the Suitability Modeler",
+        "Run it only in ArcGIS Online"
+      ],
+      "answer": 0,
+      "explain": "Pro has no built-in agent-based modeling engine."
+    },
+    {
+      "id": "time-enabled",
+      "type": "choice",
+      "prompt": "What lets you play a model run as an animation in ArcGIS Pro?",
+      "choices": [
+        "A layer with a time field and time enabled, played with the time slider",
+        "A definition query",
+        "A spatial join",
+        "A hillshade"
+      ],
+      "answer": 0,
+      "explain": "Write each step's state with a date, then enable time on the layer."
+    },
+    {
+      "id": "credits",
+      "type": "truefalse",
+      "prompt": "Sharing a model's results to ArcGIS Online as a hosted feature layer uses some of your organization's credits for storage.",
+      "answer": true,
+      "explain": "Hosted feature layer storage costs credits, though a small layer costs little."
+    },
+    {
+      "id": "platforms",
+      "type": "choice",
+      "prompt": "Which is a Python package for agent-based models, with a geographic extension?",
+      "choices": [
+        "Mesa, with Mesa-Geo",
+        "ArcGIS StoryMaps",
+        "Survey123",
+        "GeoPackage"
+      ],
+      "answer": 0,
+      "explain": "NetLogo, Repast, and GAMA are other ABM platforms."
+    },
+    {
+      "id": "application-ped",
+      "type": "choice",
+      "prompt": "The social force model is used mainly for:",
+      "choices": [
+        "Pedestrians and crowds",
+        "Land cover classification",
+        "Map projections",
+        "Geocoding"
+      ],
+      "answer": 0,
+      "explain": "Each walker is pushed toward a goal and away from walls and others."
+    },
+    {
+      "id": "application-disease",
+      "type": "choice",
+      "prompt": "Why place synthetic people in real homes, schools, and workplaces in a disease model?",
+      "choices": [
+        "So contacts follow daily routines in real places",
+        "To avoid needing any data",
+        "To make the model an equation",
+        "To remove randomness"
+      ],
+      "answer": 0,
+      "explain": "Who meets whom, and where, drives spread."
+    },
+    {
+      "id": "odd",
+      "type": "choice",
+      "prompt": "ODD stands for:",
+      "choices": [
+        "Overview, Design concepts, and Details",
+        "Objects, Data, and Distances",
+        "Origin, Destination, and Distance",
+        "Output, Debugging, and Documentation"
+      ],
+      "answer": 0,
+      "explain": "It is a standard order for describing agent-based and individual-based models."
+    },
+    {
+      "id": "odd-why",
+      "type": "choice",
+      "prompt": "The main purpose of the ODD protocol is to:",
+      "choices": [
+        "Describe a model fully enough that others can understand and rebuild it",
+        "Speed up a model",
+        "Choose the random seed",
+        "Calibrate a model automatically"
+      ],
+      "answer": 0,
+      "explain": "Many important choices are left out of informal descriptions."
+    },
+    {
+      "id": "odd-design",
+      "type": "choice",
+      "prompt": "In ODD, \"stochasticity\" and \"sensing\" belong to which part?",
+      "choices": [
+        "Design concepts",
+        "Overview",
+        "Details",
+        "Initialization only"
+      ],
+      "answer": 0,
+      "explain": "Design concepts is a checklist of ideas each answered briefly."
+    },
+    {
+      "id": "verification",
+      "type": "choice",
+      "prompt": "Running a model with a threshold of 0 to check that no agent moves is an example of:",
+      "choices": [
+        "Verification",
+        "Calibration",
+        "Validation",
+        "Pattern mining"
+      ],
+      "answer": 0,
+      "explain": "Verification checks that the code does what you meant."
+    },
+    {
+      "id": "calibration",
+      "type": "choice",
+      "prompt": "Adjusting unknown parameters until the model reproduces observed data is:",
+      "choices": [
+        "Calibration",
+        "Verification",
+        "Validation",
+        "Initialization"
+      ],
+      "answer": 0,
+      "explain": "Calibration fits the model to data."
+    },
+    {
+      "id": "validation",
+      "type": "choice",
+      "prompt": "Comparing a calibrated model with data that were not used to calibrate it is:",
+      "choices": [
+        "Validation",
+        "Verification",
+        "Calibration",
+        "Seeding"
+      ],
+      "answer": 0,
+      "explain": "A model that matches only the data it was tuned to has only been fitted."
+    },
+    {
+      "id": "pom",
+      "type": "choice",
+      "prompt": "Pattern-oriented modeling tests a model against:",
+      "choices": [
+        "Several observed patterns at different scales at once",
+        "One summary number",
+        "The modeler's opinion",
+        "Only the starting conditions"
+      ],
+      "answer": 0,
+      "explain": "Matching many patterns rules out wrong rules and narrows parameters."
+    },
+    {
+      "id": "equifinality",
+      "type": "choice",
+      "prompt": "Equifinality means that:",
+      "choices": [
+        "Different models or parameter values can produce the same pattern",
+        "Every model reaches the same final state",
+        "Models must end at equilibrium",
+        "All agents are equal"
+      ],
+      "answer": 0,
+      "explain": "So matching one pattern is a weak test."
+    },
+    {
+      "id": "seed",
+      "type": "choice",
+      "prompt": "Why set the random seed of a stochastic model?",
+      "choices": [
+        "So a run can be repeated exactly",
+        "So the result is always correct",
+        "To make agents identical",
+        "To remove the need for repeated runs"
+      ],
+      "answer": 0,
+      "explain": "The same seed gives the same random numbers, and the same run."
+    },
+    {
+      "id": "one-run",
+      "type": "truefalse",
+      "prompt": "One run of a stochastic model is enough to report its result.",
+      "answer": false,
+      "explain": "One run is a sample of one. Report the spread over many runs."
+    },
+    {
+      "id": "sweep",
+      "type": "choice",
+      "prompt": "A parameter sweep is:",
+      "choices": [
+        "Running a model over a range of parameter values, usually with repeated runs at each",
+        "Deleting parameters you don't need",
+        "A kind of cleanup of the attribute table",
+        "A single run with the best parameters"
+      ],
+      "answer": 0,
+      "explain": "It shows how outcomes depend on a parameter."
+    },
+    {
+      "id": "sweep-drop",
+      "type": "choice",
+      "prompt": "In Schelling's model, why does segregation fall back toward random mixing at very high thresholds (above about 75%)?",
+      "choices": [
+        "Too few homes can satisfy the agents, so they keep moving and never settle",
+        "Agents stop moving",
+        "The groups merge into one",
+        "The grid gets larger"
+      ],
+      "answer": 0,
+      "explain": "Constant churning keeps the pattern mixed."
+    },
+    {
+      "id": "sensitivity",
+      "type": "choice",
+      "prompt": "Sensitivity analysis asks:",
+      "choices": [
+        "How much the outputs change when inputs or parameters change",
+        "Whether the map is readable",
+        "How many agents are unhappy",
+        "Which seed is best"
+      ],
+      "answer": 0,
+      "explain": "It shows which parameters matter most."
+    },
+    {
+      "id": "ca-vs-abm",
+      "type": "choice",
+      "prompt": "The main difference between a cellular automaton and an agent-based model is that in a CA:",
+      "choices": [
+        "Fixed cells change state, while in an ABM agents can move and differ",
+        "There is no space",
+        "There are no rules",
+        "Every cell is an equation"
+      ],
+      "answer": 0,
+      "explain": "Chapter 14 used CA for spread over a grid."
+    },
+    {
+      "id": "equation-model",
+      "type": "choice",
+      "prompt": "When is an equation-based model a good choice?",
+      "choices": [
+        "When population totals matter more than individual differences and local interactions",
+        "When every individual's route matters",
+        "When agents learn and adapt",
+        "When you need a map of each household"
+      ],
+      "answer": 0,
+      "explain": "Equations are fast and analyzable but average over individuals."
+    },
+    {
+      "id": "choose-abm",
+      "type": "choice",
+      "prompt": "Which question most needs an agent-based model?",
+      "choices": [
+        "How households' different departure decisions shape evacuation traffic",
+        "The total population of a county",
+        "The slope of a hillside",
+        "The area of a parcel"
+      ],
+      "answer": 0,
+      "explain": "Who leaves when, and by which road, is individual behavior."
+    },
+    {
+      "id": "order-abm-run",
+      "type": "order",
+      "prompt": "Put the steps of running an agent-based model with ArcGIS Pro in order.",
+      "answer": [
+        "Prepare the environment layers in Pro",
+        "Read the layers into a notebook",
+        "Run the model's time steps in Python",
+        "Write the results back with a time field",
+        "Map and animate the results in Pro"
+      ],
+      "explain": "Pro supplies the data and the maps; Python runs the rules."
+    }
+  ]
+}

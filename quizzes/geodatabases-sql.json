@@ -1,0 +1,627 @@
+{
+  "id": "geodatabases-sql",
+  "title": "Spatial Databases and Data Management",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "pk",
+      "type": "choice",
+      "prompt": "A field whose value is different in every row of a table is a:",
+      "choices": [
+        "Primary key",
+        "Foreign key",
+        "Domain",
+        "Spatial index"
+      ],
+      "answer": 0,
+      "explain": "A primary key identifies each row."
+    },
+    {
+      "id": "fk",
+      "type": "choice",
+      "prompt": "trips.service_id holds values from calendar.service_id. In trips, service_id is a:",
+      "choices": [
+        "Foreign key",
+        "Primary key",
+        "Subtype",
+        "Composite key"
+      ],
+      "answer": 0,
+      "explain": "A foreign key refers to another table's primary key."
+    },
+    {
+      "id": "composite",
+      "type": "choice",
+      "prompt": "stop_times has no single unique field. A row is identified by trip_id and stop_sequence together. This is a:",
+      "choices": [
+        "Composite key",
+        "Foreign key",
+        "Coded value domain",
+        "Spatial index"
+      ],
+      "answer": 0,
+      "explain": "A composite key uses two or more fields."
+    },
+    {
+      "id": "normal",
+      "type": "choice",
+      "prompt": "Storing each fact once, in one table, and linking tables by keys is called:",
+      "choices": [
+        "Normalization",
+        "Projection",
+        "Generalization",
+        "Dasymetric mapping"
+      ],
+      "answer": 0,
+      "explain": "Normalization keeps data consistent when something changes."
+    },
+    {
+      "id": "gtfs-freq",
+      "type": "choice",
+      "prompt": "Where in a GTFS feed is a route's frequency stored?",
+      "choices": [
+        "Nowhere; it must be computed by counting stop_times",
+        "In routes.txt",
+        "In stops.txt",
+        "In feed_info.txt"
+      ],
+      "answer": 0,
+      "explain": "Frequency is derived by counting trips in a time window."
+    },
+    {
+      "id": "mobile",
+      "type": "choice",
+      "prompt": "Which geodatabase is a single SQLite file?",
+      "choices": [
+        "Mobile geodatabase",
+        "File geodatabase",
+        "Enterprise geodatabase",
+        "Personal shapefile"
+      ],
+      "answer": 0,
+      "explain": "Mobile geodatabases (.geodatabase) are SQLite files."
+    },
+    {
+      "id": "enterprise",
+      "type": "choice",
+      "prompt": "Which format supports many editors at once and versioning?",
+      "choices": [
+        "Enterprise geodatabase",
+        "File geodatabase",
+        "Shapefile",
+        "Mobile geodatabase"
+      ],
+      "answer": 0,
+      "explain": "Enterprise geodatabases live in a database server."
+    },
+    {
+      "id": "shp-names",
+      "type": "choice",
+      "prompt": "What happens to a field named ZERO_VEH_HOUSEHOLDS when exported to a shapefile?",
+      "choices": [
+        "It is cut to 10 characters",
+        "It is kept in full",
+        "The export fails",
+        "It becomes a domain"
+      ],
+      "answer": 0,
+      "explain": "Shapefile (dBASE) field names are limited to 10 characters."
+    },
+    {
+      "id": "cvd",
+      "type": "choice",
+      "prompt": "A rule that allows only Frequent, Basic, or None in a field is a:",
+      "choices": [
+        "Coded value domain",
+        "Range domain",
+        "Subtype",
+        "Relationship class"
+      ],
+      "answer": 0,
+      "explain": "Coded value domains list the allowed values."
+    },
+    {
+      "id": "subtype",
+      "type": "choice",
+      "prompt": "Splitting one stops feature class into local and express groups, each with its own defaults, uses:",
+      "choices": [
+        "Subtypes",
+        "Domains only",
+        "Two shapefiles",
+        "A spatial index"
+      ],
+      "answer": 0,
+      "explain": "Subtypes group features within one feature class."
+    },
+    {
+      "id": "relclass",
+      "type": "choice",
+      "prompt": "Which stores a link between stops and the shelters at them inside the geodatabase?",
+      "choices": [
+        "A relationship class",
+        "A domain",
+        "A definition query",
+        "A layer file"
+      ],
+      "answer": 0,
+      "explain": "Relationship classes link rows in two tables."
+    },
+    {
+      "id": "attrrule",
+      "type": "choice",
+      "prompt": "Which geodatabase feature runs Arcade code when a feature is added or changed?",
+      "choices": [
+        "Attribute rules",
+        "Domains",
+        "Subtypes",
+        "Spatial indexes"
+      ],
+      "answer": 0,
+      "explain": "Calculation, constraint, and validation rules run on edits."
+    },
+    {
+      "id": "sql-group",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool does the job of SQL's GROUP BY with COUNT?",
+      "choices": [
+        "Summary Statistics with a case field",
+        "Select By Location",
+        "Pairwise Buffer",
+        "Project"
+      ],
+      "answer": 0,
+      "explain": "The case field defines the groups."
+    },
+    {
+      "id": "like",
+      "type": "choice",
+      "prompt": "Which finds every stop name containing the word Station?",
+      "choices": [
+        "stop_name LIKE '%Station%'",
+        "stop_name = 'Station'",
+        "stop_name IN ('Station')",
+        "stop_name LIKE 'Station'"
+      ],
+      "answer": 0,
+      "explain": "% matches any run of characters."
+    },
+    {
+      "id": "null",
+      "type": "choice",
+      "prompt": "To select rows with a missing departure time, write:",
+      "choices": [
+        "departure_time IS NULL",
+        "departure_time = NULL",
+        "departure_time = ''",
+        "departure_time = 0"
+      ],
+      "answer": 0,
+      "explain": "Nothing equals NULL; use IS NULL."
+    },
+    {
+      "id": "time-trap",
+      "type": "truefalse",
+      "prompt": "The where clause departure_time < '09:00:00' correctly selects a GTFS time written as 7:15:00.",
+      "answer": false,
+      "explain": "Text compares character by character, and '7' comes after '0', so '7:15:00' sorts after '09:00:00'."
+    },
+    {
+      "id": "secs",
+      "type": "fill",
+      "prompt": "How many seconds after midnight is 7:00 AM?",
+      "answers": [
+        "25200"
+      ],
+      "explain": "7 × 3600 = 25,200.",
+      "numeric": true
+    },
+    {
+      "id": "key-type",
+      "type": "choice",
+      "prompt": "A join on stop_id matches no rows. One table stores stop_id as text and the other as a number. What should you do?",
+      "choices": [
+        "Make a field of the same type in both and join on it",
+        "Use Select By Location instead",
+        "Delete the stops",
+        "Project both tables"
+      ],
+      "answer": 0,
+      "explain": "Key fields must have the same type for values to match."
+    },
+    {
+      "id": "one-many",
+      "type": "choice",
+      "prompt": "Each stop matches hundreds of stop_times rows. What is the safest way to bring trip counts to the stops?",
+      "choices": [
+        "Summarize stop_times by stop first, then join the summary one-to-one",
+        "Join stop_times to stops directly and hope",
+        "Spatial join the tables",
+        "Copy and paste values"
+      ],
+      "answer": 0,
+      "explain": "Summarize the many, then join to the one."
+    },
+    {
+      "id": "dwithin",
+      "type": "choice",
+      "prompt": "Why is ST_DWithin often faster than buffering every point and intersecting?",
+      "choices": [
+        "The database can use its spatial index to skip far-away features",
+        "It ignores coordinate systems",
+        "It returns fewer columns",
+        "It runs on the GPU"
+      ],
+      "answer": 0,
+      "explain": "Spatial indexes let the query skip obvious non-matches."
+    },
+    {
+      "id": "query-layer",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which shows the result of an SQL statement against an enterprise or mobile geodatabase as a layer?",
+      "choices": [
+        "A query layer",
+        "A definition query",
+        "A layer file",
+        "A map series"
+      ],
+      "answer": 0,
+      "explain": "Query layers run SQL directly in the database."
+    },
+    {
+      "id": "aw-assume",
+      "type": "choice",
+      "prompt": "Areal weighting assumes that:",
+      "choices": [
+        "The count is spread evenly across each source unit",
+        "Everyone lives near a road",
+        "Census counts have no error",
+        "Zones are circles"
+      ],
+      "answer": 0,
+      "explain": "That uniform-density assumption is its main weakness. Chapter 6 covers areal interpolation in full."
+    },
+    {
+      "id": "aw-calc",
+      "type": "fill",
+      "prompt": "A block group of 500 households has 40% of its area inside a walk zone. How many households does areal weighting assign to the zone?",
+      "answers": [
+        "200"
+      ],
+      "explain": "0.40 × 500 = 200.",
+      "numeric": true
+    },
+    {
+      "id": "fitness",
+      "type": "choice",
+      "prompt": "The idea that a dataset's quality depends on what it will be used for is called:",
+      "choices": [
+        "Fitness for use",
+        "Lineage",
+        "Logical consistency",
+        "Completeness"
+      ],
+      "answer": 0,
+      "explain": "A layer 10 m off can be fine for a state map and useless for curb ramps."
+    },
+    {
+      "id": "iso19157",
+      "type": "choice",
+      "prompt": "Which international standard describes the elements of data quality?",
+      "choices": [
+        "ISO 19157",
+        "ISO 19115",
+        "ISO 9001",
+        "NSSDA"
+      ],
+      "answer": 0,
+      "explain": "ISO 19157 covers data quality; ISO 19115 covers metadata."
+    },
+    {
+      "id": "iso19115",
+      "type": "choice",
+      "prompt": "Which international standard is for metadata?",
+      "choices": [
+        "ISO 19115",
+        "ISO 19157",
+        "ISO 6709",
+        "ISO 3166"
+      ],
+      "answer": 0,
+      "explain": "ISO 19115 (with its XML form ISO 19139) is the metadata standard."
+    },
+    {
+      "id": "lineage",
+      "type": "choice",
+      "prompt": "The history of a dataset's sources and processing steps is its:",
+      "choices": [
+        "Lineage",
+        "Completeness",
+        "Usability",
+        "Thematic accuracy"
+      ],
+      "answer": 0,
+      "explain": "Lineage is often the best guide to quality, though it isn't itself a measure."
+    },
+    {
+      "id": "completeness",
+      "type": "choice",
+      "prompt": "A street layer missing a quarter of the footpaths has a problem with:",
+      "choices": [
+        "Completeness (omission)",
+        "Positional accuracy",
+        "Logical consistency",
+        "Temporal quality"
+      ],
+      "answer": 0,
+      "explain": "Missing features are errors of omission; extra ones are errors of commission."
+    },
+    {
+      "id": "checkpoint",
+      "type": "choice",
+      "prompt": "Which is the best positional checkpoint?",
+      "choices": [
+        "The center of a road intersection visible in both datasets",
+        "The edge of a forest",
+        "The middle of a long curve",
+        "A point in an open field"
+      ],
+      "answer": 0,
+      "explain": "Checkpoints must be well defined: places you can find exactly in both datasets."
+    },
+    {
+      "id": "nssda-n",
+      "type": "fill",
+      "prompt": "The NSSDA asks for at least how many checkpoints?",
+      "answers": [
+        "20"
+      ],
+      "explain": "At least 20, spread so each quarter of the area has at least 20 percent of them.",
+      "numeric": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "reference",
+      "type": "choice",
+      "prompt": "The reference data in an accuracy test should be:",
+      "choices": [
+        "Independent and clearly more accurate than the test data",
+        "The same data as the test data",
+        "Less accurate, so differences are larger",
+        "From the same producer"
+      ],
+      "answer": 0,
+      "explain": "Otherwise you are measuring the reference's error as much as the data's."
+    },
+    {
+      "id": "rmse-r-calc",
+      "type": "fill",
+      "prompt": "RMSE_x is 3 m and RMSE_y is 4 m. What is RMSE_r in meters?",
+      "answers": [
+        "5"
+      ],
+      "explain": "√(3² + 4²) = 5 m.",
+      "numeric": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "nssda-calc",
+      "type": "fill",
+      "prompt": "RMSE_r is 2.0 m. What is the NSSDA horizontal accuracy in meters (two decimals)?",
+      "answers": [
+        "3.46"
+      ],
+      "explain": "1.7308 × 2.0 = 3.46 m.",
+      "numeric": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "bias",
+      "type": "choice",
+      "prompt": "If the errors at all checkpoints point northeast, the data most likely have:",
+      "choices": [
+        "Bias (systematic error)",
+        "Only random error",
+        "Perfect accuracy",
+        "Allocation disagreement"
+      ],
+      "answer": 0,
+      "explain": "A consistent shift is bias, often from a datum or registration problem, and can be corrected."
+    },
+    {
+      "id": "users",
+      "type": "choice",
+      "prompt": "User's accuracy for a class answers:",
+      "choices": [
+        "If the map says this class, how often is it right on the ground?",
+        "How much of the real class did the map find?",
+        "What share of all samples are correct?",
+        "How large is the quantity disagreement?"
+      ],
+      "answer": 0,
+      "explain": "User's accuracy is the map user's view; its complement is commission error."
+    },
+    {
+      "id": "metadata-def",
+      "type": "choice",
+      "prompt": "Metadata is best described as:",
+      "choices": [
+        "Data about data: its source, quality, coordinate system, and limits",
+        "A map's legend",
+        "The attribute table",
+        "A backup copy"
+      ],
+      "answer": 0,
+      "explain": "Metadata lets others find and judge the data."
+    },
+    {
+      "id": "fgdc",
+      "type": "choice",
+      "prompt": "The older U.S. federal metadata standard, still carried by much state and county data, is:",
+      "choices": [
+        "The FGDC CSDGM",
+        "ISO 19157",
+        "GeoJSON",
+        "The NSSDA"
+      ],
+      "answer": 0,
+      "explain": "The Content Standard for Digital Geospatial Metadata dates from 1998."
+    },
+    {
+      "id": "nap",
+      "type": "choice",
+      "prompt": "The North American Profile adapts which standard for the United States and Canada?",
+      "choices": [
+        "ISO 19115",
+        "FGDC CSDGM",
+        "NSSDA",
+        "ASPRS"
+      ],
+      "answer": 0,
+      "explain": "It is a regional profile of ISO 19115."
+    },
+    {
+      "id": "pro-style",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, what controls which metadata pages and fields you see?",
+      "choices": [
+        "The metadata style in Project Options",
+        "The map's coordinate system",
+        "The basemap",
+        "The license level"
+      ],
+      "answer": 0,
+      "explain": "Item Description shows a short set; FGDC and ISO styles show the full standard."
+    },
+    {
+      "id": "use-limit",
+      "type": "choice",
+      "prompt": "A metadata note that a layer should not be used to locate property lines is a:",
+      "choices": [
+        "Use limitation",
+        "Lineage step",
+        "Keyword",
+        "Positional accuracy statement"
+      ],
+      "answer": 0,
+      "explain": "Use limitations tell readers what the data are not fit for."
+    },
+    {
+      "id": "defquery",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which hides the rows that don't match a where clause from a layer's map, table, and tools, without changing the data?",
+      "choices": [
+        "A definition query",
+        "Select By Attributes with a new selection",
+        "Join Field",
+        "Export Features"
+      ],
+      "answer": 0,
+      "explain": "A definition query is a where clause attached to the layer; the rows stay in the data."
+    },
+    {
+      "id": "defquery-forget",
+      "type": "truefalse",
+      "prompt": "A geoprocessing tool run on a layer with an active definition query uses only the features that pass the query.",
+      "answer": true,
+      "explain": "That is why a forgotten definition query can make a count look too small."
+    },
+    {
+      "id": "sbl",
+      "type": "choice",
+      "prompt": "Which Select By Location relationship does the same job as ST_DWithin(a.geom, b.geom, 400)?",
+      "choices": [
+        "Within a distance, 400 meters",
+        "Have their center in",
+        "Share a line segment with",
+        "Are identical to"
+      ],
+      "answer": 0,
+      "explain": "ST_DWithin tests whether two geometries are within a distance of each other."
+    },
+    {
+      "id": "hosted",
+      "type": "choice",
+      "prompt": "When you share a layer from ArcGIS Pro as a hosted feature layer, where are its features stored?",
+      "choices": [
+        "In ArcGIS Online's data store, behind a feature service",
+        "Only in your project's file geodatabase",
+        "In a shapefile attached to the item",
+        "In your web browser's cache"
+      ],
+      "answer": 0,
+      "explain": "Pro copies the features to ArcGIS Online, which then acts as the database."
+    },
+    {
+      "id": "hosted-credits",
+      "type": "truefalse",
+      "prompt": "Storing hosted feature layers on ArcGIS Online uses some of your organization's credits each month.",
+      "answer": true,
+      "explain": "Storage is charged by size, so delete hosted layers you no longer need."
+    },
+    {
+      "id": "item-details",
+      "type": "choice",
+      "prompt": "On an ArcGIS Online item details page, where do you state what a layer should not be used for?",
+      "choices": [
+        "Terms of use",
+        "Tags",
+        "Credits",
+        "Thumbnail"
+      ],
+      "answer": 0,
+      "explain": "Terms of use carry the use limitations; credits say who made the data."
+    },
+    {
+      "id": "precision",
+      "type": "choice",
+      "prompt": "A bus stop stored with coordinates to the millimeter, but placed 15 meters from the real pole, is:",
+      "choices": [
+        "Precise but not accurate",
+        "Accurate but not precise",
+        "Both accurate and precise",
+        "Neither, because precision is about attributes only"
+      ],
+      "answer": 0,
+      "explain": "Precision is how finely a value is recorded; accuracy is how close it is to the truth."
+    },
+    {
+      "id": "portal-onemap",
+      "type": "choice",
+      "prompt": "Which is North Carolina's statewide catalog of geospatial data, with orthoimagery and parcels compiled from the counties?",
+      "choices": [
+        "NC OneMap",
+        "The National Map",
+        "data.census.gov",
+        "The Mobility Database"
+      ],
+      "answer": 0,
+      "explain": "NC OneMap is the state's portal; the National Map is USGS's."
+    },
+    {
+      "id": "portal-match",
+      "type": "choice",
+      "prompt": "You join an ACS table to TIGER/Line block groups. What should match?",
+      "choices": [
+        "The year of the boundaries and the year of the table",
+        "The file format of the two downloads",
+        "The number of fields in each",
+        "The portal they came from"
+      ],
+      "answer": 0,
+      "explain": "Block group boundaries change between censuses, so GEOIDs only match within the same vintage."
+    },
+    {
+      "id": "sql-order",
+      "type": "order",
+      "prompt": "Put the clauses of an SQL query in the order they are written.",
+      "answer": [
+        "SELECT",
+        "FROM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY"
+      ],
+      "explain": "Columns, table, rows, groups, then sorting."
+    }
+  ]
+}

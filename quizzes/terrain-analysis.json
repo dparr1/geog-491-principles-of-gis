@@ -1,0 +1,614 @@
+{
+  "id": "terrain-analysis",
+  "title": "Terrain and Surface Analysis",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "lidar",
+      "type": "choice",
+      "prompt": "Lidar measures elevation by:",
+      "choices": [
+        "Timing laser pulses to the ground and back",
+        "Measuring air pressure",
+        "Comparing photos from two angles only",
+        "Interpolating weather stations"
+      ],
+      "answer": 0,
+      "explain": "Each pulse can return several times."
+    },
+    {
+      "id": "ground",
+      "type": "fill",
+      "prompt": "In the standard lidar point classes, ground points are class number:",
+      "answers": [
+        "2"
+      ],
+      "explain": "Class 2 is ground.",
+      "numeric": true
+    },
+    {
+      "id": "dem",
+      "type": "choice",
+      "prompt": "A DEM made from lidar ground points shows:",
+      "choices": [
+        "Bare earth, as if trees and buildings were removed",
+        "Treetops and roofs",
+        "Land cover",
+        "Building heights"
+      ],
+      "answer": 0,
+      "explain": "Some call it a digital terrain model."
+    },
+    {
+      "id": "dsm",
+      "type": "choice",
+      "prompt": "A DSM shows:",
+      "choices": [
+        "The tops of trees, roofs, and other surfaces",
+        "Bare earth only",
+        "Water depth",
+        "Slope"
+      ],
+      "answer": 0,
+      "explain": "Made from first or highest returns."
+    },
+    {
+      "id": "ndsm",
+      "type": "choice",
+      "prompt": "Subtracting the DEM from the DSM gives:",
+      "choices": [
+        "The height of whatever stands on the ground",
+        "Slope",
+        "Aspect",
+        "Elevation above sea level"
+      ],
+      "answer": 0,
+      "explain": "A normalized DSM, used to map tree and building heights."
+    },
+    {
+      "id": "las2ras",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool turns a LAS dataset into a DEM or DSM?",
+      "choices": [
+        "LAS Dataset To Raster",
+        "Kernel Density",
+        "Raster To Polygon",
+        "Zonal Statistics"
+      ],
+      "answer": 0,
+      "explain": "Filter the points to choose a DEM or DSM."
+    },
+    {
+      "id": "navd",
+      "type": "choice",
+      "prompt": "Elevations in North Carolina's lidar use which vertical datum?",
+      "choices": [
+        "NAVD 88",
+        "NAD 83",
+        "WGS 84 ellipsoid",
+        "Mean sea level at Wilmington"
+      ],
+      "answer": 0,
+      "explain": "Chapter 2 covers vertical datums."
+    },
+    {
+      "id": "hydroflat-enforced",
+      "type": "truefalse",
+      "prompt": "A hydro-flattened DEM is the same as a hydro-enforced DEM.",
+      "answer": false,
+      "explain": "Flattening levels water surfaces; enforcing opens culverts and bridges so water can pass."
+    },
+    {
+      "id": "las-building",
+      "type": "fill",
+      "prompt": "In the standard ASPRS lidar classes, buildings are class number:",
+      "answers": [
+        "6"
+      ],
+      "explain": "Class 6 is building; 2 is ground and 9 is water.",
+      "numeric": true
+    },
+    {
+      "id": "las-water",
+      "type": "choice",
+      "prompt": "A lidar point with classification code 9 hit:",
+      "choices": [
+        "Water",
+        "Ground",
+        "A building",
+        "High vegetation"
+      ],
+      "answer": 0,
+      "explain": "Class 9 is water. Water returns are few and noisy, which is one reason DEMs are hydro-flattened."
+    },
+    {
+      "id": "las-noise",
+      "type": "choice",
+      "prompt": "Before building any surface from a point cloud, which classes should you exclude?",
+      "choices": [
+        "Noise, classes 7 and 18",
+        "Ground, class 2",
+        "Water, class 9",
+        "Unclassified, class 1"
+      ],
+      "answer": 0,
+      "explain": "Low and high noise points (birds, clouds, stray echoes) make spikes and pits in a surface."
+    },
+    {
+      "id": "lasd",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, a LAS dataset (.lasd):",
+      "choices": [
+        "References a set of LAS or LAZ files and their statistics without copying the points",
+        "Is a raster made from lidar",
+        "Stores only ground points",
+        "Converts lidar to a shapefile"
+      ],
+      "answer": 0,
+      "explain": "It points to the files, so you can filter, display, and use the points in tools."
+    },
+    {
+      "id": "las-dem-filter",
+      "type": "choice",
+      "prompt": "To make a bare-earth DEM with LAS Dataset To Raster, you should first filter the LAS dataset to:",
+      "choices": [
+        "Ground returns (class 2)",
+        "First returns of every class",
+        "High vegetation (class 5)",
+        "Buildings (class 6)"
+      ],
+      "answer": 0,
+      "explain": "A DEM comes from the ground points alone; first returns make a DSM."
+    },
+    {
+      "id": "las-triang",
+      "type": "choice",
+      "prompt": "Why is triangulation a common choice for building a DEM from ground points?",
+      "choices": [
+        "It bridges the gaps under trees and buildings smoothly",
+        "It keeps the highest point in each cell",
+        "It removes noise points",
+        "It classifies the points"
+      ],
+      "answer": 0,
+      "explain": "Ground points are sparse under canopy and missing under roofs; a TIN with linear or natural neighbor interpolation fills those gaps."
+    },
+    {
+      "id": "las-dsm-binning",
+      "type": "choice",
+      "prompt": "Which LAS Dataset To Raster setting makes a good DSM?",
+      "choices": [
+        "Binning with the Maximum cell assignment, using all non-noise points",
+        "Triangulation of ground points only",
+        "Binning with the Minimum cell assignment",
+        "Filtering to class 2"
+      ],
+      "answer": 0,
+      "explain": "The highest return in each cell is the top of whatever stands there."
+    },
+    {
+      "id": "las-compare",
+      "type": "choice",
+      "prompt": "You build a 1 m DEM from lidar ground points and want to compare it with the USGS 3DEP 1 m DEM. The simplest check is to:",
+      "choices": [
+        "Subtract one from the other in Raster Calculator and map the difference",
+        "Compare their hillshades by eye",
+        "Compare their file sizes",
+        "Compare their coordinate systems"
+      ],
+      "answer": 0,
+      "explain": "The difference raster shows where and by how much they disagree, such as at water, bridges, and building edges."
+    },
+    {
+      "id": "ql2",
+      "type": "choice",
+      "prompt": "3DEP quality level 2 (QL2) lidar asks for at least:",
+      "choices": [
+        "2 points per square meter",
+        "2 points per hectare",
+        "20 points per square meter",
+        "1 point per 30 m cell"
+      ],
+      "answer": 0,
+      "explain": "QL2 is the usual national standard, with vertical accuracy of 10 cm or better on open ground."
+    },
+    {
+      "id": "ncfmp",
+      "type": "choice",
+      "prompt": "Which program collected North Carolina's statewide lidar to redraw the state's flood maps?",
+      "choices": [
+        "The North Carolina Floodplain Mapping Program",
+        "The National Hydrography Dataset",
+        "The Watershed Boundary Dataset",
+        "StreamStats"
+      ],
+      "answer": 0,
+      "explain": "The state set it up after Hurricane Floyd in 1999."
+    },
+    {
+      "id": "leafoff",
+      "type": "truefalse",
+      "prompt": "Lidar for bare-earth DEMs is usually flown in leaf-off season so that more pulses reach the ground.",
+      "answer": true,
+      "explain": "Fewer ground returns under leaves means more interpolation in the DEM."
+    },
+    {
+      "id": "bathtub",
+      "type": "choice",
+      "prompt": "A simple \"bathtub\" model of sea-level rise floods every cell below a water level. A common improvement is to:",
+      "choices": [
+        "Flood only low cells connected to the sea",
+        "Use a coarser DEM",
+        "Ignore the vertical datum",
+        "Flood only cells above the water level"
+      ],
+      "answer": 0,
+      "explain": "Low areas behind higher ground aren't flooded unless water can reach them; the DEM's vertical error matters too."
+    },
+    {
+      "id": "slope-pct",
+      "type": "fill",
+      "prompt": "A slope of 45 degrees is how many percent?",
+      "answers": [
+        "100"
+      ],
+      "explain": "The rise equals the run, a 100% slope.",
+      "numeric": true
+    },
+    {
+      "id": "slope-pct2",
+      "type": "fill",
+      "prompt": "A road rises 6 m over a horizontal distance of 100 m. What is its slope in percent?",
+      "answers": [
+        "6"
+      ],
+      "explain": "6 / 100 = 6%.",
+      "numeric": true
+    },
+    {
+      "id": "aspect",
+      "type": "choice",
+      "prompt": "Aspect is:",
+      "choices": [
+        "The direction a slope faces, clockwise from north",
+        "The steepness of a slope",
+        "Elevation above the datum",
+        "The curvature of a slope"
+      ],
+      "answer": 0,
+      "explain": "Flat cells get −1."
+    },
+    {
+      "id": "aspect-circ",
+      "type": "choice",
+      "prompt": "Why shouldn't you average aspect values like ordinary numbers?",
+      "choices": [
+        "Aspect is circular, so 359° and 1° both face north",
+        "Aspect has no units",
+        "Aspect is always negative",
+        "Aspect is categorical text"
+      ],
+      "answer": 0,
+      "explain": "The average of 359 and 1 is 180, which faces south."
+    },
+    {
+      "id": "profile",
+      "type": "choice",
+      "prompt": "Profile curvature, along the slope, tells you:",
+      "choices": [
+        "Whether flowing water speeds up or slows down",
+        "Whether flow converges or diverges",
+        "Which way the slope faces",
+        "The elevation"
+      ],
+      "answer": 0,
+      "explain": "Plan curvature, across the slope, tells convergence."
+    },
+    {
+      "id": "plan",
+      "type": "choice",
+      "prompt": "Plan curvature, across the slope, tells you:",
+      "choices": [
+        "Whether flow converges, as in a hollow, or diverges, as on a ridge",
+        "Whether water speeds up",
+        "Elevation",
+        "Aspect"
+      ],
+      "answer": 0,
+      "explain": "Hollows gather water."
+    },
+    {
+      "id": "hillshade",
+      "type": "choice",
+      "prompt": "The default hillshade lights the terrain from:",
+      "choices": [
+        "The northwest, at 45° above the horizon",
+        "Directly overhead",
+        "The south at 10°",
+        "The east at 90°"
+      ],
+      "answer": 0,
+      "explain": "Azimuth 315°, altitude 45°."
+    },
+    {
+      "id": "resolution",
+      "type": "choice",
+      "prompt": "Compared with slope from a 5 m DEM, slope from a 30 m DEM of the same land is usually:",
+      "choices": [
+        "Gentler, with the steepest slopes reduced most",
+        "Steeper",
+        "Identical",
+        "Random"
+      ],
+      "answer": 0,
+      "explain": "Coarse cells average away small steep features."
+    },
+    {
+      "id": "viewshed",
+      "type": "choice",
+      "prompt": "A viewshed is:",
+      "choices": [
+        "The set of cells visible from one or more observers",
+        "A watershed",
+        "A hillshade",
+        "A buffer"
+      ],
+      "answer": 0,
+      "explain": "Each cell is checked for a clear line of sight."
+    },
+    {
+      "id": "obs-off",
+      "type": "choice",
+      "prompt": "For a viewshed of a proposed 40 m tower, the observer offset should be:",
+      "choices": [
+        "40 m",
+        "1.5 m",
+        "0 m",
+        "The cell size"
+      ],
+      "answer": 0,
+      "explain": "The lines of sight start at the top of the tower."
+    },
+    {
+      "id": "tgt-off",
+      "type": "choice",
+      "prompt": "A target (surface) offset of 1.5 m in a tower viewshed means:",
+      "choices": [
+        "Asking whether a person standing at each cell could see the tower",
+        "Raising the tower 1.5 m",
+        "Lowering the terrain",
+        "Smoothing the DEM"
+      ],
+      "answer": 0,
+      "explain": "It is about eye height."
+    },
+    {
+      "id": "dem-dsm-vs",
+      "type": "choice",
+      "prompt": "A viewshed on a bare-earth DEM, compared with one on a DSM in a wooded area, usually shows:",
+      "choices": [
+        "More visible area, because it ignores trees and buildings",
+        "Less visible area",
+        "The same area",
+        "Only water"
+      ],
+      "answer": 0,
+      "explain": "Many analysts run both."
+    },
+    {
+      "id": "order-workflow",
+      "type": "order",
+      "prompt": "Put the hydrology workflow steps in order.",
+      "answer": [
+        "Fill the DEM",
+        "Flow Direction",
+        "Flow Accumulation",
+        "Define streams with a threshold",
+        "Snap Pour Point",
+        "Watershed"
+      ],
+      "explain": "Each step uses the one before."
+    },
+    {
+      "id": "sink",
+      "type": "choice",
+      "prompt": "A sink in a DEM is:",
+      "choices": [
+        "A cell or group of cells lower than all its neighbors",
+        "A stream channel",
+        "The highest cell",
+        "A cell with NoData"
+      ],
+      "answer": 0,
+      "explain": "Water has nowhere to go."
+    },
+    {
+      "id": "road",
+      "type": "choice",
+      "prompt": "Why does a road embankment act as a dam in a lidar DEM?",
+      "choices": [
+        "The DEM shows the top of the road, not the culvert under it",
+        "Roads are always higher than hills",
+        "Lidar can't see roads",
+        "Roads are NoData"
+      ],
+      "answer": 0,
+      "explain": "Breach the embankment at the culvert."
+    },
+    {
+      "id": "fill",
+      "type": "choice",
+      "prompt": "The Fill tool:",
+      "choices": [
+        "Raises sinks to the level of their lowest outlet",
+        "Lowers ridges",
+        "Removes trees",
+        "Projects the DEM"
+      ],
+      "answer": 0,
+      "explain": "Use a z-limit to keep deep real depressions."
+    },
+    {
+      "id": "d8",
+      "type": "choice",
+      "prompt": "D8 sends each cell's water to:",
+      "choices": [
+        "The neighbor with the steepest drop",
+        "All lower neighbors",
+        "The nearest stream",
+        "The lowest cell in the DEM"
+      ],
+      "answer": 0,
+      "explain": "One of eight neighbors."
+    },
+    {
+      "id": "d8-calc",
+      "type": "fill",
+      "prompt": "A cell at 50 m has a side neighbor at 48 m and a diagonal neighbor at 47 m. What is the drop per cell to the diagonal neighbor? (Two decimal places.)",
+      "answers": [
+        "2.12"
+      ],
+      "explain": "3 / 1.414 = 2.12, steeper than 2 to the side neighbor.",
+      "numeric": true,
+      "tolerance": 0.02
+    },
+    {
+      "id": "facc",
+      "type": "choice",
+      "prompt": "Flow accumulation records, for each cell:",
+      "choices": [
+        "How many cells drain through it",
+        "Its elevation",
+        "Its slope",
+        "Its distance to the outlet"
+      ],
+      "answer": 0,
+      "explain": "Ridges have 0."
+    },
+    {
+      "id": "facc-area",
+      "type": "fill",
+      "prompt": "With 5 m cells, what contributing area in km² is a flow accumulation of 40,000 cells?",
+      "answers": [
+        "1"
+      ],
+      "explain": "40,000 × 25 m² = 1,000,000 m² = 1 km².",
+      "numeric": true
+    },
+    {
+      "id": "threshold",
+      "type": "choice",
+      "prompt": "A stream threshold is:",
+      "choices": [
+        "The flow accumulation above which a cell is called a stream",
+        "The highest elevation",
+        "The fill z-limit",
+        "The snap distance"
+      ],
+      "answer": 0,
+      "explain": "You choose it."
+    },
+    {
+      "id": "thresh-check",
+      "type": "choice",
+      "prompt": "How should you choose a stream threshold?",
+      "choices": [
+        "Compare the result with mapped streams such as NHD HR flowlines or field knowledge",
+        "Always use 1,000 cells",
+        "Use the largest value possible",
+        "Use the DEM's cell size"
+      ],
+      "answer": 0,
+      "explain": "Say what you chose."
+    },
+    {
+      "id": "strahler",
+      "type": "choice",
+      "prompt": "In Strahler stream order, two first-order streams join to make:",
+      "choices": [
+        "A second-order stream",
+        "A first-order stream",
+        "A third-order stream",
+        "A watershed"
+      ],
+      "answer": 0,
+      "explain": "The order rises only when two streams of the same order meet."
+    },
+    {
+      "id": "watershed",
+      "type": "choice",
+      "prompt": "A watershed is:",
+      "choices": [
+        "All the land that drains to an outlet",
+        "A stream segment",
+        "A flood zone",
+        "A sink"
+      ],
+      "answer": 0,
+      "explain": "Also called a catchment or drainage basin."
+    },
+    {
+      "id": "snap",
+      "type": "choice",
+      "prompt": "Snap Pour Point:",
+      "choices": [
+        "Moves an outlet to the cell of highest flow accumulation within a distance",
+        "Fills sinks",
+        "Draws streams",
+        "Computes HAND"
+      ],
+      "answer": 0,
+      "explain": "An unsnapped point may produce a tiny watershed."
+    },
+    {
+      "id": "hand",
+      "type": "choice",
+      "prompt": "HAND is:",
+      "choices": [
+        "The height of a cell above the stream cell it drains to",
+        "Elevation above sea level",
+        "Distance to the stream in a straight line",
+        "Flood depth in a 1% storm"
+      ],
+      "answer": 0,
+      "explain": "Height above the nearest drainage."
+    },
+    {
+      "id": "hand-limit",
+      "type": "choice",
+      "prompt": "Which of these does HAND NOT account for?",
+      "choices": [
+        "How much water a storm brings and how high it rises",
+        "The DEM",
+        "Flow directions",
+        "The stream network"
+      ],
+      "answer": 0,
+      "explain": "It is not a flood model."
+    },
+    {
+      "id": "mortgage",
+      "type": "fill",
+      "prompt": "What is the percent chance (to the nearest whole percent) that a 1% annual chance flood happens at least once in 30 years?",
+      "answers": [
+        "26"
+      ],
+      "explain": "1 − 0.99³⁰ ≈ 0.26.",
+      "numeric": true,
+      "tolerance": 1
+    },
+    {
+      "id": "pluvial",
+      "type": "choice",
+      "prompt": "Flooding from heavy rain that overwhelms storm drains, away from streams, is:",
+      "choices": [
+        "Pluvial flooding",
+        "Fluvial flooding",
+        "Coastal flooding",
+        "Tidal flooding"
+      ],
+      "answer": 0,
+      "explain": "Neither HAND nor most FEMA maps show it well."
+    }
+  ]
+}

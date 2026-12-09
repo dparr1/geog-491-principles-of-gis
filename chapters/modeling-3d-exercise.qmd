@@ -1,0 +1,170 @@
+# Lab exercise: A 3D Model of Downtown Chapel Hill {.unnumbered}
+
+This lab goes with [Chapter 10, 3D Modeling and Visualization](modeling-3d.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch10_Chapel_Hill_3D_Scene_ArcGIS_Pro.docx)
+- **Data:** use the starter geodatabase `chapel_hill_3d.gdb` on Canvas, which has building footprints, a 1 m bare-earth DEM and a 1 m first-return DSM made from North Carolina's lidar, a LAS dataset of the same lidar, and a hypothetical proposed building. All layers are in NAD83(2011) NC State Plane meters (WKID 6542) with elevations in meters above NAVD 88. Publishing the web scene in Part 6 puts hosted layers in UNC's ArcGIS Online organization, which uses storage and so credits, so publish only what the steps ask for.
+:::
+
+Downtown Chapel Hill is changing, and taller buildings along Franklin and Rosemary Streets come up at nearly every Town Council meeting. Suppose the town's planning staff want a 3D model of downtown and the north edge of campus for public meetings, with answers to two questions people keep asking: how far would a hypothetical eight-story (27 m) building on the south side of Franklin Street shade the sidewalk across the street in winter, and which downtown roofs get the most sun for solar panels? In this lab you will measure building heights from lidar, extrude the footprints into a 3D model, study the proposed building's winter shadows, map rooftop solar radiation, and publish the model as a web scene. Then you will write to the planning staff. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking an Arcade expression or the shadow formula, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 10 explains 2.5D and 3D data, building models from footprints and lidar, levels of detail, 3D analyses such as shadows and solar radiation, and sharing scenes to ArcGIS Online. This lab builds a real model of a place you know, asks you to choose how to measure a building's height, and asks you to judge how much a realistic-looking model can be trusted.
+
+**Knowledge you will use and build**
+
+- Lidar DEMs and DSMs, and LAS datasets (Chapter 9).
+- 2.5D, multipatch, and extrusion (Chapter 10, Two and a half dimensions, and three).
+- Building heights from the normalized DSM, and levels of detail (Building and city models).
+- Shadows and solar radiation (Analysis in three dimensions).
+- Local scenes, scene layers, and web scenes (Scenes in ArcGIS Pro and ArcGIS Online), with sharing from Chapter 19.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a screenshot of the 3D model, the winter shadow screenshots, the rooftop solar map, and the link to your web scene.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 10 (2.5D, multipatch, extrusion, normalized DSM, percentile, level of detail, sun altitude, solar radiation, scene layer, web scene).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Measure building heights from lidar | 1 |
+| Q2 | Compare height statistics and choose one | 2 |
+| Q3 | Build the 3D model and place it on the levels of detail | 2 |
+| Q4 | Study the proposed building's winter shadows | 3 |
+| Q5 | Map and summarize rooftop solar radiation | 2 |
+| Q6 | Publish the web scene and judge the model's limits (evaluate) | 2 |
+| Q7 | Write to the planning staff (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Compute a normalized DSM and summarize it within footprints with Zonal Statistics As Table.
+- Extrude features in a local scene and save them as multipatch features.
+- Set a scene's sun position and read shadows, and check them with the shadow formula.
+- Run Area Solar Radiation and summarize it by roof.
+- Share a web scene to ArcGIS Online and check its storage.
+
+#### Task
+
+You will work with downtown Chapel Hill between Church Street and Henderson Street, from Rosemary Street south to Cameron Avenue, which includes the north edge of campus. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `bldg` | Building footprints from the Town of Chapel Hill's open data, clipped to the study area | `BLDG_ID`, and `NAME` where known |
+| `dem_1m` | Bare-earth DEM, 1 m cells, made from the ground points of North Carolina's QL2 lidar (NC spatial data download site or USGS 3DEP) | Ground elevation |
+| `dsm_1m` | First-return DSM, 1 m cells, from the same lidar | Elevation of roofs and treetops |
+| `ch_lidar.lasd` | LAS dataset pointing to the same lidar tiles | Checking roofs and trees in 3D |
+| `proposed` | A footprint drawn by your instructor on the south side of Franklin Street, with `HEIGHT_M` = 27. It is hypothetical, not a real proposal | The building for the shadow study |
+| `sidewalk_n` | The sidewalk on the north side of Franklin Street across from `proposed` | Where the shadow matters |
+| `solar_dsm` | Area Solar Radiation run on `dsm_1m` by your instructor, with the settings in Part 1 | A backup if your own run hasn't finished |
+
+You need ArcGIS Pro 3.x with the 3D Analyst and Spatial Analyst extensions, and an ArcGIS Online account in UNC's organization with permission to publish hosted layers.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Data and a local scene |
+| 8 to 20 | Part 2. Building heights from lidar |
+| 20 to 28 | Part 3. Extrude and save the model |
+| 28 to 38 | Part 4. Winter shadows |
+| 38 to 48 | Part 5. Rooftop solar |
+| 48 to 60 | Part 6. Publish, judge, and answer |
+
+#### Part 1. Data and a local scene (8 minutes)
+
+1. Create a project `chapel_hill_3d` and copy in the starter geodatabase. Record the lidar's collection date from the metadata of `ch_lidar.lasd` or `dsm_1m`, and the footprints' date from the metadata of `bldg`.
+2. On the **Insert** tab, choose **New Map > New Local Scene**. Set the scene's coordinate system to NAD 1983 (2011) StatePlane North Carolina (meters), WKID 6542, with NAVD 88 meters as its vertical coordinate system.
+3. In the **Contents** pane, under **Elevation Surfaces > Ground**, add `dem_1m` as an elevation source and remove the default world elevation service, so the ground is your lidar DEM.
+4. Add `bldg`, `proposed`, `sidewalk_n`, and an imagery basemap. Add `ch_lidar.lasd` too, and look at a few buildings and trees in 3D, then turn it off.
+5. **Start Part 5's tool now.** Solar radiation takes several minutes. Open **Area Solar Radiation** (Spatial Analyst), with **Input raster** `dsm_1m`, **Time configuration** Whole year with monthly interval, and the other settings left at their defaults, and save the output as `solar_dsm`. Run it, and keep working while it runs in the background.
+
+#### Part 2. Building heights from lidar (12 minutes)
+
+1. Run **Minus** with `dsm_1m` as the first input and `dem_1m` as the second, as `ndsm`. Symbolize it from 0 to 30 m and look at it over the imagery.
+2. Run **Zonal Statistics As Table** with `bldg` as the zones, `BLDG_ID` as the zone field, `ndsm` as the value raster, and statistics type **All**, as `bldg_stats`. Run it a second time with statistics type **Percentile** and a percentile value of 90, as `bldg_p90`.
+3. Join both tables to `bldg` on `BLDG_ID`. Add a field `height_m` (Double) and calculate it as the 90th percentile.
+4. Record the number of buildings, the mean of `height_m`, and the tallest building and its height. Count the buildings with `height_m` under 2 m. **(Q1)**
+5. Add a field `max_minus_med` = `MAX` − `MEDIAN`. Sort it from largest to smallest, and look at the top three buildings in the imagery and the LAS dataset. For each, record the maximum, 90th percentile, and median, and say what causes the difference, such as an antenna, a tree over the roof, or a roof with several levels. **(Q2)**
+
+#### Part 3. Extrude and save the model (8 minutes)
+
+1. In the scene, move `bldg` and `proposed` to **3D Layers** if they are not there. Set each layer's elevation to **On the ground**.
+2. Select `bldg`, and on the **Feature Layer** tab, under **Appearance**, set **Extrusion** **Type** to Max Height and the expression to `$feature.height_m`. Extrude `proposed` the same way with `$feature.HEIGHT_M`.
+3. Look around the scene. Find one building that is clearly wrong, such as a building with no height, one that is too tall, or one that sits where there is now an empty lot, and say why. **(Q3)**
+4. Run **Layer 3D To Feature Class** on the extruded `bldg` layer, as `bldg_3d`, a multipatch feature class. Do the same for `proposed`, as `proposed_3d`. Take a screenshot of the model from the northeast, looking toward campus. **(Q3)**
+
+#### Part 4. Winter shadows (10 minutes)
+
+1. Compute, with the formula $L = h / \tan(\alpha)$, the length of the proposed building's shadow on flat ground at solar noon on December 21 (sun altitude 30.7 degrees), March 20 (53.3 degrees), and June 21 (77.5 degrees). **(Q4)**
+2. With the **Measure** tool, measure the distance from the north wall of `proposed` to the near (south) edge of `sidewalk_n`, and to its far (north) edge. **(Q4)**
+3. Open the scene's **Map Properties**, and on the **Illumination** page base the lighting on the sun's position by date and time, set the time zone to Eastern Time (US and Canada), and turn on shadows. Set the date to December 21.
+4. Set the time to 10:00 a.m., 12:15 p.m. (about solar noon in Chapel Hill), and 2:00 p.m. At each time, take a screenshot looking along Franklin Street, and record whether the proposed building's shadow reaches `sidewalk_n` and roughly what share of the sidewalk across from it is in its shadow. Turn `proposed_3d` off and on to see which shade is new. **(Q4)**
+
+#### Part 5. Rooftop solar (10 minutes)
+
+1. When your `solar_dsm` is done (or, if it is still running, using the copy in the starter geodatabase), symbolize it and look at it over the imagery. It is in watt hours per square meter for the whole year.
+2. Run **Zonal Statistics As Table** with `bldg` as the zones, `BLDG_ID` as the zone field, and `solar_dsm` as the value raster, with statistics type **Mean**, as `bldg_solar`. Join it to `bldg`.
+3. Add a field `kwh_m2` = `MEAN` / 1000, the mean annual sunlight on the roof in kilowatt hours per square meter. Add a field `roof_m2` holding the footprint's area in square meters (**Calculate Geometry**).
+4. Add a field `est_kwh` = `roof_m2` × `kwh_m2` × 0.5 × 0.15, a rough estimate of the electricity a roof could produce in a year if panels covered half of it and turned 15 percent of the sunlight into electricity after losses.
+5. Record the five buildings with the highest `kwh_m2` among those with `roof_m2` over 200, with their `kwh_m2` and `est_kwh`, and the mean `kwh_m2` of all buildings. Find one large roof with a low `kwh_m2` and say why. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** the DSM includes the trees as they were when the lidar was flown, often in winter with the leaves off, and Area Solar Radiation's default sky settings are general, not a weather record for Chapel Hill. Treat `est_kwh` as a way to rank roofs, not a promise of output.
+:::
+
+#### Part 6. Publish, judge, and answer (12 minutes)
+
+1. Make a copy of the scene with only `bldg_3d`, `proposed_3d`, and the imagery basemap. Use the ArcGIS Online ground, or ask your instructor whether to publish the DEM as an elevation layer.
+2. On the **Share** tab, choose **Web Scene**. Name it `GEOG491_ChapelHill3D_<onyen>`, add a summary and tags, share it with your organization only, and run **Analyze**. Fix any errors, then click **Share**. This publishes a hosted scene layer and the feature layer behind it, which use your organization's storage.
+3. Open the web scene in ArcGIS Online's Scene Viewer. Save a slide that looks down Franklin Street from the east. Record the web scene's link and, from the hosted scene layer's item page, its size. **(Q6)**
+4. List what limits the model: the dates of the lidar and footprints, the height statistic, the flat LOD1 roofs, the trees, and the default solar settings. **(Q6)**
+5. Write the answer to the planning staff. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the lidar and footprint dates, the number of buildings, the mean height, the tallest building and its height, and the number of buildings under 2 m. What do the buildings under 2 m probably have in common? *(1 pt)*
+
+**Q2.** Complete the table for the three buildings where the maximum and median differ most, and explain each difference. Which statistic would you use for this model, and why? *(2 pts)*
+
+| Building | Maximum (m) | 90th percentile (m) | Median (m) | Cause of the difference |
+|---|---|---|---|---|
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+
+**Q3.** Paste the screenshot of the model. Describe the building you found that is clearly wrong, and why. Which CityGML level of detail is your model, and what data would you need to make it LOD2? *(2 pts)*
+
+**Q4.** Complete the table and paste the three December 21 screenshots. Does the proposed building shade the sidewalk across Franklin Street at midday in winter? Explain why the shadow in the scene can differ from the formula. *(3 pts)*
+
+| Date (solar noon) | Sun altitude (degrees) | Shadow length (m) | Reaches the near edge of `sidewalk_n`? |
+|---|---|---|---|
+| December 21 | 30.7 |   |   |
+| March 20 | 53.3 |   |   |
+| June 21 | 77.5 |   |   |
+
+Distance from the north wall of `proposed` to the near edge of `sidewalk_n`: ______ m, and to the far edge: ______ m.
+
+**Q5.** List the five roofs with the most sun per square meter, with `kwh_m2` and `est_kwh`, and the mean `kwh_m2` of all buildings. Paste the solar map. Describe one large roof with low sunlight and explain why. *(2 pts)*
+
+**Q6.** Give the link to your web scene and the size of its hosted scene layer. Choose the two limits of the model that you think matter most for the town's questions, and for each say how it could change an answer and what data would fix it. *(2 pts)*
+
+**Q7.** Write a note of five to eight sentences to the town's planning staff. Say how you built the model and how accurate its heights are, how far the proposed building's winter shadow reaches and when it covers the sidewalk across the street, which roofs look best for solar panels, and what the staff should keep in mind before showing the model at a public meeting. *(3 pts)*

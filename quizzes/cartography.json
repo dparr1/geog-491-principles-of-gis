@@ -1,0 +1,557 @@
+{
+  "id": "cartography",
+  "title": "Cartography and Geovisualization",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "map-model",
+      "type": "choice",
+      "prompt": "Every map is best thought of as:",
+      "choices": [
+        "A model that selects, simplifies, and classifies",
+        "An exact copy of the world",
+        "A photograph from above",
+        "A table of coordinates"
+      ],
+      "answer": 0,
+      "explain": "The choices a cartographer makes shape the claim the map makes."
+    },
+    {
+      "id": "vv-number",
+      "type": "choice",
+      "prompt": "Which visual variable best shows an ordered number on a choropleth?",
+      "choices": [
+        "Color value (lightness)",
+        "Hue alone",
+        "Shape",
+        "Orientation"
+      ],
+      "answer": 0,
+      "explain": "Readers see darker as more."
+    },
+    {
+      "id": "vv-category",
+      "type": "choice",
+      "prompt": "Which visual variable best shows categories with no order, such as land cover?",
+      "choices": [
+        "Hue",
+        "Color value",
+        "Size",
+        "Transparency"
+      ],
+      "answer": 0,
+      "explain": "Different hues of similar lightness don't suggest an order."
+    },
+    {
+      "id": "count-choro",
+      "type": "choice",
+      "prompt": "Shading counties by the number of households without broadband mostly shows:",
+      "choices": [
+        "Where the most households are",
+        "Where broadband is worst",
+        "Where land area is largest",
+        "Nothing at all"
+      ],
+      "answer": 0,
+      "explain": "Counts track the size of the place, so normalize first."
+    },
+    {
+      "id": "normalize-def",
+      "type": "choice",
+      "prompt": "Dividing a count by the total households in each area is called:",
+      "choices": [
+        "Normalization",
+        "Classification",
+        "Generalization",
+        "Projection"
+      ],
+      "answer": 0,
+      "explain": "It turns a count into a rate."
+    },
+    {
+      "id": "small-denom",
+      "type": "choice",
+      "prompt": "The most extreme rates on a county map are often in:",
+      "choices": [
+        "The smallest counties, because small denominators are unstable",
+        "The largest counties",
+        "Counties along the coast",
+        "Counties with round numbers"
+      ],
+      "answer": 0,
+      "explain": "A few cases swing a small county's rate a lot."
+    },
+    {
+      "id": "equal-interval",
+      "type": "choice",
+      "prompt": "Equal interval classification:",
+      "choices": [
+        "Divides the range from minimum to maximum into equal steps",
+        "Puts the same number of areas in each class",
+        "Minimizes variation within classes",
+        "Sets breaks at standard deviations"
+      ],
+      "answer": 0,
+      "explain": "Easy to read, but skewed data crowd into a few classes."
+    },
+    {
+      "id": "quantile",
+      "type": "choice",
+      "prompt": "Quantile classification:",
+      "choices": [
+        "Puts the same number of areas in each class",
+        "Divides the range into equal steps",
+        "Uses breaks you type",
+        "Uses round numbers only"
+      ],
+      "answer": 0,
+      "explain": "With five classes, a fifth of the areas get the darkest color whatever their values."
+    },
+    {
+      "id": "quantile-risk",
+      "type": "choice",
+      "prompt": "A drawback of quantile classification is that:",
+      "choices": [
+        "Nearly equal values can be split and very different ones grouped",
+        "Some classes are always empty",
+        "It can't be used with rates",
+        "It needs a diverging scheme"
+      ],
+      "answer": 0,
+      "explain": "Breaks follow ranks, not values."
+    },
+    {
+      "id": "jenks",
+      "type": "choice",
+      "prompt": "Natural breaks (Jenks) places breaks to:",
+      "choices": [
+        "Minimize the variation of values within classes",
+        "Divide the range equally",
+        "Put equal numbers in each class",
+        "Match policy thresholds"
+      ],
+      "answer": 0,
+      "explain": "It minimizes the sum of squared deviations from class means."
+    },
+    {
+      "id": "jenks-compare",
+      "type": "choice",
+      "prompt": "Why are natural breaks a poor choice for maps that will be compared?",
+      "choices": [
+        "The breaks change whenever the data change",
+        "They always produce empty classes",
+        "They ignore the data",
+        "They work only with counts"
+      ],
+      "answer": 0,
+      "explain": "Use the same breaks on maps that are compared."
+    },
+    {
+      "id": "gvf",
+      "type": "choice",
+      "prompt": "The goodness of variance fit (GVF) compares:",
+      "choices": [
+        "Squared deviations within classes with squared deviations from the overall mean",
+        "The number of classes with the number of areas",
+        "Two color schemes",
+        "The map with a histogram of land area"
+      ],
+      "answer": 0,
+      "explain": "GVF = 1 - SDCM / SDAM."
+    },
+    {
+      "id": "manual",
+      "type": "choice",
+      "prompt": "When a policy target such as 10% defines what matters, the best breaks are usually:",
+      "choices": [
+        "Manual breaks at that value",
+        "Quantiles",
+        "Natural breaks",
+        "Equal intervals"
+      ],
+      "answer": 0,
+      "explain": "Meaningful breaks answer the reader's real question."
+    },
+    {
+      "id": "unclassed",
+      "type": "choice",
+      "prompt": "An unclassed choropleth map:",
+      "choices": [
+        "Gives each value its own shade on a continuous ramp",
+        "Uses five classes",
+        "Uses only two colors",
+        "Can't be made in ArcGIS Pro"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Pro offers Unclassed Colors; Tobler argued for such maps."
+    },
+    {
+      "id": "histogram",
+      "type": "choice",
+      "prompt": "Where in ArcGIS Pro can you see each method's breaks on the distribution of values?",
+      "choices": [
+        "The Histogram tab of the Symbology pane",
+        "The Catalog pane",
+        "The Geoprocessing history",
+        "The layout's Insert tab"
+      ],
+      "answer": 0,
+      "explain": "You can also drag breaks there."
+    },
+    {
+      "id": "series-breaks",
+      "type": "choice",
+      "prompt": "Brewer and Pickle tested classification methods with readers of map series and found that this method served them well:",
+      "choices": [
+        "Quantile",
+        "Rainbow",
+        "Unclassed",
+        "Random"
+      ],
+      "answer": 0,
+      "explain": "Brewer and Pickle (2002)."
+    },
+    {
+      "id": "sequential",
+      "type": "choice",
+      "prompt": "A sequential color scheme fits:",
+      "choices": [
+        "Values that run from low to high",
+        "Categories",
+        "Change around zero",
+        "Yes and no answers"
+      ],
+      "answer": 0,
+      "explain": "Light for low, dark for high."
+    },
+    {
+      "id": "diverging",
+      "type": "choice",
+      "prompt": "A diverging color scheme fits:",
+      "choices": [
+        "Values on both sides of a meaningful middle, such as zero change",
+        "Land cover classes",
+        "Any count",
+        "A single category"
+      ],
+      "answer": 0,
+      "explain": "Two hues meet at a light middle."
+    },
+    {
+      "id": "rainbow",
+      "type": "choice",
+      "prompt": "Why is a rainbow scheme a poor choice for an ordered number?",
+      "choices": [
+        "Its lightness rises and falls, so yellow in the middle looks highest",
+        "It has too few colors",
+        "It is always gray",
+        "ArcGIS Pro doesn't include it"
+      ],
+      "answer": 0,
+      "explain": "Hue changes also create false edges."
+    },
+    {
+      "id": "cvd",
+      "type": "choice",
+      "prompt": "The most common kind of color-vision deficiency makes it hard to tell apart:",
+      "choices": [
+        "Red and green",
+        "Blue and yellow",
+        "Black and white",
+        "Light and dark"
+      ],
+      "answer": 0,
+      "explain": "About 8% of men of northern European ancestry have it."
+    },
+    {
+      "id": "cvd-safe",
+      "type": "choice",
+      "prompt": "Which diverging scheme is safer for readers with red-green color-vision deficiency?",
+      "choices": [
+        "Orange to purple",
+        "Red to green",
+        "Red to yellow to green",
+        "Green to red"
+      ],
+      "answer": 0,
+      "explain": "Red-green schemes collapse into similar olive shades."
+    },
+    {
+      "id": "colorbrewer",
+      "type": "choice",
+      "prompt": "ColorBrewer is:",
+      "choices": [
+        "A tool of tested color schemes for maps, including ones safe for color-blind readers",
+        "A classification method",
+        "A basemap",
+        "An ArcGIS Online app for sharing"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Pro includes its schemes as a system style."
+    },
+    {
+      "id": "hierarchy",
+      "type": "choice",
+      "prompt": "Visual hierarchy means:",
+      "choices": [
+        "Designing the order in which readers notice elements to match their importance",
+        "Listing layers alphabetically",
+        "Putting the legend at the top",
+        "Using as many fonts as possible"
+      ],
+      "answer": 0,
+      "explain": "The map's message should come first."
+    },
+    {
+      "id": "title",
+      "type": "choice",
+      "prompt": "A good map title:",
+      "choices": [
+        "States the message or the question",
+        "Is the layer's name",
+        "Is \"Map 1\"",
+        "Is left out"
+      ],
+      "answer": 0,
+      "explain": "For example: Broadband gaps are widest in the northeast."
+    },
+    {
+      "id": "geographic",
+      "type": "choice",
+      "prompt": "Why not lay out a state map in geographic coordinates (latitude and longitude)?",
+      "choices": [
+        "It stretches the state east to west",
+        "It can't show counties",
+        "It hides the legend",
+        "Layouts don't allow it"
+      ],
+      "answer": 0,
+      "explain": "Use a projected system such as NC State Plane."
+    },
+    {
+      "id": "prop-area",
+      "type": "choice",
+      "prompt": "On a proportional symbol map, the value should be proportional to the symbol's:",
+      "choices": [
+        "Area",
+        "Radius",
+        "Color",
+        "Outline width"
+      ],
+      "answer": 0,
+      "explain": "Four times the value means twice the width."
+    },
+    {
+      "id": "dot-density",
+      "type": "choice",
+      "prompt": "On a dot density map, each dot:",
+      "choices": [
+        "Stands for a fixed number and is placed at random within its area",
+        "Marks a real address",
+        "Has a size proportional to the value",
+        "Shows one category"
+      ],
+      "answer": 0,
+      "explain": "Dots are not real locations."
+    },
+    {
+      "id": "cartogram",
+      "type": "choice",
+      "prompt": "A cartogram:",
+      "choices": [
+        "Resizes areas by a value such as population instead of land area",
+        "Shades areas by a rate",
+        "Places dots at random",
+        "Shows only uncertainty"
+      ],
+      "answer": 0,
+      "explain": "It corrects the area bias of choropleths."
+    },
+    {
+      "id": "vba",
+      "type": "choice",
+      "prompt": "A value-by-alpha map:",
+      "choices": [
+        "Varies transparency by a second variable such as population",
+        "Uses two hues for two categories",
+        "Shows only counts",
+        "Is a dot density map"
+      ],
+      "answer": 0,
+      "explain": "Places with few people fade, like a cartogram without distortion."
+    },
+    {
+      "id": "bivariate",
+      "type": "choice",
+      "prompt": "A bivariate choropleth shows:",
+      "choices": [
+        "Two variables at once with a grid of combined colors",
+        "One variable with two classes",
+        "A count and its symbol",
+        "Elevation in 3D"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Pro's Bivariate Colors makes them."
+    },
+    {
+      "id": "monmonier",
+      "type": "choice",
+      "prompt": "Monmonier's main point in How to Lie with Maps is that:",
+      "choices": [
+        "Maps must simplify, and the same simplifications can mislead",
+        "Maps never lie",
+        "Only bad software makes misleading maps",
+        "Color doesn't matter"
+      ],
+      "answer": 0,
+      "explain": "Most misleading maps come from defaults, not liars."
+    },
+    {
+      "id": "acs-moe",
+      "type": "choice",
+      "prompt": "At what confidence level does the ACS publish margins of error?",
+      "choices": [
+        "90%",
+        "50%",
+        "95% always",
+        "99%"
+      ],
+      "answer": 0,
+      "explain": "The Census Bureau uses 90%."
+    },
+    {
+      "id": "cv-def",
+      "type": "choice",
+      "prompt": "The coefficient of variation is:",
+      "choices": [
+        "The standard error as a percentage of the estimate",
+        "The margin of error times 1.645",
+        "The number of classes",
+        "The difference of two estimates"
+      ],
+      "answer": 0,
+      "explain": "Under 12% is commonly called highly reliable."
+    },
+    {
+      "id": "break-cross",
+      "type": "choice",
+      "prompt": "An estimate of 20% has a 90% MOE of 3 points, and a class break is at 21%. On the map:",
+      "choices": [
+        "The county could belong to either class",
+        "It is certainly in the lower class",
+        "It is certainly in the upper class",
+        "It should be left blank"
+      ],
+      "answer": 0,
+      "explain": "Its range, 17% to 23%, spans the break."
+    },
+    {
+      "id": "fewer-classes",
+      "type": "choice",
+      "prompt": "Using fewer, wider classes for unreliable estimates:",
+      "choices": [
+        "Reduces how many estimates' ranges cross a break",
+        "Removes the uncertainty",
+        "Makes margins of error smaller",
+        "Is never allowed"
+      ],
+      "answer": 0,
+      "explain": "In the chapter's example, 81 counties crossed with five classes and 60 with three."
+    },
+    {
+      "id": "se-calc",
+      "type": "fill",
+      "prompt": "An ACS estimate has a 90% margin of error of 329. What is its standard error?",
+      "answers": [
+        "200"
+      ],
+      "explain": "329 / 1.645 = 200.",
+      "numeric": true,
+      "tolerance": 0.5
+    },
+    {
+      "id": "cv-calc",
+      "type": "fill",
+      "prompt": "An estimate of 1,000 households has a standard error of 150. What is its coefficient of variation, in percent?",
+      "answers": [
+        "15"
+      ],
+      "explain": "150 / 1,000 × 100 = 15%, medium reliability.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "moe-diff",
+      "type": "fill",
+      "prompt": "Two estimates have margins of error of 3 and 4 points. What is the margin of error of their difference, in points?",
+      "answers": [
+        "5"
+      ],
+      "explain": "√(3² + 4²) = 5.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "rate-calc",
+      "type": "fill",
+      "prompt": "A county has 2,400 households without broadband out of 16,000 households. What percentage has no broadband?",
+      "answers": [
+        "15"
+      ],
+      "explain": "2,400 / 16,000 × 100 = 15%.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "equal-calc",
+      "type": "fill",
+      "prompt": "Values run from 10 to 30. With four equal intervals, what is the upper limit of the first class?",
+      "answers": [
+        "15"
+      ],
+      "explain": "The step is (30 - 10) / 4 = 5, so 10 + 5 = 15.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "same-breaks",
+      "type": "truefalse",
+      "prompt": "Maps that will be compared side by side should use the same class breaks.",
+      "answer": true,
+      "explain": "Otherwise the same color means different values."
+    },
+    {
+      "id": "jenks-meaning",
+      "type": "truefalse",
+      "prompt": "Natural breaks are called natural because they are meaningful to readers.",
+      "answer": false,
+      "explain": "They are natural only in fitting this data set's clusters."
+    },
+    {
+      "id": "redgreen",
+      "type": "truefalse",
+      "prompt": "A red-to-green diverging scheme works well for readers with red-green color-vision deficiency.",
+      "answer": false,
+      "explain": "Both ends look like similar olive shades."
+    },
+    {
+      "id": "rank-diff",
+      "type": "truefalse",
+      "prompt": "If one county's estimate is higher than another's, the difference is always statistically meaningful.",
+      "answer": false,
+      "explain": "Compare the difference with its own margin of error."
+    },
+    {
+      "id": "order-redesign",
+      "type": "order",
+      "prompt": "Put the steps of making an honest choropleth in order.",
+      "answer": [
+        "Normalize the count into a rate",
+        "Look at the histogram and choose a classification",
+        "Choose a color scheme that fits the data",
+        "Show the uncertainty and state the source"
+      ],
+      "explain": "Data first, then classes, then color, then the honesty notes."
+    }
+  ]
+}

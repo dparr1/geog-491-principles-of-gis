@@ -1,0 +1,600 @@
+{
+  "id": "raster-analysis",
+  "title": "Raster Analysis and Map Algebra",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "mcharg",
+      "type": "choice",
+      "prompt": "Ian McHarg's Design with Nature is known for:",
+      "choices": [
+        "Stacking transparent maps of considerations to find suitable land",
+        "Inventing the GPS",
+        "The first satellite images",
+        "Kriging"
+      ],
+      "answer": 0,
+      "explain": "GIS made the stack digital."
+    },
+    {
+      "id": "constraint",
+      "type": "choice",
+      "prompt": "A criterion that rules land out entirely is a:",
+      "choices": [
+        "Constraint",
+        "Factor",
+        "Weight",
+        "Transformation"
+      ],
+      "answer": 0,
+      "explain": "Constraints are Boolean."
+    },
+    {
+      "id": "factor",
+      "type": "choice",
+      "prompt": "A criterion that makes land more or less suitable is a:",
+      "choices": [
+        "Factor",
+        "Constraint",
+        "Mask",
+        "Region"
+      ],
+      "answer": 0,
+      "explain": "Factors are graded."
+    },
+    {
+      "id": "choice",
+      "type": "truefalse",
+      "prompt": "Whether prime farmland is a constraint or a factor is a choice the decision makers make.",
+      "answer": true,
+      "explain": "Write down each choice and its reason."
+    },
+    {
+      "id": "standardize",
+      "type": "choice",
+      "prompt": "Standardizing factors means:",
+      "choices": [
+        "Putting them on a common suitability scale",
+        "Projecting them",
+        "Clipping them to the study area",
+        "Converting them to vectors"
+      ],
+      "answer": 0,
+      "explain": "The Suitability Modeler calls this transformation."
+    },
+    {
+      "id": "direction",
+      "type": "choice",
+      "prompt": "For solar, slope should be rescaled so that:",
+      "choices": [
+        "Lower slopes score higher",
+        "Higher slopes score higher",
+        "All slopes score the same",
+        "Only flat land scores"
+      ],
+      "answer": 0,
+      "explain": "Mind the direction."
+    },
+    {
+      "id": "categorical",
+      "type": "choice",
+      "prompt": "Land cover classes are transformed by:",
+      "choices": [
+        "Giving each class a score",
+        "A linear function",
+        "Fuzzy membership on the codes",
+        "Averaging the codes"
+      ],
+      "answer": 0,
+      "explain": "Codes are labels, not quantities."
+    },
+    {
+      "id": "range",
+      "type": "choice",
+      "prompt": "Why choose a factor's end points from what it means rather than from its data range?",
+      "choices": [
+        "The data's range is arbitrary and changes the map",
+        "The data range is always wrong",
+        "It makes the weights add to 1",
+        "It removes constraints"
+      ],
+      "answer": 0,
+      "explain": "0 to 5 km and 0 to 12 km give different maps."
+    },
+    {
+      "id": "fuzzy",
+      "type": "choice",
+      "prompt": "Fuzzy membership maps values onto:",
+      "choices": [
+        "0 to 1 as a degree of belonging to suitable",
+        "Only 0 or 1",
+        "1 to 10 classes",
+        "Negative numbers"
+      ],
+      "answer": 0,
+      "explain": "Useful for gradual boundaries."
+    },
+    {
+      "id": "linear-score",
+      "type": "fill",
+      "prompt": "Slope scores 10 at 0% and 1 at 10%, in a straight line. What is the score at 5%?",
+      "answers": [
+        "5.5"
+      ],
+      "explain": "Halfway between 10 and 1 is 5.5.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "boolean",
+      "type": "choice",
+      "prompt": "A Boolean overlay keeps:",
+      "choices": [
+        "Only the land that passes every criterion",
+        "The land with the highest weighted sum",
+        "All land, ranked",
+        "Land that passes any criterion"
+      ],
+      "answer": 0,
+      "explain": "A logical AND."
+    },
+    {
+      "id": "wlc",
+      "type": "choice",
+      "prompt": "A weighted linear combination:",
+      "choices": [
+        "Multiplies each standardized factor by its weight and adds them",
+        "Multiplies all factors together",
+        "Keeps only the best factor",
+        "Averages the raw values"
+      ],
+      "answer": 0,
+      "explain": "Then the constraints are applied."
+    },
+    {
+      "id": "compensate",
+      "type": "choice",
+      "prompt": "In a weighted linear combination, factors can:",
+      "choices": [
+        "Compensate for each other",
+        "Override constraints",
+        "Change units",
+        "Be ignored"
+      ],
+      "answer": 0,
+      "explain": "A far site can still score well if it is flat and open."
+    },
+    {
+      "id": "wlc-calc",
+      "type": "fill",
+      "prompt": "A cell scores 8 on distance (weight 0.6) and 4 on slope (weight 0.4). What is its weighted sum?",
+      "answers": [
+        "6.4"
+      ],
+      "explain": "0.6 × 8 + 0.4 × 4 = 6.4.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "modeler",
+      "type": "choice",
+      "prompt": "ArcGIS Pro's Suitability Modeler:",
+      "choices": [
+        "Keeps transformations, weights, and the result together and updates the map",
+        "Is a vector overlay tool",
+        "Only does Boolean overlay",
+        "Needs Network Analyst"
+      ],
+      "answer": 0,
+      "explain": "It is part of Spatial Analyst."
+    },
+    {
+      "id": "locate",
+      "type": "choice",
+      "prompt": "Which tool finds the best contiguous regions of a given size and number?",
+      "choices": [
+        "Locate Regions",
+        "Slice",
+        "Weighted Sum",
+        "Zonal Statistics"
+      ],
+      "answer": 0,
+      "explain": "A solar farm needs a block of land."
+    },
+    {
+      "id": "ahp",
+      "type": "choice",
+      "prompt": "The analytic hierarchy process sets weights by:",
+      "choices": [
+        "Comparing factors two at a time",
+        "Ranking them by name",
+        "Random draws",
+        "Their data ranges"
+      ],
+      "answer": 0,
+      "explain": "Saaty's method."
+    },
+    {
+      "id": "ahp-scale",
+      "type": "choice",
+      "prompt": "On Saaty's scale, a judgment of 5 means one factor is:",
+      "choices": [
+        "Strongly more important than the other",
+        "Equally important",
+        "Extremely more important",
+        "Slightly less important"
+      ],
+      "answer": 0,
+      "explain": "1 equal, 3 moderate, 5 strong, 7 very strong, 9 extreme."
+    },
+    {
+      "id": "reciprocal",
+      "type": "choice",
+      "prompt": "If slope is 3 times as important as aspect, the cell for aspect compared with slope is:",
+      "choices": [
+        "1/3",
+        "3",
+        "1",
+        "9"
+      ],
+      "answer": 0,
+      "explain": "The matrix is reciprocal."
+    },
+    {
+      "id": "geomean",
+      "type": "choice",
+      "prompt": "A spreadsheet can approximate AHP weights by:",
+      "choices": [
+        "Taking each row's geometric mean and dividing by their sum",
+        "Summing each column",
+        "Taking the diagonal",
+        "Averaging the reciprocals"
+      ],
+      "answer": 0,
+      "explain": "=GEOMEAN then divide."
+    },
+    {
+      "id": "cr",
+      "type": "fill",
+      "prompt": "An AHP consistency ratio is usually acceptable below what value?",
+      "answers": [
+        "0.1",
+        "0.10"
+      ],
+      "explain": "Above it, revisit the judgments.",
+      "numeric": true,
+      "tolerance": 0.001
+    },
+    {
+      "id": "objective",
+      "type": "truefalse",
+      "prompt": "The AHP makes weights objective.",
+      "answer": false,
+      "explain": "It makes them explicit and structured."
+    },
+    {
+      "id": "oat",
+      "type": "choice",
+      "prompt": "One-at-a-time sensitivity analysis changes:",
+      "choices": [
+        "One weight at a time, rescaling the others",
+        "All weights at random",
+        "Only the constraints",
+        "The cell size only"
+      ],
+      "answer": 0,
+      "explain": "For example, plus and minus 20%."
+    },
+    {
+      "id": "rescale",
+      "type": "fill",
+      "prompt": "Weights are 0.5, 0.3, and 0.2. The first is raised to 0.6. What does the 0.3 weight become, rescaled so all add to 1?",
+      "answers": [
+        "0.24"
+      ],
+      "explain": "0.3 × (1 − 0.6) / (1 − 0.5) = 0.24.",
+      "numeric": true,
+      "tolerance": 0.001
+    },
+    {
+      "id": "robust",
+      "type": "choice",
+      "prompt": "Sites that stay in the top 10% under every changed weight set are:",
+      "choices": [
+        "Robust to the weights",
+        "Excluded",
+        "The least suitable",
+        "Errors"
+      ],
+      "answer": 0,
+      "explain": "A board can choose them with confidence."
+    },
+    {
+      "id": "slice",
+      "type": "choice",
+      "prompt": "Which tool divides a suitability raster into 10 zones with equal areas, so the top zone is the top 10%?",
+      "choices": [
+        "Slice",
+        "Reclassify with equal intervals",
+        "Locate Regions",
+        "Weighted Overlay"
+      ],
+      "answer": 0,
+      "explain": "Use the Equal Area method."
+    },
+    {
+      "id": "score-meaning",
+      "type": "choice",
+      "prompt": "A suitability score of 9 out of 10 means a site:",
+      "choices": [
+        "Ranks high within this model",
+        "Is 90% likely to be built",
+        "Is 90% suitable in any model",
+        "Has 9 hectares"
+      ],
+      "answer": 0,
+      "explain": "Scores rank land within a model."
+    },
+    {
+      "id": "order-suit",
+      "type": "order",
+      "prompt": "Put the steps of a suitability analysis in order.",
+      "answer": [
+        "List constraints and factors",
+        "Standardize the factors",
+        "Weight and combine them, then apply the constraints",
+        "Test sensitivity to the weights"
+      ],
+      "explain": "Then locate sites and report."
+    },
+    {
+      "id": "ma-tomlin",
+      "type": "choice",
+      "prompt": "Map algebra, the vocabulary of local, focal, and zonal raster operations, was set out by:",
+      "choices": [
+        "Dana Tomlin",
+        "Ian McHarg",
+        "Thomas Saaty",
+        "Waldo Tobler"
+      ],
+      "answer": 0,
+      "explain": "In Geographic Information Systems and Cartographic Modeling (1990)."
+    },
+    {
+      "id": "ma-local",
+      "type": "choice",
+      "prompt": "Converting a DEM from meters to feet is a:",
+      "choices": [
+        "Local operation",
+        "Focal operation",
+        "Zonal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "Each output cell uses only the same input cell."
+    },
+    {
+      "id": "ma-focal",
+      "type": "choice",
+      "prompt": "Computing the mean of the 3 × 3 window around each cell is a:",
+      "choices": [
+        "Focal operation",
+        "Local operation",
+        "Zonal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "Focal Statistics does this."
+    },
+    {
+      "id": "ma-zonal",
+      "type": "choice",
+      "prompt": "Computing the hectares of forest in each county is a:",
+      "choices": [
+        "Zonal operation",
+        "Local operation",
+        "Focal operation",
+        "Global operation"
+      ],
+      "answer": 0,
+      "explain": "Zonal Statistics as Table or Tabulate Area."
+    },
+    {
+      "id": "ma-global",
+      "type": "choice",
+      "prompt": "Computing each cell's distance to the nearest transmission line is a:",
+      "choices": [
+        "Global operation",
+        "Local operation",
+        "Focal operation",
+        "Zonal operation"
+      ],
+      "answer": 0,
+      "explain": "The answer can depend on line cells anywhere in the raster."
+    },
+    {
+      "id": "ma-focal-calc",
+      "type": "fill",
+      "prompt": "A 3 × 3 window holds 2, 4, 6, 4, 4, 4, 6, 6, and 9. What is the focal mean for its center cell?",
+      "answers": [
+        "5",
+        "5.0"
+      ],
+      "explain": "The values sum to 45, and 45 / 9 = 5.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "ma-edge",
+      "type": "fill",
+      "prompt": "With Ignore NoData in calculations checked, how many cells feed the 3 × 3 focal mean of a corner cell?",
+      "answers": [
+        "4"
+      ],
+      "explain": "Only the cell and its three neighbors inside the raster exist.",
+      "numeric": true,
+      "tolerance": 0.001
+    },
+    {
+      "id": "ma-nodata",
+      "type": "truefalse",
+      "prompt": "Adding two rasters gives NoData wherever either input is NoData.",
+      "answer": true,
+      "explain": "Any calculation involving NoData gives NoData."
+    },
+    {
+      "id": "ma-setnull",
+      "type": "choice",
+      "prompt": "Which function turns the cells that meet a condition into NoData?",
+      "choices": [
+        "SetNull",
+        "IsNull",
+        "Con",
+        "Reclassify"
+      ],
+      "answer": 0,
+      "explain": "IsNull does the reverse test: it returns 1 where cells are NoData."
+    },
+    {
+      "id": "ma-zonal-poly",
+      "type": "choice",
+      "prompt": "When Zonal Statistics as Table uses polygons as zones, a cell belongs to a polygon if:",
+      "choices": [
+        "Its center falls inside the polygon",
+        "Any part of it touches the polygon",
+        "Most of the polygon is inside it",
+        "It shares an edge with the polygon"
+      ],
+      "answer": 0,
+      "explain": "So small or thin polygons can get few cells or none."
+    },
+    {
+      "id": "ma-zonal-cat",
+      "type": "choice",
+      "prompt": "To summarize land cover classes by watershed, use:",
+      "choices": [
+        "The majority statistic or Tabulate Area",
+        "The mean of the class codes",
+        "The sum of the class codes",
+        "Focal Statistics"
+      ],
+      "answer": 0,
+      "explain": "A mean of category codes has no meaning."
+    },
+    {
+      "id": "env-snap",
+      "type": "choice",
+      "prompt": "The Snap Raster environment setting:",
+      "choices": [
+        "Lines up the cell edges of outputs with a chosen raster",
+        "Sets the output projection",
+        "Turns cells outside a polygon into NoData",
+        "Chooses the resampling method"
+      ],
+      "answer": 0,
+      "explain": "Without it, outputs can be offset by a fraction of a cell."
+    },
+    {
+      "id": "env-cellsize",
+      "type": "choice",
+      "prompt": "Why is the largest cell size of the inputs usually a safe output cell size?",
+      "choices": [
+        "You can't create detail that the coarsest input lacks",
+        "It always runs fastest",
+        "It is required by Spatial Analyst",
+        "It removes NoData"
+      ],
+      "answer": 0,
+      "explain": "A finer output would only repeat the coarse input's values."
+    },
+    {
+      "id": "env-mask",
+      "type": "choice",
+      "prompt": "The Mask environment setting makes output cells NoData:",
+      "choices": [
+        "Outside a chosen raster or polygon",
+        "Inside a chosen raster or polygon",
+        "Where the inputs disagree",
+        "Along the edges of the extent"
+      ],
+      "answer": 0,
+      "explain": "Use it to limit outputs to a county or to allowed land."
+    },
+    {
+      "id": "rs-landcover",
+      "type": "choice",
+      "prompt": "Which resampling method should you use to project a land cover raster?",
+      "choices": [
+        "Nearest neighbor",
+        "Bilinear",
+        "Cubic convolution",
+        "Any; they give the same result"
+      ],
+      "answer": 0,
+      "explain": "It keeps every value an existing class. Majority also works when coarsening."
+    },
+    {
+      "id": "rs-bilinear-codes",
+      "type": "fill",
+      "prompt": "Bilinear resampling averages four cells equally: two of forest (41) and two of crops (82). What value does it give?",
+      "answers": [
+        "61.5"
+      ],
+      "explain": "61.5 is not a land cover class, which is why bilinear is wrong for categories.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "rs-cubic",
+      "type": "choice",
+      "prompt": "Cubic convolution resampling can:",
+      "choices": [
+        "Give values outside the range of the input values",
+        "Only be used on land cover",
+        "Remove NoData from a raster",
+        "Keep values exactly as they were"
+      ],
+      "answer": 0,
+      "explain": "It overshoots near sharp changes, such as a bluff."
+    },
+    {
+      "id": "rs-majority",
+      "type": "choice",
+      "prompt": "When land cover is coarsened with majority resampling, what tends to disappear?",
+      "choices": [
+        "Thin features and rare classes, such as narrow streams",
+        "The most common class",
+        "The raster's projection",
+        "Every boundary between classes"
+      ],
+      "answer": 0,
+      "explain": "A thin stream is rarely the most common class in a block."
+    },
+    {
+      "id": "rs-aggregate",
+      "type": "choice",
+      "prompt": "To coarsen a raster of population counts without changing the total, use:",
+      "choices": [
+        "Aggregate with the sum",
+        "Resample with nearest neighbor",
+        "Resample with bilinear",
+        "Focal Statistics with the mean"
+      ],
+      "answer": 0,
+      "explain": "Resampling would drop or repeat counts."
+    },
+    {
+      "id": "fuzzy-and",
+      "type": "choice",
+      "prompt": "In Fuzzy Overlay, the And type gives each cell:",
+      "choices": [
+        "The smallest of its membership values",
+        "The largest of its membership values",
+        "The sum of its membership values",
+        "The weighted mean of its membership values"
+      ],
+      "answer": 0,
+      "explain": "So a place is only as suitable as its worst criterion, with no compensation."
+    }
+  ]
+}

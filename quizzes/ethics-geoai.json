@@ -1,0 +1,555 @@
+{
+  "id": "ethics-geoai",
+  "title": "Ethics, Privacy, and Critical GIS",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "address",
+      "type": "choice",
+      "prompt": "A home address identifies:",
+      "choices": [
+        "A household, almost as well as a name",
+        "No one, once the name is removed",
+        "Only a census tract",
+        "Only a ZIP code"
+      ],
+      "answer": 0,
+      "explain": "Location is personal."
+    },
+    {
+      "id": "names",
+      "type": "truefalse",
+      "prompt": "Removing names from a data set of addresses makes it anonymous.",
+      "answer": false,
+      "explain": "Addresses and other facts can identify people."
+    },
+    {
+      "id": "sweeney",
+      "type": "choice",
+      "prompt": "Sweeney showed that a ZIP code, a birth date, and sex:",
+      "choices": [
+        "Are unique for most Americans",
+        "Are never unique",
+        "Are protected by HIPAA in every case",
+        "Can't be linked to other data"
+      ],
+      "answer": 0,
+      "explain": "So removing names isn't enough."
+    },
+    {
+      "id": "hipaa",
+      "type": "choice",
+      "prompt": "Under HIPAA's Safe Harbor method, which geographic detail may stay in de-identified data?",
+      "choices": [
+        "The first three digits of a ZIP code covering more than 20,000 people",
+        "The census block",
+        "The full street address",
+        "The five-digit ZIP code"
+      ],
+      "answer": 0,
+      "explain": "Every unit smaller than a state is removed otherwise."
+    },
+    {
+      "id": "legal",
+      "type": "truefalse",
+      "prompt": "Data that are legal to publish can still be harmful to publish.",
+      "answer": true,
+      "explain": "The law is the floor, not the goal."
+    },
+    {
+      "id": "suppression",
+      "type": "choice",
+      "prompt": "Hiding counts below a threshold, such as fewer than 11, is:",
+      "choices": [
+        "Suppression",
+        "Aggregation",
+        "Masking",
+        "Interpolation"
+      ],
+      "answer": 0,
+      "explain": "Small counts can point to a person."
+    },
+    {
+      "id": "masking",
+      "type": "choice",
+      "prompt": "Geographic masking:",
+      "choices": [
+        "Moves each point a random distance and direction before sharing",
+        "Deletes points in small areas",
+        "Aggregates points to tracts",
+        "Adds noise to counts"
+      ],
+      "answer": 0,
+      "explain": "It keeps points while hiding addresses."
+    },
+    {
+      "id": "donut",
+      "type": "choice",
+      "prompt": "Donut geomasking sets:",
+      "choices": [
+        "A minimum and a maximum displacement",
+        "Only a maximum",
+        "Only a direction",
+        "A fixed distance for every point"
+      ],
+      "answer": 0,
+      "explain": "Hampton and colleagues, 2010."
+    },
+    {
+      "id": "attack",
+      "type": "choice",
+      "prompt": "The simplest attack on a mask:",
+      "choices": [
+        "Takes each masked point and finds the nearest address",
+        "Reads the random seed",
+        "Counts the points",
+        "Changes the projection"
+      ],
+      "answer": 0,
+      "explain": "If the nearest is the true home, the mask failed."
+    },
+    {
+      "id": "k-calc",
+      "type": "fill",
+      "prompt": "A mask could have placed a dot from any of 15 homes. What is k?",
+      "answers": [
+        "15"
+      ],
+      "explain": "The number of homes within reach.",
+      "numeric": true
+    },
+    {
+      "id": "rural",
+      "type": "choice",
+      "prompt": "Why does the same displacement distance protect rural cases less than town cases?",
+      "choices": [
+        "Homes are farther apart, so few homes lie within the distance",
+        "Rural maps are drawn at smaller scales",
+        "Rural addresses are less accurate",
+        "HIPAA requires it"
+      ],
+      "answer": 0,
+      "explain": "A fixed distance protects town residents far more."
+    },
+    {
+      "id": "trade",
+      "type": "choice",
+      "prompt": "A mask that is larger than a cluster of cases:",
+      "choices": [
+        "May spread the cluster out until it vanishes",
+        "Always preserves the cluster",
+        "Makes the cluster denser",
+        "Has no effect on patterns"
+      ],
+      "answer": 0,
+      "explain": "Test both protection and usefulness."
+    },
+    {
+      "id": "two-masks",
+      "type": "choice",
+      "prompt": "Why not publish two different masks of the same data?",
+      "choices": [
+        "Averaging them moves points back toward the truth",
+        "They would disagree on the legend",
+        "It doubles the storage",
+        "It's against Esri's terms"
+      ],
+      "answer": 0,
+      "explain": "Each mask leaks information."
+    },
+    {
+      "id": "adaptive",
+      "type": "choice",
+      "prompt": "Adaptive masking sets each case's displacement from:",
+      "choices": [
+        "The density of homes around it, larger where homes are sparse",
+        "The case's age",
+        "A fixed distance for every case",
+        "The size of the county"
+      ],
+      "answer": 0,
+      "explain": "It often aims for a target k."
+    },
+    {
+      "id": "tradeoff",
+      "type": "choice",
+      "prompt": "As a mask's maximum distance grows, fewer cases are re-identified, and also:",
+      "choices": [
+        "Fewer cases stay in their own block group or grid cell",
+        "More cases stay exactly at their homes",
+        "Clusters become sharper",
+        "Nothing else changes"
+      ],
+      "answer": 0,
+      "explain": "Privacy rises as accuracy falls."
+    },
+    {
+      "id": "critical",
+      "type": "choice",
+      "prompt": "Critical GIS is best described as:",
+      "choices": [
+        "Using GIS while questioning its assumptions, uses, and silences",
+        "Refusing to use GIS",
+        "Checking the accuracy of GPS receivers",
+        "Mapping only critical infrastructure"
+      ],
+      "answer": 0,
+      "explain": "Schuurman traced how the field grew out of 1990s debates."
+    },
+    {
+      "id": "kwan",
+      "type": "choice",
+      "prompt": "Kwan used GIS to:",
+      "choices": [
+        "Draw the daily space-time paths of individual women, for feminist research",
+        "Mask health data",
+        "Digitize the HOLC maps",
+        "Write a code of ethics"
+      ],
+      "answer": 0,
+      "explain": "She argued GIS could serve feminist research."
+    },
+    {
+      "id": "ppgis",
+      "type": "choice",
+      "prompt": "Participatory GIS:",
+      "choices": [
+        "Puts mapping in the hands of the people being mapped",
+        "Uses only satellite imagery",
+        "Requires a GISP",
+        "Publishes all data openly"
+      ],
+      "answer": 0,
+      "explain": "Elwood showed its promise and its limits."
+    },
+    {
+      "id": "counter",
+      "type": "choice",
+      "prompt": "Counter-mapping means:",
+      "choices": [
+        "Making maps that challenge official ones, often to claim land, resources, or recognition",
+        "Counting features on a map",
+        "Mapping counts instead of rates",
+        "Removing points to protect privacy"
+      ],
+      "answer": 0,
+      "explain": "The term comes from Peluso's work in Indonesia."
+    },
+    {
+      "id": "warren",
+      "type": "truefalse",
+      "prompt": "The 1982 protests against a PCB landfill in Warren County, North Carolina, helped start the environmental justice movement.",
+      "answer": true,
+      "explain": "Communities have mapped hazards against where people live ever since."
+    },
+    {
+      "id": "holc",
+      "type": "choice",
+      "prompt": "The Home Owners' Loan Corporation was:",
+      "choices": [
+        "A New Deal agency created in 1933 to refinance home mortgages",
+        "A private bank in Durham",
+        "A 1960s urban renewal program",
+        "A census agency"
+      ],
+      "answer": 0,
+      "explain": "It made residential security maps of about 200 cities."
+    },
+    {
+      "id": "holc-d",
+      "type": "choice",
+      "prompt": "On the HOLC maps, grade D areas were:",
+      "choices": [
+        "Shaded red and labeled \"Hazardous\"",
+        "Shaded green and labeled \"Best\"",
+        "Shaded blue and labeled \"Still Desirable\"",
+        "Shaded yellow and labeled \"Definitely Declining\""
+      ],
+      "answer": 0,
+      "explain": "Hence the word redlining."
+    },
+    {
+      "id": "holc-race",
+      "type": "choice",
+      "prompt": "The HOLC area descriptions recorded:",
+      "choices": [
+        "The race, ethnicity, and class of residents, and Black neighborhoods were almost always graded D",
+        "Only the age of buildings",
+        "Only flood risk",
+        "Nothing about residents"
+      ],
+      "answer": 0,
+      "explain": "Race was part of the grading."
+    },
+    {
+      "id": "mi",
+      "type": "choice",
+      "prompt": "Mapping Inequality is:",
+      "choices": [
+        "A University of Richmond project that digitized the HOLC maps and area descriptions",
+        "A CDC health data set",
+        "An Esri basemap",
+        "A federal law"
+      ],
+      "answer": 0,
+      "explain": "It shares the maps as an atlas with downloadable polygons."
+    },
+    {
+      "id": "nc-city",
+      "type": "choice",
+      "prompt": "Which of these North Carolina cities is in the Mapping Inequality archive?",
+      "choices": [
+        "Durham",
+        "Chapel Hill",
+        "Cary",
+        "Boone"
+      ],
+      "answer": 0,
+      "explain": "Asheville, Charlotte, Greensboro, and Winston-Salem are in it too."
+    },
+    {
+      "id": "hillier",
+      "type": "choice",
+      "prompt": "Some historians, such as Hillier, argue that the HOLC maps:",
+      "choices": [
+        "Recorded lenders' existing racist standards more than they created them",
+        "Had no racial content",
+        "Were never used",
+        "Covered every town in the country"
+      ],
+      "answer": 0,
+      "explain": "The FHA, private lenders, and zoning did much of the excluding."
+    },
+    {
+      "id": "hoffman",
+      "type": "choice",
+      "prompt": "In a study of 108 U.S. urban areas, formerly D-graded neighborhoods were, in most cities:",
+      "choices": [
+        "Hotter in summer, by land surface temperature, than A-graded ones",
+        "Cooler than A-graded ones",
+        "No different from A-graded ones",
+        "Not measurable"
+      ],
+      "answer": 0,
+      "explain": "Hoffman and colleagues, 2020."
+    },
+    {
+      "id": "eco",
+      "type": "choice",
+      "prompt": "Tracts that overlap D areas have higher modeled asthma rates. Concluding that redlining caused a particular resident's asthma is:",
+      "choices": [
+        "The ecological fallacy",
+        "Good practice",
+        "Differential privacy",
+        "Suppression"
+      ],
+      "answer": 0,
+      "explain": "An association among areas says nothing certain about individuals."
+    },
+    {
+      "id": "units",
+      "type": "choice",
+      "prompt": "A tract's single health value is spread over areas of several HOLC grades. This is a problem of:",
+      "choices": [
+        "Units that don't line up, the MAUP",
+        "Map projection",
+        "Geocoding",
+        "Suppression"
+      ],
+      "answer": 0,
+      "explain": "Results can change with the units you choose."
+    },
+    {
+      "id": "other",
+      "type": "choice",
+      "prompt": "Which is a reasonable other explanation for a difference between D and A areas today?",
+      "choices": [
+        "D areas were often older, denser, and nearer rail lines, industry, and later highways",
+        "The HOLC grades were random",
+        "Satellites can't see D areas",
+        "Tree canopy doesn't vary"
+      ],
+      "answer": 0,
+      "explain": "An overlay shows an association, not a cause."
+    },
+    {
+      "id": "lst",
+      "type": "choice",
+      "prompt": "Land surface temperature from a satellite measures:",
+      "choices": [
+        "How hot the ground and roofs are from above",
+        "The air temperature people feel",
+        "The temperature inside homes",
+        "The average yearly temperature"
+      ],
+      "answer": 0,
+      "explain": "It is also one day, at one time."
+    },
+    {
+      "id": "places",
+      "type": "choice",
+      "prompt": "CDC PLACES values for tracts are:",
+      "choices": [
+        "Modeled estimates, not counts of patients",
+        "Exact counts from hospital records",
+        "Census responses",
+        "Masked points"
+      ],
+      "answer": 0,
+      "explain": "Say so on any map that uses them."
+    },
+    {
+      "id": "outside",
+      "type": "truefalse",
+      "prompt": "Areas outside a city's HOLC map make a fair \"ungraded\" comparison group.",
+      "answer": false,
+      "explain": "The maps covered only the 1930s city."
+    },
+    {
+      "id": "ids",
+      "type": "choice",
+      "prompt": "Indigenous data sovereignty is:",
+      "choices": [
+        "The right of Indigenous peoples to govern the collection, ownership, and use of data about them",
+        "A rule that all Indigenous data must be open",
+        "A map projection",
+        "A federal privacy law for health data"
+      ],
+      "answer": 0,
+      "explain": "Published locations of sacred or archaeological sites can lead to harm."
+    },
+    {
+      "id": "care-a",
+      "type": "choice",
+      "prompt": "The A in the CARE principles stands for:",
+      "choices": [
+        "Authority to control",
+        "Accessible",
+        "Accuracy",
+        "Attribution"
+      ],
+      "answer": 0,
+      "explain": "Collective benefit, Authority to control, Responsibility, Ethics."
+    },
+    {
+      "id": "fair",
+      "type": "choice",
+      "prompt": "The FAIR principles ask that data be:",
+      "choices": [
+        "Findable, Accessible, Interoperable, and Reusable",
+        "Fair, Accurate, Impartial, and Reliable",
+        "Free, Anonymous, Indexed, and Released",
+        "Federal, Approved, Indigenous, and Restricted"
+      ],
+      "answer": 0,
+      "explain": "Wilkinson and colleagues, 2016."
+    },
+    {
+      "id": "fair-care",
+      "type": "choice",
+      "prompt": "How do FAIR and CARE relate?",
+      "choices": [
+        "CARE was written to go with FAIR, adding who benefits and who decides",
+        "CARE replaces FAIR",
+        "FAIR forbids CARE",
+        "They are the same principles"
+      ],
+      "answer": 0,
+      "explain": "Use them together."
+    },
+    {
+      "id": "nc-tribes",
+      "type": "fill",
+      "prompt": "How many tribes does the state of North Carolina recognize?",
+      "answers": [
+        "8"
+      ],
+      "explain": "Including the Eastern Band of Cherokee Indians and the Lumbee Tribe.",
+      "numeric": true
+    },
+    {
+      "id": "bok",
+      "type": "choice",
+      "prompt": "The GIS&T Body of Knowledge:",
+      "choices": [
+        "Maps the field's topics and learning outcomes, and is kept online by UCGIS",
+        "Is a software license",
+        "Is a privacy law",
+        "Lists every GIS data set"
+      ],
+      "answer": 0,
+      "explain": "Its area on GIS&T and society covers ethics."
+    },
+    {
+      "id": "code-groups",
+      "type": "choice",
+      "prompt": "The GIS Code of Ethics is organized around obligations to:",
+      "choices": [
+        "Society, employers and funders, colleagues and the profession, and individuals in society",
+        "Esri, the county, and the state",
+        "Only the client",
+        "Only the public"
+      ],
+      "answer": 0,
+      "explain": "They can pull against each other."
+    },
+    {
+      "id": "credit",
+      "type": "truefalse",
+      "prompt": "If a data license doesn't require credit, you don't need to credit the source.",
+      "answer": false,
+      "explain": "Credit is owed even when a license doesn't demand it."
+    },
+    {
+      "id": "derived",
+      "type": "choice",
+      "prompt": "A layer you build from a restricted source:",
+      "choices": [
+        "Can't be published more openly than the source allows",
+        "Becomes public domain",
+        "Is always yours to share",
+        "Needs no data record"
+      ],
+      "answer": 0,
+      "explain": "Derived data carry the terms of their sources."
+    },
+    {
+      "id": "llm",
+      "type": "choice",
+      "prompt": "Output from an AI assistant should be treated as:",
+      "choices": [
+        "A draft to check against something you know before relying on it",
+        "Always correct",
+        "Always wrong",
+        "Finished work"
+      ],
+      "answer": 0,
+      "explain": "Record it in your AI-use log (Chapter 17)."
+    },
+    {
+      "id": "llm-privacy",
+      "type": "choice",
+      "prompt": "Before pasting data into an AI service, remember that:",
+      "choices": [
+        "The company that runs it may keep what you send",
+        "It is always deleted at once",
+        "It is protected by HIPAA",
+        "No one can read it"
+      ],
+      "answer": 0,
+      "explain": "Keep protected data out."
+    },
+    {
+      "id": "holc-order",
+      "type": "order",
+      "prompt": "Put the HOLC grade labels in order from A to D.",
+      "answer": [
+        "Best",
+        "Still Desirable",
+        "Definitely Declining",
+        "Hazardous"
+      ],
+      "explain": "Green, blue, yellow, red."
+    }
+  ]
+}

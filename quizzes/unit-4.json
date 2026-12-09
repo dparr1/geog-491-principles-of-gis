@@ -1,0 +1,10 @@
+{
+  "id": "unit-4",
+  "title": "Unit 4 quiz: Surfaces: terrain, 3D, and interpolation",
+  "perSession": 20,
+  "chapters": [
+    "terrain-analysis",
+    "modeling-3d",
+    "interpolation"
+  ]
+}

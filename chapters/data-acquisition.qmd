@@ -1,0 +1,320 @@
+---
+title: "Data Acquisition and Creation"
+---
+
+*Estimated reading time: about 36 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Georeference a scanned map or image with control points in ArcGIS Pro, choose a transformation, and judge the result from its residuals, its RMS error, and independent checkpoints.
+2.  Explain how an address locator geocodes a table of addresses, read match scores and match rates, rematch problem addresses, and describe the positional error that geocoded points carry.
+3.  Explain how a GNSS receiver computes a position, what limits its accuracy, and how differential correction improves it, from a phone to a survey-grade receiver.
+4.  Plan a field collection with ArcGIS Field Maps or Survey123 that sends data to a hosted feature layer and back into ArcGIS Pro.
+5.  Evaluate volunteered geographic information, such as OpenStreetMap, for quality and bias.
+6.  Get data through files, web services, and APIs (WMS, WFS, ArcGIS REST, OGC API), follow its license, and record every source in a data inventory.
+:::
+
+Suppose a student is helping a Durham community history project map the Hayti neighborhood, for decades a center of Black business and community life in Durham, much of which was cleared in the 1960s and 1970s for urban renewal and the Durham Freeway. The project has a scanned city map from the early twentieth century, a list of businesses and churches typed from old city directories, a few dozen surviving buildings and historical markers that volunteers want to record on a walk, and today's streets and census tracts. None of it is a GIS layer yet. The scan is a picture with no coordinates. The addresses are text, and many of the streets they name are gone or renumbered. The walk will produce points only as good as the phones that record them.
+
+Most GIS courses start with data that someone else has already made. Real projects often start here, with sources that have to be found, fitted to the earth, matched, or collected by hand. This chapter covers the main ways data are acquired and created: finding existing data and reading its license, **georeferencing** scanned maps and images, **geocoding** addresses, collecting positions with **GNSS**, gathering data in the field with **ArcGIS Field Maps** and **Survey123**, using **volunteered geographic information** such as OpenStreetMap, and reading data from **web services and APIs**. Each method makes data with its own kind of error, and the chapter ends with the record you keep so that you, and anyone checking your work, can trace every layer to its source.
+
+## Finding data before you make it {#sec-search}
+
+Making data is slow, so look first for data that already exist. A search goes better when it starts from the analysis, not from a search box. Before you look, write down what each dataset must be: **what** it measures and how, **where and when** (the extent and the date it must describe), **how detailed** (the resolution or scale your question needs, Chapter 1), and **how good** (the accuracy you need, Chapter 4). These are the tests of **fitness for use** from Chapter 4, applied before you download anything instead of after.
+
+| Kind of source | Examples | Typical form |
+|:--|:--|:--|
+| Federal agencies | Census Bureau (TIGER/Line, data.census.gov), USGS (The National Map), NOAA | Downloads, web services, APIs |
+| State and local governments | NC OneMap, county and city open data sites such as Durham's | Downloads and ArcGIS web services |
+| Curated collections | ArcGIS Living Atlas of the World | Web layers ready to add to a map |
+| Volunteered data | OpenStreetMap | Downloads, web layers, and APIs |
+| Libraries and archives | UNC Libraries' North Carolina Maps collection | Scanned historic maps |
+
+: Common kinds of sources for geographic data. {#tbl-sources}
+
+Search two or three kinds of sources for each need (@tbl-sources), and compare what you find. When two sources cover the same thing, such as building footprints, the difference between them tells you how uncertain the layer is. Chapter 4 describes the state and federal portals in more detail.
+
+The **ArcGIS Living Atlas of the World** is a collection of layers, maps, and apps that Esri and others share, from census demographics to live weather. In ArcGIS Pro you browse it in the Catalog pane's **Portal** tab. Each item has a page that says who made it, when it was last updated, and what it costs. Most items are free. **Subscriber content** needs an organizational account, such as UNC's, but uses no credits. **Premium content** uses **credits**, the units in which ArcGIS Online charges for services, storage, and some data. Several methods in this chapter use credits too, so check before you run anything that says it does.
+
+## Licenses and terms of use {#sec-licenses}
+
+Finding data is not the same as being allowed to use it. Every dataset comes with terms, stated or not, and you are responsible for following them.
+
+- **Public domain.** Works of the U.S. federal government, such as Census and USGS data, are generally free of copyright in the United States. Use them for anything, and still cite them.
+- **Creative Commons.** **CC0** gives up all rights; **CC BY** requires only credit. Variants add conditions, such as **NC** (no commercial use) or **SA** (share derived work under the same license).
+- **Open Database License (ODbL).** OpenStreetMap's license lets you use, change, and share the data if you credit "© OpenStreetMap contributors" and share any database you derive from it under the ODbL too. A map image you make from it can be shared under your own terms, with the credit.
+- **Terms of use.** A web site, service, or archive may add its own terms: no redistribution, a limit on requests, or a required credit line for a scanned map. Read them, and keep a copy with your data record. When no license is stated, don't assume the data are free to share. Ask the provider, or use the data only in ways that don't redistribute it, such as an analysis whose results you report.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You build a layer of every grocery store in Durham by combining OpenStreetMap with a county business list whose terms say "no redistribution." Can you post the combined layer on your project web site? What could you post instead?
+:::
+
+## Georeferencing scanned maps and images {#sec-acq-georef}
+
+A scanned map, an old aerial photograph, or a drone image without location data is just a grid of pixels with row and column numbers. **Georeferencing** gives it real-world coordinates by matching places you can see in the image to the same places in data that already have coordinates. Each matched pair is a **control point** (often called a ground control point): a source location in the image, in pixels, and a target location on the map, in the map's coordinate system. Good control points are places that are sharp in both, have not moved, and are spread across the whole image: street intersections, building corners, bridges, and survey monuments, not the middle of a field or a bend in a stream that has since moved.
+
+From the control points, the software fits a **transformation**, a set of equations that converts any pixel location to map coordinates (@tbl-acq-transform). The simplest useful one is the **first order polynomial**, also called the **affine** transformation. It can shift, scale, rotate, and skew the image, so straight lines stay straight and parallel lines stay parallel. It needs at least three control points. Higher-order polynomials bend the image to fit curved distortions, such as a paper map that shrank unevenly or a photograph taken from an angle, and need more points. A **spline** passes exactly through every control point and stretches the image between them, which suits rubber-sheeting a hand-drawn map onto known locations but gives no measure of fit.
+
+| Transformation in ArcGIS Pro | What it can do | Minimum control points |
+|:--|:--|:--|
+| Zero order polynomial | Shift only | 1 |
+| Similarity polynomial | Shift, rotate, and scale evenly | 2 |
+| First order polynomial (affine) | Shift, rotate, scale, and skew; keeps lines straight | 3 |
+| Projective transformation | Corrects the tilt of a photograph of a flat surface | 4 |
+| Second order polynomial | Bends the image to fit gentle curves | 6 |
+| Third order polynomial | Bends the image to fit more complex curves | 10 |
+| Adjust | Fits a polynomial, then pulls the image toward each control point | 3 |
+| Spline | Passes exactly through every control point | 10 |
+
+: Transformations offered by the Georeference tools in ArcGIS Pro. {#tbl-acq-transform}
+
+### Residuals and RMS error
+
+With more control points than the minimum, a polynomial can't pass through all of them, so it finds the best compromise by least squares. For each control point, the **residual** is the distance between its target location and where the transformation puts its source location. The **total RMS error** summarizes them:
+
+$$\text{RMS} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} \left(\Delta x_i^2 + \Delta y_i^2\right)}$$
+
+where $n$ is the number of control points and $\Delta x_i$ and $\Delta y_i$ are the residual's parts in map units. A large residual on one point often means a mistake, such as a click on the wrong corner, and the usual fix is to check that point, then delete or move it. A pattern of residuals that all point the same way across one side of the image suggests distortion that the transformation can't model.
+
+A low RMS is not proof of a good result. RMS measures how well the transformation fits the control points that built it, not how well it places everything else. A higher-order polynomial always fits its own points better, and with exactly the minimum number of points every residual is zero, which tells you nothing. The honest test uses **checkpoints**: well-defined points that you leave out of the fit and use only to measure error, as in the positional accuracy tests of Chapter 4. @fig-acq-georef shows the difference on a simulated map. As the transformation grows more complex, the RMS of the twelve control points falls from 5.1 m to 1.6 m, but the error at eight checkpoints rises from 5.9 m to 11.9 m, because the third order polynomial bends the image to fit the noise in its own points.
+
+![Georeferencing a simulated scanned map of about 3 by 2.5 km with twelve control points. (a) Residuals of a first order (affine) fit, drawn 60 times longer than life, with each point's residual in meters; the total RMS error is 5.1 m. (b) Control point RMS and error at eight independent checkpoints for three transformations. More complex transformations fit their own control points better and the checkpoints worse.](../images/data-acquisition/georef-residuals.png){#fig-acq-georef fig-alt="Two panels. On the left, a tan rectangle stands for the scanned map, with twelve dark crosses marking control points and a red arrow from each showing its residual, exaggerated sixty times. Labels give each residual, from 1.8 meters at point 7 to 7.9 meters at point 10, and the title gives a total RMS error of 5.1 meters. The arrows point in different directions with no clear pattern. On the right, a bar chart compares two measures for three transformations. For the first order (affine) transformation, control point RMS is 5.1 meters and checkpoint error 5.9 meters. For the second order, RMS is 3.1 and checkpoint error 7.1. For the third order, RMS is 1.6 and checkpoint error 11.9. The blue RMS bars get shorter from left to right while the red checkpoint bars get taller."}
+
+So choose the simplest transformation that fits. For a printed map that was surveyed and drawn to scale, the first order polynomial is usually right. Report the transformation, the number of control points, the RMS, and, if you have them, the checkpoint errors. Remember too that the georeferenced map can be no more accurate than the map itself: a hand-drawn town map from 1910 may have streets out of place by tens of meters before you ever scan it.
+
+### Georeferencing in ArcGIS Pro
+
+In ArcGIS Pro, first set the map's coordinate system to the one you want the image to use, such as NC State Plane meters (WKID 6542), and add a reference layer you trust, such as current orthoimagery or street centerlines. Add the scan, select it in the Contents pane, and on the **Imagery** tab choose **Georeference**. The **Georeference** tab opens. **Fit To Display** moves the image roughly into view, and **Move**, **Scale**, and **Rotate** let you place it by hand. **Add Control Points** lets you click a place on the image, then the same place on the reference. The **Control Point Table** lists each point's source and target coordinates and its residual, with the total RMS error; you can turn points off there to see how the fit changes. Choose the transformation from the **Transformation** list on the tab. When you are satisfied, **Save** stores the transformation with the original image (in an auxiliary file beside it), and ArcGIS draws it in place without changing its pixels. **Save as New** creates a new, transformed raster: this is **rectification**, which resamples the pixels onto a new grid aligned with the coordinate system. Use nearest neighbor resampling to keep a scan's original colors, or bilinear for a smoother look. Export the control points to a text file too, so that you or someone else can repeat the work. Satellite and aerial images that need correction for terrain as well as tilt go through **orthorectification**, covered with remote sensing in Chapter 16.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You georeference a 1920s map of Chapel Hill to today's streets and get an RMS of 3 m. Franklin Street fits well, but a neighborhood whose streets were later rerouted lands 40 m off. Is the RMS wrong? What would you write in the data record about where the layer can be trusted?
+:::
+
+## Geocoding addresses {#sec-acq-geocode}
+
+**Geocoding** turns a description of a place, usually a street address, into coordinates. It is how a table of clinic patients, crash reports, or business licenses becomes a point layer. The software that does it is an **address locator** (in ArcGIS Pro simply a **locator**), which holds reference data and the rules for matching addresses to it.
+
+A locator works in three steps. It **parses and standardizes** the input, splitting "110 E. Franklin St, Chapel Hill" into a house number, a direction prefix, a street name, a street type, and a city, and turning "St." and "Street" into the same thing. It **searches** its reference data for candidates. And it **scores** each candidate from 0 to 100 by how well its parts agree with the input. The candidate with the highest score is the match if that score is at least the locator's **minimum match score**.
+
+What the match point means depends on the reference data. **Point address** and **parcel** references place the point on a building, an entrance, or a parcel, often within a few meters of the building. **Street address** references are street centerlines with an address range for each side of each segment, such as 100 to 198 on the left, and the locator **interpolates**: 150 is placed about halfway along, offset a set distance to the correct side. Coarser matches fall back to the **street name**, the **postal code**, or the **city**, and place the point at the center of that area.
+
+The ArcGIS World Geocoding Service, which ArcGIS Pro and ArcGIS Online use by default, combines all of these for addresses worldwide. Looking up a single address in the **Locate** pane to see where it is uses no credits, but **batch geocoding**, which geocodes a whole table and stores the results, **uses ArcGIS Online credits for every address**. A table of 10,000 addresses can use a large share of a class's credits, so check the cost first, geocode a small sample before the full table, and don't geocode the same table twice. A **local locator** built with the **Create Locator** tool from reference data you hold, such as the state's address points on NC OneMap or a county's street centerlines, uses no credits and works for historic street networks that no service knows.
+
+### Match scores, match rates, and rematching
+
+The **Geocode Addresses** tool writes a point for every input row, with fields that describe the match: **Status** (M for matched, T for tied, when two candidates share the best score, and U for unmatched), **Score**, the matched address, and **Addr_type**, which says what kind of reference the point came from (point address, street address, street name, postal code, and so on). The **match rate** is the share of rows that matched. Report it, and also report how many matched only to a street name or a postal code, because those points can be hundreds of meters or kilometers from the address.
+
+Unmatched and tied addresses need **rematching**. ArcGIS Pro's **Rematch Addresses** pane shows each one with its candidates, and lets you fix a typo, choose the right candidate, or pick the location on the map. Common causes are misspelled street names, missing or wrong cities, apartment numbers in the street field, rural route and post office box addresses, new subdivisions missing from the reference, and, for historic lists like the Hayti project's, streets that were renamed or no longer exist. Lowering the minimum match score raises the match rate but lets in wrong matches, so check a sample of low-scoring matches by eye. Unmatched addresses are rarely random. Rural addresses, new housing, and informal addresses fail more often, so a low match rate can bias an analysis against exactly the places it may be about. Ratcliffe, studying crime data, suggested 85% as a minimum acceptable match rate for point maps [@ratcliffe2004]; whatever your threshold, say what it was and where the missing addresses were.
+
+### Positional error
+
+A matched address is not the same as a correct location. Street interpolation assumes that house numbers are spread evenly along the segment and that the range is fully used, and neither is usually true. Lots vary in width, a range of 100 to 198 may hold only numbers up to 180, and houses sit back from the street by different distances. @fig-acq-geocode shows the result on a simulated block: every address matched with a perfect score, yet the points are a median of 29 m from their houses. On long rural roads with few houses, errors of hundreds of meters are common. Reviews of geocoding quality report the same pattern for real data: street geocodes are typically tens of meters off in towns and much farther in rural areas, while point address geocodes are far closer [@zandbergen2009; @goldberg2007].
+
+![Positional error of street-interpolated geocodes, simulated. (a) One block with an address range of 100 to 198 on one side. Geocoded points are spaced evenly along the street by house number, but the lots are uneven, the last house is number 180, and the houses sit back at different depths; the median error is 29 m and the largest 39 m. (b) Errors for 1,200 simulated town addresses on short blocks and 900 rural addresses on long roads with few houses.](../images/data-acquisition/geocode-error.png){#fig-acq-geocode fig-alt="Top panel: a gray street runs along the bottom with a made-up name and an address range of 100 to 198. Above it, eleven green lots of uneven width are labeled 100 to 180, each with a dark teal house set back from the street. Red dots along the street mark the geocoded points, spaced evenly by house number, and red lines join each dot to its house. The lines are short at the left end and lean farther to the right toward the east end, where the evenly spaced points fall behind the houses. The title gives a median error of 29 meters and a largest error of 39 meters. Bottom panel: two overlapping histograms of distance from geocoded point to house. Town addresses, in blue, are packed between 10 and 60 meters with a median of 26 meters. Rural addresses, in orange, spread thinly from about 20 meters to over 600 meters with a median of about 150 meters."}
+
+That error matters downstream. A point 30 m off can land on the wrong side of a tract or block group boundary, which changes counts and rates for small areas; it can change which clinic is nearest (Chapter 13); and it can create or erase clusters in a hot spot analysis (Chapter 12). The error is also uneven, larger in rural areas, so it can bias a comparison between places rather than just blur it. And geocoded points of people's homes are personal data: a precise map of patients' addresses can identify them, a problem Chapter 20 takes up.
+
+## GPS and GNSS {#sec-acq-gnss}
+
+**GNSS**, global navigation satellite systems, is the general name for satellite positioning. The U.S. **GPS** is one system; Russia's GLONASS, the European Union's Galileo, and China's BeiDou are others, and most receivers, phones included, use several at once. Each satellite broadcasts its position and the exact time from an atomic clock. A receiver measures how long each signal took to arrive, multiplies by the speed of light to get a range to that satellite, and finds the one place that fits all the ranges, a process called **trilateration**. Because the receiver's own clock is not exact, the ranges are really **pseudoranges** with a shared clock error, so a receiver needs at least **four satellites** to solve for its three coordinates and its clock offset.
+
+Several things limit accuracy. **Satellite clock and orbit errors** are small errors in where a satellite says it is and when it sent its signal. **The atmosphere**, the ionosphere and troposphere, slows the signals by amounts that change with time of day and weather. **Multipath** is a signal that bounces off a building, cliff, or vehicle before it arrives, which makes the range too long; it is the main reason phones do poorly between tall buildings. **Obstructions** such as tree canopy and buildings block satellites, and a wooded field site in the Piedmont can lose many of them. Finally, **satellite geometry** matters: satellites spread across the sky give a stronger fix than satellites bunched together. **Dilution of precision** (DOP, often given as PDOP) measures this; lower is better, and many projects reject fixes with a PDOP above about 6. Vertical error is usually larger than horizontal, because all the satellites are above you. And a GNSS position is in a global frame tied to WGS84 or ITRF, which in North Carolina differs from NAD83(2011) by a meter or two. That is too small to see in a phone's position but large for survey-grade work, so set the right datum transformation (Chapter 2).
+
+### Differential correction
+
+Most of these errors are nearly the same for two receivers a few kilometers apart. **Differential correction** uses that fact. A **base station** at a precisely known location compares its computed position with its true one and works out the error; a **rover** in the field subtracts the same error from its own measurements. **SBAS** (satellite-based augmentation systems), such as the FAA's **WAAS** over North America, broadcast regional corrections from satellites, free, to any receiver that can use them. **Real-time kinematic (RTK)** positioning uses a base station within a few tens of kilometers, or a network of them, and the phase of the satellite signals to reach a centimeter or two; surveyors in North Carolina can get real-time corrections from the North Carolina Geodetic Survey's network of continuously operating base stations. **Post-processing** applies corrections after the fieldwork, using logged data from the receiver and from base stations such as those in the National Geodetic Survey's CORS network.
+
+| Receiver and method | Typical horizontal accuracy | Good for |
+|:--|:--|:--|
+| Smartphone, open sky | About 5 m | Navigation, approximate field notes, most VGI |
+| Smartphone, under trees or between buildings | 10 m or worse | Finding your way; check every point |
+| Mapping or GIS-grade receiver with SBAS | 1 to 3 m | Natural resource inventories, utility poles, trail features |
+| GIS-grade receiver with real-time or post-processed correction | Under 1 m, down to a few decimeters | Asset inventories, small features, change mapping |
+| Survey-grade receiver with RTK | 1 to 2 cm | Control points, construction, boundary and elevation work |
+
+: Typical horizontal accuracy of GNSS positions by receiver and method. Real accuracy depends on the sky view, the time spent at each point, and the settings. {#tbl-acq-gnss}
+
+The U.S. government's GPS.gov site says that GPS-enabled smartphones are typically accurate to within about 4.9 m under open sky [@gpsgov], and field tests of phones find that accuracy falls off quickly near buildings and under canopy [@zandbergen2011]. @fig-acq-gnss shows simulated fixes at one point from three kinds of receiver; note that the third panel is in centimeters. Two habits improve any receiver: collect several fixes at each point and average them, and record the receiver's own estimate of accuracy with each point so that you can filter poor fixes later. @tbl-acq-gnss gives typical figures; when accuracy matters, test it with checkpoints as in Chapter 4.
+
+![Three hundred simulated GNSS fixes at one point from three kinds of receiver, with a dashed circle that holds 95% of the fixes. A phone under some trees: 95% within 9.5 m, with a cluster pulled to the southeast by multipath. A mapping receiver with SBAS corrections: 95% within 2.2 m. A survey receiver with RTK: 95% within 2.8 cm (note the scale in centimeters).](../images/data-acquisition/gnss-fixes.png){#fig-acq-gnss fig-alt="Three square scatter plots of east error against north error, each with a cross at the true point and a dashed circle holding 95 percent of the fixes. The first, for a phone under some trees, has red dots spread widely in a circle of radius 9.5 meters on axes from minus 12 to 12 meters, with the cloud shifted slightly to the southeast. The second, for a mapping receiver with SBAS on the same axes, has a tight blue cluster inside a circle of radius 2.2 meters. The third, for a survey receiver with RTK, uses axes from minus 5 to 5 centimeters and shows green dots in a circle of radius 2.8 centimeters."}
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Until May 2, 2000, the U.S. military deliberately degraded the GPS signal available to civilians, a policy called Selective Availability, which could put a position off by as much as about 100 meters. When it was switched off, ordinary receivers became several times more accurate overnight. The next day, a GPS enthusiast in Oregon hid a container in the woods and posted its coordinates online to test the new accuracy, and geocaching was born.
+:::
+
+## Field collection with Field Maps and Survey123 {#sec-acq-field}
+
+When the data you need don't exist, you collect them. Esri's two main field apps both write to a **hosted feature layer** in ArcGIS Online, a layer whose features live in the cloud (Chapter 19), so that data collected on phones appear on the office map minutes later.
+
+**ArcGIS Field Maps** is map-centered. You design the layer first, in ArcGIS Pro or ArcGIS Online, publish it as a hosted feature layer with editing turned on, and put it in a web map. In **Field Maps Designer** you build a **form** for each layer: which fields to show, in what order, with pick lists from the layer's **domains** (Chapter 4), required fields, default values, and conditions that show a question only when it applies. In the field, the Field Maps app shows the web map, records a point, line, or polygon from the device's GNSS or a tap on the map, and fills in the form. Field Maps can also save the receiver's accuracy, the number of satellites, and the fix type in fields on each point, and can use an external high-accuracy receiver.
+
+**Survey123** is form-centered. You design a survey, a questionnaire with a location question, in the Survey123 web designer, or in **Survey123 Connect** using a spreadsheet form (XLSForm) for more complex logic. Publishing the survey creates a hosted feature layer to hold the answers. People fill it in on the Survey123 field app or in a web browser, which makes it good for collecting from many people, including the public, while Field Maps suits trained crews who need the map (@tbl-acq-field).
+
+| | ArcGIS Field Maps | Survey123 |
+|:--|:--|:--|
+| Starts from | A web map with editable layers | A form (survey) |
+| Geometry | Points, lines, and polygons | Mostly points; lines and polygons possible |
+| Best for | Crews mapping and inspecting features on a map | Questionnaires, inspections, public participation |
+| Form design | Field Maps Designer | Survey123 web designer or Survey123 Connect (XLSForm) |
+| Offline | Offline map areas, with sync | Surveys saved on the device, sent later |
+
+: Comparing ArcGIS Field Maps and Survey123. {#tbl-acq-field}
+
+Many field sites have no cell signal. Field Maps works **offline** if the layer has sync enabled and the web map has **offline map areas** that crews download before they leave; edits **sync** back when the device is online again. Survey123 keeps finished surveys in an outbox on the device until it can send them. Back at the office, add the hosted feature layer to an ArcGIS Pro map from the **Portal** tab. It is live: it shows the latest edits from the field. For analysis, export a dated copy to a file geodatabase with **Export Features**, as with any live service. Photos taken in the field are stored as **attachments** to each feature. Storing hosted feature layers and their attachments uses a small amount of ArcGIS Online **credits** each month, so delete practice layers you no longer need. A field collection is only as good as its design. Before you go out, test the form with two or three people, decide what counts as one feature (one tree, or one group of trees?), and write down how to place each kind of point (the trunk, or the center of the crown?). Think about people too. Photos can capture faces and license plates, and recording features on private property or near people's homes needs care and, often, permission.
+
+## Volunteered geographic information and OpenStreetMap {#sec-acq-vgi}
+
+**Volunteered geographic information** (VGI) is geographic data made by members of the public, an idea Goodchild called "citizens as sensors" [@goodchild2007]. The largest example is **OpenStreetMap** (OSM), a free map of the world built by millions of contributors who trace aerial imagery, record GPS tracks, and add what they know about their own places. OSM stores **nodes** (points), **ways** (lines and the outlines of areas), and **relations** (groups such as a bus route), each described by free-form **tags** such as `highway=residential` or `amenity=library`. Every edit is kept in the object's history, which makes OSM's lineage unusually open. You can get OSM data as Living Atlas layers in ArcGIS Pro, as regional extracts from download services, or through its APIs.
+
+OSM's quality is often very good and always uneven. Haklay's early comparison found OSM roads in London within about 6 m of Ordnance Survey data on average, but far less complete in poorer areas than in richer ones [@haklay2010]. Each element of quality from Chapter 4 varies in its own way. **Positional accuracy** depends on the imagery or GPS that each contributor traced, and is usually a few meters for roads in well-mapped towns. **Completeness** varies with who has mapped a place: downtown Durham and UNC's campus are mapped building by building, while some rural areas in eastern North Carolina may have little more than road lines imported from government data years ago. **Attribute consistency** is weaker than in government data because tags are a convention, not a schema, so one contributor's `track` is another's `service` road. **Currency** can be excellent, with new buildings mapped within days, or poor where no one edits. VGI also has **bias** in who contributes. Surveys of OSM contributors have found them to be mostly men and mostly from wealthier countries, and studies have argued that this shapes what gets mapped and how [@stephens2013; @elwood2012]. Companies now pay staff to edit OSM in places they care about, which improves the map there but adds another kind of selection. Goodchild and Li describe three ways to assure VGI quality: the crowd checking itself, trusted editors who review others' work, and geographic rules that flag edits that don't make sense [@goodchild2012]. For your own work, the rule is the same as for any source: test it where and for what you will use it. Chapter 4 explains how to test positional accuracy against a better reference, and the optional extra lab for this chapter does exactly that for OSM streets in Chapel Hill and Carrboro.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Open OpenStreetMap for your hometown and for a place nearby that is poorer or more rural. Which has more buildings, footpaths, and shops mapped? Whose daily geography would an analysis built on OSM leave out?
+:::
+
+## Web services and APIs {#sec-acq-services}
+
+Much existing data never needs to be downloaded at all: you read it from a **web service** that delivers data on request over the web. There are four broad ways to get data, each suited to a different job (@fig-access).
+
+![Four ways to get data, from the whole file to just the bytes you need. Moving down the ladder, you download less, but you depend more on the provider's service being there and behaving the same way next time.](../images/data-acquisition/access-ladder.png){#fig-access fig-alt="Four stacked rows, each with a label on the left, a small icon in the middle, and notes on the right. Row 1, Download a file: you get the whole dataset, such as a zipped shapefile or a CSV, and it is yours to keep, but it may be large and goes out of date. Row 2, Use a web service: a map or feature service sends what you ask to see, such as features in the current map extent, and stays up to date, but needs the service to stay online. Row 3, Query an API: you send a request with parameters and get back just the rows and fields you asked for, often as JSON, which can be scripted and repeated. Row 4, Read a cloud-native file: software reads only the parts of a large file it needs, such as one tile of a satellite image, over the web without downloading the rest."}
+
+A downloaded file is yours: it won't change or disappear, and your analysis can be rerun on exactly the same data. A service is always current, but your analysis depends on it. Services come in two families (@tbl-acq-services). The Open Geospatial Consortium (OGC) publishes open standards that any software can use; Esri's **ArcGIS REST** services are what ArcGIS Online, ArcGIS Enterprise, NC OneMap, and most county open data sites use.
+
+| Service | Standard | What it sends | Typical request |
+|:--|:--|:--|:--|
+| WMS (Web Map Service) | OGC | Map images for a requested area | `?service=WMS&request=GetMap&layers=...&bbox=...` |
+| WFS (Web Feature Service) | OGC | Features, as GML or GeoJSON | `?service=WFS&request=GetFeature&typeNames=...` |
+| OGC API Features | OGC | Features, as GeoJSON, through simple web addresses | `.../collections/{name}/items?bbox=...` |
+| Map service (MapServer) | ArcGIS REST | Map images, and features on query | `.../MapServer/0/query?...` |
+| Feature service (FeatureServer) | ArcGIS REST | Features to query, select, and edit | `.../FeatureServer/0/query?where=...&f=geojson` |
+| Image service (ImageServer) | ArcGIS REST | Raster data, such as imagery or elevation | `.../ImageServer/exportImage?...` |
+
+: Common web services for geographic data. {#tbl-acq-services}
+
+A service that sends map images (WMS, its tiled cousin WMTS, or an ArcGIS map image layer) is fast and good as a backdrop, but you can't select or analyze what it shows. A service that sends features (WFS, OGC API Features, or an ArcGIS feature service) gives you the data itself. OGC services describe themselves in a **GetCapabilities** document that lists their layers, coordinate systems, and formats. **OGC API Features** is the newer OGC standard, built from plain web addresses that return JSON, so you can explore it in a browser. In ArcGIS Pro, add an ArcGIS REST service from the Catalog's **Portal** tab or with **Add Data > Data From Path** and its address, and add OGC services through a server connection (on the **Insert** tab, under **Connections**). For an analysis you need to reproduce, export the features you used and keep that copy with its date, because a provider can edit or remove a layer at any time.
+
+### APIs
+
+An **API** (application programming interface) is a way for programs to ask a service for data. A web API takes a request as a web address with **parameters** and returns data, usually as **JSON**, a plain text format of names and values; **GeoJSON** is its form for features. Every ArcGIS feature service is an API: a request to a layer's `query` endpoint with a where clause and `f=geojson` returns the matching features. The U.S. Census Bureau's Data API returns tables [@censusapi]. This request asks for the number of households, and households with no vehicle, in every tract of Durham County from the 2019 to 2023 American Community Survey:
+
+```
+https://api.census.gov/data/2023/acs/acs5?get=NAME,B25044_001E,B25044_003E,B25044_010E&for=tract:*&in=state:37&in=county:063
+```
+
+`data/2023/acs/acs5` names the dataset, `get=` lists the variables (the `E` stands for estimate; the matching `M` variables are margins of error), and `for=` and `in=` choose every tract in state 37 (North Carolina) and county 063 (Durham). The answer is a list of rows with the column names first, which you can save as a table in an ArcGIS Notebook and join to tract boundaries by the 11-digit GEOID made from the state, county, and tract codes (a step you can script with the methods of Chapter 17). Because the request is just text, it is a perfect record of what you asked for. Most APIs share a few habits: many ask for a free **key** that you should keep out of scripts you share, most limit how many requests you can make (**rate limits**), and most return large answers in **pages** of a few thousand rows that you request one after another. Cloud-native files skip the service altogether. A **cloud-native** format is a file arranged so that software can read just the part it needs over the web. A **Cloud Optimized GeoTIFF** (COG) stores a raster in tiles with an index at the front [@cog2023], so software can show one neighborhood from a 2-gigabyte satellite scene by reading a few tiles. **GeoParquet** does the same for large vector tables, and **Zarr** for multidimensional arrays such as climate model output. Cloud archives describe their files in **STAC** catalogs (SpatioTemporal Asset Catalogs), so that you can search millions of scenes by area and date [@stac2021], which is useful for the satellite imagery of Chapter 16.
+
+## Keeping a data inventory {#sec-inventory}
+
+Every method in this chapter leaves a trail that someone will need: the scan you georeferenced and its RMS, the locator and match rate behind your geocoded points, the receiver and accuracy of your field points, the date you exported a feature service. Collect them in one **data inventory**, a table kept in the project's `docs` folder with one row per dataset (@tbl-inventory), alongside the data records and folder layout of Chapter 17.
+
+| Field | What to record | Example |
+|:--|:--|:--|
+| Name | Your short name for the layer | `hayti_1910_georef` |
+| Provider | Who made it, or who made the source | UNC Libraries (scan); georeferenced by the project |
+| Access | File, service, API, or field app, with the exact address or request | Item address of the scan; service URL; API request |
+| Accessed | Date you got it | 2027-02-10 |
+| Vintage | Date the data describe | About 1910 |
+| Extent and resolution | Area, and scale or cell size | Central Durham; 0.5 m pixels |
+| Coordinate system | As delivered, and as used | None (scan); NC State Plane meters, WKID 6542 |
+| License and citation | Terms, and how to credit it | Library's terms of use and credit line |
+| Creation and accuracy | How you made it, and how good it is | 12 control points, first order, RMS 5.1 m, checkpoint error 5.9 m |
+| Fitness notes | What it is good and bad for here | Fine for street layout; not for building edges |
+| Processing | What you did to it, in order | Georeferenced, rectified with nearest neighbor |
+
+: Fields in a data inventory, with an example row for a georeferenced map. {#tbl-inventory}
+
+The inventory is the **lineage** of your project (Chapter 4). It is also the first draft of the data section of a capstone proposal, and the part of a report that readers check first when a result surprises them.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  What is the minimum number of control points for a first order polynomial (affine) transformation? <input class='webex-solveme nospaces' data-tol='0' size='4' data-answer='["3"]'/>
+
+2.  A third order transformation has a lower RMS than a first order one, but larger errors at independent checkpoints. This means: <select class='webex-select'><option value='blank'></option><option value='answer'>It bends the image to fit errors in its own control points</option><option value=''>It is the more accurate transformation</option><option value=''>The checkpoints are wrong</option><option value=''>RMS and checkpoint error always agree</option></select>
+
+3.  In the output of Geocode Addresses, a Status of T means: <select class='webex-select'><option value='blank'></option><option value=''>The address was typed by hand</option><option value='answer'>Two or more candidates tied for the best score</option><option value=''>The address matched to a ZIP code</option><option value=''>The match was perfect</option></select>
+
+4.  Batch geocoding a table with the ArcGIS World Geocoding Service: <select class='webex-select'><option value='blank'></option><option value=''>Is always free</option><option value='answer'>Uses ArcGIS Online credits for every address</option><option value=''>Works only offline</option><option value=''>Needs a GNSS receiver</option></select>
+
+5.  Why does a GNSS receiver need at least four satellites for a position? <select class='webex-select'><option value='blank'></option><option value='answer'>It solves for three coordinates and its own clock error</option><option value=''>One satellite is always blocked</option><option value=''>Each satellite gives only one coordinate</option><option value=''>Four are needed to compute DOP</option></select>
+
+6.  Differential correction works because: <select class='webex-select'><option value='blank'></option><option value=''>Satellites send corrections only to survey receivers</option><option value='answer'>A base station at a known location sees nearly the same errors as a nearby rover</option><option value=''>Multipath cancels out over time</option><option value=''>Phones average many fixes</option></select>
+
+7.  A WMS sends: <select class='webex-select'><option value='blank'></option><option value='answer'>Map images</option><option value=''>Features you can select and analyze</option><option value=''>Satellite orbits</option><option value=''>Address locators</option></select>
+
+8.  The quality of OpenStreetMap is most likely to vary: <select class='webex-select'><option value='blank'></option><option value=''>Not at all, because it is checked by Esri</option><option value='answer'>From place to place, with who has mapped there</option><option value=''>Only with the season</option><option value=''>Only in its license</option></select>
+
+<div class='webex-solution'><button>Show hint for question 1</button>
+
+The first order polynomial has six coefficients, three for x and three for y. Each control point gives one equation for x and one for y.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Start from the question and look for existing data before making your own. Check **fitness for use**, and read the **license**: federal data are generally **public domain**, **Creative Commons** licenses add conditions, and OpenStreetMap's **ODbL** requires credit and share-alike for derived databases.
+- **Georeferencing** fits a **transformation** to **control points**. **Residuals** and **total RMS error** measure the fit to those points; independent **checkpoints** measure accuracy. Use the simplest transformation that fits, usually **first order (affine)**. **Rectification** resamples the image into a new raster.
+- **Geocoding** matches addresses to reference data with an **address locator**. Report the **match rate** and match types, **rematch** unmatched and tied addresses, and remember that **street interpolation** puts points tens of meters off in towns and farther in rural areas. **Batch geocoding** with the World Geocoding Service uses **credits**.
+- **GNSS** receivers compute positions from four or more satellites. Clock, orbit, atmosphere, **multipath**, obstructions, and geometry (**DOP**) limit accuracy, and **differential correction** (SBAS, **RTK**, post-processing) improves it, from meters on a phone to centimeters with RTK.
+- **Field Maps** and **Survey123** send field data to a **hosted feature layer**, online or **offline** with sync, that flows into web maps and ArcGIS Pro.
+- **Volunteered geographic information**, such as **OpenStreetMap**, is often accurate but uneven in completeness and shaped by who contributes. Test it where you use it.
+- **Web services** (WMS, WMTS, WFS, **OGC API Features**, and **ArcGIS REST** map, feature, and image services) and **APIs** deliver data on request; keep dated copies for analyses you must reproduce.
+- Record every dataset, and how you made it, in a **data inventory**.
+
+Go back to the Hayti project. Which of its sources would you georeference, which would you geocode, and which would you collect in the field, and what number would you report with each to say how accurate it is?
+
+## Exercises
+
+1.  **Choose control points.** On a scanned historic map of a North Carolina town, mark ten places you would use as control points and three you would avoid. Explain each choice.
+2.  **RMS by hand.** Three control points have residuals of (2, 1), (−1, 3), and (0, −2) meters in x and y. Compute the total RMS error.
+3.  **Geocoding audit.** Geocode 50 addresses of public buildings in your county with a locator your instructor provides. Report the match rate, the number matched to each Addr_type, and the distance from five street-interpolated points to the real buildings.
+4.  **Phone or receiver.** Record the same ten points twice with your phone, on different days, and compare the pairs. What does the difference tell you about your phone's accuracy, and what doesn't it tell you?
+5.  **Design a form.** Design a Field Maps form or a Survey123 survey for an inventory of campus bike racks. List each field, its type, and its domain, and say how a collector should place each point.
+6.  **Read a service.** Find a feature service on NC OneMap or a county open data site. Write the query request that returns the number of features, and the one that returns the features in one ZIP code as GeoJSON.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Quantify geocoding error and its effect.** Geocode a sample of at least 200 addresses for which you have a better reference location, such as address points or building footprints. Report the median and 90th percentile error by match type and for urban and rural areas. Then simulate the error: move each point by a random draw from the error distribution you measured, 100 times, and redo a downstream analysis each time, such as counts by census block group or travel time to the nearest clinic. Report how many points change zone, how much the results vary, and whether the error is large enough to change a conclusion [@zandbergen2009].
+2.  **Critical readings on VGI.** Read Haklay [-@haklay2010], Goodchild and Li [-@goodchild2012], Elwood, Goodchild, and Sui [-@elwood2012], and Stephens [-@stephens2013]. Write a two-page response on how the quality and the biases of volunteered data would affect a research question in your own field, and what you would do to measure and report them.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Michael Goodchild, "Citizens as sensors: the world of volunteered geography" [-@goodchild2007], and Mordechai Haklay's comparison of OpenStreetMap with Ordnance Survey data [-@haklay2010].
+- Michael Goodchild and Linna Li on assuring the quality of VGI [-@goodchild2012]; Sarah Elwood, Michael Goodchild, and Daniel Sui on researching VGI [-@elwood2012]; and Monica Stephens on gender and the GeoWeb [-@stephens2013].
+- Daniel Goldberg, John Wilson, and Craig Knoblock on the state of geocoding [-@goldberg2007]; Paul Zandbergen on geocoding quality and its effects on spatial analysis [-@zandbergen2009]; and Jerry Ratcliffe on minimum acceptable match rates [-@ratcliffe2004].
+- Paul Zandbergen and Sean Barbeau on the accuracy of phone GPS [-@zandbergen2011].
+- The OGC Cloud Optimized GeoTIFF standard [-@cog2023] and the STAC specification [-@stac2021].
+
+### Online resources
+
+- UNC Libraries' North Carolina Maps collection, with thousands of scanned historic maps of the state, including town maps and fire insurance maps.
+- GPS.gov, the U.S. government's site on GPS, which explains how GPS works and what limits its accuracy [@gpsgov].
+- The National Geodetic Survey's pages on CORS, and the North Carolina Geodetic Survey's pages on its real-time network.
+- The Census Data API user guide and its list of variables [@censusapi], and the OpenStreetMap copyright and license page, which explains the ODbL and the credit line.
+
+### ArcGIS Pro and ArcGIS Online help
+
+- ArcGIS Pro: "Overview of georeferencing", "Georeference a raster to a vector", "Geocode a table of addresses", "Rematch geocoded results", "Create a locator", "Add data from ArcGIS Living Atlas", and "Use web services in ArcGIS Pro".
+- ArcGIS Online: "Understand credits", "ArcGIS World Geocoding Service", "Publish hosted feature layers", ArcGIS Field Maps "Configure the form" and "Prepare maps for offline use", and the Survey123 help "Get started with the web designer".

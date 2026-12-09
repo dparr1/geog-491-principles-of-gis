@@ -1,0 +1,153 @@
+# Lab exercise: How Hot Did the Triangle Get? {.unnumbered}
+
+This lab goes with [Chapter 11, Spatial Interpolation and Geostatistics](interpolation.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch11_Triangle_Heat_Interpolation_ArcGIS_Pro.docx)
+- **Data:** you will download daily weather station records in Part 1 and record their source and date. If a starter geodatabase is posted on Canvas, you may use it instead, but record its source and date.
+:::
+
+A county emergency manager is planning cooling centers and asks how hot it got across the Triangle on last summer's hottest day. In this lab you will make temperature surfaces from weather stations with inverse distance weighting and Empirical Bayesian Kriging, compare them with cross-validation, map where the kriging surface is least certain, and check whether elevation explains part of the pattern. Then you will recommend which surface to give them, and what to put beside it. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding a tool's warning, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 11 introduces spatial interpolation: inverse distance weighting, splines and natural neighbor, the semivariogram, kriging and its prediction standard error, and cross-validation. This lab applies them to a real planning question, and asks you to judge a surface by more than how it looks: by its cross-validation errors, by where the stations are, and by what else might control temperature.
+
+**Knowledge you will use and build**
+
+- Continuous surfaces and when to interpolate (Chapter 11, Filling in the gaps).
+- IDW, its power, and its limits (Inverse distance weighting).
+- The semivariogram, nugget, sill, and range (The semivariogram).
+- Kriging, prediction standard error surfaces, and Empirical Bayesian Kriging (Kriging).
+- Cross-validation statistics (Cross-validation), and cautions about networks and covariates (Using interpolated surfaces with care).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the IDW and EBK prediction maps, the standard error map, and the difference map, each with the stations shown.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 11 (power, semivariogram, nugget, range, standard error, cross-validation, RMSE, covariate).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Get, map, and check the stations | 1 |
+| Q2 | Make an IDW surface and read its cross-validation | 2 |
+| Q3 | Make an EBK surface and read its semivariograms and cross-validation | 3 |
+| Q4 | Map and explain the standard error | 2 |
+| Q5 | Compare the two surfaces | 2 |
+| Q6 | Judge the role of elevation and station siting (evaluate) | 2 |
+| Q7 | Recommend a surface in a short memo (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Turn a table of station records into points and check them for missing and odd values.
+- Make an IDW surface in the Geostatistical Wizard and optimize its power.
+- Run Empirical Bayesian Kriging and read its semivariograms.
+- Compare methods with the Cross Validation tool.
+- Make a prediction standard error surface and explain its pattern.
+- Extract elevation at stations and chart it against temperature.
+- Write a recommendation that says where a surface can and can't be trusted.
+
+#### Task
+
+You will map the daily maximum temperature on one hot summer day for the Triangle and the counties around it. Then you will compare two methods, map their uncertainty, and check the result against elevation and station siting. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Daily weather station records | NOAA's Climate Data Online, Daily Summaries, in metric units, for stations in a box around Durham, Orange, Wake, Chatham, and Johnston counties and the counties next to them | Station name, latitude, longitude, elevation, and the daily maximum temperature (`TMAX`) |
+| Counties | The North Carolina county boundaries you used in earlier labs | The five Triangle counties, for the map and to clip the surfaces |
+| Elevation | A digital elevation model for the same box (Canvas, or a USGS 3DEP download) | Elevation at each station and across the area |
+
+Choose one day from last June, July, or August with a high maximum temperature at the Raleigh-Durham airport, and record it. You need ArcGIS Pro 3.x with the Geostatistical Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Get and check the stations |
+| 10 to 20 | Part 2. Inverse distance weighting |
+| 20 to 32 | Part 3. Empirical Bayesian Kriging |
+| 32 to 40 | Part 4. The standard error |
+| 40 to 48 | Part 5. Compare the surfaces |
+| 48 to 60 | Part 6. Elevation, siting, and the recommendation |
+
+#### Part 1. Get and check the stations (10 minutes)
+
+1. Create a project `triangle_heat` with a file geodatabase `heat.gdb`. Download the daily summaries for your day as a CSV into `data/raw`, and write a data record for it (Chapter 17).
+2. Run **XY Table To Point** with the longitude and latitude fields as X and Y and WGS 1984 as the coordinate system. **Project** the result to WKID 6542 (NAD 1983 (2011) North Carolina State Plane, meters), as `stations`.
+3. Select stations with no `TMAX` value and delete them. Record the number of stations left, and the lowest and highest `TMAX` with their station names. Look at the station names, and say roughly how many are at airports. **(Q1)**
+4. Map `stations` with graduated symbols on `TMAX` over the counties. Look for any value that seems wrong for its neighbors, and check that station's record before you go on. **(Q1)**
+
+#### Part 2. Inverse distance weighting (10 minutes)
+
+1. Open the **Geostatistical Wizard** (Analysis tab), choose **Inverse Distance Weighting**, and set **Source Dataset** to `stations` and **Data Field** to `TMAX`.
+2. Leave the power at 2 and look at the preview. Then click the **Optimize** button beside the power, and record the power it chooses. **(Q2)**
+3. On the cross-validation page, record the **Mean** and **Root-Mean-Square** errors, and look at the graph of predicted against measured values. Finish the wizard to make the layer `idw_tmax`. **(Q2)**
+4. Right-click `idw_tmax` and export it to a raster with a cell size of 500 m, as `idw_r`.
+
+#### Part 3. Empirical Bayesian Kriging (12 minutes)
+
+1. Run **Empirical Bayesian Kriging** with:
+    - **Input features:** `stations`, **Z value field:** `TMAX`
+    - **Output geostatistical layer:** `ebk_tmax`, **Output raster:** `ebk_r`, **Output cell size:** 500
+    - **Data transformation type:** None, and the defaults for everything else
+2. Open the geostatistical layer's semivariograms (in the Geostatistical Wizard, open `ebk_tmax`, or use the layer's **Method Properties**). Look at the spread of simulated semivariograms. Record a typical nugget and range from the median semivariogram, in °C² and kilometers. **(Q3)**
+3. Run **Cross Validation** on `idw_tmax` and on `ebk_tmax`, writing tables `cv_idw` and `cv_ebk`. Record the Mean, Root-Mean-Square, and, for EBK, the Mean Standardized, Root-Mean-Square Standardized, and Average Standard Error. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** Compare methods by their root-mean-square errors. For kriging, the average standard error should be close to the root-mean-square error, and the root-mean-square standardized error close to 1.
+:::
+
+#### Part 4. The standard error (8 minutes)
+
+1. Run Empirical Bayesian Kriging again with the same settings and **Output surface type** set to Prediction standard error, as `ebk_se`.
+2. Symbolize `ebk_se` with a light-to-dark color ramp and the stations on top. Record the lowest and highest standard errors, and the place where the standard error is highest. **(Q4)**
+
+#### Part 5. Compare the surfaces (8 minutes)
+
+1. Run **Raster Calculator** (or **Minus**) to subtract `idw_r` from `ebk_r`, as `diff_r`. Symbolize it with a diverging color ramp centered on 0. **(Q5)**
+2. Find where the two surfaces differ most, and record the largest positive and negative differences. Look at the stations near those places, and explain the difference using what you know about each method. **(Q5)**
+
+#### Part 6. Elevation, siting, and the recommendation (12 minutes)
+
+1. Run **Extract Values to Points** to add elevation from the DEM to `stations`. Make a scatter plot of `TMAX` against elevation with **Create Chart**, and record the trend line's slope and R² from the chart's statistics. **(Q6)**
+2. Turn on the **Imagery** basemap and look at five stations: three in the city and two in rural areas. Note whether each sits on grass, pavement, a roof, or a field. **(Q6)**
+3. Choose the surface you would give the emergency manager, and write the memo. **(Q7)**
+4. *Optional:* share the surface you chose, its standard error, and `stations` to ArcGIS Online as a web map shared with the course group, so the emergency manager could open them together. Sharing a hosted layer uses a small amount of storage credits; analysis tools in ArcGIS Online, such as Interpolate Points, use more, so make the surfaces in ArcGIS Pro.
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the day, the data source, and the number of stations with a maximum temperature. What were the lowest and highest values, and where? About how many stations are at airports? Did any value look wrong, and what did you do about it? *(1 pt)*
+
+**Q2.** What power did the wizard choose? Give the mean and root-mean-square errors. Paste the IDW map with the stations. Describe one place where IDW makes a bull's-eye around a station. *(2 pts)*
+
+**Q3.** Give a typical nugget and range from the median semivariogram, and say what each means for these stations. Complete the table, and say which method did better and how you can tell. Are the EBK standard errors about right, too small, or too large? *(3 pts)*
+
+| Method | Mean | RMS | Mean standardized | RMS standardized | Average standard error |
+|---|---|---|---|---|---|
+| IDW |   |   | n/a | n/a | n/a |
+| EBK |   |   |   |   |   |
+
+**Q4.** Give the lowest and highest standard errors, in °C. Paste the map. Where is the standard error highest, and why there? Where would you add one station to lower it most? *(2 pts)*
+
+**Q5.** Paste the difference map. Give the largest positive and negative differences and where they are. Explain why the two methods disagree there. *(2 pts)*
+
+**Q6.** Give the slope and R² of temperature against elevation. Does elevation explain much of the pattern on your day? Describe the settings of the five stations you looked at, and explain how siting could bias the surface, for example for an urban heat island. Which method from Chapter 11 would you try next, and with what covariate? *(2 pts)*
+
+**Q7.** Write a memo of five to eight sentences to the emergency manager recommending a temperature surface for planning cooling centers. Say what the surface shows, which method you used and why, how sure you are and where, and at least two cautions about what it does not show. *(3 pts)*

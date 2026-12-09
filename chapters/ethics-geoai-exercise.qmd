@@ -1,0 +1,220 @@
+# Lab exercise: Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map {.unnumbered}
+
+This lab goes with [Chapter 20, Ethics, Privacy, and Critical GIS](ethics-geoai.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch20_Geomasking_and_Redlining_ArcGIS_Pro.docx)
+- **Data for Parts 1 to 4:** [GEOG491_Ch20_masking_data.zip](../exercises/data/GEOG491_Ch20_masking_data.zip), also on Canvas. It holds `addresses.csv`, 935 addresses in a small town and the countryside around it, and `cases.csv`, 60 cases at some of those addresses. **Both are simulated.** The town is made up and no real address, person, or health record is in them. Coordinates are in NAD83(2011) NC State Plane meters (WKID 6542). They sit in Orange County so they draw in a sensible place, but they don't match the basemap.
+- **Data for Parts 5 to 7:** the starter geodatabase `ch20_durham.gdb` on Canvas, prepared by your instructor from public sources and listed under "What you need" below. Everything in it is real data about Durham.
+:::
+
+Suppose you are interning with a public health nonprofit that works in Orange and Durham counties. This week it has two requests. The first is from a county health department that wants a public map of children with high blood lead levels, with each case moved so no dot marks a home; it wants to know how far to move the dots. The second is from a Durham neighborhood group that wants to show the city council the 1930s redlining map beside today's tree canopy, summer heat, and asthma. In this lab you will mask a set of simulated cases two ways, attack your own masks, measure how many homes each case could hide among and how much each mask damages the analysis, and then overlay Durham's HOLC map with present-day data and decide what the overlay can honestly say. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). The code you need is given below. If you use AI for something the policy allows, such as explaining an error from Calculate Field or checking the wording of your note to the council, record it in your AI-use log with how you checked it. Don't paste case data into an AI tool, even simulated case data: practice the habit you will need with real data.
+:::
+
+## Purpose
+
+Chapter 20 explains why locations identify people, how geographic masking protects them and what it costs, how the HOLC maps graded neighborhoods, and why an overlay of old grades and present-day data shows associations among areas rather than causes. This lab asks you to test a privacy method the way an attacker would, to put numbers on the trade-off between privacy and accuracy, and to make and describe a redlining overlay carefully enough that a city council can't misread it.
+
+**Knowledge you will use and build**
+
+- Location as personal data, and re-identification (Chapter 20, Location is personal).
+- Random and donut masking, the nearest-address attack, and k-anonymity (Sharing results without exposing people).
+- The trade-off between privacy and analytic accuracy, and why a fixed distance protects rural people less (The privacy and accuracy trade-off).
+- The HOLC maps and Mapping Inequality (Redlining and the HOLC maps), and the cautions for overlays (Reading an overlay with care), with the MAUP and the ecological fallacy from Chapter 12.
+- Spatial joins from Chapter 6, zonal statistics from Chapter 7, and credit lines from Chapter 5.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a screenshot of the true and masked cases, and a map of Durham's graded areas over tree canopy or surface temperature.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 20 (re-identification, geographic masking, donut, k-anonymity, adaptive masking, aggregation, HOLC, redlining, MAUP, ecological fallacy, attribution).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Apply two geographic masks | 1 |
+| Q2 | Attack the masks with the nearest address | 2 |
+| Q3 | Measure k in town and in the countryside | 2 |
+| Q4 | Measure what each mask costs the analysis | 2 |
+| Q5 | Summarize canopy, heat, and asthma by HOLC grade | 2 |
+| Q6 | Recommend what the health department should publish (evaluate) | 3 |
+| Q7 | Write the note for the council map (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Make points from a table with XY Table To Point, and displace them with Calculate Field.
+- Find the nearest address, and count addresses within a distance, with Spatial Join.
+- Summarize by group with Summary Statistics.
+- Summarize rasters by polygon zones with Zonal Statistics as Table.
+- Attach tract values to other polygons with a Spatial Join by largest overlap.
+
+#### Task
+
+Work through Parts 1 to 8 in order. Parts 1 to 4 use the simulated town; Parts 5 to 7 use Durham. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `addresses.csv` | Simulated, in the zip file above | `ADDR_ID`, `SETTING` (Town or Rural), `X`, `Y` |
+| `cases.csv` | Simulated, in the zip file above | `CASE_ID`, `ADDR_ID` of the true home, `SETTING`, `X`, `Y` |
+| `holc_durham` | Mapping Inequality (University of Richmond Digital Scholarship Lab): the HOLC graded areas for Durham, in `ch20_durham.gdb` | `area_id`, `grade` (A, B, C, or D) |
+| `canopy_pct` | NLCD Tree Canopy Cover (USDA Forest Service), 30 m, clipped to central Durham | Percent of each cell covered by tree canopy |
+| `lst_summer` | Land surface temperature (°C) from a clear summer Landsat scene (USGS Landsat Collection 2 surface temperature), 30 m | How hot the ground and roofs were from above, on one day |
+| `places_tracts` | Durham County census tracts (Census Bureau TIGER/Line) with CDC PLACES estimates joined | `GEOID`, `CASTHMA`, the modeled percent of adults with current asthma |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst extension (for Zonal Statistics as Table). The Durham layers are in NAD 1983 (2011) StatePlane North Carolina (meters). Nothing in this lab uses ArcGIS Online credits.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Mask the cases |
+| 10 to 18 | Part 2. Try to undo the masks |
+| 18 to 24 | Part 3. How many homes could each case be? |
+| 24 to 30 | Part 4. What do the masks cost the analysis? |
+| 30 to 36 | Part 5. Durham's HOLC map |
+| 36 to 45 | Part 6. Canopy and heat by grade |
+| 45 to 51 | Part 7. A health estimate by grade |
+| 51 to 60 | Part 8. Recommendations |
+
+#### Part 1. Mask the cases (10 minutes)
+
+1. Create a project `ethics_lab`. Download the zip file into the project folder and unzip it.
+2. Run **XY Table To Point** on `addresses.csv` with `X` and `Y` as the fields and **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)** (WKID 6542) as the coordinate system, as `addr`. Do the same with `cases.csv`, as `cases`. Turn the basemap off if it distracts you: the made-up town isn't on it.
+3. Open **Calculate Field** on `cases`. Type `ax` as a new field name and choose the Double type. Set the expression type to Python and paste this into the code block:
+
+```python
+import math, random
+def move(cid, lo, hi, axis):
+    r = random.Random(cid)
+    a = r.uniform(0, 2 * math.pi)
+    d = math.sqrt(r.uniform(lo * lo, hi * hi))
+    if axis == "x":
+        return d * math.cos(a)
+    if axis == "y":
+        return d * math.sin(a)
+    return d
+```
+
+The function moves a case in a random direction by a random distance between `lo` and `hi` meters (the square root spreads the points evenly over the ring). It seeds each case's random numbers with a number made from its `CASE_ID`, so everyone in the class gets the same masks and your answers can be checked. A real mask would use a secret seed, or none.
+
+4. Calculate six new Double fields with the same code block. Mask A is random displacement up to 100 m; mask B is a donut from 50 to 250 m.
+    - `ax` = `!X! + move(!CASE_ID! + 1000, 0, 100, "x")`
+    - `ay` = `!Y! + move(!CASE_ID! + 1000, 0, 100, "y")`
+    - `ad` = `move(!CASE_ID! + 1000, 0, 100, "d")` (the distance moved)
+    - `bx` = `!X! + move(!CASE_ID!, 50, 250, "x")`
+    - `by` = `!Y! + move(!CASE_ID!, 50, 250, "y")`
+    - `bd` = `move(!CASE_ID!, 50, 250, "d")`
+5. Run **XY Table To Point** on `cases` twice, from `ax`, `ay` as `mask_a` and from `bx`, `by` as `mask_b`, in the same coordinate system. Check that both carry `CASE_ID`, `ADDR_ID`, and `SETTING`.
+6. Right-click `ad` and `bd` in the attribute table and choose **Statistics**. Record the mean and the minimum distance moved for each mask. **(Q1)**
+7. Make a map of `cases`, `mask_a`, and `mask_b` around the town, for your answer sheet only. Don't share it.
+
+#### Part 2. Try to undo the masks (8 minutes)
+
+1. Run **Spatial Join** with `mask_a` as the target features, `addr` as the join features, **Join One to One**, **Keep All Target Features**, and the match option **Closest**, as `attack_a`. The case's own `ADDR_ID` keeps its name, and the nearest address's ID arrives as `ADDR_ID_1`.
+2. Add a Short field `hit` = `1 if !ADDR_ID! == !ADDR_ID_1! else 0`. Each hit is a case whose nearest address is its true home.
+3. Run **Summary Statistics** on `attack_a` with the Sum of `hit` and `SETTING` as the case field.
+4. Repeat steps 1 to 3 for `mask_b`, as `attack_b`.
+5. Record the hits for each mask, for town cases, rural cases, and all 60. **(Q2)**
+
+#### Part 3. How many homes could each case be? (6 minutes)
+
+1. Run **Spatial Join** with `cases` (the true locations) as the target, `addr` as the join features, **Join One to One**, and the match option **Within a distance** with a search radius of 100 meters, as `k100`. `Join_Count` is the number of addresses within 100 m of each case, its own home included: the *k* of Chapter 20 for a mask whose maximum is 100 m.
+2. Repeat with a search radius of 250 meters, as `k250`.
+3. Run **Summary Statistics** on each with the Minimum, Median, and Maximum of `Join_Count` and `SETTING` as the case field. Record them. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** an attacker who knows the mask's maximum can only narrow a case down to the homes within that distance. The fewer the homes, the weaker the protection, even when the nearest-address attack fails.
+:::
+
+#### Part 4. What do the masks cost the analysis? (6 minutes)
+
+A health department that publishes counts by area needs each case to stay in its own area. Here the areas are 500 m grid cells, named by their column and row.
+
+1. In `cases`, add three Text fields and calculate them:
+    - `cell_t` = `str(int(!X! // 500)) + "_" + str(int(!Y! // 500))`
+    - `cell_a` = `str(int(!ax! // 500)) + "_" + str(int(!ay! // 500))`
+    - `cell_b` = `str(int(!bx! // 500)) + "_" + str(int(!by! // 500))`
+2. Add Short fields `same_a` = `1 if !cell_a! == !cell_t! else 0` and `same_b` = `1 if !cell_b! == !cell_t! else 0`. Use **Statistics** to find the sum of each: the cases that stay in their own cell. **(Q4)**
+3. Run **Summary Statistics** on `cases` with the Count of `CASE_ID` and `cell_t` as the case field, as `cells_t`. Sort by the count: the top cell is the busiest, where a cluster of cases sits. Do the same with `cell_a` and `cell_b`. **(Q4)**
+4. Record the busiest true cell and its count, the count in that same cell after each mask, and the number of cells with at least one case for each version. **(Q4)**
+
+#### Part 5. Durham's HOLC map (6 minutes)
+
+1. Add the layers from `ch20_durham.gdb` to a new map.
+2. Symbolize `holc_durham` with **Unique Values** on `grade`. The HOLC used green for A, blue for B, yellow for C, and red for D; you may use those colors or a scheme of your own, but say which in your note.
+3. Add a Double field `area_km2` and use **Calculate Geometry** to fill it with each area's area in square kilometers.
+4. Run **Summary Statistics** on `holc_durham` with the Count of `area_id` and the Sum of `area_km2`, and `grade` as the case field. Record them. **(Q5)**
+5. Open the Mapping Inequality atlas for Durham in a web browser, and read the area description for one D area. Note one thing the surveyors recorded about the people who lived there. **(Q7)**
+
+#### Part 6. Canopy and heat by grade (9 minutes)
+
+1. Run **Zonal Statistics as Table** with `holc_durham` as the zone data, `grade` as the zone field, `canopy_pct` as the value raster, and the statistics type **Mean**, as `zs_canopy`. Repeat with `lst_summer`, as `zs_lst`. Record the mean for each grade. **(Q5)**
+2. Run it once more on `canopy_pct` with `area_id` as the zone field, as `zs_canopy_area`. Join it to `holc_durham` by `area_id` and symbolize the areas by `MEAN`. Find the D area with the most canopy and the A area with the least. Is every D area below every A area? **(Q5)**
+3. Make a map of the graded areas, outlined by grade, over `canopy_pct` or `lst_summer`, for Q7.
+
+::: {.callout-note appearance="simple"}
+**Remember:** Zonal Statistics as Table turns the polygons into 30 m cells first. A small graded area holds only a few dozen cells, and the cells along its edges belong to whichever area holds their centers.
+:::
+
+#### Part 7. A health estimate by grade (6 minutes)
+
+1. Run **Spatial Join** with `holc_durham` as the target, `places_tracts` as the join features, **Join One to One**, and the match option **Largest overlap**, as `holc_places`. Each graded area gets the asthma estimate of the tract that covers most of it.
+2. Run **Summary Statistics** on `holc_places` with the Mean of `CASTHMA` and `grade` as the case field. Record the mean for each grade. **(Q5)**
+3. Run **Summary Statistics** on `holc_places` with the Count of `area_id` and `GEOID` as the case field. How many different tracts supply the values, and what is the largest number of graded areas that share one tract's value? **(Q5)**
+
+#### Part 8. Recommendations (9 minutes)
+
+1. Decide what the health department should publish, and with what method and settings. **(Q6)**
+2. Write the note for the neighborhood group's map. **(Q7)**
+
+#### Questions
+
+**Q1.** Give the mean and the minimum distance moved for masks A and B. Why can mask B never move a case less than 50 m? *(1 pt)*
+
+**Q2.** Complete the table. Which mask protects better against the nearest-address attack, and why are the rural cases so much easier to re-identify? *(2 pts)*
+
+| Mask | Town hits (of 40) | Rural hits (of 20) | All hits (of 60) |
+|---|---|---|---|
+| A: random, 0 to 100 m |   |   |   |
+| B: donut, 50 to 250 m |   |   |   |
+
+**Q3.** Complete the table. What do the numbers mean for using one fixed displacement for every case, and what would you do instead? *(2 pts)*
+
+| Setting | Min *k* within 100 m | Median *k* within 100 m | Min *k* within 250 m | Median *k* within 250 m |
+|---|---|---|---|---|
+| Town |   |   |   |   |
+| Rural |   |   |   |   |
+
+**Q4.** Complete the table. Which mask costs the analysis more, and would the cluster still show on a map of counts by cell? *(2 pts)*
+
+| Version | Cases in their own cell (of 60) | Count in the busiest true cell | Cells with at least one case |
+|---|---|---|---|
+| True locations | 60 |   |   |
+| Mask A |   |   |   |
+| Mask B |   |   |   |
+
+**Q5.** Complete the table, and say whether every D area has less canopy than every A area. How many tracts supplied the asthma values, and how many graded areas shared the most common one? *(2 pts)*
+
+| Grade | Areas | Total area (km²) | Mean canopy (%) | Mean surface temperature (°C) | Mean asthma estimate (%) |
+|---|---|---|---|---|---|
+| A |   |   |   |   |   |
+| B |   |   |   |   |   |
+| C |   |   |   |   |   |
+| D |   |   |   |   |   |
+
+**Q6.** Recommend what the health department should publish: masked points, counts by area, or something else, with the method and settings. Use your results from Q2 to Q4, say how you would protect the rural cases, and say what the public map would no longer show. *(3 pts)*
+
+**Q7.** Write the note of six to ten sentences that would go under the neighborhood group's map, for the city council. Say what the HOLC grades were, with one thing the area descriptions recorded; what your numbers show; what the overlay can't show (use the MAUP, the ecological fallacy, and at least one other explanation for the pattern); and end with the credit line for every source. Paste your map. *(3 pts)*

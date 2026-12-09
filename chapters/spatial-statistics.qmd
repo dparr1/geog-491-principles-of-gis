@@ -1,0 +1,437 @@
+---
+title: "Spatial Statistics and Pattern Analysis"
+---
+
+*Estimated reading time: about 43 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe a point pattern against complete spatial randomness with quadrat counts, the nearest neighbor ratio, Ripley's K, and kernel density, and say what each can and can't show.
+2.  Build a spatial weights matrix, and explain how the choice of contiguity, distance, or nearest-neighbor weights changes a result.
+3.  Compute and interpret global Moran's I and Geary's C, with their expected values, z-scores, and p-values.
+4.  Map clusters, outliers, and hot spots with Local Moran's I and Getis-Ord Gi\*, and correct for multiple testing with the false discovery rate.
+5.  Explain the modifiable areal unit problem and the ecological fallacy, and show how both arise when data are counted into zones.
+6.  Fit and check a regression on spatial data, recognize when residuals call for a spatial lag or spatial error model, and read the local coefficients of GWR and MGWR.
+:::
+
+Suppose you are the one GIS analyst shared by Durham's health department and its transportation department. On Monday the transportation staff send you ten years of pedestrian crashes, a few thousand dots that seem to bunch along certain roads. On Tuesday the health staff send you diabetes estimates for every census tract in the Triangle and ask where two new prevention programs should go. On Wednesday a nonprofit asks whether tracts with more tree canopy really have less asthma. Each request comes with a map that already seems to show the answer.
+
+Maps are good at showing patterns that aren't there, and at hiding the choices behind the ones that are. This chapter gives you the tools to test what a map seems to say: whether points or values are clustered more than chance would give, where the clusters are, how much the answer depends on what you called "nearby" and on the zones you counted into, and how to model a relationship when neighbors are not independent. It is the longest chapter in the book because these methods belong together. They share one idea, spatial dependence, and one habit: report the choices along with the result.
+
+## Patterns and spatial dependence {#sec-what}
+
+Tobler's First Law (Chapter 1) says that near things are more related than distant things. **Spatial autocorrelation** measures how true that is for one variable in one place. It takes three broad forms:
+
+- **Positive spatial autocorrelation**, or **clustering**: neighbors have similar values, or events bunch together. This is by far the most common pattern in geographic data.
+- **No spatial autocorrelation**: values or events are arranged as if at random.
+- **Negative spatial autocorrelation**, or **dispersion**: neighbors are unlike each other, or events are spaced out, as on a checkerboard or among stores that keep their distance to share a market.
+
+The methods in this chapter ask about these forms in two kinds of data. In **point pattern analysis**, the locations themselves are the data: where crashes, cases, or trees occurred. In **area** (or **lattice**) **data**, the features are fixed, such as tracts, and the question is about their values. A measure is **global** when it gives one number for the whole study area, and **local** when it gives a number for each place, showing where the clusters are. @tbl-ss-patterns previews the global measures you will meet, computed on three made-up arrangements.
+
+| Arrangement | Moran's I (100 grid cells) | Geary's C (100 grid cells) | Nearest neighbor ratio *R* (100 points) |
+|:--|:--|:--|:--|
+| Clustered | 0.83 | 0.17 | 0.41 |
+| Random | −0.02 | 1.01 | 1.06 |
+| Dispersed | −0.73 | 1.72 | 1.74 |
+| Value expected with no pattern | −0.01 | 1 | 1 |
+
+: Three global measures for clustered, random, and dispersed arrangements of synthetic data. The grid values use rook contiguity with row-standardized weights. Moran's I rises with clustering, while Geary's C and the nearest neighbor ratio fall below 1. {#tbl-ss-patterns}
+
+Spatial autocorrelation matters in two ways. Sometimes it is the finding: crashes are clustered, income is clustered, and that tells you something about the processes behind them. And sometimes it is a problem. Most statistics you learned in an introductory course assume that observations are independent. Neighboring tracts are not, so a regression that ignores autocorrelation is more confident than it should be (@sec-residuals).
+
+## Point patterns {#sec-points}
+
+Each point in a point pattern is an **event**. Two ideas describe how events are arranged [@baddeley2015]:
+
+- **Intensity** is the expected number of events per unit area. It can be the same everywhere (**homogeneous**) or vary from place to place (**inhomogeneous**). Pedestrian crashes are more intense downtown simply because more people and cars are there. Intensity is a **first-order** property.
+- **Interaction** is whether events attract or repel each other at short distances. Trees may grow in clumps where seeds fall, while stores may space themselves out. Interaction is a **second-order** property.
+
+The baseline for comparison is **complete spatial randomness** (**CSR**): every location is equally likely to have an event, and events don't affect each other. A clustered pattern can come from either property, from intensity that varies or from interaction, and the methods here can't tell the two apart from the points alone. For crashes, diseases, and crimes, a test against CSR almost always says "clustered." The more useful question is usually whether events are more clustered than the things that produce them.
+
+### Quadrat analysis {#sec-ss-quadrat}
+
+The oldest test of a point pattern lays a grid of equal cells, called **quadrats**, over the study area and counts the events in each. Under CSR, the counts follow a Poisson distribution, whose variance equals its mean. So the **variance-to-mean ratio** (**VMR**) of the counts is about 1 for a random pattern, well above 1 for a clustered one (many empty cells and a few crowded ones), and below 1 for a dispersed one (nearly every cell has about the same count). A chi-square test, with (*m* − 1) × VMR compared with a chi-square distribution on *m* − 1 degrees of freedom for *m* quadrats, says whether the ratio differs from 1 by more than chance.
+
+Quadrat analysis is easy to explain and easy to do in ArcGIS Pro: make the grid with **Generate Tessellation**, count the points with **Summarize Within**, and compute the mean and variance of the counts with **Summary Statistics**. Its weakness is the one that runs through this whole chapter. The answer depends on the cell size. Cells much smaller than the clusters hold mostly zeros and ones, and cells much larger than the clusters average them away. Quadrat analysis also uses only the counts, not where the crowded cells are, so a map of clusters and a checkerboard of crowded and empty cells can give the same VMR.
+
+### Nearest neighbor analysis {#sec-nn}
+
+A test that doesn't need a grid uses the distance from each point to its nearest neighbor [@clark1954]. Compute the mean of those distances, *d̄~obs~*, and compare it with the mean you would expect under CSR for the same number of points *n* in the same area *A*:
+
+$$
+\bar{d}_{exp} = \frac{0.5}{\sqrt{n/A}}, \qquad R = \frac{\bar{d}_{obs}}{\bar{d}_{exp}}
+$$
+
+The **nearest neighbor ratio** *R* is 1 for a random pattern, less than 1 for a clustered one, and greater than 1 for a dispersed one, up to about 2.15 for a perfect hexagonal lattice. A z-score tests whether *R* differs from 1 by more than chance. In ArcGIS Pro, the **Average Nearest Neighbor** tool reports *R*, the observed and expected mean distances, the z-score, and the p-value.
+
+The catch is the area. If you don't give one, the tool uses the smallest rectangle that encloses the points. Draw the study area larger, and the same points look more clustered; draw it tighter, and they look less so. Always give the area explicitly, such as the city limits, and report it. And because *R* uses only the nearest neighbor, it says nothing about larger scales: crashes could be clustered at the scale of an intersection and random at the scale of the city.
+
+### Ripley's K function {#sec-ripley}
+
+**Ripley's K function** looks at all distances at once [@ripley1977]. For a distance *d*, count, for each point, how many other points lie within *d* of it, average those counts, and divide by the overall intensity. Under CSR, the expected value is the area of a circle, *K*(*d*) = π*d*². It is easier to read as the **L function**, *L*(*d*) = √(*K*(*d*)/π), which under CSR is simply *d*, a straight diagonal line. Where the observed *L*(*d*) is above the line, points have more neighbors within *d* than random points would, and are clustered at that distance. Where it is below, they are dispersed.
+
+To judge whether a difference is more than chance, the tool simulates many random patterns in the same area and draws a **confidence envelope** from the highest and lowest *L*(*d*) at each distance. Where the observed line leaves the envelope, the pattern differs from CSR at that distance. A line above the envelope from 0 to 400 m and inside it beyond, for example, describes points that are clustered at short distances and random at longer ones.
+
+In ArcGIS Pro, the **Multi-Distance Spatial Cluster Analysis (Ripley's K Function)** tool computes the L function (labeled ObservedK in its output table) at a series of distances, with an envelope from 9 or 99 permutations. It also offers **boundary corrections**, because points near the edge of the study area have part of their circle outside it, where no points can be counted. Without a correction, *L*(*d*) is biased low at large distances. As with nearest neighbor analysis, give the study area explicitly.
+
+### Kernel density estimation {#sec-kde}
+
+Quadrats, nearest neighbors, and Ripley's K say whether and at what scale points cluster. To see *where*, the most common tool is **kernel density estimation** (**KDE**), which turns points into a smooth surface of intensity. Place a small mound, the **kernel**, over each point, highest at the point and falling to zero at a set distance, the **search radius** or **bandwidth**. Add up the mounds, and every cell of the result holds the estimated number of events per unit area [@silverman1986].
+
+The kernel's shape matters little. The bandwidth matters a great deal (@fig-kde). A small bandwidth makes a spiky surface with a peak at every small group of points, which shows detail but also noise. A large bandwidth shows regional patterns but blurs separate clusters together. There is no single correct bandwidth: choose one that matches the scale of your question (an intersection, a corridor, a district), try more than one, and report what you used.
+
+![Kernel density of 100 clustered points (nearest neighbor ratio 0.41) with two search radii. With a small radius (left), each group of points makes its own sharp peak. With a large radius (right), nearby groups merge into broad areas, and isolated points add a faint glow. Synthetic data.](../images/spatial-statistics/kde-bandwidth.png){#fig-kde fig-alt="Two squares showing the same clustered points over a density surface shaded from white through yellow and orange to purple. In the left square, with search radius 0.5, small tight patches of color surround each group of points, with white between them. In the right square, with search radius 2, the color spreads in wide soft blobs, and two groups in the middle merge into one large purple area. A bar at the bottom right of each square shows the length of the radius."}
+
+In ArcGIS Pro, the **Kernel Density** tool (Spatial Analyst) uses a quartic kernel. If you leave the search radius blank, it computes a default from the data with a spatial version of Silverman's rule, a reasonable start but not a decision. An optional **population field** lets each point count more than once, such as a crash with several people hit. A KDE surface is a description, not a test: it shows where points are dense, not whether that density is more than chance. For that, count the points into cells and use the hot spot methods later in this chapter (@sec-point-hot).
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A kernel density map of pedestrian crashes in Durham shows its highest peak downtown. Does that mean downtown streets are the most dangerous for people walking? What other map would you want beside it?
+:::
+
+## Spatial weights: who is a neighbor? {#sec-ss-weights}
+
+For area data, every measure of spatial autocorrelation compares each feature with its neighbors, so the first step is to say who the neighbors are. A **spatial weights matrix** does that. For *n* features, it is a table with *n* rows and *n* columns, in which the value **w~ij~** says how much feature *j* counts as a neighbor of feature *i*. A weight of 0 means not a neighbor, and most weights are 0. There are three main families (@fig-weights).
+
+![Four ways to define neighbors for the dark square. Rook contiguity counts cells that share an edge. Queen contiguity also counts cells that touch at a corner. A fixed distance band counts every feature within a set distance. K nearest neighbors counts a set number of the closest features, however far away they are.](../images/spatial-statistics/weights.png){#fig-weights fig-alt="Four panels. The first two show a 5 by 5 grid of squares with the center square dark. In the rook panel, the four squares sharing an edge with it are orange. In the queen panel, all eight surrounding squares are orange. The third panel shows scattered points with a dark square in the middle and a shaded circle around it; the four points inside the circle are orange. The fourth panel shows the same points, with lines from the dark square to its six nearest points, which are orange, one of them well outside where the circle was."}
+
+**Contiguity weights** use shared boundaries and suit polygons such as tracts or counties. With **rook** contiguity, polygons are neighbors if they share an edge; with **queen** contiguity, if they share an edge or even a single corner. Contiguity gives no neighbors at all to a feature that touches nothing, such as an island or a tract cut off by water. Those **islands** have to be handled, or most tools will stop or warn you.
+
+**Distance weights** use the distance between features, usually between polygon centroids. With a **fixed distance band**, every feature within the distance is a neighbor with a weight of 1. With **inverse distance**, every feature is a neighbor, but the weight falls as distance grows (1/*d*, or 1/*d*² for a faster fall). A **zone of indifference** gives full weight within a distance and falling weight beyond it.
+
+**K nearest neighbors** gives every feature exactly *k* neighbors, the *k* closest, however far away. That fixes a problem with distance bands when density varies. In North Carolina, a 5 km band around a Raleigh tract takes in dozens of tracts, while the same band in rural Hyde County may take in none. With *k* = 8, every tract has eight neighbors. ArcGIS Pro calls this choice the **Conceptualization of Spatial Relationships** (@tbl-weights).
+
+| Conceptualization in ArcGIS Pro | Neighbors and weights | Good for |
+|:--|:--|:--|
+| Contiguity edges only | Polygons sharing an edge (rook) | Polygons with tidy boundaries |
+| Contiguity edges corners | Polygons sharing an edge or a corner (queen) | Most polygon data, such as tracts |
+| Fixed distance band | Every feature within the distance, weight 1 | Features of similar size and spacing |
+| Inverse distance (or squared) | Every feature, weight falling with distance | Processes that fade with distance |
+| Zone of indifference | Full weight within the distance, then falling | A mix of the two above |
+| K nearest neighbors | The *k* closest features | Features that vary in density |
+| Get spatial weights from file | Weights you build yourself, such as with Generate Spatial Weights Matrix or Generate Network Spatial Weights | Travel time on a network (Chapter 13), or any custom rule |
+
+: Ways to define neighbors in ArcGIS Pro's spatial statistics tools. {#tbl-weights}
+
+Most tools offer to **row-standardize** the weights: each row is divided by its sum, so that every feature's weights add to 1. A feature with eight neighbors gives each a weight of 1/8; one with three gives each 1/3. The weighted sum of a feature's neighbors is then their average, called the **spatial lag**. Row standardization is the usual choice for polygons, where the number of neighbors depends on how the zones were drawn. It is less useful for distance weights on points, where the number of neighbors may itself be meaningful.
+
+### How the choice changes results {#sec-choices}
+
+The choice of weights is a model of how the process works across space, and it should come from your question, not from habit. If neighborhoods influence each other where they meet, contiguity fits. If influence fades with travel distance, inverse distance or network weights fit. If features vary greatly in size or density, k nearest neighbors keeps the comparison fair.
+
+The choice changes the answer. For median household income across North Carolina's tracts, Moran's I will be positive and very significant almost whatever you choose, but its size will move. Queen contiguity compares a tract with the tracts it touches. A 20 km band compares it with a whole metro area, mixing city and suburb, and usually gives a smaller I. Inverse distance makes every tract in the state a neighbor and usually gives a smaller one still. For local statistics the effect is even larger: a small neighborhood finds small, local hot spots, and a large one finds broad regions. **Incremental Spatial Autocorrelation**, described below, helps choose a distance, but no tool can choose the idea of "nearby" for you. Run your analysis with two or three reasonable weights, and report whether the answer holds.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Suppose the Outer Banks were split into a string of long, thin tracts, each touching only the next one up the island. With queen contiguity, how many neighbors does each have, and how would that affect a statewide measure? What would k nearest neighbors do instead?
+:::
+
+## Global spatial autocorrelation {#sec-moran}
+
+### Moran's I
+
+The most widely used measure of spatial autocorrelation is **Moran's I** [@moran1950; @cliff1981]. It is like a correlation coefficient, but it correlates one variable with itself at neighboring places:
+
+$$
+I = \frac{n}{S_0}\,\frac{\sum_i \sum_j w_{ij}\,(x_i - \bar{x})(x_j - \bar{x})}{\sum_i (x_i - \bar{x})^2}
+$$
+
+Here *x~i~* is the value at feature *i*, *x̄* is the mean, *w~ij~* are the weights, and *S~0~* is the sum of all the weights. For each pair of neighbors, multiply how far each is from the mean. If both are above the mean, or both below, the product is positive; if one is above and one below, it is negative. Moran's I adds those products, weighted, and scales them by the variance.
+
+- **I near +1**: strong clustering, neighbors alike.
+- **I near its expected value**: no pattern. The expected value is not 0 but **−1/(*n* − 1)**, close to 0 for large *n*.
+- **I below the expected value, toward −1**: dispersion, neighbors unlike.
+
+A value of I means little on its own, because even values placed at random give an I a little above or below the expected value. The **null hypothesis** is CSR applied to values: they could have been shuffled among the features with no change. The tool computes how far the observed I is from the expected value in standard deviations, the **z-score**, and from it a **p-value**. A z-score above 1.96 means clustering stronger than chance at p < 0.05; a large negative one means dispersion. Some tools test by **permutation** instead, shuffling the values many times and seeing where the real I falls among the shuffles.
+
+Two cautions. With thousands of tracts, almost any clustering is "significant." The z-score says whether a pattern is there; the value of I says how strong it is, so report both. And a significant result says the values are not arranged at random. It does not say why.
+
+### The Moran scatterplot
+
+To see what lies behind the number, plot each feature's value against its spatial lag, both as z-scores [@anselin1996]. That is a **Moran scatterplot** (@fig-moran-scatter). With row-standardized weights, the slope of the line through the points is Moran's I.
+
+![A Moran scatterplot of the clustered grid in @tbl-ss-patterns. Each point is one cell: its value across the bottom, and the average of its neighbors' values up the side. Most points fall in the High-High and Low-Low quarters, and the slope of the line is 0.83, the same as Moran's I.](../images/spatial-statistics/moran-scatter.png){#fig-moran-scatter fig-alt="A scatterplot with value as a z-score on the horizontal axis and spatial lag on the vertical axis, both from about -2 to 2, divided into four quarters by lines at zero. The upper right quarter is labeled High-High and has many red points; the lower left is labeled Low-Low and has many blue points. The upper left (Low-High) and lower right (High-Low) quarters have only a few gray points near the center. A straight line rises from lower left to upper right, and the title says its slope is 0.83, equal to Moran's I."}
+
+The four quarters have names you will use again for local statistics. **High-High** points are high values among high neighbors, and **Low-Low** are low among low; both add to positive autocorrelation. **High-Low** and **Low-High** points are unlike their neighbors, the **spatial outliers**. A few points far from the line can pull Moran's I up or down, so look at the plot before you trust the number. ArcGIS Pro doesn't draw this plot from the Moran's I tool, but you can make one: compute each feature's spatial lag with **Neighborhood Summary Statistics** (the mean of its neighbors, excluding itself), standardize both fields, and make a scatter plot chart.
+
+### Geary's C and General G
+
+**Geary's C** [@geary1954] is built on the squared *differences* between neighbors rather than on products of deviations from the mean:
+
+$$
+C = \frac{(n-1)\,\sum_i \sum_j w_{ij}\,(x_i - x_j)^2}{2\,S_0\,\sum_i (x_i - \bar{x})^2}
+$$
+
+Its scale runs the other way from Moran's I. The expected value with no pattern is **1**. Values **below 1**, toward 0, mean neighbors are alike (positive autocorrelation), and values **above 1** mean they are unlike (negative autocorrelation). In @tbl-ss-patterns, the clustered grid gives C = 0.17 and the checkerboard gives C = 1.72. Because it compares neighbors directly with each other, Geary's C is more sensitive to differences between particular pairs of neighbors, while Moran's I is more sensitive to the overall pattern of values above and below the mean. The two usually agree on whether a pattern is clustered, and when they disagree it is worth looking for a few sharp local differences. ArcGIS Pro's Spatial Statistics toolbox has no Geary's C tool. The free GeoDa software and the PySAL library for Python compute it, and PySAL can run in a Pro notebook with a cloned Python environment (Chapter 17).
+
+**Getis-Ord General G**, the **High/Low Clustering** tool in ArcGIS Pro, asks a different question: are the *high* values clustered, or the *low* ones [@getis1992]? Moran's I gives the same value for a map with clusters of rich tracts and for one with clusters of poor tracts; General G tells them apart.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Patrick Moran was an Australian statistician who devised his measure in 1950 while studying random processes on a surface, not maps of people. It sat mostly unused by geographers until Andrew Cliff and Keith Ord worked out its tests and showed how to use it on irregular regions in the 1970s [@cliff1981]. Their work is why every GIS now has a Moran's I tool.
+:::
+
+### Running global Moran's I in ArcGIS Pro {#sec-pro}
+
+The **Spatial Autocorrelation (Global Moran's I)** tool, in the Spatial Statistics toolbox, takes a layer, a numeric field, a conceptualization of spatial relationships, a distance method, a standardization, and, for distance-based choices, a distance or a number of neighbors. It reports Moran's index, the expected index, the variance, the z-score, and the p-value in its messages, and **Generate Report** adds an HTML report. Read the messages: the tool warns when features have no neighbors, when some have very many, or when the distance band is too small. Several practical rules follow [@mitchell2020]:
+
+- **Use a projected coordinate system** in meters for any distance-based weights (Chapter 2).
+- **Aim for at least about 30 features**, and give every feature at least one neighbor, ideally about eight.
+- **Watch for rates from small numbers.** Rates from tracts with few people jump around by chance and can create or hide clusters. Map the denominators too.
+- **Remove or fix codes for missing values.** A median income stored as −666,666,666 (Chapter 5) will dominate every product in the formula.
+
+To choose a distance band, **Incremental Spatial Autocorrelation** runs global Moran's I at a series of distances and plots the z-score against distance. A **peak** in the z-score marks a distance at which clustering is most pronounced, often a sign of the scale at which the process works, and the first peak is usually a good choice for later analysis. If the curve keeps rising with no peak, a distance that gives every feature about eight neighbors is a reasonable choice.
+
+Moran's I is the area-data cousin of the semivariogram, which measures the same idea for a continuous surface sampled at points (Chapter 11).
+
+## Local indicators and hot spots {#sec-local}
+
+A global statistic can hide a great deal: a strong cluster of high values in one corner, a cluster of low values in another, and a lot of nothing in between add up to one moderate Moran's I. **Local indicators of spatial association** (**LISA**) break a global statistic into a value for each feature, each with its own test, so you can map where the association is [@anselin1995]. Two are used far more than any others, and they answer different questions (@fig-lisa-gi).
+
+![The same 400 synthetic values analyzed two ways, with queen contiguity. Local Moran's I (middle) finds a cluster of high values, a cluster of low values, and an outlier: a low value inside the high cluster (outlined, top). Gi* (right) finds hot and cold spots, and marks the outlier as part of the hot spot. It also marks a lone high value (outlined, bottom) as a weak hot spot that Local Moran's I does not flag.](../images/spatial-statistics/lisa-vs-gi.png){#fig-lisa-gi fig-alt="Three 20 by 20 grids. The left grid shows values in yellow to purple, with a purple patch in the upper right, a pale patch in the lower left, and two outlined cells: a pale cell inside the purple patch, and a purple cell in the lower right among orange ones. The middle grid, labeled Local Moran's I, shows a red High-High cluster in the upper right, a blue Low-Low cluster in the lower left, a light blue Low-High outlier at the outlined pale cell inside the red cluster, and the lower outlined cell as not significant. The right grid, labeled Getis-Ord Gi star, shows dark red hot spots at 99 percent confidence in the upper right, fading to lighter reds at the edges, including the outlined pale cell, dark blue cold spots in the lower left, and a few pale red 90 percent hot spot cells around the lower outlined cell."}
+
+### Local Moran's I: clusters and outliers {#sec-local-moran}
+
+**Local Moran's I** for feature *i* multiplies its value by its spatial lag, both as z-scores: *I~i~* = *z~i~* Σ~*j*~ *w~ij~ z~j~*. The global Moran's I is, apart from a constant, the average of the local values. A large positive *I~i~* means the feature is like its neighbors; a large negative one means it is unlike them. Combining the sign with whether the feature is above or below the mean puts the quarters of the Moran scatterplot on a map: **High-High** and **Low-Low** clusters, and **High-Low** and **Low-High** outliers.
+
+ArcGIS Pro's **Cluster and Outlier Analysis (Anselin Local Moran's I)** tool tests each feature by **conditional permutation**: it holds the feature's own value fixed, shuffles the other values among its neighbors many times (499 by default), and sees how unusual the real *I~i~* is. Only significant features get a class, in the `COType` field; the rest are left blank. Outliers are often the most interesting result. A tract with low diabetes estimates surrounded by high ones might be a university campus, a new development, or a data error. Look at it before you draw a conclusion.
+
+### Getis-Ord Gi*: hot spots and cold spots {#sec-gi}
+
+The **Getis-Ord Gi\*** statistic asks whether the sum of the values around a feature, *including the feature itself*, is much higher or lower than you would expect if values were spread at random [@getis1992; @ord1995]. A large positive z-score marks a **hot spot**, a large negative one a **cold spot**. (The star means the feature is included in its own neighborhood; **Gi** without the star leaves it out.) ArcGIS Pro's **Hot Spot Analysis (Getis-Ord Gi\*)** tool writes the z-score (`GiZScore`), the p-value (`GiPValue`), and a confidence bin (`Gi_Bin`) from −3 to +3: ±3 for 99% confidence, ±2 for 95%, ±1 for 90%, and 0 for not significant.
+
+Because Gi\* sums over a neighborhood, it smooths. In @fig-lisa-gi, the low outlier inside the high cluster is a 99% hot spot, because its neighbors are so high. Gi\* can't find outliers. On the other hand, a single very high value among ordinary ones can make a small hot spot by itself, as the lone high cell does. @tbl-local-tools matches tools to questions.
+
+| Question | Tool |
+|:--|:--|
+| Where are the areas of unusually high (or low) values? | Hot Spot Analysis (Getis-Ord Gi\*) |
+| Where are clusters, and which features are unlike their neighbors? | Cluster and Outlier Analysis (Anselin Local Moran's I) |
+| I have points (such as crashes), not values, and want hot spots of their density | Optimized Hot Spot Analysis, which counts them into a grid first |
+| I don't know what distance to use | Optimized Hot Spot Analysis or Optimized Outlier Analysis |
+| How have hot spots changed over time? | Emerging Hot Spot Analysis on a space-time cube (Chapter 14) |
+
+: Choosing a local statistics tool in ArcGIS Pro. {#tbl-local-tools}
+
+**Optimized Hot Spot Analysis** runs Gi\* after making choices for you: it uses Incremental Spatial Autocorrelation to pick a distance, applies a correction for multiple testing, and, for points without values, aggregates them into a grid or polygons first. Its messages explain each choice, so read them. If your data are a hosted feature layer, ArcGIS Online's Map Viewer offers the same method as its **Find Hot Spots** analysis tool; like other Map Viewer analysis, it uses credits from your organization's account.
+
+### Hot spots of points {#sec-point-hot}
+
+To test where points cluster, combine aggregation with Gi\*. Count the points into a regular grid, most often hexagons from **Generate Tessellation**, and run Hot Spot Analysis on the counts. Hexagons are preferred because each has six neighbors at the same distance, with no corner neighbors to argue about. Optimized Hot Spot Analysis does all of this in one step. The cell size is another scale choice, like the bandwidth and the quadrat size: cells too small hold mostly zeros and ones, and cells too large blur distinct places together.
+
+Points that share a location are common, as when crashes are recorded at the center of an intersection. **Collect Events** combines them into one point with a count (`ICOUNT`). For finding the shapes of groups of points without a grid, **Density-based Clustering** offers the DBSCAN, HDBSCAN, and OPTICS methods, which label points as members of clusters or as noise. They describe clusters; they are not tests against chance.
+
+### The multiple testing problem {#sec-multiple}
+
+Every local statistic comes with a test, and a map of 2,000 tracts is 2,000 tests. At a significance level of 0.05, about one test in twenty comes out "significant" when nothing is there, so a map with no real pattern would still show about 100 false hot and cold spots. Because neighboring tests share neighbors, the false ones sit together and look like clusters. When Gi\* is run on 400 cells of pure random noise with queen contiguity, 12 cells come out hot or cold at p < 0.05, in small groups, and every one of them is false.
+
+The **Bonferroni correction** divides the significance level by the number of tests (with 2,000 tests, a feature must reach p < 0.000025). That almost eliminates false positives but also hides most real clusters. The **false discovery rate** (**FDR**) correction [@benjamini1995] instead controls the *share* of significant results that are false. It sorts the p-values and lowers the threshold step by step, so that at a 5% FDR about 5% of the features it calls significant are expected to be false. On the 400 random cells, it leaves none. Hot Spot Analysis and Cluster and Outlier Analysis offer it as **Apply False Discovery Rate (FDR) Correction**, and Optimized Hot Spot Analysis applies it automatically. Use it whenever you report a local result, and when you don't, say so.
+
+### Reading a cluster map with care {#sec-care}
+
+A hot spot map is persuasive, and its reds and blues look like conclusions. Before you report one, check these things.
+
+- **A hot spot is not where the highest values are.** It is where high values cluster more than chance would give. A tract in a hot spot may itself be only a little above average.
+- **Rates from small numbers mislead.** A tract with 200 adults and 30 cases has a rate of 15%, and one case more or less moves it half a point. Map the denominators, combine small units, or smooth the rates. ArcGIS Pro's **Calculate Rates** tool can apply **empirical Bayes smoothing**, which pulls rates from small populations toward the average.
+- **Know what the data are.** Many tract health data sets, including the CDC's PLACES estimates [@greenlund2022], are **model-based estimates**: a model predicts each tract's rate from survey responses and the tract's population characteristics, such as age, race, and income. A hot spot of modeled diabetes may partly be a hot spot of the characteristics the model used.
+- **Edges.** Features at the edge of the study area have fewer neighbors and less reliable statistics. Include a band of surrounding areas, and report only the study area.
+- **Significance is not importance.** A 99% hot spot of a rate 1 point above average is certain and small. Report values as well as bins.
+
+### Exposure and networks {#sec-exposure}
+
+Two more problems run through every analysis of crashes, crimes, and cases. The first is **exposure**. Events happen where there are people or things to have them, so a map of pedestrian crashes is partly a map of where people walk and cars drive. A corridor with 40 crashes and 20,000 people walking a day may be safer per person than a road with 10 crashes and 500 people walking. A count says where harm happened, which matters for spending money; a **rate** per unit of exposure says where walking is most dangerous, which matters for understanding why.
+
+The second is the **network**. Crashes happen on roads, not in the spaces between them. CSR assumes events could happen anywhere, so a test against CSR will always find crashes clustered, because roads are, and kernel density spreads crash intensity into blocks where no one drives. Methods that measure distance along the network, such as the network K function and network kernel density, avoid both problems [@okabe2001]. ArcGIS Pro doesn't have them as standard tools, but counting crashes per road segment or per intersection gets part of the way, and network distance itself is the subject of Chapter 13.
+
+## The modifiable areal unit problem and the ecological fallacy {#sec-ss-maup}
+
+Chapter 1 introduced the **modifiable areal unit problem** (**MAUP**): results can change, sometimes dramatically, when the same data are grouped into different zones [@openshaw1984]. Almost everything in this chapter that uses areas, from quadrat counts to Moran's I to hot spots to regression, is exposed to it, because the zones are a choice. Census tracts, ZIP codes, counties, and hexagons are drawn for reasons that have nothing to do with your question, and the numbers you compute are properties of the people or events *and* of the zones.
+
+The MAUP has two parts [@fotheringham1991]:
+
+- The **scale effect** is the change you see when zones get bigger or smaller: block groups, tracts, counties. Larger zones average more households together, which cancels the variation between individuals and leaves the shared pattern of places. Rates spread less, and relationships between rates usually look stronger.
+- The **zoning effect** is the change you see when zones stay about the same size but their boundaries move, as when the same county is split into tracts along different lines, or a grid is shifted.
+
+@fig-ss-maup shows both with 8,000 simulated households, each marked for whether it is in poverty and whether it has no car. The two traits depend on the neighborhood, but within a neighborhood they are almost independent. Household by household, R² is 0.01. Counted into 1 km squares, the poverty rate and the no-car rate have an R² of 0.42; in 3 km squares, 0.47; in 6 km squares, 0.91. Shift the 6 km grid by 3 km, with the same households and the same size of zone, and R² falls to 0.43.
+
+![The scale and zoning effects. The same 8,000 simulated households, counted into 1, 3, and 6 km squares, and into 6 km squares shifted 3 km. Each point is a zone with 20 or more households, and R² measures how closely the poverty rate follows the no-car rate. As the squares grow, R² rises from 0.42 to 0.91; moving the 6 km boundaries drops it to 0.43. Household by household, R² is 0.01. Synthetic data.](../images/spatial-statistics/maup.png){#fig-ss-maup fig-alt="Four scatterplots side by side, each with households with no car in percent on the horizontal axis from 0 to 45 and households in poverty in percent on the vertical axis from 0 to 75, with a dark trend line. The first, 1 kilometer squares, 128 zones, R squared 0.42, has a wide cloud of green points from 0 to about 35 percent no car and 0 to about 53 percent poverty. The second, 3 kilometer squares, 64 zones, R squared 0.47, has a tighter cloud. The third, 6 kilometer squares, 16 zones, R squared 0.91, has a few points lying almost exactly on a steep line. The fourth, 6 kilometer squares shifted 3 kilometers, 25 zones, R squared 0.43, has orange points in a loose cluster with a flatter line. A note at the bottom says the household-by-household R squared is 0.01."}
+
+Neither the 0.91 nor the 0.43 is wrong. Each is a true description of those zones. The problem comes when a number like 0.91 is read as a fact about the households, which leads to the second trap.
+
+### The ecological fallacy
+
+The **ecological fallacy** is concluding something about individuals from a relationship among areas or groups. In the households of @fig-ss-maup, zones with more car-free households have much more poverty, but that does not mean that the poor households are the ones without cars. Most poor households have a car, and most car-free households are not poor. Both rates are high in the same places because both depend on the place: its jobs, its housing, and its bus routes.
+
+The classic demonstration came from the sociologist William Robinson [@robinson1950], who used the 1930 census to compare correlations computed across states with correlations computed across individuals. Across states, places with more immigrants had higher literacy, though immigrants themselves were somewhat more likely than native-born people to be unable to read. Immigrants had settled in states with good schools. The relationship among areas didn't just differ in strength from the one among people; it pointed the other way.
+
+The ecological fallacy doesn't make area data useless. Many questions are about places: which neighborhoods should get a new bus route, which tracts have the most diabetes. The mistake is to slide from "places with more X have more Y" to "people with X have Y." Several habits keep you on the right side:
+
+- **Say what the units are.** "Tracts with more canopy have lower asthma estimates," not "people who live near trees have less asthma."
+- **Try more than one zoning.** Rerun a key result at a second scale or with shifted zones (for example hexagons of two sizes), and report whether it holds.
+- **Use the smallest units whose rates are stable**, and combine or smooth units with small counts rather than reading their noise as pattern.
+- **Pool counts, don't average rates.** The rate for a whole region is the sum of the cases divided by the sum of the population. An average of zone rates gives a small rural zone the same weight as a large urban one.
+- **Get individual data when the question is about people**, such as a survey or records with each person's own traits, used under the privacy limits that come with them (Chapter 20).
+
+@tbl-ss-maup sums up which questions zone data can answer.
+
+| Question | Zone data can answer it? | What to say or do |
+|:--|:--|:--|
+| Which tracts have high rates of both poverty and car-free households? | Yes | Map both rates, with their counts |
+| Is the relationship between the two rates strong among tracts? | Yes, for these tracts | Report the units, and check another zoning |
+| Are poor households the ones without cars? | No | Needs household data; zone data can mislead in either direction |
+| Who should get a bus pass? | Only partly | Decide by each household's need, or target places with both, and say which |
+
+: What zone-level data can and can't tell you. {#tbl-ss-maup}
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A news story reports that North Carolina counties with more dollar stores have higher rates of diabetes. Write one sentence that the data support and one that commits the ecological fallacy. What would you need to test the second?
+:::
+
+## Regression with spatial data {#sec-ols}
+
+The questions so far ask whether and where one variable is clustered. Regression asks how one variable changes with others. **Ordinary least squares** (**OLS**) regression models a **dependent variable** *y*, such as asthma prevalence, as a weighted sum of **explanatory variables**, such as poverty and tree canopy, plus an error:
+
+$$
+y_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \cdots + \varepsilon_i
+$$
+
+Each **coefficient** β says how much *y* changes for a one-unit change in that *x*, holding the others constant. The **residual** for each feature is its observed value minus its predicted value. **Adjusted R²** is the share of the variation in *y* that the model explains, penalized for variables that don't help, and a lower **AICc** means a better balance of fit and simplicity when you compare models of the same *y*. In ArcGIS Pro, the **Generalized Linear Regression** tool (and the older **Ordinary Least Squares** tool) fits the model and reports diagnostics (@tbl-ols-diag).
+
+| Diagnostic | What it checks | What you want |
+|---|---|---|
+| Coefficient p-values (robust) | Whether each variable adds to the model | Small for the variables you rely on |
+| Variance inflation factor (VIF) | Whether explanatory variables measure the same thing (multicollinearity) | Below about 7.5 |
+| Koenker statistic | Whether relationships vary across the study area (nonstationarity) | If significant, use robust p-values and consider GWR |
+| Jarque-Bera statistic | Whether residuals are normally distributed | Not significant; if it is, a variable or a transformation may be missing |
+| Spatial autocorrelation of residuals | Whether errors cluster on the map | Not significant |
+
+: Diagnostics for an OLS model in ArcGIS Pro. {#tbl-ols-diag}
+
+### Residuals that cluster {#sec-residuals}
+
+OLS assumes that its errors are independent. With spatial data, that is often false. If the model leaves out something that varies smoothly across the map, such as an old industrial area, a highway, or a difference between two counties' health systems, the features near it will all be off in the same direction, and the residuals will cluster. In a simulated example with 400 grid cells, a model that leaves out one spatially patterned variable has residuals with a Moran's I of 0.63; once the variable is included, Moran's I of the residuals is 0.00.
+
+Clustered residuals matter for two reasons. They are a clue that the model is missing something: map them and ask what the clusters have in common. And they make the model overconfident. With dependent errors, the effective number of independent observations is smaller than the number of features, so standard errors and p-values are too small, and variables look significant when they may not be. To check, run **Spatial Autocorrelation (Global Moran's I)** on the residuals that the regression tool writes to its output, with the same kind of weights you would use for the data.
+
+### Spatial lag and spatial error models {#sec-spatial-models}
+
+When clustered residuals remain after you have added the variables you can find, spatial econometrics builds the dependence into the model [@anselin1988]. The two most common models use a spatial weights matrix *W*:
+
+- The **spatial lag model** adds the neighbors' values of *y* as an explanatory variable: *y* = ρ*Wy* + *X*β + ε. It fits when the outcome itself spills over, such as house prices that depend on the prices next door, or a disease that spreads.
+- The **spatial error model** lets the errors be autocorrelated: *y* = *X*β + *u*, with *u* = λ*Wu* + ε. It fits when something unmeasured varies smoothly across the map and affects neighbors alike, the usual case when variables are missing.
+
+**Lagrange multiplier** tests on the OLS residuals help choose between the two. In a lag model, a change in one place also changes its neighbors' outcomes through the lag, so results are reported as **direct** and **indirect effects** rather than as plain coefficients. ArcGIS Pro's standard regression tools don't fit these models; GeoDa and PySAL's `spreg` module, both free, do, and they read data exported from Pro. For an ArcGIS Pro user, the point is to recognize when a model needs one, and to say so rather than report an OLS model whose residuals cluster.
+
+### Geographically weighted regression {#sec-gwr}
+
+OLS gives one coefficient for each variable across the whole study area. But a relationship can itself vary from place to place, which is called **nonstationarity**. The link between tree canopy and asthma might be strong in dense neighborhoods with heavy traffic and weak in suburbs where canopy is plentiful everywhere. A significant Koenker statistic is a hint.
+
+**Geographically weighted regression** (**GWR**) fits a separate regression at every feature, using its neighbors weighted by distance, so each feature gets its own coefficients [@fotheringham2002]. Nearby neighbors get the most weight, and the weight falls to zero at the edge of the **bandwidth**, which can be a distance or a number of neighbors. A number of neighbors adapts to density, so it usually works better for tracts. A small bandwidth lets coefficients change quickly; a large one approaches OLS. ArcGIS Pro's **Geographically Weighted Regression (GWR)** tool can choose the bandwidth that minimizes AICc with a golden search. @fig-gwr shows GWR recovering a relationship that strengthens from west to east, which OLS reports as one average coefficient.
+
+![A relationship whose coefficient rises from 0.5 in the west to 2.0 in the east (left), estimated by OLS as one coefficient of 1.20 (middle) and by GWR with a bandwidth of 90 nearest neighbors chosen by AICc (right). GWR recovers the west-to-east change, with some noise and smoothing, and its AICc (477) is much lower than OLS's (767). Synthetic data.](../images/spatial-statistics/gwr-coefficients.png){#fig-gwr fig-alt="Three square maps colored from pale yellow for low coefficients to dark navy for high. The left map, True coefficient, has vertical stripes that darken steadily from left to right. The middle map, OLS one coefficient 1.20, is a single flat medium green. The right map, GWR local coefficients with 90 nearest neighbors, is pale on the left and dark on the right like the true map, with blotchy edges."}
+
+GWR's outputs include local coefficients, a **local R²**, and residuals. Read them with care. Each local coefficient rests on a small sample, and testing hundreds of them raises the multiple testing problem again, so look for broad patterns and show where coefficients differ from zero rather than coloring every value. Watch for **local multicollinearity**: two variables only mildly correlated overall can be nearly the same within a small neighborhood, and the coefficients then swing wildly. GWR is best as a way to explore where a relationship changes, and weaker as proof that it does.
+
+**Multiscale GWR** (**MGWR**) relaxes GWR's assumption that every relationship varies at the same scale [@fotheringham2017]. It finds a separate bandwidth for each variable: one might work at the scale of a neighborhood, another across the whole region, nearly as in OLS. Those bandwidths are themselves findings about the scale of each process. ArcGIS Pro's **Multiscale Geographically Weighted Regression (MGWR)** tool fits it, and it usually gives more stable coefficients than GWR.
+
+### What regression on area data can show {#sec-regression-care}
+
+- **Association, not cause.** A coefficient says two variables go together, holding the others in the model constant. Trees, asthma, and poverty all follow the history of where housing was built and who could live there.
+- **Know where the data came from.** PLACES estimates are themselves predicted from age, sex, race and ethnicity, and poverty. Regress them on census demographics, and part of what you find is the PLACES model coming back to you.
+- **The units are areas.** Results describe tracts, not people (the ecological fallacy), and they may change with the units (the MAUP).
+- **Check residuals every time.** A map of residuals and a Moran's I of residuals belong in every report of a regression on spatial data.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  In quadrat analysis, a variance-to-mean ratio well above 1 suggests the points are: <select class='webex-select'><option value='blank'></option><option value='answer'>Clustered</option><option value=''>Random</option><option value=''>Dispersed</option><option value=''>On a network</option></select>
+
+2.  Making the study area larger, with the same points, makes the nearest neighbor ratio: <select class='webex-select'><option value='blank'></option><option value='answer'>Smaller (more clustered)</option><option value=''>Larger (more dispersed)</option><option value=''>Unchanged</option><option value=''>Exactly 1</option></select>
+
+3.  For 101 features, what is the expected value of Moran's I with no spatial pattern? (Give a decimal.) <input class='webex-solveme nospaces' data-tol='0.001' size='6' data-answer='["-0.01"]'/>
+
+4.  A Geary's C of 0.2 means: <select class='webex-select'><option value='blank'></option><option value='answer'>Neighbors are alike (positive autocorrelation)</option><option value=''>Neighbors are unlike (negative autocorrelation)</option><option value=''>No pattern</option><option value=''>The test failed</option></select>
+
+5.  Which tool can find spatial outliers? <select class='webex-select'><option value='blank'></option><option value='answer'>Cluster and Outlier Analysis (Local Moran's I)</option><option value=''>Hot Spot Analysis (Gi*)</option><option value=''>Kernel Density</option><option value=''>Average Nearest Neighbor</option></select>
+
+6.  The false discovery rate correction controls: <select class='webex-select'><option value='blank'></option><option value=''>The chance of any false positive at all</option><option value='answer'>The share of significant results that are expected to be false</option><option value=''>The number of neighbors</option><option value=''>The search radius</option></select>
+
+7.  Moving zone boundaries while keeping the zones the same size, and getting a different result, is the: <select class='webex-select'><option value='blank'></option><option value=''>Scale effect</option><option value='answer'>Zoning effect</option><option value=''>Edge effect</option><option value=''>Ecological fallacy</option></select>
+
+8.  Concluding that people with asthma live without trees, from a tract-level regression, is an example of: <select class='webex-select'><option value='blank'></option><option value=''>Nonstationarity</option><option value=''>Multicollinearity</option><option value='answer'>The ecological fallacy</option><option value=''>The zoning effect</option></select>
+
+<div class='webex-solution'><button>Show hint for question 3</button>
+
+The expected value of Moran's I is −1/(*n* − 1).
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Spatial autocorrelation** can be positive (clustered), absent (random), or negative (dispersed). It is a finding in its own right, and a problem for statistics that assume independence.
+- A **point pattern** is described by **intensity** and **interaction** and compared with **complete spatial randomness**. **Quadrat analysis** compares count variance with the mean; the **nearest neighbor ratio** compares distances with the CSR expectation; **Ripley's K** (read as the **L function** with a **confidence envelope**) tests every distance. **Kernel density** describes where points are dense; its **search radius** sets the scale. Each depends on the study area or a size you choose.
+- A **spatial weights matrix** says who the neighbors are: **contiguity**, **distance**, or **k nearest neighbors**, often **row-standardized** into a **spatial lag**. The choice changes the result, so try more than one and report it.
+- **Global Moran's I** compares neighbors' deviations from the mean (expected value −1/(*n* − 1)); **Geary's C** compares their differences (expected value 1, lower for clustering). Test each with a **z-score** and report strength as well as significance. **General G** tells high clusters from low.
+- **Local Moran's I** maps **High-High** and **Low-Low** clusters and **High-Low** and **Low-High** outliers; **Getis-Ord Gi\*** maps **hot** and **cold spots**. Correct for **multiple testing** with the **false discovery rate**, and read hot spots with attention to small numbers, modeled data, edges, **exposure**, and networks.
+- The **modifiable areal unit problem** has a **scale effect** and a **zoning effect**: relationships among zones change with their size and boundaries. The **ecological fallacy** reads a relationship among areas as one among people.
+- **OLS** on spatial data often leaves **clustered residuals**, which point to missing variables and make p-values too small. **Spatial lag** and **spatial error** models build dependence in; **GWR** and **MGWR** let relationships vary across space.
+
+Go back to the three requests at the start of the chapter. For the crashes, the diabetes estimates, and the trees, which method would you start with, what choices would you have to report, and what would you warn each department that its map can't show?
+
+## Exercises
+
+1.  **Compute R.** Fifty points in a 4 km² study area have a mean nearest neighbor distance of 120 m. Compute the expected distance and *R*. Are the points clustered or dispersed?
+2.  **Moran's I and Geary's C by hand.** Four cells in a row have values 1, 2, 3, and 4, with rook contiguity and weights of 1. Compute Moran's I, its expected value, and Geary's C, and say whether they agree.
+3.  **Choose weights.** For each of these, choose a conceptualization of spatial relationships and explain why: (a) home sale prices at points across a county, (b) county voting results in North Carolina, (c) water quality at stream gauges.
+4.  **Bonferroni and FDR.** For 500 tests at α = 0.05, what p-value threshold does the Bonferroni correction use? Explain in a sentence why the FDR correction usually finds more significant features.
+5.  **Two zonings.** Count the same point data (such as crashes or simulated households) into hexagons of two sizes and compute a rate or a correlation for each. Describe the scale effect you see, and write one sentence about the result that avoids the ecological fallacy.
+6.  **Lag or error.** For each question, say whether a spatial lag or spatial error model fits better, and why: crime that spreads along a street; air pollution from a highway not in the model; adoption of rooftop solar among neighbors.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **The full regression workflow in ArcGIS Pro.** For a tract outcome of your choice, run **Exploratory Regression** on a set of candidate variables chosen for reasons you can state, and note which models pass its checks. Fit your chosen model with **Generalized Linear Regression**, report its coefficients, VIFs, and AICc, and test its residuals with Global Moran's I. If they cluster, export the data and fit spatial lag and error models in GeoDa or PySAL, using the Lagrange multiplier tests to choose. Write a page on how much the conclusions changed from Exploratory Regression to the final model, and why Exploratory Regression's search is itself a multiple testing problem.
+2.  **Multiple testing in local statistics.** Run Hot Spot Analysis and Cluster and Outlier Analysis on the same variable with and without **Apply False Discovery Rate (FDR) Correction**. Count the features in each class both ways, read the "How Hot Spot Analysis works" help topic on how Pro applies the correction, and explain how the correction interacts with the spatial dependence among neighboring tests [@benjamini1995; @ord1995].
+3.  **Multiscale GWR.** Fit GWR and **Multiscale Geographically Weighted Regression (MGWR)** to the same data, and read @fotheringham2017. Interpret each variable's MGWR bandwidth as a finding about the scale of the process, compare the stability of the local coefficients in the two models, and say whether the bandwidths change when you aggregate the data to a coarser unit (the MAUP again).
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Andy Mitchell and Lauren Scott Griffin, *The Esri Guide to GIS Analysis, Volume 2* [-@mitchell2020], chapters on measuring patterns, identifying clusters, and analyzing relationships.
+- Adrian Baddeley, Ege Rubak, and Rolf Turner, *Spatial Point Patterns* [-@baddeley2015], the standard modern text on point patterns.
+- Andrew Cliff and Keith Ord, *Spatial Processes* [-@cliff1981], and R. C. Geary on the contiguity ratio [-@geary1954].
+- Luc Anselin, "Local Indicators of Spatial Association: LISA" [-@anselin1995], and *Spatial Econometrics* [-@anselin1988].
+- Yoav Benjamini and Yosef Hochberg on the false discovery rate [-@benjamini1995].
+- Stan Openshaw on the modifiable areal unit problem [-@openshaw1984], Stewart Fotheringham and David Wong on the MAUP in multivariate analysis [-@fotheringham1991], and William Robinson on ecological correlations [-@robinson1950].
+- Stewart Fotheringham, Chris Brunsdon, and Martin Charlton, *Geographically Weighted Regression* [-@fotheringham2002], and Fotheringham, Yang, and Kang on multiscale GWR [-@fotheringham2017].
+
+### Online resources
+
+- The GeoDa project's documentation and lessons on spatial weights, global and local autocorrelation, and spatial regression, a clear and free companion to this chapter.
+- The PySAL project's `esda`, `spreg`, and `mgwr` packages for Python.
+- The CDC's PLACES project pages, which describe how its tract estimates are made and their limits [@greenlund2022].
+- NCDOT's pedestrian and bicycle crash data pages, which describe how North Carolina crash records are made and what they leave out.
+
+### ArcGIS Pro help
+
+- "How Average Nearest Neighbor works", "How Multi-Distance Spatial Cluster Analysis (Ripley's K Function) works", and "How Kernel Density works".
+- "Modeling spatial relationships", "How Spatial Autocorrelation (Global Moran's I) works", and "How Incremental Spatial Autocorrelation works".
+- "How Cluster and Outlier Analysis (Anselin Local Moran's I) works", "How Hot Spot Analysis (Getis-Ord Gi*) works", "How Optimized Hot Spot Analysis works", and "What is a z-score? What is a p-value?".
+- "How Generalized Linear Regression works", "How Exploratory Regression works", "How Geographically Weighted Regression (GWR) works", and "How Multiscale Geographically Weighted Regression (MGWR) works".
+- In the ArcGIS Online help, "Find Hot Spots" and "Understand credits", for the Map Viewer analysis tool and what it costs.

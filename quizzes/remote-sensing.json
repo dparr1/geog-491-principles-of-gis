@@ -1,0 +1,634 @@
+{
+  "id": "remote-sensing",
+  "title": "Remote Sensing Integration",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "rs",
+      "type": "choice",
+      "prompt": "Remote sensing is:",
+      "choices": [
+        "Measuring the earth from a distance, usually from reflected light",
+        "Surveying with a GPS receiver",
+        "Mailing a questionnaire",
+        "Digitizing paper maps"
+      ],
+      "answer": 0,
+      "explain": "From satellites, aircraft, or drones."
+    },
+    {
+      "id": "rs-em",
+      "type": "choice",
+      "prompt": "Which part of the electromagnetic spectrum do radar sensors use?",
+      "choices": [
+        "Microwaves",
+        "Near infrared",
+        "Blue light",
+        "Thermal infrared"
+      ],
+      "answer": 0,
+      "explain": "Radar wavelengths are centimeters long, which is why they pass through clouds."
+    },
+    {
+      "id": "band",
+      "type": "choice",
+      "prompt": "A band in an image is:",
+      "choices": [
+        "A range of wavelengths recorded as one layer",
+        "A strip of the image",
+        "A classification",
+        "A color ramp"
+      ],
+      "answer": 0,
+      "explain": "Multiband images hold several values per pixel."
+    },
+    {
+      "id": "passive",
+      "type": "choice",
+      "prompt": "A sensor that records reflected sunlight is:",
+      "choices": [
+        "Passive",
+        "Active",
+        "Radar",
+        "Lidar"
+      ],
+      "answer": 0,
+      "explain": "Active sensors send their own signal."
+    },
+    {
+      "id": "radar",
+      "type": "choice",
+      "prompt": "Which kind of sensor can see through clouds?",
+      "choices": [
+        "Radar",
+        "Visible light cameras",
+        "Near infrared sensors",
+        "Thermal cameras only"
+      ],
+      "answer": 0,
+      "explain": "Radar is active and uses long wavelengths."
+    },
+    {
+      "id": "spatial",
+      "type": "choice",
+      "prompt": "The size of a pixel on the ground is the image's:",
+      "choices": [
+        "Spatial resolution",
+        "Spectral resolution",
+        "Temporal resolution",
+        "Radiometric resolution"
+      ],
+      "answer": 0,
+      "explain": "NAIP is about 0.6 to 1 m."
+    },
+    {
+      "id": "spectral",
+      "type": "choice",
+      "prompt": "The number and width of an image's bands is its:",
+      "choices": [
+        "Spectral resolution",
+        "Spatial resolution",
+        "Temporal resolution",
+        "Radiometric resolution"
+      ],
+      "answer": 0,
+      "explain": "Sentinel-2 has 13 bands."
+    },
+    {
+      "id": "temporal",
+      "type": "choice",
+      "prompt": "How often a sensor revisits a place is its:",
+      "choices": [
+        "Temporal resolution",
+        "Spatial resolution",
+        "Spectral resolution",
+        "Radiometric resolution"
+      ],
+      "answer": 0,
+      "explain": "Sentinel-2 revisits about every 5 days."
+    },
+    {
+      "id": "naip",
+      "type": "choice",
+      "prompt": "Which source would best show individual houses and driveways?",
+      "choices": [
+        "NAIP aerial imagery",
+        "Landsat",
+        "NLCD",
+        "MODIS"
+      ],
+      "answer": 0,
+      "explain": "NAIP pixels are about 0.6 to 1 m."
+    },
+    {
+      "id": "landsat",
+      "type": "choice",
+      "prompt": "Which source has the longest record, back to 1972?",
+      "choices": [
+        "Landsat",
+        "Sentinel-2",
+        "NAIP",
+        "Planet"
+      ],
+      "answer": 0,
+      "explain": "Use it for change over decades."
+    },
+    {
+      "id": "s2-px",
+      "type": "fill",
+      "prompt": "What is the pixel size, in meters, of Sentinel-2's visible and NIR bands?",
+      "answers": [
+        "10"
+      ],
+      "explain": "Its SWIR bands are 20 m.",
+      "numeric": true
+    },
+    {
+      "id": "nlcd",
+      "type": "choice",
+      "prompt": "The NLCD is:",
+      "choices": [
+        "A land cover classification of the United States made from Landsat",
+        "A raw satellite image",
+        "A lidar DEM",
+        "A flood map"
+      ],
+      "answer": 0,
+      "explain": "It also has a percent impervious raster."
+    },
+    {
+      "id": "open-space",
+      "type": "choice",
+      "prompt": "NLCD's developed open space class (21) is mostly:",
+      "choices": [
+        "Lawns, parks, and golf courses with under 20% impervious cover",
+        "Downtown buildings",
+        "Highways only",
+        "Bare rock"
+      ],
+      "answer": 0,
+      "explain": "Developed is not the same as paved."
+    },
+    {
+      "id": "sr",
+      "type": "choice",
+      "prompt": "Which product should you use when comparing images from two dates?",
+      "choices": [
+        "Surface reflectance",
+        "Raw digital numbers",
+        "A screenshot",
+        "A hillshade"
+      ],
+      "answer": 0,
+      "explain": "It is corrected for the atmosphere."
+    },
+    {
+      "id": "rs-living-atlas",
+      "type": "choice",
+      "prompt": "Sentinel-2 Views in ArcGIS Living Atlas is:",
+      "choices": [
+        "An image service of surface reflectance scenes you can filter by date and export",
+        "A single mosaic from one day",
+        "A land cover classification",
+        "A vector layer of field boundaries"
+      ],
+      "answer": 0,
+      "explain": "Raster functions on the server show band combinations and indices without making new rasters."
+    },
+    {
+      "id": "veg-red",
+      "type": "choice",
+      "prompt": "Healthy vegetation is dark in red light because:",
+      "choices": [
+        "Chlorophyll absorbs red light for photosynthesis",
+        "Leaves are wet",
+        "Red light can't reach the ground",
+        "Sensors can't record red"
+      ],
+      "answer": 0,
+      "explain": "It is bright in NIR from leaf structure."
+    },
+    {
+      "id": "veg-nir",
+      "type": "choice",
+      "prompt": "Healthy vegetation is bright in near infrared because of:",
+      "choices": [
+        "The structure of the leaves",
+        "Chlorophyll",
+        "Water vapor",
+        "Soil underneath"
+      ],
+      "answer": 0,
+      "explain": "Stressed leaves reflect less NIR."
+    },
+    {
+      "id": "water-nir",
+      "type": "choice",
+      "prompt": "Water in the near infrared is:",
+      "choices": [
+        "Very dark, because it absorbs NIR",
+        "Very bright",
+        "The same as vegetation",
+        "Invisible to sensors"
+      ],
+      "answer": 0,
+      "explain": "That gives water a negative NDVI."
+    },
+    {
+      "id": "ndvi",
+      "type": "choice",
+      "prompt": "NDVI is computed as:",
+      "choices": [
+        "(NIR − Red) / (NIR + Red)",
+        "(Red − NIR) / (Red + NIR)",
+        "NIR × Red",
+        "(Green − NIR) / (Green + NIR)"
+      ],
+      "answer": 0,
+      "explain": "Tucker's normalized difference."
+    },
+    {
+      "id": "ndvi-calc",
+      "type": "fill",
+      "prompt": "Compute NDVI for NIR 0.40 and red 0.05, to two decimal places.",
+      "answers": [
+        "0.78"
+      ],
+      "explain": "0.35 / 0.45 = 0.78.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "ndvi-pave",
+      "type": "choice",
+      "prompt": "A parking lot's NDVI is usually:",
+      "choices": [
+        "Near 0.1",
+        "Near 0.8",
+        "Below −0.5",
+        "Exactly 1"
+      ],
+      "answer": 0,
+      "explain": "Red and NIR are similar for pavement."
+    },
+    {
+      "id": "rs-ndwi",
+      "type": "choice",
+      "prompt": "McFeeters' NDWI, (Green − NIR) / (Green + NIR), is positive for:",
+      "choices": [
+        "Open water",
+        "Dense forest",
+        "Dry pavement",
+        "Bare soil"
+      ],
+      "answer": 0,
+      "explain": "Water reflects some green and almost no NIR."
+    },
+    {
+      "id": "rs-nbr",
+      "type": "choice",
+      "prompt": "After a forest fire, NBR = (NIR − SWIR 2) / (NIR + SWIR 2):",
+      "choices": [
+        "Drops, because NIR falls and SWIR rises",
+        "Rises sharply",
+        "Doesn't change",
+        "Becomes exactly zero"
+      ],
+      "answer": 0,
+      "explain": "Burn severity is often measured as dNBR, NBR before minus after."
+    },
+    {
+      "id": "rs-bands",
+      "type": "fill",
+      "prompt": "Sentinel-2's NIR band is B8. What is the band number of Landsat 8's NIR band?",
+      "answers": [
+        "5"
+      ],
+      "explain": "Band numbers differ between sensors, so check them before computing an index.",
+      "numeric": true
+    },
+    {
+      "id": "season",
+      "type": "choice",
+      "prompt": "Comparing a summer image with a winter image to measure vegetation loss is a problem because:",
+      "choices": [
+        "Leaf-off vegetation has lower NDVI even without any change",
+        "Winter images have no bands",
+        "Summer images are always cloudy",
+        "NDVI can't be computed in winter"
+      ],
+      "answer": 0,
+      "explain": "Compare images from the same season."
+    },
+    {
+      "id": "unsup",
+      "type": "choice",
+      "prompt": "Unsupervised classification:",
+      "choices": [
+        "Groups pixels into clusters that you then label",
+        "Starts from training samples",
+        "Needs a DEM",
+        "Is the same as accuracy assessment"
+      ],
+      "answer": 0,
+      "explain": "ISO Cluster in ArcGIS Pro."
+    },
+    {
+      "id": "sup",
+      "type": "choice",
+      "prompt": "Supervised classification:",
+      "choices": [
+        "Learns each class from training samples you draw",
+        "Needs no input from you",
+        "Uses only one band",
+        "Measures accuracy"
+      ],
+      "answer": 0,
+      "explain": "Random trees and maximum likelihood are common classifiers."
+    },
+    {
+      "id": "rt",
+      "type": "choice",
+      "prompt": "Random trees in ArcGIS Pro is another name for:",
+      "choices": [
+        "Random forest",
+        "Maximum likelihood",
+        "ISO Cluster",
+        "Kriging"
+      ],
+      "answer": 0,
+      "explain": "A machine learning classifier."
+    },
+    {
+      "id": "obia",
+      "type": "choice",
+      "prompt": "Object-based classification:",
+      "choices": [
+        "Segments the image into patches of similar pixels and classifies the patches",
+        "Classifies one pixel at a time",
+        "Needs no image",
+        "Is the same as change detection"
+      ],
+      "answer": 0,
+      "explain": "It reduces the salt and pepper look."
+    },
+    {
+      "id": "training",
+      "type": "choice",
+      "prompt": "Which set of training samples is best?",
+      "choices": [
+        "Many small samples spread across the image that capture each class's variety",
+        "Three large samples per class in one corner",
+        "One sample for all classes",
+        "Samples taken from the accuracy points"
+      ],
+      "answer": 0,
+      "explain": "Keep accuracy points separate from training."
+    },
+    {
+      "id": "confuse",
+      "type": "choice",
+      "prompt": "Which pair of classes is most often confused in imagery?",
+      "choices": [
+        "Bare fields and construction sites with pavement",
+        "Water and forest in summer",
+        "Snow and forest",
+        "Clouds and water at night"
+      ],
+      "answer": 0,
+      "explain": "They look alike in the bands."
+    },
+    {
+      "id": "wizard",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool walks through segmentation, training samples, classification, and accuracy?",
+      "choices": [
+        "Image Classification Wizard",
+        "Geostatistical Wizard",
+        "Change Detection Wizard",
+        "Suitability Modeler"
+      ],
+      "answer": 0,
+      "explain": "It's on the Imagery tab."
+    },
+    {
+      "id": "ua",
+      "type": "choice",
+      "prompt": "User's accuracy for a class is:",
+      "choices": [
+        "The share of map pixels of that class that are right on the ground",
+        "The share of reference samples of that class that the map got right",
+        "The share of all samples correct",
+        "Kappa"
+      ],
+      "answer": 0,
+      "explain": "It answers the map user's question."
+    },
+    {
+      "id": "pa",
+      "type": "choice",
+      "prompt": "Producer's accuracy for a class is:",
+      "choices": [
+        "The share of reference samples of that class that the map got right",
+        "The share of map pixels of that class that are right",
+        "Overall accuracy",
+        "Quantity disagreement"
+      ],
+      "answer": 0,
+      "explain": "Its complement is omission error."
+    },
+    {
+      "id": "commission",
+      "type": "choice",
+      "prompt": "When a map labels grass as developed, for the developed class that is:",
+      "choices": [
+        "Commission error",
+        "Omission error",
+        "Allocation",
+        "Quantity"
+      ],
+      "answer": 0,
+      "explain": "Developed was committed where it doesn't belong."
+    },
+    {
+      "id": "omission",
+      "type": "choice",
+      "prompt": "When a map labels houses under trees as forest, for the developed class that is:",
+      "choices": [
+        "Omission error",
+        "Commission error",
+        "A training sample",
+        "Overall accuracy"
+      ],
+      "answer": 0,
+      "explain": "The real developed land was omitted."
+    },
+    {
+      "id": "overall",
+      "type": "fill",
+      "prompt": "A confusion matrix has 172 of 200 samples on the diagonal. What is the overall accuracy in percent?",
+      "answers": [
+        "86"
+      ],
+      "explain": "172 / 200 = 86%.",
+      "numeric": true
+    },
+    {
+      "id": "rs-kappa",
+      "type": "fill",
+      "prompt": "A confusion matrix has observed agreement 0.80 and chance agreement 0.50. What is kappa, to two decimal places?",
+      "answers": [
+        "0.60"
+      ],
+      "explain": "κ = (0.80 − 0.50) / (1 − 0.50) = 0.60.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "rs-kappa-critique",
+      "type": "choice",
+      "prompt": "Why do Pontius and Millones argue for quantity and allocation disagreement instead of kappa?",
+      "choices": [
+        "Kappa compares the map with random guessing and doesn't say whether errors are in amounts or places",
+        "Kappa can't be computed from a confusion matrix",
+        "Kappa is always 1",
+        "Kappa ignores the diagonal"
+      ],
+      "answer": 0,
+      "explain": "The two disagreements split the total error into amounts and locations."
+    },
+    {
+      "id": "ua-calc",
+      "type": "fill",
+      "prompt": "The map has 55 developed samples, and 44 are developed on the ground. What is the developed class's user's accuracy in percent?",
+      "answers": [
+        "80"
+      ],
+      "explain": "44 / 55 = 80%.",
+      "numeric": true
+    },
+    {
+      "id": "strat",
+      "type": "choice",
+      "prompt": "Why use a stratified random sample of accuracy points?",
+      "choices": [
+        "So rare classes such as new development get enough points",
+        "To put all points in forest",
+        "To avoid checking the map",
+        "Because it is faster to label"
+      ],
+      "answer": 0,
+      "explain": "Then weight results by each class's area."
+    },
+    {
+      "id": "area",
+      "type": "choice",
+      "prompt": "Is the count of pixels in a class an unbiased estimate of its area?",
+      "choices": [
+        "No, not when the map has errors; estimate it from the accuracy sample",
+        "Yes, always",
+        "Only for water",
+        "Only at 30 m"
+      ],
+      "answer": 0,
+      "explain": "Olofsson and colleagues show how."
+    },
+    {
+      "id": "fromto",
+      "type": "choice",
+      "prompt": "A from-to change raster records:",
+      "choices": [
+        "Each cell's class in the first year and in the second",
+        "Only the second year",
+        "NDVI",
+        "Elevation change"
+      ],
+      "answer": 0,
+      "explain": "For example, forest to developed."
+    },
+    {
+      "id": "cdw",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tools find categorical change between two land cover rasters?",
+      "choices": [
+        "Compute Change Raster or the Change Detection Wizard",
+        "Fill and Flow Direction",
+        "Kernel Density",
+        "Geocode Addresses"
+      ],
+      "answer": 0,
+      "explain": "Combine works too."
+    },
+    {
+      "id": "rs-pixel-change",
+      "type": "choice",
+      "prompt": "To map where NDVI fell after a hurricane, which kind of change in the Change Detection Wizard fits?",
+      "choices": [
+        "Pixel value change",
+        "Categorical change",
+        "Linear referencing",
+        "Combine"
+      ],
+      "answer": 0,
+      "explain": "Pixel value change compares continuous values, such as NDVI, between dates."
+    },
+    {
+      "id": "rs-storm-threshold",
+      "type": "choice",
+      "prompt": "Images before and after a storm are a few weeks apart in autumn. Why can a small NDVI-drop threshold, such as −0.1, overstate the damage?",
+      "choices": [
+        "Leaves turning color lower NDVI over healthy forest too",
+        "NDVI can't fall below 0",
+        "Autumn raises NDVI everywhere",
+        "Clouds raise NDVI"
+      ],
+      "answer": 0,
+      "explain": "The threshold and the season decide what counts as damage."
+    },
+    {
+      "id": "error-change",
+      "type": "choice",
+      "prompt": "Two maps that are each 85% accurate are compared. Why can much of the apparent change be error?",
+      "choices": [
+        "Real change is rare, so errors in either map can be a large share of the apparent change",
+        "The maps are too accurate",
+        "Change can't be measured",
+        "Errors always cancel out"
+      ],
+      "answer": 0,
+      "explain": "Assess the change map itself."
+    },
+    {
+      "id": "consistent",
+      "type": "choice",
+      "prompt": "Why compare two editions of NLCD rather than your own classification with NLCD?",
+      "choices": [
+        "NLCD is built to be consistent between years",
+        "Your classification is always wrong",
+        "NLCD has finer pixels",
+        "Because NLCD has no errors"
+      ],
+      "answer": 0,
+      "explain": "Different methods make differences that look like change."
+    },
+    {
+      "id": "register",
+      "type": "truefalse",
+      "prompt": "Images from two dates that don't line up exactly can create false change along edges.",
+      "answer": true,
+      "explain": "Check that they are registered to each other."
+    },
+    {
+      "id": "order-acc",
+      "type": "order",
+      "prompt": "Put the steps of an accuracy assessment in order.",
+      "answer": [
+        "Classify the image",
+        "Create stratified random accuracy points",
+        "Label each point's true class from better imagery",
+        "Compute the confusion matrix"
+      ],
+      "explain": "Keep accuracy points separate from training samples."
+    }
+  ]
+}

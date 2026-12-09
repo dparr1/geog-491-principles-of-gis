@@ -54,7 +54,7 @@ those files, so editing a chapter bank changes the unit quiz too:
 ```json
 {
   "id": "unit-1",
-  "title": "Unit 1 quiz: Data Models and Projections",
+  "title": "Unit 1 quiz: Foundations, coordinates, and data models",
   "perSession": 20,
   "chapters": ["giscience-foundations", "chapter-two-id"]
 }

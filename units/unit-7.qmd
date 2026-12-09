@@ -1,0 +1,43 @@
+---
+title: "Unit 7: Automation, communication, and ethics"
+---
+
+An analysis is finished only when someone else can run it again, the people who asked for it can understand and use it, and it has done no harm along the way. This unit turns to those last steps. It starts by turning clicks into a model, a script, and a notebook that runs on a schedule, where the book's thread on reproducibility comes together. It then treats every cartographic choice as a decision that changes what a map says, and takes results to the web as web maps, dashboards, and StoryMaps in ArcGIS Online, along with cloud data and pretrained GeoAI models. It ends with the ethics of location data: privacy, critical GIS, the legacy of redlining, data sovereignty, and professional codes.
+
+## Chapter 17: [Automation, Scripting, and Reproducible GIS](../chapters/automation-reproducibility.qmd)
+
+Can a food access analysis done once by hand cover every Triangle county, update every quarter, and post itself to the health department's dashboard? This chapter separates reproducibility from replicability and organizes an ArcGIS Pro project so that someone else can rerun it. It builds a ModelBuilder model with parameters, inline variables, and an iterator, then moves to Python: running tools with ArcPy, describing and listing data, cursors, handling errors in a loop, and exporting maps with `arcpy.mp`. It uses notebooks in ArcGIS Pro and ArcGIS Online, manages ArcGIS Online content with the ArcGIS API for Python, schedules a notebook task and weighs its credits, and ends by packaging a finished analysis.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 17 lab exercise](../chapters/automation-reproducibility-exercise.qmd) · [Chapter 17 quiz](../chapters/automation-reproducibility-quiz.qmd) · [Extra lab: Food access in ModelBuilder](../chapters/automation-reproducibility-extra-modelbuilder.qmd)
+:::
+
+## Chapter 18: [Cartography and Geovisualization: Beyond the Basics](../chapters/cartography.qmd)
+
+How can two maps of North Carolina's broadband gaps, made from the very same table, tell a legislative committee two different stories? This chapter treats every symbology setting in ArcGIS Pro as a decision with consequences. It shows how equal interval, quantile, and natural breaks place their breaks, when a value must be normalized, and which of choropleth, proportional symbol, dot density, and cartogram maps fits a variable. It chooses sequential, diverging, and qualitative color schemes with ColorBrewer and checks them for color-vision deficiencies, and builds a visual hierarchy with type and layout. It ends with the ways maps mislead, and with showing the margins of error of American Community Survey estimates on the map itself.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 18 lab exercise](../chapters/cartography-exercise.qmd) · [Chapter 18 quiz](../chapters/cartography-quiz.qmd)
+:::
+
+## Chapter 19: [Web GIS, Cloud, and Emerging Technologies](../chapters/web-gis.qmd)
+
+Can a health council open its clinic access results on a phone before a meeting, and could a free AI model update the county's building footprints? This chapter explains how web GIS works, from servers and services to clients, raster tiles, and vector tiles. It shares results from ArcGIS Pro to ArcGIS Online as hosted layers and a web map with clear pop-ups and chosen sharing levels, notes what uses credits, and chooses among StoryMaps, Dashboards, Instant Apps, and Experience Builder, designed so that everyone can use them. It finds cloud data in Living Atlas and STAC catalogs, runs a pretrained deep learning model and measures it with intersection over union, precision, recall, and F1, and ends with live data, AI assistants, and digital twins.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 19 lab exercise](../chapters/web-gis-exercise.qmd) · [Chapter 19 quiz](../chapters/web-gis-quiz.qmd) · [Extra lab: Pretrained building model](../chapters/web-gis-extra-building-model.qmd)
+:::
+
+## Chapter 20: [Ethics, Privacy, and Critical GIS](../chapters/ethics-geoai.qmd)
+
+Can a map of children's lead tests show where to test without pointing to their homes? This chapter explains why locations identify people, and how a published map or a linked data set can be read back to a home. It protects people in point data with aggregation, suppression, and geographic masking, and measures the trade-off between privacy and analytic accuracy. It introduces critical GIS and counter-mapping, asking whom a map serves and whom it leaves out, and explains the 1930s HOLC redlining maps and what an overlay with today's tree canopy and heat can and can't show. It ends with Indigenous data sovereignty and the CARE principles, professional codes of ethics, licenses and attribution, and responsibility for AI-made results.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 20 lab exercise](../chapters/ethics-geoai-exercise.qmd) · [Chapter 20 quiz](../chapters/ethics-geoai-quiz.qmd)
+:::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 7 quiz
+
+Review the whole unit with the [Unit 7 quiz](unit-7-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

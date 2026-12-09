@@ -1,0 +1,233 @@
+---
+title: "Network Analysis and Accessibility"
+---
+
+*Estimated reading time: about 19 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe a road network as a graph of nodes and edges with impedance and connectivity, and explain how a shortest path is found.
+2.  Compare a network dataset in ArcGIS Pro's Network Analyst with ArcGIS Online's routing services, including what each costs in effort and credits.
+3.  Compare a drive-time service area with a straight-line buffer, and use closest facility and origin-destination cost matrix analyses to measure travel time from every neighborhood to its nearest facility, summarized for people rather than places.
+4.  Compute and interpret a two-step floating catchment area (2SFCA) score that weighs supply against demand.
+5.  Set up a location-allocation problem, choose between minimizing travel and maximizing coverage, and explain how the inputs shape the answer.
+:::
+
+Suppose a regional health council for Person, Caswell, and Orange counties has money for one new primary care clinic. Its members ask who lives more than 30 minutes by car from a clinic today, whether the clinics that do exist have enough doctors for the people around them, and which town would be the best place for the new one. A map of clinics with 10-mile circles drawn around them would answer none of these well. Roads, rivers, and county lines decide how long a drive takes, and a clinic with one doctor can't serve the same number of people as one with six.
+
+Those are questions about **movement along a network**. This chapter explains how ArcGIS Pro's Network Analyst represents roads, how it finds the quickest way between places, and how a handful of analyses built on those travel times (service areas, origin-destination matrices, accessibility scores, and location-allocation) can answer the council's three questions, and where they can mislead.
+
+## Networks as graphs {#sec-networks}
+
+To a computer, a road network is a **graph**: a set of **nodes**, which Network Analyst calls **junctions** (intersections and dead ends), joined by **edges** (the road segments between them). Every edge carries a **cost**, also called **impedance**, which is what it takes to travel it, such as its length in meters or the minutes it takes at the posted speed. A path's cost is the sum of the costs of its edges.
+
+**Connectivity** is the graph's most basic property: which nodes you can get to from which. The number of edges that meet at a node is its **degree**. A dead end has degree 1, and most street intersections have degree 3 or 4. A graph is **connected** if every node can reach every other. Real road data often aren't: a new subdivision digitized without its link to the main road, or a private drive that ends a meter short of the street, forms a separate piece of the graph, and every address on it becomes unreachable. Checking for such pieces is one of the first things to do with a new network.
+
+Chapter 3 listed the **network dataset** among the data models beyond points, lines, and polygons. It is the ArcGIS structure that turns road lines into a graph. Building one adds:
+
+- **Connectivity:** which edges meet at which junctions. Two lines that cross on the map, such as a highway on an overpass and the street below, are not connected unless the data say so, usually through elevation fields or connectivity groups.
+- **Costs:** length, and travel time computed from length and speed. Time can vary by time of day when historical traffic data are available.
+- **Restrictions:** one-way streets, roads closed to trucks, and turns that aren't allowed.
+- **Travel modes:** named bundles of a cost, restrictions, and settings, such as Driving Time, Walking Time, or Trucking Time. Choosing a travel mode is choosing what "near" means.
+
+Whatever the network, Network Analyst finds the least-cost path with a version of **Dijkstra's algorithm** [@dijkstra1959]. Starting from the origin, it repeatedly settles the unsettled junction with the lowest total cost so far, then updates the costs of its neighbors. When it reaches the destination, the path it took is the cheapest one. Run without a destination, the same search settles every junction in order of cost, which is exactly what a service area needs.
+
+### Network datasets or online routing services {#sec-net-services}
+
+There are three ways to get a network to analyze, and the choice affects cost, control, and reproducibility:
+
+- **Build your own network dataset** from street centerlines, such as NCDOT's road data or OpenStreetMap, with the Network Analyst extension in ArcGIS Pro. You control the speeds, restrictions, and connectivity, and solving costs nothing but time, but getting a network right takes real work.
+- **Use licensed StreetMap Premium data**, a local copy of a maintained commercial network with speeds and turn rules, if your organization has it.
+- **Use ArcGIS Online's routing services.** In ArcGIS Pro, choose your ArcGIS Online portal as the **network data source**, and the same analysis layers send their work to Esri's servers, which hold a maintained network with historical traffic. Map Viewer's analysis tools and web apps such as Directions use the same services. There is nothing to build, but every solve uses **credits** from your organization's account, charged by the size of the job (for example, by the number of facilities in a service area or the number of origin-destination pairs in a matrix), and each request has limits on how many locations it can take.
+
+Credits are a real budget. A class of thirty students each solving a large OD cost matrix a few times can spend a noticeable share of a department's allotment, so estimate the cost first (Map Viewer shows an estimate before it runs a tool), test with a few locations, and solve large jobs on a local network. A local network dataset also makes the analysis easier to repeat later: the online network is updated, so the same request next year may give slightly different times.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A travel time network gives everyone a car. Who in a rural county doesn't drive, and what network would you need to measure their access to a clinic?
+:::
+
+## Service areas and buffers {#sec-service-areas}
+
+A **service area** is the part of the network you can reach from a facility within a cost limit, such as every road within 15 minutes' drive of a clinic. Network Analyst returns service areas as lines (the reachable edges) or as polygons drawn around them, for one or more **cutoffs**, as overlapping disks or as rings between cutoffs.
+
+A buffer draws the same distance in every direction. A service area follows the roads. @fig-service-area shows the difference on a made-up network. A fast highway stretches the 10-minute area far to the north and south along its route, while a river with only two bridges and the highway crossing cuts the area short across the water. In this example, 44% of the population lives within 10 minutes of the clinic, but only 35% lives inside a 5 km circle around it, and more than a hundred road junctions outside the circle can be reached within 10 minutes.
+
+![Drive time from a clinic on a made-up road network, compared with a 5 km straight-line buffer. Local roads are 40 km/h with some links missing, the highway is 90 km/h, and the river can be crossed only at two bridges and the highway. The drive-time bands stretch along the highway and stop short at the river.](../images/network-analysis/service-area.png){#fig-service-area fig-alt="A square grid of roads with a clinic marked by a red cross a little above the center. A dark vertical highway runs through the grid just right of the clinic, and a blue horizontal river crosses the lower third. Junctions are colored by drive time: dark green within 5 minutes in a diamond around the clinic, light green from 5 to 10 minutes, yellow from 10 to 15, and white beyond 15. The light green band reaches the top of the map and runs down the highway past the river, while south of the river most junctions away from the highway are yellow or white. A dashed red circle of 5 kilometers around the clinic includes many light green junctions but misses those along the highway to the north and south."}
+
+Buffers are not wrong, only a different question: straight-line distance is a fair stand-in for travel in a dense city grid, for walking across open campus, or when you have no network. In a rural county with rivers, few bridges, and long distances between roads, the two can disagree a great deal, and the people who fall in the gap are often the ones the council is asking about.
+
+## Travel time to the nearest facility {#sec-od}
+
+A service area answers "who is within 30 minutes?". The council's first question also needs "how far is each place from its nearest clinic?". Network Analyst offers several analysis layers for questions like these (@tbl-na-layers).
+
+| Analysis layer | Question it answers | Example |
+|---|---|---|
+| Route | What is the best path through these stops? | A home health nurse's visits for the day |
+| Service Area | What can be reached within this cost? | Areas within 15 and 30 minutes of each clinic |
+| Closest Facility | Which facility is nearest each incident, and by what route? | The nearest emergency room to each crash |
+| OD Cost Matrix | What is the cost from every origin to every destination? | Travel time from every block group to every clinic |
+| Location-Allocation | Which facilities best serve the demand? | Which town should get the new clinic |
+| Vehicle Routing Problem | How should a fleet serve many stops? | Delivering meals to homebound residents |
+
+: Network Analyst analysis layers in ArcGIS Pro. {#tbl-na-layers}
+
+**Closest facility** finds, for each **incident** (such as a crash or a home), the nearest one or more facilities, and returns the route to each, with its travel time and directions. It answers "which emergency room is nearest this crash, and how do I get there?". Because it draws every route, it suits a few hundred incidents rather than every block group in a region.
+
+An **origin-destination (OD) cost matrix** is the workhorse of accessibility studies. It returns a table with one row for each origin and destination pair, with the travel time between them, and you can limit it to the nearest few destinations or to those within a cutoff. With origins at neighborhood centers and destinations at clinics, the nearest-clinic time for each neighborhood is one row in the table.
+
+Two choices shape the results. The first is the **origins**. A census block group's **center of population**, published by the Census Bureau, places the origin where people live rather than at the polygon's geometric center, which in a rural block group may be in a forest. The second is **what you count**. A map of travel times shows places, but the council cares about people. A **population-weighted mean** travel time, the sum of each block group's population times its time divided by the total population, and the number of people beyond 30 minutes, describe people. A county can have most of its land far from a clinic and most of its people close to one.
+
+The study area's edge matters too. People near a county line may go to a clinic in the next county, or across the state line in Virginia. Leave those clinics out and the border areas look worse than they are, an **edge effect**. Include facilities in a band beyond the study area.
+
+## Accessibility: supply and demand {#sec-access}
+
+Travel time to the nearest clinic treats every clinic as the same. A clinic with one doctor near a large town can't serve everyone who lives closest to it. **Spatial accessibility** measures weigh what is available (supply) against how many people want it (demand), discounted by distance or time.
+
+An early measure is Hansen's **gravity accessibility** [@hansen1959], the sum of the opportunities in reach, each divided by a power of its distance. It counts supply but not the competition for it. The **two-step floating catchment area** method (2SFCA) adds the competition [@luo2003]:
+
+1.  For each clinic $j$, find all population locations $k$ within the catchment, a travel time $d_0$ such as 30 minutes, and compute its **supply-to-demand ratio**, the doctors divided by the people in reach: $R_j = S_j / \sum_{k:\, d_{kj} \le d_0} P_k$.
+2.  For each population location $i$, add up the ratios of every clinic within the same catchment: $A_i = \sum_{j:\, d_{ij} \le d_0} R_j$.
+
+The score $A_i$ reads as doctors per person, often scaled to doctors per 10,000 people, which makes it easy to compare with a standard such as the federal shortage ratio. @fig-2sfca works through an example. People where two catchments overlap score highest among the large group on the left, because they can reach both clinics. A small clinic with one doctor serves few people and so has the highest ratio, which shows that a high score is about the balance of supply and demand, not the size of the clinic. And five places with no clinic in reach score zero.
+
+![2SFCA on a made-up region with four clinics. Each clinic's catchment is the dashed circle, the label gives its doctors and its ratio from step 1, and each population point is sized by population and colored by its score from step 2, in doctors per 10,000 people. Points where two catchments overlap add both ratios.](../images/network-analysis/2sfca.png){#fig-2sfca fig-alt="Four red crosses mark clinics, each with a dashed circle for its catchment. Two clinics in the lower left, labeled 6 doctors at 0.6 per 10,000 and 4 doctors at 0.5 per 10,000, have overlapping circles around a cluster of large purple points scoring about 1.0. A few orange points sit inside only one of these circles. A clinic in the upper right with 3 doctors at 0.6 per 10,000 has a cluster of orange points. A clinic in the lower right with 1 doctor at 1.2 per 10,000 has a single dark purple point. Five white points sit outside every circle. A color bar on the right runs from 0 to 1.2 doctors per 10,000 people."}
+
+The basic method has a sharp edge: a person 29 minutes from a clinic counts fully and one at 31 minutes not at all. **Enhanced 2SFCA** and other variants weight the ratios by travel time within the catchment, for example full weight within 10 minutes and less beyond, which makes the scores smoother. In ArcGIS Pro, both steps can be done with an OD cost matrix limited to the catchment, followed by **Summary Statistics** and joins: sum the population for each destination, compute the ratio, join it back to the matrix, and sum the ratios for each origin.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Edsger Dijkstra said he designed his shortest-path algorithm in about twenty minutes, one morning in 1956 at a café in Amsterdam, without pencil and paper. He wanted a problem that people who weren't computer scientists could understand, to show off a new computer.
+:::
+
+## Location-allocation {#sec-location-allocation}
+
+The council's last question runs the other way: given where people live, where should a facility go? **Location-allocation** chooses facilities from a set of **candidates** and allocates **demand points** to them, to best meet a goal. The two classic goals are:
+
+- **Minimize impedance**, the **p-median problem** [@hakimi1964]: choose $p$ facilities so that the total of demand times travel cost is as small as possible. It favors efficiency, so new facilities tend to go where many people live, even if they already have a clinic nearby.
+- **Maximize coverage**, the **maximal covering location problem** [@church1974]: choose $p$ facilities to cover as much demand as possible within a cutoff, such as 30 minutes. People beyond the cutoff count only if a new facility brings them inside it, which favors places that are underserved.
+
+ArcGIS Pro offers these and several more problem types, including Minimize Facilities (the fewest facilities that cover all demand within a cutoff) and Maximize Capacitated Coverage (coverage with a limit on what each facility can serve). Existing clinics enter as **required** facilities, so the analysis only places the new one, and clinics run by a rival system can enter as **competitors**.
+
+The answer depends on the inputs as much as the method. Which places are candidates, how demand is aggregated (block groups, blocks, or a grid), what cutoff counts as covered, and whether demand is weighted by population or by a target group such as people without insurance can each move the chosen site. Run the analysis with more than one setting before you trust its answer, and report how stable the choice is.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A p-median solution and a maximal coverage solution choose different towns for the new clinic. Which goal fits a public health council's mission, and who would argue for the other?
+:::
+
+## Routes and linear referencing {#sec-lrs}
+
+Networks also give a way to say where something is along a line. A highway department records a crash "at milepost 14.3 on I-40" rather than by coordinates. This is **linear referencing**: a **route** feature stores measures (the m values from Chapter 3) along its vertices, and **route events** are tables of locations given as a route ID and a measure (point events) or a from and to measure (line events), such as a crash or a stretch of pavement in poor condition.
+
+In ArcGIS Pro, **Create Routes** builds routes from lines, **Make Route Event Layer** places event tables on them, and **Locate Features Along Routes** goes the other way, finding the route and measure of points such as crashes. Linear referencing keeps event data stable when a road's geometry is redrawn, and it lets you analyze rates along a road, such as crashes per mile, without splitting the lines.
+
+## Limits of network analysis {#sec-network-limits}
+
+Network results look exact, but they rest on assumptions worth stating:
+
+- **Speeds:** posted or modeled speeds rarely match real travel, especially in towns at rush hour or on rural roads in bad weather. Time-of-day traffic data help where they exist.
+- **The car:** a driving network says nothing about people who don't drive. Transit, walking, and rides from family need other networks, or a different question.
+- **Where people go:** people don't always use the nearest clinic. Insurance, language, hours, and trust decide where they go, and an accessibility score describes potential access, not use.
+- **Data quality:** a missing road link or a wrong one-way flag can send every route the long way round. Check routes on the map, especially near the places with the worst scores.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  In a network dataset, impedance is: <select class='webex-select'><option value='blank'></option><option value='answer'>The cost of traveling an edge, such as its length or travel time</option><option value=''>The number of edges at a junction</option><option value=''>The speed limit of a road</option><option value=''>A restriction on turns</option></select>
+
+2.  Why can a 15-minute service area reach much farther than a buffer in one direction? <select class='webex-select'><option value='blank'></option><option value='answer'>A fast road carries travel farther in the same time</option><option value=''>Buffers are measured in feet</option><option value=''>Service areas ignore rivers</option><option value=''>The network has no one-way streets</option></select>
+
+3.  Which analysis layer gives the travel time from every block group to every clinic? <select class='webex-select'><option value='blank'></option><option value=''>Route</option><option value=''>Service Area</option><option value='answer'>OD Cost Matrix</option><option value=''>Vehicle Routing Problem</option></select>
+
+4.  Why use a block group's center of population as an origin, rather than its geometric center? <select class='webex-select'><option value='blank'></option><option value='answer'>It places the origin where people live</option><option value=''>It is always on a road</option><option value=''>It has no population</option><option value=''>It is the same as the geometric center</option></select>
+
+5.  In 2SFCA, step 1 computes, for each clinic: <select class='webex-select'><option value='blank'></option><option value=''>Its distance to the nearest town</option><option value='answer'>Its doctors divided by the population within the catchment</option><option value=''>The number of clinics within the catchment</option><option value=''>Its service area polygon</option></select>
+
+6.  A town lies within the catchments of clinic A (ratio 2 per 10,000) and clinic B (ratio 3 per 10,000). Its 2SFCA score, in doctors per 10,000 people, is: <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["5"]'/>
+
+7.  The maximal covering location problem chooses facilities to: <select class='webex-select'><option value='blank'></option><option value=''>Minimize the total travel time of all demand</option><option value='answer'>Cover as much demand as possible within a cutoff</option><option value=''>Use the fewest facilities</option><option value=''>Serve competitors' customers</option></select>
+
+8.  Solving an OD cost matrix with ArcGIS Online's routing service as the network data source: <select class='webex-select'><option value='blank'></option><option value=''>Is free for any number of origins</option><option value='answer'>Uses credits that grow with the size of the job</option><option value=''>Needs you to build a network dataset first</option><option value=''>Can't be done from ArcGIS Pro</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+In step 2, a place's score is the sum of the ratios of every clinic it can reach within the catchment.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A road network is a **graph** of **nodes** (junctions) and **edges** with **impedance**. Check its **connectivity**: a piece that isn't connected makes its addresses unreachable.
+- A **network dataset** adds **costs**, restrictions, and **travel modes**. Network Analyst finds least-cost paths with **Dijkstra's algorithm**. **ArcGIS Online routing services** need no network building but use **credits** for every solve.
+- A **service area** follows the roads and can differ greatly from a **buffer** where roads are fast, sparse, or cut by rivers.
+- **Closest facility** returns routes to the nearest facilities for each incident. An **OD cost matrix** measures travel from every origin to every destination. Use **centers of population**, summarize for people with **population-weighted** measures, and include facilities beyond the edge.
+- **2SFCA** divides each facility's supply by the demand in its catchment, then sums the ratios each place can reach. A score is about balance, not size.
+- **Location-allocation** chooses sites to **minimize impedance** (p-median) or **maximize coverage**. Candidates, demand, and cutoffs shape the answer, so test more than one setting.
+- **Linear referencing** locates events by route and measure, such as crashes by milepost.
+- Network results assume speeds, cars, and nearest-facility choices that may not hold.
+
+Go back to the council. Which of its three questions would you answer with a service area, which with 2SFCA, and which with location-allocation, and what would you warn its members about before they read the maps?
+
+## Exercises
+
+1.  **Buffer or drive time.** For one clinic in a rural county, compare a 15 km buffer with a 15-minute service area. Map where they disagree and count the people in each part.
+2.  **2SFCA by hand.** Clinic A has 2 doctors and 10,000 people in its catchment. Clinic B has 1 doctor and 4,000 people in its catchment. A town is within both. What is each clinic's ratio, and the town's score, in doctors per 10,000 people?
+3.  **Catchment size.** Compute 2SFCA with catchments of 15, 30, and 45 minutes. Which places change rank the most, and why?
+4.  **Places or people.** For a county, compute the share of land and the share of population more than 30 minutes from a clinic. Why do they differ?
+5.  **Two goals.** Solve a location-allocation problem for one new facility with Minimize Impedance and with Maximize Coverage. Do they choose the same candidate? Explain.
+6.  **Local or online.** Solve a 15-minute service area for three clinics with a local network dataset and with ArcGIS Online's routing service as the network data source. Before you run the online version, find how many credits it will use. Map where the two polygons differ, and explain why.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Automate network analysis with `arcpy.nax`.** The ArcPy network analysis module runs the same analyses as the ribbon, in a script: you create an analysis object for a network data source, set its travel mode and options, load inputs, solve, and export the results. A sketch for the lab's nearest-clinic matrix:
+
+    ```python
+    import arcpy
+    nd = r"C:\clinic_access\access.gdb\roads\nc_roads_nd"  # the network dataset (inside its feature dataset), or your portal URL
+    od = arcpy.nax.OriginDestinationCostMatrix(nd)
+    od.travelMode = arcpy.nax.GetTravelModes(nd)["Driving Time"]
+    od.defaultDestinationCount = 1
+    od.load(arcpy.nax.OriginDestinationCostMatrixInputDataType.Origins, "bg_pts")
+    od.load(arcpy.nax.OriginDestinationCostMatrixInputDataType.Destinations, "clinics")
+    result = od.solve()
+    result.export(arcpy.nax.OriginDestinationCostMatrixOutputDataType.Lines, "od_near")
+    ```
+
+    Write a script that runs the lab's 2SFCA for catchments of 15, 20, 30, and 45 minutes and for enhanced 2SFCA with distance-decay weights [@luo2009], and report how much the scores and the ranking of block groups change. Which would you report to a health council, and why? Say how many credits the script would use if it solved online.
+2.  **Transit accessibility with GTFS.** Transit agencies publish schedules in **GTFS** (Chapter 4). ArcGIS Pro's public transit tools convert GTFS into a public transit data model, connect the stops to a street network for walking, and build a network dataset whose travel times follow the schedule, so the answer depends on the time of day you leave. For GoTriangle, GoDurham, or Chapel Hill Transit, compute travel time by transit and walking from block groups to clinics at several departure times across a weekday morning, and compare it with driving time. Who would a driving-only analysis miss?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Edsger Dijkstra's short paper on shortest paths [-@dijkstra1959].
+- Walter Hansen on accessibility and land use [-@hansen1959].
+- Wei Luo and Fahui Wang on measuring spatial access to health care, the paper that introduced 2SFCA [-@luo2003], and Wei Luo and Yi Qi on the enhanced 2SFCA [-@luo2009].
+- S. Louis Hakimi on the p-median problem [-@hakimi1964], and Richard Church and Charles ReVelle on the maximal covering location problem [-@church1974].
+
+### Online resources
+
+- HRSA's data warehouse, which lists health center sites and health professional shortage areas.
+- The Census Bureau's centers of population for block groups and tracts.
+- The GTFS feeds of North Carolina transit agencies, such as GoTriangle and Chapel Hill Transit, which the agencies publish for trip planners and analysts.
+
+### ArcGIS Pro help
+
+- "What is a network dataset?", "Service area analysis layer", "OD cost matrix analysis layer", "Closest facility analysis layer", "Location-allocation analysis layer", "Introduction to linear referencing", "Public transit in Network Analyst", and the overview of the `arcpy.nax` module in the ArcGIS Pro help.
+- "Understand credits" in the ArcGIS Online help, and the help pages for Map Viewer's network analysis tools, which say what each solve costs.

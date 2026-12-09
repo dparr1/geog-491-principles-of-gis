@@ -38,7 +38,93 @@ book:
     - part: units/unit-1.qmd
       chapters:
         - chapters/giscience-foundations.qmd
+        - chapters/giscience-foundations-exercise.qmd
         - chapters/giscience-foundations-quiz.qmd
+        - chapters/geodesy-datums-projections.qmd
+        - chapters/geodesy-datums-projections-exercise.qmd
+        - chapters/geodesy-datums-projections-quiz.qmd
+        - chapters/data-models-topology.qmd
+        - chapters/data-models-topology-exercise.qmd
+        - chapters/data-models-topology-quiz.qmd
+        - units/unit-1-quiz.qmd
+    - part: units/unit-2.qmd
+      chapters:
+        - chapters/geodatabases-sql.qmd
+        - chapters/geodatabases-sql-exercise.qmd
+        - chapters/geodatabases-sql-quiz.qmd
+        - chapters/data-acquisition.qmd
+        - chapters/data-acquisition-exercise.qmd
+        - chapters/data-acquisition-extra-data-inventory.qmd
+        - chapters/data-acquisition-extra-osm-accuracy.qmd
+        - chapters/data-acquisition-quiz.qmd
+        - units/unit-2-quiz.qmd
+    - part: units/unit-3.qmd
+      chapters:
+        - chapters/vector-analysis.qmd
+        - chapters/vector-analysis-exercise.qmd
+        - chapters/vector-analysis-quiz.qmd
+        - chapters/raster-analysis.qmd
+        - chapters/raster-analysis-exercise.qmd
+        - chapters/raster-analysis-quiz.qmd
+        - chapters/cost-distance.qmd
+        - chapters/cost-distance-exercise.qmd
+        - chapters/cost-distance-quiz.qmd
+        - units/unit-3-quiz.qmd
+    - part: units/unit-4.qmd
+      chapters:
+        - chapters/terrain-analysis.qmd
+        - chapters/terrain-analysis-exercise.qmd
+        - chapters/terrain-analysis-extra-viewshed.qmd
+        - chapters/terrain-analysis-quiz.qmd
+        - chapters/modeling-3d.qmd
+        - chapters/modeling-3d-exercise.qmd
+        - chapters/modeling-3d-quiz.qmd
+        - chapters/interpolation.qmd
+        - chapters/interpolation-exercise.qmd
+        - chapters/interpolation-quiz.qmd
+        - units/unit-4-quiz.qmd
+    - part: units/unit-5.qmd
+      chapters:
+        - chapters/spatial-statistics.qmd
+        - chapters/spatial-statistics-exercise.qmd
+        - chapters/spatial-statistics-extra-maup.qmd
+        - chapters/spatial-statistics-extra-morans-i.qmd
+        - chapters/spatial-statistics-extra-point-patterns.qmd
+        - chapters/spatial-statistics-extra-regression.qmd
+        - chapters/spatial-statistics-quiz.qmd
+        - chapters/network-analysis.qmd
+        - chapters/network-analysis-exercise.qmd
+        - chapters/network-analysis-quiz.qmd
+        - units/unit-5-quiz.qmd
+    - part: units/unit-6.qmd
+      chapters:
+        - chapters/spatial-diffusion.qmd
+        - chapters/spatial-diffusion-exercise.qmd
+        - chapters/spatial-diffusion-quiz.qmd
+        - chapters/agent-based-modeling.qmd
+        - chapters/agent-based-modeling-exercise.qmd
+        - chapters/agent-based-modeling-quiz.qmd
+        - chapters/remote-sensing.qmd
+        - chapters/remote-sensing-exercise.qmd
+        - chapters/remote-sensing-quiz.qmd
+        - units/unit-6-quiz.qmd
+    - part: units/unit-7.qmd
+      chapters:
+        - chapters/automation-reproducibility.qmd
+        - chapters/automation-reproducibility-exercise.qmd
+        - chapters/automation-reproducibility-extra-modelbuilder.qmd
+        - chapters/automation-reproducibility-quiz.qmd
+        - chapters/cartography.qmd
+        - chapters/cartography-exercise.qmd
+        - chapters/cartography-quiz.qmd
+        - chapters/web-gis.qmd
+        - chapters/web-gis-exercise.qmd
+        - chapters/web-gis-extra-building-model.qmd
+        - chapters/web-gis-quiz.qmd
+        - chapters/ethics-geoai.qmd
+        - chapters/ethics-geoai-exercise.qmd
+        - chapters/ethics-geoai-quiz.qmd
+        - units/unit-7-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.
@@ -50,6 +136,7 @@ book:
     #     - chapters/giscience-foundations-quiz.qmd
     #     - units/unit-1-quiz.qmd
   appendices:
+    - capstone.qmd
     - glossary.qmd
     - references.qmd
 

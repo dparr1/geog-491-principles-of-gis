@@ -1,0 +1,628 @@
+{
+  "id": "network-analysis",
+  "title": "Network Analysis and Accessibility",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "graph",
+      "type": "choice",
+      "prompt": "To a computer, a road network is:",
+      "choices": [
+        "A graph of junctions joined by edges",
+        "A raster of travel speeds",
+        "A set of polygons",
+        "A table with no geometry"
+      ],
+      "answer": 0,
+      "explain": "Edges are road segments between junctions."
+    },
+    {
+      "id": "net-degree",
+      "type": "choice",
+      "prompt": "The number of edges that meet at a node is the node's:",
+      "choices": [
+        "Degree",
+        "Impedance",
+        "Cutoff",
+        "Measure"
+      ],
+      "answer": 0,
+      "explain": "A dead end has degree 1; most intersections have degree 3 or 4."
+    },
+    {
+      "id": "impedance",
+      "type": "choice",
+      "prompt": "Impedance in a network is:",
+      "choices": [
+        "The cost of traveling an edge, such as length or time",
+        "The number of lanes",
+        "The road's name",
+        "A restriction on trucks"
+      ],
+      "answer": 0,
+      "explain": "A path's cost is the sum of its edges' costs."
+    },
+    {
+      "id": "connectivity",
+      "type": "choice",
+      "prompt": "A highway on an overpass and the street below it are connected in a network dataset only if:",
+      "choices": [
+        "The data say they are, for example through elevation fields",
+        "They cross on the map",
+        "They have the same name",
+        "They are in the same county"
+      ],
+      "answer": 0,
+      "explain": "Crossing lines are not automatically connected."
+    },
+    {
+      "id": "net-component",
+      "type": "choice",
+      "prompt": "A new subdivision's streets were digitized without the link to the main road. In a network analysis, its addresses will be:",
+      "choices": [
+        "Unreachable, because they are in a separate piece of the graph",
+        "Reached by a straight line",
+        "Assigned the nearest facility's time",
+        "Unaffected"
+      ],
+      "answer": 0,
+      "explain": "A graph that isn't connected leaves some nodes unreachable from others."
+    },
+    {
+      "id": "travel-mode",
+      "type": "choice",
+      "prompt": "A travel mode in ArcGIS Pro is:",
+      "choices": [
+        "A named bundle of a cost, restrictions, and settings",
+        "A basemap",
+        "A type of buffer",
+        "A coordinate system"
+      ],
+      "answer": 0,
+      "explain": "Driving Time and Walking Time are travel modes."
+    },
+    {
+      "id": "restriction",
+      "type": "choice",
+      "prompt": "A one-way street is stored in a network dataset as a:",
+      "choices": [
+        "Restriction",
+        "Cost",
+        "Junction",
+        "Travel mode name"
+      ],
+      "answer": 0,
+      "explain": "Restrictions also cover turns and trucks."
+    },
+    {
+      "id": "credits",
+      "type": "choice",
+      "prompt": "Solving on ArcGIS Online's routing services:",
+      "choices": [
+        "Uses credits from your organization's account",
+        "Is always free",
+        "Needs no internet connection",
+        "Can't use traffic data"
+      ],
+      "answer": 0,
+      "explain": "Ask before running large analyses."
+    },
+    {
+      "id": "net-credit-size",
+      "type": "choice",
+      "prompt": "Which is the best practice for a large OD cost matrix when the only network you have is ArcGIS Online's routing service?",
+      "choices": [
+        "Estimate the credits first and test with a few locations",
+        "Rerun it several times to check it",
+        "Split it into many one-pair requests to avoid credits",
+        "Ignore credits, since Pro pays for them"
+      ],
+      "answer": 0,
+      "explain": "Every online solve uses credits that grow with the number of locations."
+    },
+    {
+      "id": "dijkstra",
+      "type": "choice",
+      "prompt": "Network Analyst finds least-cost paths with a version of:",
+      "choices": [
+        "Dijkstra's algorithm",
+        "Kriging",
+        "Moran's I",
+        "D8"
+      ],
+      "answer": 0,
+      "explain": "It settles junctions in order of cost."
+    },
+    {
+      "id": "dijkstra-step",
+      "type": "choice",
+      "prompt": "At each step, Dijkstra's algorithm settles:",
+      "choices": [
+        "The unsettled junction with the lowest total cost so far",
+        "The junction farthest from the origin",
+        "A random junction",
+        "The junction with the most edges"
+      ],
+      "answer": 0,
+      "explain": "Then it updates its neighbors' costs."
+    },
+    {
+      "id": "service-area",
+      "type": "choice",
+      "prompt": "A service area is:",
+      "choices": [
+        "The part of the network reachable from a facility within a cost limit",
+        "A circle around a facility",
+        "The area a facility owns",
+        "The polygon of a county"
+      ],
+      "answer": 0,
+      "explain": "It follows the roads."
+    },
+    {
+      "id": "buffer-vs",
+      "type": "choice",
+      "prompt": "Compared with a buffer, a drive-time service area in a rural county with few bridges is usually:",
+      "choices": [
+        "Irregular, stretching along fast roads and stopping short at rivers",
+        "Exactly circular",
+        "Always larger",
+        "Always smaller"
+      ],
+      "answer": 0,
+      "explain": "Roads decide how far you can go."
+    },
+    {
+      "id": "buffer-ok",
+      "type": "truefalse",
+      "prompt": "A straight-line buffer can be a fair stand-in for travel in a dense city grid.",
+      "answer": true,
+      "explain": "It is a different question, not a wrong one."
+    },
+    {
+      "id": "cutoff",
+      "type": "choice",
+      "prompt": "The cost limits of a service area, such as 15 and 30 minutes, are called:",
+      "choices": [
+        "Cutoffs",
+        "Thresholds of accumulation",
+        "Breaks",
+        "Bands of tolerance"
+      ],
+      "answer": 0,
+      "explain": "You can set several at once."
+    },
+    {
+      "id": "od",
+      "type": "choice",
+      "prompt": "Which analysis layer gives travel time from every origin to every destination?",
+      "choices": [
+        "OD Cost Matrix",
+        "Route",
+        "Service Area",
+        "Vehicle Routing Problem"
+      ],
+      "answer": 0,
+      "explain": "It returns one row for each pair."
+    },
+    {
+      "id": "closest",
+      "type": "choice",
+      "prompt": "Which analysis layer finds the nearest emergency room to each crash, with the route?",
+      "choices": [
+        "Closest Facility",
+        "Location-Allocation",
+        "Service Area",
+        "OD Cost Matrix"
+      ],
+      "answer": 0,
+      "explain": "It returns the routes as lines."
+    },
+    {
+      "id": "vrp",
+      "type": "choice",
+      "prompt": "Which analysis layer plans how a fleet of vans serves many stops?",
+      "choices": [
+        "Vehicle Routing Problem",
+        "Route",
+        "Closest Facility",
+        "Service Area"
+      ],
+      "answer": 0,
+      "explain": "Such as meal delivery."
+    },
+    {
+      "id": "cenpop",
+      "type": "choice",
+      "prompt": "Why use a block group's center of population as an origin?",
+      "choices": [
+        "It places the origin where people live",
+        "It is the geometric center",
+        "It is always on a highway",
+        "It has the smallest population"
+      ],
+      "answer": 0,
+      "explain": "The geometric center may be in a forest."
+    },
+    {
+      "id": "weighted",
+      "type": "choice",
+      "prompt": "A population-weighted mean travel time is:",
+      "choices": [
+        "The sum of population times travel time, divided by total population",
+        "The mean of the block group times",
+        "The longest travel time",
+        "The median of the clinic times"
+      ],
+      "answer": 0,
+      "explain": "It describes people rather than places."
+    },
+    {
+      "id": "weighted-calc",
+      "type": "fill",
+      "prompt": "Town A has 1,000 people 10 minutes from a clinic, and town B has 3,000 people 30 minutes away. What is the population-weighted mean travel time, in minutes?",
+      "answers": [
+        "25"
+      ],
+      "explain": "(1,000 × 10 + 3,000 × 30) / 4,000 = 25.",
+      "numeric": true
+    },
+    {
+      "id": "land-people",
+      "type": "truefalse",
+      "prompt": "A county can have most of its land far from a clinic and most of its people close to one.",
+      "answer": true,
+      "explain": "People cluster in towns."
+    },
+    {
+      "id": "edge",
+      "type": "choice",
+      "prompt": "Leaving out clinics across a county or state line makes access near the line look:",
+      "choices": [
+        "Worse than it is",
+        "Better than it is",
+        "The same",
+        "Impossible to measure"
+      ],
+      "answer": 0,
+      "explain": "This is an edge effect."
+    },
+    {
+      "id": "edge-fix",
+      "type": "choice",
+      "prompt": "To reduce edge effects in an accessibility study:",
+      "choices": [
+        "Include facilities in a band beyond the study area",
+        "Use a smaller study area",
+        "Use straight-line distance",
+        "Remove the border block groups"
+      ],
+      "answer": 0,
+      "explain": "People cross county lines for care."
+    },
+    {
+      "id": "accessibility",
+      "type": "choice",
+      "prompt": "Spatial accessibility measures weigh:",
+      "choices": [
+        "Supply against demand, discounted by distance or time",
+        "Only the distance to the nearest facility",
+        "Only the number of facilities",
+        "Only the population"
+      ],
+      "answer": 0,
+      "explain": "A clinic with one doctor can't serve a large town."
+    },
+    {
+      "id": "hansen",
+      "type": "choice",
+      "prompt": "Hansen's gravity accessibility sums opportunities in reach, each divided by:",
+      "choices": [
+        "A power of its distance",
+        "Its population",
+        "The number of roads",
+        "Its area"
+      ],
+      "answer": 0,
+      "explain": "It counts supply but not competition."
+    },
+    {
+      "id": "2sfca-step1",
+      "type": "choice",
+      "prompt": "Step 1 of 2SFCA computes, for each facility:",
+      "choices": [
+        "Its supply divided by the population within the catchment",
+        "Its distance to the nearest town",
+        "Its service area",
+        "The number of facilities nearby"
+      ],
+      "answer": 0,
+      "explain": "This is the supply-to-demand ratio R."
+    },
+    {
+      "id": "2sfca-step2",
+      "type": "choice",
+      "prompt": "Step 2 of 2SFCA computes, for each population location:",
+      "choices": [
+        "The sum of the ratios of every facility within the catchment",
+        "The nearest facility's ratio only",
+        "The population within the catchment",
+        "The travel time to every facility"
+      ],
+      "answer": 0,
+      "explain": "Places in overlapping catchments add both ratios."
+    },
+    {
+      "id": "2sfca-r",
+      "type": "fill",
+      "prompt": "A clinic has 3 doctors and 15,000 people within its catchment. What is its ratio, in doctors per 10,000 people?",
+      "answers": [
+        "2"
+      ],
+      "explain": "3 / 15,000 × 10,000 = 2.",
+      "numeric": true
+    },
+    {
+      "id": "2sfca-a",
+      "type": "fill",
+      "prompt": "A town is within the catchments of clinics with ratios of 1.5 and 2.5 per 10,000. What is its 2SFCA score, in doctors per 10,000 people?",
+      "answers": [
+        "4"
+      ],
+      "explain": "Add the ratios: 1.5 + 2.5 = 4.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "2sfca-zero",
+      "type": "choice",
+      "prompt": "A 2SFCA score of zero means:",
+      "choices": [
+        "No facility is within the catchment",
+        "The facility has no doctors",
+        "The place has no population",
+        "The catchment is too large"
+      ],
+      "answer": 0,
+      "explain": "Such places are outside every catchment."
+    },
+    {
+      "id": "2sfca-small",
+      "type": "choice",
+      "prompt": "Why can a clinic with one doctor have the highest ratio in a region?",
+      "choices": [
+        "It serves few people within its catchment",
+        "It is the largest clinic",
+        "It is closest to the highway",
+        "Its catchment is the smallest"
+      ],
+      "answer": 0,
+      "explain": "A score is about balance, not size."
+    },
+    {
+      "id": "2sfca-edge",
+      "type": "choice",
+      "prompt": "A weakness of basic 2SFCA is that:",
+      "choices": [
+        "A person just inside the catchment counts fully and one just outside not at all",
+        "It ignores supply",
+        "It ignores population",
+        "It needs a raster"
+      ],
+      "answer": 0,
+      "explain": "Distance-decay variants smooth this."
+    },
+    {
+      "id": "e2sfca",
+      "type": "choice",
+      "prompt": "Enhanced 2SFCA differs from basic 2SFCA by:",
+      "choices": [
+        "Weighting the ratios by travel time within the catchment",
+        "Using straight-line distance",
+        "Ignoring population",
+        "Using only one facility"
+      ],
+      "answer": 0,
+      "explain": "Nearer clinics count more."
+    },
+    {
+      "id": "hpsa",
+      "type": "fill",
+      "prompt": "The federal primary care shortage ratio is one provider per how many people?",
+      "answers": [
+        "3500",
+        "3,500"
+      ],
+      "explain": "That is about 2.86 providers per 10,000 people.",
+      "numeric": true
+    },
+    {
+      "id": "loc-alloc",
+      "type": "choice",
+      "prompt": "Location-allocation:",
+      "choices": [
+        "Chooses facilities from candidates and allocates demand to them to meet a goal",
+        "Draws service areas",
+        "Finds routes for a fleet",
+        "Measures autocorrelation"
+      ],
+      "answer": 0,
+      "explain": "The goal decides the answer."
+    },
+    {
+      "id": "p-median",
+      "type": "choice",
+      "prompt": "The p-median problem chooses facilities to:",
+      "choices": [
+        "Minimize the total of demand times travel cost",
+        "Cover as much demand as possible within a cutoff",
+        "Use the fewest facilities",
+        "Maximize market share"
+      ],
+      "answer": 0,
+      "explain": "It favors efficiency."
+    },
+    {
+      "id": "mclp",
+      "type": "choice",
+      "prompt": "The maximal covering location problem chooses facilities to:",
+      "choices": [
+        "Cover as much demand as possible within a cutoff",
+        "Minimize total travel",
+        "Serve competitors' customers",
+        "Use the most facilities"
+      ],
+      "answer": 0,
+      "explain": "It favors underserved places."
+    },
+    {
+      "id": "minimize-facilities",
+      "type": "choice",
+      "prompt": "Which problem type finds the fewest facilities that cover all demand within a cutoff?",
+      "choices": [
+        "Minimize Facilities",
+        "Minimize Impedance",
+        "Maximize Coverage",
+        "Maximize Attendance"
+      ],
+      "answer": 0,
+      "explain": "It answers how many are needed."
+    },
+    {
+      "id": "required",
+      "type": "choice",
+      "prompt": "Existing clinics enter a location-allocation as which facility type?",
+      "choices": [
+        "Required",
+        "Candidate",
+        "Competitor",
+        "Chosen"
+      ],
+      "answer": 0,
+      "explain": "Then the analysis places only the new ones."
+    },
+    {
+      "id": "loc-why",
+      "type": "choice",
+      "prompt": "Which statement about a location-allocation answer is true?",
+      "choices": [
+        "The candidates, how demand is aggregated, and the cutoff can each change the chosen site",
+        "Only the problem type matters",
+        "The answer never changes with the cutoff",
+        "Demand points don't affect the answer"
+      ],
+      "answer": 0,
+      "explain": "Test more than one setting."
+    },
+    {
+      "id": "same-answer",
+      "type": "truefalse",
+      "prompt": "Minimize Impedance and Maximize Coverage always choose the same site.",
+      "answer": false,
+      "explain": "They answer different questions."
+    },
+    {
+      "id": "lrs",
+      "type": "choice",
+      "prompt": "Linear referencing locates events by:",
+      "choices": [
+        "A route and a measure along it",
+        "Latitude and longitude only",
+        "An address",
+        "A grid cell"
+      ],
+      "answer": 0,
+      "explain": "Such as milepost 14.3 on I-40."
+    },
+    {
+      "id": "lrs-tool",
+      "type": "choice",
+      "prompt": "Which tool places a table of crashes by milepost on a route layer?",
+      "choices": [
+        "Make Route Event Layer",
+        "Create Routes",
+        "Locate Features Along Routes",
+        "Service Area"
+      ],
+      "answer": 0,
+      "explain": "Create Routes builds the routes."
+    },
+    {
+      "id": "car",
+      "type": "choice",
+      "prompt": "A driving-time network says nothing about:",
+      "choices": [
+        "People who don't drive",
+        "Rural roads",
+        "Highways",
+        "Travel time"
+      ],
+      "answer": 0,
+      "explain": "Transit and walking need other networks."
+    },
+    {
+      "id": "potential",
+      "type": "choice",
+      "prompt": "An accessibility score describes:",
+      "choices": [
+        "Potential access, not actual use",
+        "Where people go for care",
+        "Patient satisfaction",
+        "The cost of care"
+      ],
+      "answer": 0,
+      "explain": "Insurance, language, hours, and trust matter too."
+    },
+    {
+      "id": "check",
+      "type": "choice",
+      "prompt": "A missing road link in the network can:",
+      "choices": [
+        "Send routes the long way round",
+        "Make travel faster",
+        "Have no effect",
+        "Remove a clinic"
+      ],
+      "answer": 0,
+      "explain": "Check routes near the worst scores."
+    },
+    {
+      "id": "net-nax",
+      "type": "choice",
+      "prompt": "Which ArcPy module runs Network Analyst analyses such as an OD cost matrix in a script?",
+      "choices": [
+        "arcpy.nax",
+        "arcpy.mp",
+        "arcpy.da",
+        "arcpy.sa"
+      ],
+      "answer": 0,
+      "explain": "arcpy.nax creates an analysis object, loads inputs, solves, and exports results."
+    },
+    {
+      "id": "net-gtfs",
+      "type": "choice",
+      "prompt": "Why does transit accessibility built from GTFS depend on the time you leave?",
+      "choices": [
+        "Travel follows the schedule, so waits for the next bus change with departure time",
+        "GTFS stores road speeds",
+        "Transit networks have no stops",
+        "Walking speed changes during the day"
+      ],
+      "answer": 0,
+      "explain": "A trip that just misses a bus can take much longer than one that catches it."
+    },
+    {
+      "id": "order-2sfca",
+      "type": "order",
+      "prompt": "Put the steps of computing 2SFCA in ArcGIS Pro in order.",
+      "answer": [
+        "Compute an OD cost matrix within the catchment",
+        "Sum the population for each destination",
+        "Divide each destination's supply by that sum",
+        "Sum the ratios for each origin"
+      ],
+      "explain": "Two summary steps, one for each step of 2SFCA."
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+---
+title: "Data Models and Data Structures"
+---
+
+*Estimated reading time: about 24 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe the simple features geometry model, say what makes a geometry *valid*, and explain how resolution and tolerance decide when two vertices are "the same."
+2.  Name the spatial relationships in the dimensionally extended nine-intersection model (DE-9IM), and match each to a select or join option in ArcGIS Pro.
+3.  Explain the difference between storing topology as a planar graph and checking it with rules, and build, validate, and fix a geodatabase topology in ArcGIS Pro.
+4.  Describe a raster's structure (cell size, extent, NoData, bit depth, and compression), and compare rasters, lattices, and TINs as models of a surface.
+5.  Explain how a spatial index such as an R-tree, a quadtree, or a geohash makes spatial queries fast.
+6.  Compare file geodatabases, shapefiles, GeoPackages, Cloud-Optimized GeoTIFFs, and ArcGIS Online hosted feature, tile, and vector tile layers, and choose one for a task.
+:::
+
+A county tax office notices that two neighbors are both paying tax on the same 300-square-foot strip of land between their houses. Down the hall, a planner's Dissolve of the zoning layer leaves hundreds of thin slivers where districts should have met cleanly, and a colleague's buffer of the parcel layer fails with a message about an invalid geometry. None of these is a software bug. Each is a problem with how the shapes in a layer are built, and how they relate to their neighbors.
+
+GEOG 370 introduced vector and raster data, and showed you what topology errors look like: undershoots, overshoots, gaps, and overlaps. This chapter looks underneath. What exactly *is* a polygon, as far as the software is concerned? When does ArcGIS Pro decide that two points are in the same place? How does it know that two counties "touch"? How do professionals keep a layer of 80,000 parcels free of gaps and overlaps year after year? And why does the same query finish in a second on one copy of a layer and crawl on another?
+
+## The geometry model {#sec-geometry-model}
+
+### Simple features
+
+Most GIS software today, ArcGIS Pro included, describes vector shapes with a shared standard called **simple features**, published by the Open Geospatial Consortium and ISO [@herring2011]. It defines a small family of geometry types:
+
+- A **point** is a single coordinate pair (x, y), with an optional height (z) and an optional measure (m).
+- A **line string** (a polyline in Esri's terms) is an ordered list of two or more vertices joined by straight segments.
+- A **polygon** is an area bounded by one exterior **ring** and zero or more interior rings (holes). A ring is a line string whose first and last vertices are the same.
+- **Multipoints**, **multi-line strings**, and **multipolygons** hold several parts in one feature. North Carolina's Dare County, with its islands, is a single multipolygon feature.
+
+Two details of this model come up again and again. First, everything between vertices is a straight line in the layer's coordinate system. A curved road is stored as many short straight segments, and a "straight" line between two cities on a latitude and longitude grid is not straight on the ground. Second, the z and m values ride along with each vertex. A route layer can store mileposts as m values, which is how a highway department places a crash "at milepost 14.3 on I-40" (Chapter 13 uses these).
+
+### What makes a geometry valid
+
+The standard also says what a well-formed geometry looks like. A polygon is **valid** when:
+
+1.  Each ring is closed: it ends where it starts.
+2.  No ring crosses itself. A ring shaped like a figure eight, or "bowtie," is not valid.
+3.  Holes lie inside the exterior ring, and rings touch each other at no more than a single point.
+4.  The ring orientation follows the format's rule. Shapefiles and geodatabases store exterior rings clockwise and holes counterclockwise; the simple features standard and GeoJSON use the opposite convention.
+
+Lines have fewer rules, but they cannot have zero length or a single vertex. Every geometry must also be non-empty, unless it is deliberately null (a feature with attributes but no shape yet).
+
+![Five invalid polygons. Each would pass as a picture but breaks a rule that analysis tools rely on.](../images/data-models-topology/invalid-geometry.png){#fig-invalid fig-alt="Five small polygon diagrams, each labeled. Self-intersection: a bowtie shape whose edges cross in the middle, with the crossing circled. Wrong ring order: a square with arrows running counterclockwise around its exterior ring. Duplicate vertex: a square with two dots drawn on the same corner. Hole outside shell: a square with a smaller dashed ring drawn outside it. Spike: a square with a thin needle-shaped segment sticking out of one side and back."}
+
+Why does validity matter if the map looks fine? Because analysis tools assume it. The area of a bowtie polygon may come out as zero, since its two lobes cancel each other. An intersect or a dissolve may fail outright, or quietly drop features. In ArcGIS Pro, **Check Geometry** lists problems such as self-intersections, null geometry, incorrect ring ordering, and unclosed rings, and **Repair Geometry** fixes most of them. Run both on a copy, because a repair can delete a feature it cannot fix.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A bowtie parcel and a correctly drawn parcel can look almost the same on a map. Which would you rather have reported to you: a tool that fails loudly on the bowtie, or one that quietly computes an area of zero? Why?
+:::
+
+## Precision, resolution, and tolerance {#sec-tolerance}
+
+Computers store coordinates as finite numbers. So when are two vertices in the same place? A geodatabase answers with two settings that every feature class carries:
+
+- The **XY resolution** is the smallest difference between coordinates that is stored. Coordinates are snapped to a grid this fine. In ArcGIS Pro the default is 0.0001 m (one tenth of a millimeter) in the layer's units.
+- The **XY tolerance** is the distance within which two coordinates are treated as the same. The default is 0.001 m (one millimeter), ten times the resolution.
+
+These settings sound too small to matter, and for most mapping they are. They matter in three situations. First, tools that compare geometry, such as Intersect, Union, and topology validation, move vertices that lie within the tolerance of each other so that they coincide. A tolerance set too large can merge vertices that should stay apart, and shift boundaries. Second, data copied between a geodatabase and other formats, such as a shapefile or a database, can gain or lose tiny offsets that create slivers. Third, data in latitude and longitude carry tolerances in degrees, and 0.000000001 degrees is a very different distance in the north-south and east-west directions.
+
+The **cluster tolerance** of a geodatabase topology (below) works the same way. It should be small enough to keep real features apart, and larger than the errors you expect between features that should share a boundary. For parcels in North Carolina State Plane feet, a cluster tolerance of a few hundredths of a foot is typical.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Floating-point arithmetic means that a computer can disagree with itself about whether a point lies on a line. Two calculations that should give the same answer can differ in the last decimal place, so a point that "touches" a boundary in one tool can fall just outside it in another. Snapping coordinates to a resolution grid and comparing them within a tolerance is how GIS software keeps these tiny differences from becoming errors.
+:::
+
+## Spatial relationships {#sec-relationships}
+
+### The nine-intersection model
+
+When you ask ArcGIS Pro to select counties that "touch" Orange County, or parcels "completely within" a flood zone, it needs a precise definition of each relationship. The standard one comes from Max Egenhofer and his colleagues [@egenhofer1991], who described every shape as having three parts: an **interior**, a **boundary**, and an **exterior** (everything else). For two shapes A and B, you can ask whether each part of A meets each part of B: nine questions in all, arranged in a three-by-three table.
+
+The **dimensionally extended nine-intersection model (DE-9IM)** goes one step further and records *how big* each intersection is: empty, a point (0 dimensions), a line (1), or an area (2). The simple features standard uses it to define a short list of named relationships [@herring2011]:
+
+| Relationship | Meaning |
+|:--|:--|
+| Equals | The two shapes are the same set of points |
+| Disjoint | They share no points at all |
+| Intersects | They share at least one point (the opposite of disjoint) |
+| Touches | Their boundaries meet, but their interiors do not |
+| Overlaps | Their interiors share some area (or length), but neither contains the other, and they have the same dimension |
+| Crosses | A line passes through a polygon, or two lines cross at a point |
+| Within / Contains | Every point of A lies inside B (A is within B; B contains A) |
+
+: Named spatial relationships defined with DE-9IM. {#tbl-relationships}
+
+![Six spatial relationships between pairs of shapes. In each pair, A is blue and B is orange.](../images/data-models-topology/relationships.png){#fig-relationships fig-alt="Six small panels. Disjoint: a blue square and an orange square apart. Touches: two squares sharing an edge. Overlaps: two squares partly overlapping. Within: a small blue square inside a larger orange square. Crosses: a blue line passing through an orange square. Equals: two squares drawn exactly on top of each other."}
+
+### Relationships in ArcGIS Pro
+
+**Select Layer By Location** and **Spatial Join** in ArcGIS Pro offer these relationships as match options, with names such as *Intersect*, *Boundary touches*, *Share a line segment with*, *Completely within*, *Have their center in*, and *Within a distance*. Choosing the right one changes the answer. Select the counties that **intersect** Orange County and you get Orange plus its neighbors, because touching counts as intersecting. Select those that **share a line segment with** it and you get only the neighbors that share a border, not the ones that meet it at a corner. You used neighborhoods like these in GEOG 370, and you will build them into spatial weights in Chapter 12.
+
+## Topology {#sec-topology}
+
+### Two meanings of topology
+
+In mathematics, **topology** studies the properties that survive stretching and bending: whether two regions are adjacent, whether a line is connected, whether a point is inside a ring. In GIS the word is used in two ways.
+
+- **Topology as a data structure.** Some formats store relationships explicitly. Esri's ArcInfo coverages (from the 1980s), the U.S. Census Bureau's TIGER files, and spatial databases with a topology extension store each shared boundary *once*, as an edge between two nodes, and record which polygon lies on its left and which on its right. This is a **planar graph** of nodes, edges, and faces.
+- **Topology as a set of rules.** Most modern formats, including shapefiles and geodatabase feature classes, store each feature's full outline separately, so a border shared by two parcels is stored twice. Topology is then something you *check*, with rules such as "parcels must not overlap," rather than something the data structure guarantees.
+
+![A planar graph. Each shared boundary is stored once as an edge between two nodes, with the faces on its left and right.](../images/data-models-topology/planar-graph.png){#fig-planar-graph fig-alt="Three adjacent polygons labeled faces F1, F2, and F3, with an outside face F0. Nodes are drawn as dark dots and numbered N1 to N7; edges between them are labeled E1 to E9 with arrows showing direction, and the two shared edges E4 and E7 are highlighted in red. A table beside the diagram lists, for three edges, the from node, to node, left face, and right face."}
+
+The planar graph has real advantages. A shared border cannot drift apart, because there is only one copy of it. Finding a polygon's neighbors is a lookup, not a geometric search. And editing one boundary edits both neighbors at once. The cost is complexity: every edit has to keep the graph consistent. That is why most GIS work today uses feature classes with topology *rules*, and why the U.S. Census Bureau still maintains TIGER as a topological database, from which it publishes the familiar shapefiles.
+
+### Geodatabase topology in ArcGIS Pro
+
+A **geodatabase topology** in ArcGIS Pro is a set of rules applied to one or more feature classes in the same feature dataset. When you **validate** it, Pro compares the features within the cluster tolerance and records every place that breaks a rule as an **error feature**. Common rules include:
+
+| Rule | Applies to | Catches |
+|:--|:--|:--|
+| Must Not Overlap | Polygons | Two parcels claiming the same land |
+| Must Not Have Gaps | Polygons | Slivers between parcels, districts, or land cover polygons |
+| Must Be Covered By Feature Class Of | Polygons | Tax parcels that fall outside every zoning district |
+| Must Not Have Dangles | Lines | Road ends that stop short of, or run past, the road they should meet |
+| Must Not Self-Intersect | Lines | A stream that crosses itself |
+| Must Be Covered By Boundary Of | Lines and polygons | A district boundary that doesn't follow the parcel lines |
+
+: Some geodatabase topology rules. {#tbl-rules}
+
+Not every error is a mistake. The outer edge of a county's parcel layer will always show up as a "gap," and a cul-de-sac is a legitimate dangle. These are marked as **exceptions**, so that they are recorded and not reported again. The **Error Inspector** pane lists each error, zooms to it, and offers fixes such as *Merge* (give the overlap to one parcel) and *Subtract* (remove it from both) for overlaps, or *Create Feature* for a gap. Editors then validate again, until only exceptions remain.
+
+Building a topology needs a **feature dataset** (a folder within a geodatabase whose feature classes share one coordinate system) and an ArcGIS Pro Standard or Advanced license. For a quick check without those, the **Topology** group in the Edit tab can show shared edges while you edit, and the **Check Geometry** and **Spatial Join** tools can find many problems.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+In a parcel layer, the land between the parcels is usually the street right-of-way, owned by the town or the state but not drawn as a parcel. How should a topology treat it? Write the rule (or exception) you would use, and say what it would miss.
+:::
+
+## Raster structure {#sec-dm-raster}
+
+A raster has its own small set of structural choices, and they decide what it can represent and how big it is.
+
+- **Cell size** is the width of one cell on the ground, such as 1 m for a lidar elevation model or 30 m for national land cover. Halving the cell size quadruples the number of cells.
+- **Extent** is the rectangle the raster covers, given by its corner coordinates. Extent divided by cell size gives the number of rows and columns.
+- **NoData** marks cells with no value, such as the area outside a county or under a cloud. NoData is not zero: an elevation of 0 m is sea level, while NoData means "unknown," and most tools skip NoData cells or pass NoData on.
+- **Bit depth** (the pixel type) is how many bits each cell uses, which sets the range of values it can hold (@tbl-dm-bitdepth).
+- **Compression** shrinks the file. *Lossless* methods, such as LZW and Deflate, give back exactly the original values. *Lossy* methods, such as JPEG, throw away detail the eye won't miss, which is fine for an aerial photo basemap but wrong for elevations or land cover classes. LERC sits in between: it is lossy, but you set the largest error it may introduce, such as 1 cm.
+
+| Pixel type | Values it can hold | Typical use |
+|:--|:--|:--|
+| 1-bit | 0 or 1 | Masks: in or out of a flood zone |
+| 8-bit unsigned | 0 to 255 | Land cover classes, image bands |
+| 16-bit signed | −32,768 to 32,767 | Elevations in whole meters or feet, satellite bands |
+| 32-bit floating point | Decimals, about seven significant digits | Elevations to the centimeter, distances, model outputs |
+
+: Common raster pixel types. Each step up doubles the bits, and the file size, per cell. {#tbl-dm-bitdepth}
+
+The numbers add up quickly. North Carolina covers about 139,000 km². A 1 m elevation grid of the whole state would have about 139 billion cells; at 32 bits per cell that is roughly 560 GB before compression. That is why statewide elevation data are delivered in tiles, stored compressed, and given **pyramids** (lower-resolution copies for drawing at small scales). In ArcGIS Pro, **Copy Raster** can change a raster's pixel type and format, and its environment settings control compression.
+
+## Surfaces and other data models {#sec-other-models}
+
+Elevation, rainfall, and temperature are **fields**: they have a value everywhere (Chapter 1). A computer can store a surface like this in several ways:
+
+- A **raster** (or grid) stores one value per cell, usually read as the average or the value at the cell's center. Most elevation models in North Carolina are rasters.
+- A **lattice** stores values at regularly spaced *points*, the corners of a grid rather than the cells. Values between the points are interpolated. The difference from a raster is subtle, but it matters when you ask what a value means: a point sample, or an average over a square.
+- A **triangulated irregular network (TIN)** connects measured points into a mesh of triangles, each a flat facet [@peucker1978]. Because the points can be dense where the ground changes and sparse where it doesn't, a TIN follows ridges, stream banks, and road cuts better than a grid of the same size, and it keeps the original measurements as triangle corners.
+- **Contour lines**, **point clouds** (raw lidar returns, managed in ArcGIS Pro as LAS datasets), and **terrain datasets** that build a TIN from a point cloud on the fly are further surface models. Chapter 9 uses rasters and TINs for terrain, and Chapter 10 uses point clouds and meshes in 3D.
+
+Three other models round out the list. **Network datasets** add connectivity and travel costs to road or path lines, with rules about turns, one-way streets, and speeds (Chapter 13). **Multipatch** features store 3D shapes such as buildings, made of flat faces with textures (Chapter 10). And rasters come as single-band or multiband images, and as **mosaic datasets** that manage thousands of images as one layer (Chapters 9 and 16). The choice among all of these is the choice Chapter 1 described between fields and objects: what is the phenomenon like, and what questions will you ask of it?
+
+## Spatial indexing {#sec-dm-index}
+
+Suppose you ask ArcGIS Pro for the address points in the Triangle, about a million of them, that fall inside one small park. Without help, it would have to test every point against the park's polygon: a million point-in-polygon tests to find perhaps a dozen points. A **spatial index** avoids that by organizing features by location, so that a query looks only where the answer could be.
+
+Most spatial indexes work in two steps. The **filter** step uses each feature's **bounding box** (the smallest rectangle around it) and the index to find *candidates* whose boxes overlap the query area. The **refine** step runs the exact, slower geometry test only on those candidates. Three common structures do the filtering:
+
+- An **R-tree** groups nearby bounding boxes into larger boxes, and those into larger ones still, like nested folders [@guttman1984]. A query starts at the top and opens only the boxes that overlap the query area. R-trees adapt to where the data are, and GeoPackage and many spatial databases use them.
+- A **quadtree** splits space into four quarters, and splits each quarter again wherever it holds too many features, so cells are small where data are dense and large where they are sparse [@finkel1974]. @fig-dm-quadtree shows one built on simulated points, and how a box query touches only a few of its cells.
+- A **geohash** interleaves the bits of latitude and longitude into one short string, such as `dnruu` for a cell about 5 km across over downtown Durham. Places that share a longer prefix are usually close together, so an ordinary database index on the string, sorted alphabetically, works as a spatial index. Geohashes are popular in web and cloud systems that have no geometry type of their own.
+
+![A point quadtree built on 600 simulated points. Left: cells split until each holds at most 12 points, so they are small in the three clusters and large in the empty areas. Right: a box query only checks the points in the 17 cells it overlaps (92 of 600 points) to find the 58 that are inside the box.](../images/data-models-topology/quadtree.png){#fig-dm-quadtree fig-alt="Two square panels of scattered points with three dense clusters. In the left panel, a grid of nested squares divides the space: large squares in empty areas, many small squares in the clusters, 124 cells in all. In the right panel, the same grid is drawn with the points in light gray. A red query box sits over part of the lower right cluster. The 17 cells it overlaps are shaded; 92 points in them are colored orange as checked, and the 58 inside the box are red."}
+
+ArcGIS Pro looks after most indexes for you. File geodatabase feature classes keep a spatial index up to date as you edit, and ArcGIS Online builds one for every hosted feature layer. Shapefiles are the exception: their index lives in separate .sbn and .sbx files that some software never writes. The **Add Spatial Index** tool builds one, and **Remove Spatial Index** drops it. An index costs a little disk space and a little time on every edit, and it does nothing for a query that touches most of the layer anyway.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A spatial index makes "which points are in this small park?" fast. Would it help with "what is the average elevation of every point in the county?" Why or why not? What does your answer say about when an index is worth building?
+:::
+
+## Storage formats {#sec-dm-formats}
+
+The same parcels or elevations can be stored in many formats, and the choice decides who can open the data, how big it is, how fast queries run, and what rules the data can carry with it.
+
+| Format | What it is | Strengths | Limits | Good for |
+|:--|:--|:--|:--|:--|
+| Shapefile | A set of files (.shp, .shx, .dbf, .prj, and more) for one layer | Opens almost anywhere | 2 GB per file, 10-character field names, one geometry type, no topology or domains, optional spatial index | Sending a simple layer to anyone |
+| File geodatabase | A folder of Esri tables (.gdb) | Large layers, feature datasets, topology, domains, automatic spatial index, raster storage | Fully editable mainly in Esri software | Your working data in ArcGIS Pro |
+| GeoPackage | One SQLite file, an OGC standard | Open, single file, vector and raster, R-tree index | Fewer Esri-specific features (no geodatabase topology) | Sharing with QGIS and other software |
+| Cloud-Optimized GeoTIFF (COG) | A GeoTIFF arranged in internal tiles with overviews [@cog2023] | Software can read just the part it needs over the web | Raster only; read-oriented | Publishing large rasters in cloud storage |
+| ArcGIS Online hosted feature layer | Features stored and served by ArcGIS Online | Queryable, editable, pop-ups, field apps, indexed | Needs an account; storage uses credits | Sharing data people will query or edit |
+| ArcGIS Online hosted tile layer | Pre-drawn image tiles at a set of scales | Very fast display of complex maps | Pictures only: no querying or restyling; tile storage uses credits | Basemaps and dense imagery-like layers |
+| ArcGIS Online hosted vector tile layer | Tiles of vector shapes, drawn and styled in the browser | Fast, small, crisp at any zoom, restylable | Not queryable or editable; generalized at small scales | Large basemap-style layers such as all parcels in the state |
+
+: Storage formats compared. {#tbl-dm-formats}
+
+A few rules of thumb follow from @tbl-dm-formats. Work in a file geodatabase, because it keeps topology, domains, and indexes with the data. Exchange data with people outside the Esri world as GeoPackage, and use a shapefile only when the recipient can open nothing else. Store large rasters as COGs when they will live in the cloud. And when you share to ArcGIS Online, publish a hosted feature layer for data people will click on, query, or edit, and a tile or vector tile layer for data people only need to see. Feature storage in ArcGIS Online costs more credits per megabyte than tile storage, so a statewide parcel map that nobody edits is cheaper, and faster, as vector tiles.
+
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  In a shapefile or geodatabase, the exterior ring of a polygon is stored: <select class='webex-select'><option value='blank'></option><option value='answer'>Clockwise</option><option value=''>Counterclockwise</option><option value=''>Either way</option><option value=''>As a hole</option></select>
+
+2.  Which spatial index splits space into four cells, and splits each again wherever it holds too many features? <select class='webex-select'><option value='blank'></option><option value=''>R-tree</option><option value='answer'>Quadtree</option><option value=''>Geohash</option><option value=''>Planar graph</option></select>
+
+3.  The distance within which ArcGIS Pro treats two coordinates as the same is the XY ___ (one word). <input class='webex-solveme nospaces ignorecase' size='10' data-answer='["tolerance"]'/>
+
+4.  Two counties that share a border have interiors that do not meet, and boundaries that do. Which relationship is that? <select class='webex-select'><option value='blank'></option><option value=''>Overlaps</option><option value='answer'>Touches</option><option value=''>Crosses</option><option value=''>Within</option></select>
+
+5.  Selecting the counties that *intersect* Orange County includes Orange County itself. <select class='webex-select'><option value='blank'></option><option value='answer'>TRUE</option><option value=''>FALSE</option></select>
+
+6.  How many different values can a cell in an 8-bit unsigned raster hold? <input class='webex-solveme nospaces' size='5' data-answer='["256"]'/>
+
+7.  Which geodatabase topology rule catches two parcels that claim the same land? <select class='webex-select'><option value='blank'></option><option value='answer'>Must Not Overlap</option><option value=''>Must Not Have Gaps</option><option value=''>Must Not Have Dangles</option><option value=''>Must Not Self-Intersect</option></select>
+
+8.  You want to send a parcel layer to a colleague who uses QGIS, as one open, standard file. Which format fits best? <select class='webex-select'><option value='blank'></option><option value=''>Shapefile</option><option value=''>File geodatabase</option><option value='answer'>GeoPackage</option><option value=''>Hosted tile layer</option></select>
+
+<div class='webex-solution'><button>Show hint for question 5</button>
+
+Two shapes intersect if they share at least one point. A shape shares all of its points with itself.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- ArcGIS Pro describes vector shapes with the **simple features** model: points, line strings, and polygons made of rings, with multipart versions. Everything between vertices is a straight segment.
+- A **valid** polygon has closed rings that don't cross themselves, holes inside the shell, and the ring orientation its format expects. Invalid geometry breaks analysis; **Check Geometry** finds it and **Repair Geometry** fixes most of it.
+- A geodatabase's **XY resolution** and **XY tolerance** decide when two coordinates are the same. Tools that compare geometry snap vertices within the tolerance.
+- **DE-9IM** defines spatial relationships from the intersections of interiors, boundaries, and exteriors. *Intersects*, *touches*, *within*, and *share a line segment* give different answers in Select Layer By Location and Spatial Join.
+- **Topology** can be a data structure (a **planar graph** that stores each shared boundary once) or a set of rules that you check. A **geodatabase topology** validates rules such as Must Not Overlap and Must Not Have Gaps, and you fix each error or mark it as an **exception**.
+- A raster is defined by its **cell size**, **extent**, **NoData** value, **bit depth**, and **compression**; lossy compression is for pictures, not measurements. Surfaces can also be stored as **lattices** of points or as **TINs**, which follow sharp breaks with fewer points.
+- A **spatial index** (an **R-tree**, a **quadtree**, or a **geohash**) filters candidates by location so that exact geometry tests run only where the answer could be. File geodatabases and hosted feature layers index themselves; shapefiles need **Add Spatial Index**.
+- Work in a **file geodatabase**, exchange data as **GeoPackage**, put large rasters in the cloud as **Cloud-Optimized GeoTIFFs**, and share to ArcGIS Online as a **hosted feature layer** for data people query or edit, or a **tile** or **vector tile layer** for data people only view.
+
+Go back to the tax office at the start of the chapter. Which topology rule would have found the strip that two neighbors were paying tax on, and which fix in the Error Inspector would you choose?
+
+## Exercises
+
+1.  **Check a real layer.** Download a county parcel or zoning layer from NC OneMap, run Check Geometry on it, and summarize the problems by type. Which would break an analysis, and which are cosmetic?
+2.  **Bits and bytes.** Orange County covers about 1,040 km². How many cells would a 1 m elevation raster of the county have, and how many megabytes would it take, uncompressed, as 32-bit floating point and as 16-bit integers? What would you lose by choosing the smaller one?
+3.  **Choose the relationship.** For each question, name the Select Layer By Location relationship you would use: schools inside a flood zone; counties that border Wake County; roads that pass through a state park; parcels whose center lies in a historic district.
+4.  **Tolerance experiment.** Copy a small polygon layer and run Integrate (on the copy) with tolerances of 0.01, 1, and 10 meters. What happens to shared boundaries and small features at each setting?
+5.  **Share it two ways.** Publish the same county parcel layer to ArcGIS Online as a hosted feature layer and as a hosted vector tile layer. Compare how fast each draws when you zoom and pan, what a click on a parcel shows, and the storage each uses on your content page. Which would you choose for a public parcel viewer, and which for a field crew that edits parcels? (Both use credits; check with your instructor first.)
+6.  **Topology in the wild.** The Census Bureau publishes TIGER/Line shapefiles that come from a topological database. Download the county and census tract layers for one North Carolina county and test whether every tract is covered by its county. What did you find?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Point in polygon from scratch.** In an ArcGIS Notebook in ArcGIS Pro, write a function that decides whether a point is inside a polygon by casting a ray from the point and counting how many polygon edges it crosses (an odd count means inside) [@haines1994]. Read the vertices with an ArcPy search cursor, test 10,000 random points against a county polygon, and compare your answers and your run time with **Select Layer By Location** or **Spatial Join**. Then add a bounding-box filter before the ray test and time it again. Explain any points where your answer and Pro's disagree (look at points on or very near the boundary), and what the speed-up says about spatial indexes.
+2.  **Discrete global grids.** A **discrete global grid system** divides the whole Earth into cells of nearly equal area at a series of resolutions [@sahr2003]. Uber's H3 system uses hexagons. Use **Generate Tessellation** with the H3 hexagon shape to cover North Carolina at two resolutions, aggregate a point layer (crashes, 911 calls, or iNaturalist records) into each with **Summarize Within** or **Spatial Join**, and compare the maps with the same data summarized by census tract. In two pages, discuss what hexagons and a global grid gain over squares and administrative units, and what they lose.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- The OGC Simple Features standard [@herring2011] defines the geometry model and the named spatial relationships. It is technical, but its figures of the DE-9IM are clear.
+- Max Egenhofer and Robert Franzosa on point-set topological relations [@egenhofer1991], the paper behind the nine-intersection model.
+- David Theobald, "Topology revisited: representing spatial relations" [@theobald2001], a readable review of topology in GIS data models.
+- Antonin Guttman on the R-tree [-@guttman1984], and Raphael Finkel and Jon Bentley on the quadtree [-@finkel1974].
+- Thomas Peucker and colleagues on the triangulated irregular network [-@peucker1978].
+- Kevin Sahr, Denis White, and A. Jon Kimerling on geodesic discrete global grid systems [-@sahr2003].
+- *GIS Fundamentals*, by Paul Bolstad [@bolstad2022]. Its chapters on data models and on data entry and editing cover topology, rasters, and the planar graph in more detail.
+
+### Online resources
+
+- The OGC GeoPackage and Cloud Optimized GeoTIFF [@cog2023] standards, both free from the Open Geospatial Consortium's website.
+- Uber's H3 documentation, which explains how the hexagon grid is built and how its resolutions nest.
+
+### ArcGIS Pro help
+
+- "Geodatabase topology", "Topology rules", "Check Geometry (Data Management)", "Add Spatial Index (Data Management)", "Copy Raster (Data Management)", "Create SQLite Database (Data Management)", and "Generate Tessellation (Data Management)" in the ArcGIS Pro help.
+- In the ArcGIS Online help, "Publish hosted feature layers", "Publish hosted vector tile layers", and "Understand credits".

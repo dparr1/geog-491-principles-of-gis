@@ -1,0 +1,207 @@
+# Lab exercise: Recap and Representation {.unnumbered}
+
+This lab goes with [Chapter 1, Foundations: Geographic Information Science](giscience-foundations.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online, and you do it on your own in Week 2. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch1_Recap_and_Representation_ArcGIS_Pro.docx)
+- **Data:** the starter geodatabase `ch1_recap.gdb` on Canvas, which has Orange County's boundary and its streams mapped at two scales, and [ch1_simulated_river.json](../exercises/data/ch1_simulated_river.json), one simulated river reach for Part 5. Sharing to ArcGIS Online in Part 4 stores a small hosted feature layer, which uses a small amount of your organization's credits each month.
+:::
+
+You came to this course from different intro classes, with different software, data, and habits. This lab puts everyone on the same footing. In the first four parts you run a small project from start to finish: bring in data, put it in one coordinate system, answer a question with a buffer and Summarize Within, make a layout, and share the result to ArcGIS Online as a hosted feature layer and a web map. The question is the one that opens Chapter 1: how much of Orange County lies within 100 meters of a stream? You will answer it with two stream layers made at different scales. In Part 5 you turn to representation: you store one river as a polygon and as rasters with two cell sizes, and measure what each version says about it. Fill in the answer sheet at the end as you go.
+
+::: {.callout-note appearance="simple"}
+**The river in Part 5 is made up.** It was simulated so that everyone gets the same numbers and the instructor knows the exact answer. It sits in northern Orange County, near Cedar Grove, so that it lands on a real basemap, but it does not follow any real stream, so don't expect it to line up with the rivers on the basemap. The county and stream layers in Parts 1 to 4 are real public data.
+:::
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the numbers, the maps, and the written answers must be your own work.
+:::
+
+## Purpose
+
+Chapter 1 argues that a GIS answer depends on choices made before any tool runs: the scale of the data, the coordinate system, and whether a thing is stored as an object or as a field. This lab lets you see that in your own numbers. The recap parts check that you can run a whole project, from data to a shared web map, which every later lab assumes. The representation part shows what is kept and what is lost when the same river is stored as a polygon or as a grid of cells.
+
+**Knowledge you will use and build**
+
+- GIS as a system and GIScience as a field (Chapter 1, Systems and science).
+- Scale, resolution, and measurements that depend on scale (Scale, resolution, and detail).
+- Fields, objects, rasters, and vectors (Fields and objects).
+- Uncertainty, and how to report it honestly (Uncertainty).
+- Coordinate systems, which Chapter 2 covers in depth, and sharing to ArcGIS Online, which Chapter 19 covers in depth.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the exported layout and the address of your web map, shared with the course group.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 1 (scale, resolution, level of detail, field, object, raster, vector, uncertainty).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Check coordinate systems and project data | 2 |
+| Q2 | Buffer and summarize streams at two scales | 2 |
+| Q3 | Make a layout and share a web map | 2 |
+| Q4 | Convert a river between vector and raster and measure it | 3 |
+| Q5 | Explain what changed with each representation | 2 |
+| Q6 | Choose a representation for a question (evaluate) | 2 |
+| Q7 | Describe the shared map honestly (create) | 2 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Organize a project with a folder, a geodatabase, and a folder connection.
+- Read a layer's coordinate system, set the map's coordinate system, and project data with the Project tool.
+- Buffer lines with Pairwise Buffer, and total the buffered area inside a polygon with Summarize Within.
+- Add and calculate fields.
+- Make a layout with a map frame, title, legend, scale bar, north arrow, and source note, and export it.
+- Share a map to ArcGIS Online as a web map with a hosted feature layer, set its pop-ups, and write its item description.
+- Convert between vector and raster with Polygon To Raster and Raster To Polygon, and count connected pieces with Region Group.
+
+#### Task
+
+You will work with the boundary of Orange County, North Carolina, its streams from two versions of the National Hydrography Dataset, and one simulated river. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `orange_county` | Canvas starter geodatabase `ch1_recap.gdb`. Orange County's boundary from the North Carolina county boundaries on NC OneMap, stored by your instructor in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (US Feet), WKID 6543 | The study area and its area |
+| `nhd_hr` | Canvas starter geodatabase. Stream and river flowlines from the USGS National Hydrography Dataset (NHD) High Resolution, mapped at 1:24,000 or finer, clipped to Orange County, in GCS North American 1983 (WKID 4269) as downloaded | Streams at a fine scale |
+| `nhd_mr` | Canvas starter geodatabase. Flowlines from NHDPlus Version 2, built on the medium resolution NHD mapped at 1:100,000, clipped to Orange County, also in WKID 4269 | Streams at a coarse scale |
+| `ch1_simulated_river.json` | This book's data folder. One simulated river reach, in Esri JSON format, in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542 | The river you convert in Part 5 |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst extension (for Region Group), and your UNC ArcGIS Online account. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Set up and check coordinate systems |
+| 10 to 22 | Part 2. Streams at two scales |
+| 22 to 30 | Part 3. A layout |
+| 30 to 40 | Part 4. Share to ArcGIS Online |
+| 40 to 56 | Part 5. One river, two data models |
+| 56 to 60 | Part 6. Write it up |
+
+#### Part 1. Set up and check coordinate systems (10 minutes)
+
+1. Make a folder for this lab, such as `GEOG491_Ch1`. Download `ch1_recap.gdb` (unzip it) and [ch1_simulated_river.json](../exercises/data/ch1_simulated_river.json) into it.
+2. Create a new ArcGIS Pro project (**Map** template) named `ch1_recap` in the folder. In the **Catalog** pane, right-click **Folders > Add Folder Connection** and choose the lab folder, so you can see both the starter geodatabase and the JSON file.
+3. Add `orange_county`, `nhd_hr`, and `nhd_mr` to the map. For each layer, right-click it > **Properties > Source**, open **Spatial Reference**, and record the coordinate system's name, its WKID, and its units (US feet, meters, or degrees). **(Q1)**
+4. Set the map's coordinate system: right-click **Map** in the Contents pane > **Properties > Coordinate Systems**, search for `6542`, and choose **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**. The layers now draw in that system, but their data have not changed.
+5. Run **Project** three times, once for each layer, with **Output Coordinate System** set to 6542. Name the outputs `orange_m`, `nhd_hr_m`, and `nhd_mr_m`, in the project geodatabase. If the tool shows a **Geographic Transformation**, accept the one it suggests: the data use two versions of the NAD 1983 datum, and Chapter 2 explains what the transformation does. Remove the three original layers from the map. **(Q1)**
+6. Open the attribute table of `orange_m`. `Shape_Area` is now in square meters. Divide it by 1,000,000 and record the county's area in square kilometers. **(Q2)**
+
+#### Part 2. Streams at two scales (12 minutes)
+
+1. Open the attribute table of `nhd_hr_m`, right-click the `Shape_Length` field heading > **Statistics**, and record the **Sum**, converted to kilometers. Do the same for `nhd_mr_m`. Also record the number of features in each. **(Q2)**
+2. Run **Pairwise Buffer** with Input Features `nhd_hr_m`, Output Feature Class `hr_buf100`, Distance `100` **Meters**, and Dissolve Type set to dissolve all output features into a single feature. Run it again on `nhd_mr_m`, as `mr_buf100`.
+3. Run **Summarize Within** with:
+    - Input Polygons: `orange_m`
+    - Input Summary Features: `hr_buf100`
+    - Output Feature Class: `county_hr`
+    - Keep all input polygons: checked
+    - Shape Unit: **Square Kilometers**
+
+    The output has a field with the summed buffer area inside the county, named something like `sum_Area_SQUAREKILOMETERS`. Record it. Run the tool again with `mr_buf100`, as `county_mr`, and record that area too. **(Q2)**
+4. Compute each share: buffer area inside the county divided by the county's area, times 100. **(Q2)**
+5. Add two **Double** fields to `orange_m`, `pct_hr` and `pct_mr`, and use **Calculate Field** to put your two shares in them, rounded to one decimal place. You will show them in a pop-up in Part 4.
+
+::: {.callout-note appearance="simple"}
+**Why Summarize Within?** Streams near the county line have buffers that spill into the next county. The buffer layer's own `Shape_Area` counts that spill. Summarize Within counts only the part of each buffer that falls inside the county, which is what the question asks.
+:::
+
+#### Part 3. A layout (8 minutes)
+
+1. Use the **Light Gray Canvas** basemap. Symbolize `orange_m` with a dark outline and no fill, `hr_buf100` with a light blue fill, `mr_buf100` with a dark blue outline and no fill, and `nhd_hr_m` with a thin blue line. Give the layers plain names in the Contents pane, such as "Within 100 m of a stream (1:24,000 streams)".
+2. Choose **Insert > New Layout** and pick **ANSI Letter**, landscape. Choose **Insert > Map Frame** and pick your map, then zoom the frame to the county.
+3. Add a title, a legend, a scale bar in kilometers, a north arrow, and a text box with your name, the date, the data sources (NC OneMap, USGS National Hydrography Dataset), and the coordinate system.
+4. Choose **Share > Export Layout** and export a PNG at 150 dpi. **(Q3)**
+
+#### Part 4. Share to ArcGIS Online (10 minutes)
+
+1. Check that you are signed in to your UNC ArcGIS Online account (top right of the Pro window).
+2. Go back to the map view and remove any layers you don't want to share, such as `county_hr` and `county_mr`. The basemap is shared by reference, not copied, so it adds nothing to storage.
+3. Choose **Share > Web Map**. Name it `GEOG491 Ch1 stream buffers (your onyen)`, add a one-line summary and the tags `GEOG491, NHD, Orange County`, set the configuration to **Copy all data: Exploratory** (which publishes your layers as a hosted feature layer), and share with the **course group only**. Click **Analyze**, fix any errors (warnings are fine), and click **Share**.
+4. Sign in to ArcGIS Online in a browser and open **Content**. You should see two new items: the web map and a hosted feature layer with the same name. Open the web map in **Map Viewer**.
+5. Select the `orange_m` layer and open **Pop-ups**. Make the pop-up show the county name, `pct_hr`, and `pct_mr` with plain labels, such as "Percent within 100 m of a stream (1:24,000)". Click the county to test it. Choose **Save** in Map Viewer.
+6. Open the web map's item page (**Content**, then the item's title). Paste your description from Q7 into the **Description**, and check that the item is shared with the course group. Copy the item page's address. **(Q3)** **(Q7)**
+
+::: {.callout-note appearance="simple"}
+**Credits:** viewing and saving a web map uses no credits, but a hosted feature layer uses a small amount of storage credits each month for as long as it exists. Keep it until grades are posted, then delete it unless your instructor says otherwise.
+:::
+
+#### Part 5. One river, two data models (16 minutes)
+
+1. Run **JSON To Features** with Input JSON `ch1_simulated_river.json` and Output Features `river_vec`. Check that its coordinate system is 6542 and zoom to it, near Cedar Grove. Open its attribute table and record `Shape_Area` (convert to hectares: 1 ha = 10,000 m²) and `Shape_Length` (the perimeter, in kilometers). **(Q4)**
+2. Run **Polygon To Raster** with:
+    - Input Features: `river_vec`
+    - Value field: `CLASS` (it is 1 for the river)
+    - Output Raster Dataset: `river_r10` in the project geodatabase
+    - Cell assignment type: **Cell center**
+    - Priority field: **None**
+    - Cellsize: `10`
+
+    Before you click **Run**, open the tool's **Environments** tab. Set **Output Coordinate System** to 6542, and set **Processing Extent** to **As Specified Below** with **Top** `270000`, **Left** `591900`, **Right** `596700`, and **Bottom** `267600`. Typing the extent puts everyone's cells in the same place.
+3. Open the attribute table of `river_r10` (if it has none, run **Build Raster Attribute Table** first). `Count` is the number of river cells. Multiply it by the area of one cell (100 m²) and record the area in hectares. **(Q4)**
+4. Run **Raster To Polygon** with Input raster `river_r10`, Field `Value`, Output polygon features `river_p10`, **Simplify polygons** unchecked (so the polygons follow the cell edges), and **Create multipart features** unchecked. Use **Statistics** on `Shape_Length` and record its sum as the perimeter, in kilometers. **(Q4)**
+5. Run **Region Group** on `river_r10` with **Number of neighbors to use** set to **Four** and **Zone grouping method** set to **Within**, as `river_g10`. Each row of its attribute table is one connected piece of river. Record the number of rows. **(Q4)**
+6. Repeat steps 2 to 5 with a cell size of `30` (one cell is 900 m²) and the same typed extent, as `river_r30`, `river_p30`, and `river_g30`. Then run **Region Group** on `river_r30` once more with **Number of neighbors to use** set to **Eight**, as `river_g30_8`, and record its number of rows. **(Q4)**
+7. Turn on `river_vec` (outline only), `river_r10`, and `river_r30`. Zoom in to the narrowest parts of the river and to its widest pools, and compare the three versions. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** 30 m is the cell size of Landsat imagery and of the National Land Cover Database (NLCD). The `river_r30` you just made is roughly what a river this size looks like in national land cover data.
+:::
+
+#### Part 6. Write it up (4 minutes)
+
+1. Answer Q5 and Q6 from what you saw in Part 5.
+2. Finish the item description for Q7, if you haven't already, and paste it into the web map's item page.
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table. Then explain in two or three sentences why you projected every layer into one coordinate system in meters before measuring anything. What would the `Shape_Length` field of `nhd_hr`, as delivered, have been measured in? *(2 pts)*
+
+| Layer | Coordinate system (name and WKID) | Units |
+|---|---|---|
+| `orange_county` |   |   |
+| `nhd_hr` |   |   |
+| `nhd_mr` |   |   |
+
+**Q2.** Complete the table (lengths and areas to one decimal place, shares to one). Then answer: which share would you report as "the part of Orange County within 100 m of a stream," and how would you word the answer so that a reader knows why the two layers disagree? *(2 pts)*
+
+| Stream layer | Features | Total stream length (km) | Buffer area inside the county (km²) | Share of the county (%) |
+|---|---|---|---|---|
+| NHD High Resolution (1:24,000) |   |   |   |   |
+| NHDPlus V2, medium resolution (1:100,000) |   |   |   |   |
+
+County area (km²): ________
+
+**Q3.** Paste your exported layout. Give the address of your web map's item page and say who it is shared with. Name one thing that ArcGIS Pro did better than ArcGIS Online in this lab, and one thing that ArcGIS Online did better than ArcGIS Pro. *(2 pts)*
+
+**Q4.** Complete the table. Give areas in hectares to two decimal places and perimeters in kilometers to two. The percent changes compare each row with the original polygon. *(3 pts)*
+
+| Version of the river | River cells | Area (ha) | Area change (%) | Perimeter (km) | Perimeter change (%) | Pieces (four neighbors) |
+|---|---|---|---|---|---|---|
+| Original polygon (`river_vec`) | none |   | 0 |   | 0 | 1 |
+| 10 m cells (`river_r10`, `river_p10`) |   |   |   |   |   |   |
+| 30 m cells (`river_r30`, `river_p30`) |   |   |   |   |   |   |
+
+Pieces in `river_r30` with eight neighbors: ________
+
+**Q5.** Using what you saw when you zoomed in, explain (a) why the area barely changed with 10 m cells but changed more with 30 m cells, (b) why the perimeter is much longer than the original even with 10 m cells, and how that connects to the coastline example in Chapter 1, and (c) why the 30 m river breaks into many pieces with four neighbors but only a few with eight. *(2 pts)*
+
+**Q6.** For each question below, say which version of the river you would use (the polygon, the 10 m raster, or the 30 m raster) and why, in one or two sentences each. Use the words field, object, or resolution in at least one answer. *(2 pts)*
+
+(a) Can a fish swim the whole reach without leaving the water? (b) What share of the land within 50 m of the river is forest, using NLCD land cover? (c) What is the surface area of the river, for a water-quality report?
+
+**Q7.** Write the description you pasted into your web map's item page, in four to six sentences. Say what the layers show, where the data came from and at what scale, which coordinate system you used, why the two shares differ, and one thing the map can't tell a reader. Write it for a reader who has never taken a GIS course. *(2 pts)*

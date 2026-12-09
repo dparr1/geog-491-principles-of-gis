@@ -1,0 +1,9 @@
+{
+  "id": "unit-5",
+  "title": "Unit 5 quiz: Spatial statistics and networks",
+  "perSession": 20,
+  "chapters": [
+    "spatial-statistics",
+    "network-analysis"
+  ]
+}

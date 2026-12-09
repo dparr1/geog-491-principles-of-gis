@@ -1,0 +1,633 @@
+{
+  "id": "interpolation",
+  "title": "Spatial Interpolation and Geostatistics",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "what",
+      "type": "choice",
+      "prompt": "Spatial interpolation estimates:",
+      "choices": [
+        "Values of a continuous surface at places where it wasn't measured",
+        "Counts of events in polygons",
+        "The nearest neighbor ratio",
+        "Hot spots of points"
+      ],
+      "answer": 0,
+      "explain": "It fills in the gaps between samples."
+    },
+    {
+      "id": "idea",
+      "type": "choice",
+      "prompt": "Interpolation rests on the idea that:",
+      "choices": [
+        "Near things are more related than distant things",
+        "Every place is equally likely to have an event",
+        "Values are independent of location",
+        "Polygons have equal areas"
+      ],
+      "answer": 0,
+      "explain": "Tobler's first law of geography."
+    },
+    {
+      "id": "suitable",
+      "type": "choice",
+      "prompt": "Which is suitable for interpolation?",
+      "choices": [
+        "Depth to groundwater measured at wells",
+        "The number of people in each tract",
+        "Sales at each store",
+        "The number of students at each school"
+      ],
+      "answer": 0,
+      "explain": "It is a value that exists at every point."
+    },
+    {
+      "id": "unsuitable",
+      "type": "choice",
+      "prompt": "Why is interpolating median income from tract centroids questionable?",
+      "choices": [
+        "Income isn't a continuous surface between tracts",
+        "Income can't be mapped",
+        "Tracts have no centroids",
+        "IDW can't use income"
+      ],
+      "answer": 0,
+      "explain": "Ask whether a surface of the value between samples means anything."
+    },
+    {
+      "id": "det",
+      "type": "choice",
+      "prompt": "A deterministic interpolation method:",
+      "choices": [
+        "Uses a fixed formula based on distance or smoothness",
+        "Fits a statistical model and gives standard errors",
+        "Always uses covariates",
+        "Always uses all samples"
+      ],
+      "answer": 0,
+      "explain": "Geostatistical methods model the variation and give uncertainty."
+    },
+    {
+      "id": "exact",
+      "type": "choice",
+      "prompt": "An exact interpolator:",
+      "choices": [
+        "Returns the measured value at each sample point",
+        "Never makes errors",
+        "Uses every sample",
+        "Gives a standard error"
+      ],
+      "answer": 0,
+      "explain": "IDW is exact."
+    },
+    {
+      "id": "global",
+      "type": "choice",
+      "prompt": "A global interpolation method:",
+      "choices": [
+        "Fits one function to all the samples",
+        "Uses only nearby samples",
+        "Gives a value only at the samples",
+        "Works only for the whole Earth"
+      ],
+      "answer": 0,
+      "explain": "A trend surface is global."
+    },
+    {
+      "id": "idw",
+      "type": "choice",
+      "prompt": "Inverse distance weighting predicts with:",
+      "choices": [
+        "A weighted average of nearby samples, with weights falling with distance",
+        "A fitted semivariogram",
+        "Thiessen polygons only",
+        "A regression on elevation"
+      ],
+      "answer": 0,
+      "explain": "The weight is 1 / d to the power p."
+    },
+    {
+      "id": "power",
+      "type": "choice",
+      "prompt": "In IDW, a larger power:",
+      "choices": [
+        "Gives more weight to the nearest samples",
+        "Gives all samples equal weight",
+        "Makes the surface smoother",
+        "Adds a standard error"
+      ],
+      "answer": 0,
+      "explain": "High powers make flat plateaus around stations."
+    },
+    {
+      "id": "idw-range",
+      "type": "truefalse",
+      "prompt": "IDW can predict a value lower than the lowest sample.",
+      "answer": false,
+      "explain": "IDW never goes beyond the range of the samples."
+    },
+    {
+      "id": "bullseye",
+      "type": "choice",
+      "prompt": "An IDW surface with circles around stations that differ from their neighbors shows:",
+      "choices": [
+        "Bull's-eyes",
+        "Anisotropy",
+        "A nugget",
+        "A trend"
+      ],
+      "answer": 0,
+      "explain": "A known weakness of IDW."
+    },
+    {
+      "id": "idw-calc",
+      "type": "fill",
+      "prompt": "Two stations are 1 km and 2 km from a location and read 10 and 20. What is the IDW prediction with power 1? (Round to one decimal.)",
+      "answers": [
+        "13.33"
+      ],
+      "explain": "Weights 1 and 0.5: (10 + 10) / 1.5 = 13.33.",
+      "numeric": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "nn-interp",
+      "type": "choice",
+      "prompt": "Which method weights samples by the areas of Thiessen polygons a new point would take?",
+      "choices": [
+        "Natural Neighbor",
+        "Spline",
+        "IDW",
+        "Global polynomial"
+      ],
+      "answer": 0,
+      "explain": "It needs no settings and can't extrapolate beyond the samples' outer hull."
+    },
+    {
+      "id": "spline",
+      "type": "choice",
+      "prompt": "Which method can overshoot far above or below the data?",
+      "choices": [
+        "Spline",
+        "IDW",
+        "Natural Neighbor",
+        "Nearest neighbor"
+      ],
+      "answer": 0,
+      "explain": "It bends smoothly through the samples."
+    },
+    {
+      "id": "int-spline-type",
+      "type": "choice",
+      "prompt": "Of the two Spline types in ArcGIS Pro, which is stiffer and stays closer to the range of the data?",
+      "choices": [
+        "Tension",
+        "Regularized",
+        "Ordinary",
+        "Indicator"
+      ],
+      "answer": 0,
+      "explain": "A regularized spline is smoother and more prone to overshoot."
+    },
+    {
+      "id": "int-nn",
+      "type": "choice",
+      "prompt": "Which is true of natural neighbor interpolation?",
+      "choices": [
+        "It needs no power or search radius, and gives no answer outside the outer samples",
+        "It always overshoots the data",
+        "It gives a standard error for each prediction",
+        "It fits one polynomial to all samples"
+      ],
+      "answer": 0,
+      "explain": "Only true Voronoi neighbors count, and it stops at the convex hull of the samples."
+    },
+    {
+      "id": "trend",
+      "type": "choice",
+      "prompt": "Global polynomial interpolation is good for:",
+      "choices": [
+        "A regional trend, such as temperature falling from east to west",
+        "Local detail",
+        "Exact values at samples",
+        "Standard errors"
+      ],
+      "answer": 0,
+      "explain": "It misses local detail and is inexact."
+    },
+    {
+      "id": "semi-def",
+      "type": "choice",
+      "prompt": "The semivariogram shows:",
+      "choices": [
+        "Half the squared difference between pairs of samples as a function of distance",
+        "The number of samples at each distance",
+        "The prediction at each cell",
+        "Values sorted from high to low"
+      ],
+      "answer": 0,
+      "explain": "It measures how dissimilar values are at each lag."
+    },
+    {
+      "id": "nugget",
+      "type": "choice",
+      "prompt": "The nugget is:",
+      "choices": [
+        "Where the model meets the vertical axis, from short-distance variation and measurement error",
+        "The level where the model flattens",
+        "The distance where it flattens",
+        "The number of pairs"
+      ],
+      "answer": 0,
+      "explain": "The name comes from gold mining."
+    },
+    {
+      "id": "sill",
+      "type": "choice",
+      "prompt": "The sill is:",
+      "choices": [
+        "The level where the semivariogram model flattens out",
+        "The value at distance zero",
+        "The distance where it flattens",
+        "The search radius"
+      ],
+      "answer": 0,
+      "explain": "It is the total variance of values far apart."
+    },
+    {
+      "id": "range",
+      "type": "choice",
+      "prompt": "The range is:",
+      "choices": [
+        "The distance at which the model reaches the sill",
+        "The difference between the highest and lowest samples",
+        "The nugget",
+        "The power"
+      ],
+      "answer": 0,
+      "explain": "Samples farther apart are effectively unrelated."
+    },
+    {
+      "id": "nug-share",
+      "type": "fill",
+      "prompt": "A semivariogram has a nugget of 2 and a sill of 10. What percent of the total variance is in the nugget?",
+      "answers": [
+        "20"
+      ],
+      "explain": "2 / 10 = 20%.",
+      "numeric": true
+    },
+    {
+      "id": "aniso",
+      "type": "choice",
+      "prompt": "Variation that differs by direction is called:",
+      "choices": [
+        "Anisotropy",
+        "Isotropy",
+        "Nugget effect",
+        "Heteroscedasticity"
+      ],
+      "answer": 0,
+      "explain": "Temperatures may change slowly along a coast and quickly away from it."
+    },
+    {
+      "id": "flat",
+      "type": "choice",
+      "prompt": "A semivariogram that is flat at every lag means:",
+      "choices": [
+        "No spatial pattern, so interpolation adds little",
+        "Strong clustering",
+        "A long range",
+        "No measurement error"
+      ],
+      "answer": 0,
+      "explain": "Nearby samples are no more alike than distant ones."
+    },
+    {
+      "id": "models",
+      "type": "choice",
+      "prompt": "Which is a common semivariogram model?",
+      "choices": [
+        "Spherical",
+        "Quartic",
+        "Hexagonal",
+        "Logistic"
+      ],
+      "answer": 0,
+      "explain": "Spherical, exponential, and Gaussian are common."
+    },
+    {
+      "id": "krig-weights",
+      "type": "choice",
+      "prompt": "Kriging chooses its weights from:",
+      "choices": [
+        "The semivariogram model and the arrangement of samples",
+        "Inverse distance alone",
+        "The output cell size",
+        "The sample values' ranks"
+      ],
+      "answer": 0,
+      "explain": "They minimize the expected prediction error."
+    },
+    {
+      "id": "krig-cluster",
+      "type": "choice",
+      "prompt": "How does kriging treat a tight cluster of stations?",
+      "choices": [
+        "They share weight rather than each counting fully",
+        "Each counts fully, so the cluster dominates",
+        "They are removed",
+        "They become the nugget"
+      ],
+      "answer": 0,
+      "explain": "So one town's many stations don't swamp a lone station."
+    },
+    {
+      "id": "se",
+      "type": "choice",
+      "prompt": "Besides a prediction, kriging gives:",
+      "choices": [
+        "A standard error for every prediction",
+        "A p-value for every station",
+        "A count of events",
+        "A Thiessen polygon"
+      ],
+      "answer": 0,
+      "explain": "It says how uncertain each prediction is."
+    },
+    {
+      "id": "se-depends",
+      "type": "choice",
+      "prompt": "The kriging standard error depends on:",
+      "choices": [
+        "Where the samples are and the semivariogram, not the values themselves",
+        "Only the highest sample",
+        "Only the color ramp",
+        "The number of output cells"
+      ],
+      "answer": 0,
+      "explain": "It can be mapped before you even know the values, given the model."
+    },
+    {
+      "id": "se-high",
+      "type": "choice",
+      "prompt": "A kriging standard error is highest:",
+      "choices": [
+        "In gaps and beyond the edge of the station network",
+        "Next to stations",
+        "Where the prediction is highest",
+        "Where stations are dense"
+      ],
+      "answer": 0,
+      "explain": "That is where not to trust the prediction."
+    },
+    {
+      "id": "int-se-wizard",
+      "type": "choice",
+      "prompt": "In the Geostatistical Wizard, which output surface type shows where a kriging prediction is least certain?",
+      "choices": [
+        "Prediction Standard Error",
+        "Prediction",
+        "Quantile",
+        "Hillshade"
+      ],
+      "answer": 0,
+      "explain": "It comes from the same model as the prediction and belongs beside it."
+    },
+    {
+      "id": "ok",
+      "type": "choice",
+      "prompt": "Ordinary kriging assumes:",
+      "choices": [
+        "A constant but unknown mean",
+        "A trend in the mean",
+        "No spatial correlation",
+        "Covariates"
+      ],
+      "answer": 0,
+      "explain": "Universal kriging allows a trend."
+    },
+    {
+      "id": "int-uk",
+      "type": "choice",
+      "prompt": "Universal kriging differs from ordinary kriging by:",
+      "choices": [
+        "Modeling a trend in the mean, then kriging the residuals",
+        "Using no semivariogram",
+        "Predicting only at the samples",
+        "Simulating many semivariograms"
+      ],
+      "answer": 0,
+      "explain": "Ordinary kriging assumes a constant mean; universal kriging removes a trend such as a polynomial of the coordinates."
+    },
+    {
+      "id": "indicator",
+      "type": "choice",
+      "prompt": "Which kriging predicts the probability of exceeding a threshold?",
+      "choices": [
+        "Indicator kriging",
+        "Ordinary kriging",
+        "Universal kriging",
+        "Simple IDW"
+      ],
+      "answer": 0,
+      "explain": "Probability kriging does too."
+    },
+    {
+      "id": "ebk",
+      "type": "choice",
+      "prompt": "Empirical Bayesian Kriging differs from ordinary kriging by:",
+      "choices": [
+        "Simulating many semivariograms in overlapping subsets, so standard errors include their uncertainty",
+        "Using no semivariogram",
+        "Being exact and deterministic",
+        "Using only one sample"
+      ],
+      "answer": 0,
+      "explain": "It needs few settings and is a sound first choice."
+    },
+    {
+      "id": "ebkrp",
+      "type": "choice",
+      "prompt": "Which tool adds explanatory rasters, such as elevation, to kriging in ArcGIS Pro?",
+      "choices": [
+        "EBK Regression Prediction",
+        "Natural Neighbor",
+        "Kernel Density",
+        "Spline"
+      ],
+      "answer": 0,
+      "explain": "Covariates help when they drive the variable."
+    },
+    {
+      "id": "int-rk",
+      "type": "choice",
+      "prompt": "Regression kriging:",
+      "choices": [
+        "Fits a regression on covariates and kriges its residuals",
+        "Uses only the coordinates",
+        "Is the same as IDW with a power of 2",
+        "Ignores spatial autocorrelation"
+      ],
+      "answer": 0,
+      "explain": "The regression captures what the covariates explain; kriging handles the spatially correlated remainder."
+    },
+    {
+      "id": "int-aol",
+      "type": "truefalse",
+      "prompt": "The Interpolate Points tool in ArcGIS Online Map Viewer uses your organization's credits.",
+      "answer": true,
+      "explain": "Analysis tools that run on Esri's servers use credits."
+    },
+    {
+      "id": "cv",
+      "type": "choice",
+      "prompt": "Cross-validation:",
+      "choices": [
+        "Removes each sample in turn, predicts it from the others, and compares",
+        "Adds new stations",
+        "Fits a trend surface",
+        "Runs a Monte Carlo test of CSR"
+      ],
+      "answer": 0,
+      "explain": "It checks a method where the samples are."
+    },
+    {
+      "id": "mean-err",
+      "type": "choice",
+      "prompt": "In cross-validation, the mean error should be:",
+      "choices": [
+        "Close to 0",
+        "Close to 1",
+        "As large as possible",
+        "Equal to the sill"
+      ],
+      "answer": 0,
+      "explain": "A positive mean means predictions are too high on average."
+    },
+    {
+      "id": "rmse",
+      "type": "choice",
+      "prompt": "The root mean square error is:",
+      "choices": [
+        "The typical size of an error, in the variable's units",
+        "A probability",
+        "The number of samples",
+        "Always 1"
+      ],
+      "answer": 0,
+      "explain": "Smaller is better; use it to compare methods."
+    },
+    {
+      "id": "rmss",
+      "type": "choice",
+      "prompt": "For kriging, the root mean square standardized error should be close to:",
+      "choices": [
+        "1",
+        "0",
+        "The sill",
+        "The range"
+      ],
+      "answer": 0,
+      "explain": "Greater than 1 means standard errors are too small."
+    },
+    {
+      "id": "rmss-high",
+      "type": "choice",
+      "prompt": "A root mean square standardized error of 1.6 means the standard errors are:",
+      "choices": [
+        "Too small, so the model is overconfident",
+        "Too large",
+        "About right",
+        "Exactly correct"
+      ],
+      "answer": 0,
+      "explain": "Errors are larger than the standard errors promised."
+    },
+    {
+      "id": "ase",
+      "type": "choice",
+      "prompt": "For kriging, the average standard error should be close to:",
+      "choices": [
+        "The root mean square error",
+        "Zero",
+        "The nugget",
+        "The power"
+      ],
+      "answer": 0,
+      "explain": "Then the standard errors match the actual errors."
+    },
+    {
+      "id": "cv-gaps",
+      "type": "truefalse",
+      "prompt": "Cross-validation tells you how well a method predicts in large gaps with no stations.",
+      "answer": false,
+      "explain": "It tests only where samples are; read the standard error map for gaps."
+    },
+    {
+      "id": "network",
+      "type": "choice",
+      "prompt": "With sparse, clustered stations, the most important limit on a surface is:",
+      "choices": [
+        "The station network, which no method can make up for",
+        "The color ramp",
+        "The output cell size",
+        "The choice between IDW powers 2 and 3"
+      ],
+      "answer": 0,
+      "explain": "The network matters more than the method."
+    },
+    {
+      "id": "airport",
+      "type": "choice",
+      "prompt": "Why might a temperature surface from airport stations miss an urban heat island?",
+      "choices": [
+        "Airport stations sit on open, flat ground, not pavement and roofs",
+        "Airports report in Fahrenheit",
+        "Airports have no stations",
+        "Kriging ignores airports"
+      ],
+      "answer": 0,
+      "explain": "Know where stations are and why."
+    },
+    {
+      "id": "extrap",
+      "type": "choice",
+      "prompt": "Predictions beyond the outermost stations are:",
+      "choices": [
+        "Guesses about the trend that shouldn't be trusted",
+        "Exact",
+        "Always too low",
+        "Required by IDW"
+      ],
+      "answer": 0,
+      "explain": "Clip the surface to the area the stations cover."
+    },
+    {
+      "id": "covariate",
+      "type": "choice",
+      "prompt": "Temperature usually falls with elevation. What does that suggest?",
+      "choices": [
+        "Use elevation as a covariate, for example with EBK Regression Prediction",
+        "Use a higher IDW power",
+        "Drop high stations",
+        "Ignore elevation"
+      ],
+      "answer": 0,
+      "explain": "Covariates beat distance alone when they drive the variable."
+    },
+    {
+      "id": "workflow",
+      "type": "order",
+      "prompt": "Put these steps of a careful interpolation in order.",
+      "answer": [
+        "Map and check the samples",
+        "Look at the semivariogram",
+        "Make the surface",
+        "Cross-validate and map the standard error"
+      ],
+      "explain": "Check the data before you trust any surface."
+    }
+  ]
+}

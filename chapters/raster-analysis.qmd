@@ -1,0 +1,274 @@
+---
+title: "Raster Analysis and Map Algebra"
+---
+
+*Estimated reading time: about 24 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Classify raster operations as local, focal, zonal, or global, and choose an ArcGIS Pro tool for each.
+2.  Set the cell size, snap raster, extent, and mask environments so that rasters from different sources line up, and explain what goes wrong when they don't.
+3.  Choose a resampling method (nearest neighbor, bilinear, cubic, or majority) that fits the data, and describe what each does to categories and to continuous surfaces.
+4.  Build a suitability model from constraints and standardized factors, and combine them with Boolean overlay or a weighted linear combination in the Suitability Modeler.
+5.  Derive criterion weights with the analytic hierarchy process (AHP), check their consistency, and test how much the result depends on them.
+:::
+
+Suppose the planning board of Person County, a rural Piedmont county on the Virginia line, is drafting rules for solar farms. Developers want flat, open land close to a transmission line. Farmers want to keep their best fields. Neighbors want to keep the forest along the rivers. The board asks a GIS analyst a fair question: where in the county would a solar farm fit best? The analyst opens the data and finds land cover in 30 m cells, elevation in 10 m cells in a different projection, and flood zones and conservation easements as polygons.
+
+Before anyone can argue about weights, those layers have to become rasters on one grid, and then be combined cell by cell, smoothed, and summarized by area. That is **map algebra**, the language of raster analysis, and it is the first half of this chapter. The second half uses it for a **multi-criteria decision**: ruling out land that can't be used, putting the remaining criteria on a common scale, weighting them, combining them, and testing how much the answer would change if the weights were a little different. The tools are simple. The hard part is being honest about the judgments built into them.
+
+## Map algebra {#sec-ra-map-algebra}
+
+Chapter 3 described a raster as a grid of equal cells, each with one value, with a cell size, an extent, a pixel type, and NoData. **Map algebra** is a vocabulary for working with rasters, set out by Dana Tomlin, in which each operation takes one or more rasters and returns a new one [@tomlin1990]. Tomlin sorted operations by which input cells feed each output cell. He named local, focal, and zonal operations, and later textbooks and Esri's documentation add a fourth kind, global (@tbl-ra-operations).
+
+| Kind | Which input cells feed an output cell | Examples | ArcGIS Pro tools |
+|---|---|---|---|
+| Local | The same cell in each input | Convert feet to meters; mark slopes over 10%; add weighted factors | Raster Calculator, Reclassify, Con, Weighted Sum |
+| Focal | A neighborhood around the cell | Mean of a 3 × 3 window; share of forest within 500 m; slope | Focal Statistics, Filter, Surface Parameters |
+| Zonal | Every cell in the same zone | Mean suitability of each watershed; hectares of crops in each parcel | Zonal Statistics, Zonal Statistics as Table, Tabulate Area |
+| Global | Potentially every cell in the raster | Distance to the nearest transmission line; a raster's mean and standard deviation | Euclidean Distance, Distance Accumulation, Get Raster Properties, Slice |
+
+: The four kinds of map algebra operation. {#tbl-ra-operations}
+
+### Local operations
+
+A **local** operation computes each output cell from the same cell in each input, so it doesn't matter where the cell is or what its neighbors hold. Arithmetic (`"dem" * 3.28084`), comparisons (`"slope" > 10`, which returns 1 or 0), and logic (`&` for and, `|` for or) are all local. So is **reclassification**, giving new values to old ones, as with the **Reclassify** tool or a conditional such as `Con("nlcd" == 11, 0, 1)`, which returns 0 for open water and 1 for everything else. In ArcGIS Pro you write these in **Raster Calculator** or with the Spatial Analyst Math and Conditional tools. Two functions handle NoData: **IsNull** returns 1 where a cell is NoData, and **SetNull** turns cells that meet a condition into NoData. Because any calculation involving NoData gives NoData, a missing cell in one input becomes a missing cell in the output.
+
+### Focal operations
+
+A **focal** operation computes each output cell from a **neighborhood** of input cells around it. The **Focal Statistics** tool takes a neighborhood shape (a rectangle, circle, annulus, wedge, or an irregular or weighted kernel you supply) and a statistic (mean, sum, maximum, range, majority, variety, and others). A focal mean smooths a surface. A focal sum of a 0 and 1 forest raster in a circle of 500 m counts the forest cells around each place, which is a measure of how wooded the surroundings are. Slope and aspect are focal too, but they are Chapter 9's subject.
+
+Focal operations have **edges**. Near the border of a raster, part of the window falls outside it. With **Ignore NoData in calculations** checked, the tool uses only the cells that exist, so a corner cell's 3 × 3 mean comes from 4 cells, not 9. The values near an edge rest on less information, which is one reason to process an area a little larger than your study area and clip at the end.
+
+### Zonal operations
+
+A **zonal** operation summarizes every cell in each **zone**, where zones come from an integer raster or from polygons. **Zonal Statistics** writes a raster in which each cell holds its zone's statistic. **Zonal Statistics as Table** writes one row per zone, with the count of cells, area, minimum, maximum, mean, sum, and for integer rasters the majority and variety, and you can join that table back to the polygons. **Tabulate Area** cross-tabulates two categorical layers, such as the hectares of each land cover class in each watershed.
+
+When the zones are polygons, the tool first converts them to a raster at the analysis cell size, and a cell belongs to a polygon if its center falls inside it. Small or thin polygons, such as narrow parcels, can get few cells or none, and their statistics are unreliable or missing. Use a smaller cell size or Tabulate Area for them. The statistic must also fit the data. A mean of elevation makes sense, but a mean of land cover codes doesn't: use the majority, or Tabulate Area, for categories.
+
+@fig-ra-focal-zonal works through both on a small made-up raster. The focal mean for the outlined cell is the mean of the nine cells in the red window, (5 + 3 + 4 + 3 + 4 + 6 + 3 + 3 + 5) / 9 = 4.0. The zonal mean gives every cell in zone A the mean of zone A's nine cells, 3.2, while zone C's fifteen cells average 5.1. The whole raster averages 4.6, a global summary.
+
+![A focal mean and a zonal mean computed on the same made-up 6 × 6 raster. The focal mean of each cell is the mean of the 3 × 3 window around it (the red window for the outlined cell), using only the cells that exist at the edges. The zonal mean gives every cell the mean of all the cells in its zone.](../images/raster-analysis/focal-zonal.png){#fig-ra-focal-zonal fig-alt="Four 6 by 6 grids of numbers in a row. The first, the input raster, holds whole numbers from 2 to 9, smaller in the upper left and larger in the lower right; a 3 by 3 window near the upper left is outlined in red around a center cell with the value 4. The second, the focal mean, holds decimals from 3.2 to 7.8 that change smoothly across the grid, and the cell matching the outlined center reads 4.0. The third, the zone raster, labels cells A in the upper left block of 9 cells, B in the upper right block of 12 cells, and C in the bottom rows and lower left, 15 cells, colored yellow, green, and blue. The fourth, the zonal mean, shows 3.2 in every zone A cell, 5.0 in every zone B cell, and 5.1 in every zone C cell."}
+
+### Global operations
+
+A **global** operation can use every cell in the raster to compute each output cell. **Euclidean Distance**, or the newer **Distance Accumulation**, gives each cell its straight-line distance to the nearest source, such as a transmission line, which depends on where every line cell is. Distance over a cost surface, where travel is harder through some cells than others, is the subject of Chapter 8. Global summaries also count: **Get Raster Properties** returns a raster's mean, standard deviation, minimum, and maximum, which you can use to standardize it, as in `("dem" - mean) / std`. **Slice** with equal areas ranks all the cells and splits them into zones of the same size, so the top zone is the top 10% of the raster.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A focal mean over a 3 × 3 window and over a 33 × 33 window both "smooth" a land cover suitability raster. What question does each answer, and how would you choose the window for a solar farm of about 15 hectares?
+:::
+
+## Environment settings {#sec-ra-environments}
+
+When a tool combines rasters with different cell sizes, extents, or cell alignments, it has to decide what grid the output uses and how to line the inputs up with it. ArcGIS Pro's **environment settings** decide, and setting them on purpose is the difference between results you can trust and results that are shifted by half a cell or quietly clipped. Set them for one tool on its Environments tab, or for the whole project in **Analysis > Environments**:
+
+- **Cell Size:** the output cell size. The default for many tools is the largest cell size of the inputs, which is usually the safe choice: you can't create detail that the coarsest input lacks.
+- **Snap Raster:** a raster whose cell edges the output lines up with. Without it, two outputs at the same cell size can be offset by a fraction of a cell, and every later step must resample one of them.
+- **Extent** (Processing Extent): the rectangle the tool processes. Set it to the study area, or a little beyond it when distances or focal windows need data past the edge.
+- **Mask:** a raster or polygon outside of which output cells are NoData, such as the county boundary or a raster of allowed land.
+- **Output Coordinate System:** the projection of outputs (Chapter 2). Project rasters yourself before analysis, so you choose how they are resampled.
+
+For a project with many raster steps, set the cell size, snap raster, extent, and mask once, to the raster that defines your analysis grid. In the solar lab, that is the 30 m land cover raster.
+
+## Resampling {#sec-ra-resampling}
+
+Whenever a raster's cells are moved onto a new grid, the new cells need values. That is **resampling**, and it happens when you project a raster, change its cell size, or snap it to another raster, and also behind the scenes when a tool lines up inputs that don't match. You choose the method (@tbl-ra-resampling) in **Project Raster** and **Resample** (both in Data Management). When a Spatial Analyst tool aligns mismatched inputs on its own, it typically uses nearest neighbor, so if the method matters, resample the input yourself first.
+
+| Method | How it gets a new cell's value | Use it for | Watch out for |
+|---|---|---|---|
+| Nearest neighbor | The value of the nearest input cell center | Categories (land cover, zoning, soils); any data where values must stay as they were | Blocky, stair-stepped surfaces; thin features can shift or vanish |
+| Majority | The most common value among the input cells around it | Categories when coarsening | Rare classes and thin features drop out |
+| Bilinear | A distance-weighted average of the 4 nearest cell centers | Continuous surfaces (elevation, temperature) | Smooths peaks and pits; meaningless on category codes |
+| Cubic convolution | A smooth curve fit through the 16 nearest cell centers | Continuous surfaces and images for display | Can overshoot, giving values outside the input range |
+
+: Resampling methods in ArcGIS Pro and when to use them. {#tbl-ra-resampling}
+
+@fig-ra-resampling shows what this means on made-up data. In the top row, land cover in a 24 × 24 grid is coarsened to 6 × 6, four times the cell size. In the original, a one-cell-wide stream covers 4.2% of the area. Nearest neighbor keeps it in one coarse cell (2.8%), at a place that depends on how the grids line up. Majority removes it entirely, because the stream is never the most common class in a block. Bilinear treats class codes as numbers: averaging forest (41) and crops (82) gives 61.5, which isn't a land cover class at all, and 9 of the 36 coarse cells end up with codes that don't exist. In the bottom row, a profile across a 30 m river bluff is resampled from 30 m to 1 m cells. Nearest neighbor makes a cliff, bilinear makes a straight ramp, and cubic convolution makes a smooth curve that dips about 2 m below the lower flat and rises about 2 m above the upper one.
+
+![Resampling categorical and continuous data. Top: made-up land cover with a one-cell-wide stream, coarsened from 24 × 24 to 6 × 6 cells with nearest neighbor, majority, and bilinear resampling. Bottom: a profile across a 30 m bluff, sampled at 30 m and resampled to 1 m with nearest neighbor, bilinear, and cubic convolution.](../images/raster-analysis/resampling.png){#fig-ra-resampling fig-alt="Top row, four land cover maps. The original, 24 by 24 cells, shows yellow cultivated crops and dark green deciduous forest in large patches, with a thin blue stream winding from the top center to the bottom. The nearest neighbor version, 6 by 6 cells, keeps the same broad patches and one blue stream cell near the top. The majority version keeps the broad patches but has no blue cells. The bilinear version has nine red cells along the edges between forest and crops, labeled with codes such as 34, 46, 51, 62, and 72, marked as not a real class. Bottom, a line chart of elevation against distance along a profile from 0 to about 290 meters. Input points sit at 120 meters on the left and 150 meters on the right, with the step near 150 meters. A gray nearest neighbor line jumps straight up at 150 meters. A green bilinear line ramps straight between 135 and 165 meters. A dashed purple cubic convolution line follows the ramp but dips to about 118 meters before it and rises to about 152 meters after it."}
+
+The rules that follow are short. Use nearest neighbor or majority for categories, and bilinear or cubic for continuous values. Coarsen counts, such as people per cell, with the **Aggregate** tool and its sum, so the total doesn't change. Resample once, from the original data, rather than step after step, because each resampling blurs or shifts a little more. And remember that a coarser cell is a different measurement, not just a smaller file: slope computed from a coarser DEM is gentler (Chapter 9).
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You have 30 m land cover and a 1 m lidar DEM for the same county. Which would you resample to match the other, with which method, and what would the slope raster lose or gain as a result?
+:::
+
+## Constraints and factors {#sec-criteria}
+
+With rasters on one grid, a suitability analysis is mostly local operations. The idea of layering maps to find suitable land is older than GIS. In *Design with Nature*, the landscape architect Ian McHarg drew each consideration, such as steep slopes, soils, or historic sites, as a shaded transparent map and stacked them on a light table: the darkest places were the worst for development [@mcharg1969]. GIS made the stack digital and the weights explicit. (Chapter 6 shows the vector version of the same idea, with overlay of polygons.)
+
+Every suitability analysis starts with a list of **criteria** (@tbl-solar-criteria), and they come in two kinds:
+
+- **Constraints** rule land out entirely. A solar farm can't go in open water, in the regulated floodplain, or on land in a conservation easement. Constraints are Boolean: 1 where land is allowed and 0 (or NoData) where it isn't. Reclassify, Con, and IsNull make them.
+- **Factors** make land more or less suitable. Flatter land costs less to grade, land near a transmission line costs less to connect, and pasture is cheaper to clear than forest. Factors are graded.
+
+| Criterion | Kind | Why it matters for solar | Data |
+|---|---|---|---|
+| Open water and wetlands | Constraint | Can't build there | NLCD, National Wetlands Inventory |
+| 1% annual chance floodplain | Constraint | Flood risk and permitting | FEMA NFHL (Chapter 9) |
+| Protected lands | Constraint | Easements and parks | State managed areas |
+| Slope over 10% | Constraint | Too steep to build on economically | Lidar or 3DEP DEM (Chapter 9) |
+| Distance to a transmission line | Factor | The cost of connecting to the grid | Transmission lines |
+| Slope | Factor | Grading cost and panel layout | DEM |
+| Land cover | Factor | Clearing cost, and the value of forest and farmland | NLCD (Chapter 16) |
+| Aspect | Factor | South-facing slopes get more sun | DEM |
+
+: Constraints and factors for siting a solar farm. {#tbl-solar-criteria}
+
+Whether a criterion is a constraint or a factor is itself a choice. A county could forbid solar farms on prime farmland, which makes soils a constraint, or merely prefer other land, which makes them a factor. Write each criterion down with the reason for it and where its threshold came from, such as an ordinance, an engineering guide, or a stakeholder meeting.
+
+## Standardizing criteria {#sec-standardize}
+
+Factors arrive in different units: meters, percent slope, land cover codes. Before they can be combined, each is **standardized** onto a common suitability scale, such as 1 (least suitable) to 10 (most suitable). ArcGIS Pro's **Suitability Modeler** calls this step **transformation**, and the **Rescale by Function** tool does the same thing outside it. **Categories** such as land cover get a score for each class: pasture and cropland 10, grassland and shrubs 7, forest 3, for example. **Continuous values** are rescaled with a function. Slope might score 10 at 0% and fall in a straight line to 1 at 10%. Distance to a transmission line might score 10 next to the line and fall to 1 at 5 km, beyond which every place is equally poor.
+
+Two things deserve care. The first is **direction**: lower slope is better, so slope is rescaled in reverse. The second is the **range**. If the farthest place in the county is 12 km from a line, rescaling between 0 and 12 km gives a different map from rescaling between 0 and 5 km. Rescaling to the data's own minimum and maximum is a global operation that quietly makes the scores depend on the study area. Choose the end points from what the criterion means instead.
+
+## Combining criteria {#sec-combine}
+
+The simplest combination is a **Boolean overlay**: make every criterion suitable or not, and keep only the land that passes all of them, a logical AND. It is easy to explain, but it treats a place that barely fails one test the same as one that fails them all, and it gives no ranking among the places that pass.
+
+A **weighted linear combination** (WLC), also called weighted overlay or weighted sum, multiplies each standardized factor by a weight, adds them up, and applies the constraints:
+
+$$
+S = \left(\sum_i w_i x_i\right) \times \prod_j c_j
+$$
+
+where $x_i$ are the standardized factors, the weights $w_i$ add up to 1, and the constraints $c_j$ are 0 or 1. It is a local operation, and you can write it in Raster Calculator or use the **Weighted Sum** or **Weighted Overlay** tools. The **Suitability Modeler** (on the Analysis tab) keeps the transformations, the weights, and the result together and updates the map as you change them. @fig-weighted-overlay shows the steps on a made-up landscape.
+
+![A weighted linear combination on a made-up landscape. Three factors are standardized to scores from 1 to 10 and multiplied by their weights from the AHP in @tbl-ahp, then the exclusions are removed. The best land is flat open land near the transmission line.](../images/raster-analysis/weighted-overlay.png){#fig-weighted-overlay fig-alt="Five square maps in a row. The first, distance to a transmission line, is dark green along a wavy line and fades to pale yellow away from it. The second, slope, is a patchy mix with flat pale areas in the middle and steep dark green areas in the corners. The third, land cover, has three classes in dark green, light green, and yellow. The fourth shows exclusions in red: a band along a floodplain and some scattered steep or wet patches. The fifth, the weighted suitability, is greenest along the transmission line, with the excluded areas in gray. A color bar below runs from 1, least suitable, to 10, most suitable."}
+
+WLC lets factors **compensate** for each other: a place far from the line can still score well if it is flat and open. Sometimes that is what you want. When no amount of flat land should make up for a site 20 km from the grid, make the criterion a constraint, or use a method that limits trade-offs, such as ordered weighted averaging [@malczewski2006].
+
+A suitability surface is made of cells, but a solar farm needs a block of land, very roughly 10 to 20 hectares for 5 megawatts. **Locate Regions**, the last step of the Suitability Modeler, finds the best contiguous regions of a given size and shape, a given number of them, and a minimum distance apart. Zonal statistics then summarize the result for areas people make decisions about, such as the mean suitability of each parcel or the hectares of top land in each watershed.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A weighted overlay gives forest a score of 3 out of 10. Is that a statement about cost, about the value of the forest, or about what the neighbors want? Who should decide the number?
+:::
+
+## Where weights come from {#sec-weights}
+
+Weights say how much each factor matters relative to the others, and they are the most debated part of any suitability model. They can come from **ranking** the factors, from **rating** them (spreading 100 points among them), or from **pairwise comparison**, the basis of the **analytic hierarchy process** (AHP) [@saaty1980]. In the AHP, for each pair of factors you judge how much more important one is than the other on a scale from 1 (equally important) through 3 (moderately), 5 (strongly), and 7 (very strongly) to 9 (extremely more important), and put the judgment and its reciprocal in a matrix. The weights are the matrix's principal eigenvector, which a spreadsheet can approximate by taking the geometric mean of each row and dividing by their sum (@tbl-ahp).
+
+|  | Distance to line | Slope | Land cover | Weight |
+|---|---|---|---|---|
+| Distance to line | 1 | 3 | 5 | 0.65 |
+| Slope | 1/3 | 1 | 2 | 0.23 |
+| Land cover | 1/5 | 1/2 | 1 | 0.12 |
+
+: An AHP pairwise comparison matrix for three solar factors. Each cell says how much more important the row is than the column. The weights are the principal eigenvector; the consistency ratio is 0.003. {#tbl-ahp}
+
+The AHP also checks whether the judgments hang together. If distance is 3 times as important as slope and slope is 2 times as important as land cover, distance should be about 6 times as important as land cover; the table says 5, which is close. The **consistency ratio** (CR) measures how far the matrix is from perfect consistency: compute the matrix's largest eigenvalue $\lambda_{max}$, then $CI = (\lambda_{max} - n) / (n - 1)$ and $CR = CI / RI$, where $RI$ is the average CI of random matrices of the same size (0.58 for three factors, 0.90 for four). A CR below 0.10 is usually taken as acceptable. Above it, revisit the judgments.
+
+The AHP makes weights explicit and gives a group a structured way to argue about them. It doesn't make them objective. Different people will fill in the matrix differently, and that disagreement is information: run the model with each group's weights and see whether the answer changes.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+McHarg's overlays were used to fight a highway. In the 1960s he mapped the social and natural values along possible routes for the Richmond Parkway on Staten Island, and the route his maps favored would have avoided much of the wooded greenbelt that the planned route crossed.
+:::
+
+## Sensitivity analysis {#sec-sensitivity}
+
+Because weights are judgments, a good suitability analysis reports how much its answer depends on them. The simplest test is **one-at-a-time** (OAT) sensitivity analysis [@chen2010]: change one weight by a set amount, such as plus and minus 20%, rescale the others so they still add up to 1, rerun the model, and compare the results. If $w_k$ changes to $w_k'$, each other weight becomes $w_i' = w_i (1 - w_k') / (1 - w_k)$.
+
+@fig-sensitivity applies this to the landscape in @fig-weighted-overlay, with six changed weight sets plus the original. Raising the distance weight by 20% (to 0.78) kept about 77% of the original top 10% of land in the top 10%, and lowering it kept about 83%. Changing the slope or land cover weight by the same share kept 90% or more. About 60% of the original top land stayed in the top 10% under all seven weight sets. Those are the sites a board can choose with confidence. The rest depend on how much the board cares about the distance to the line, which is worth saying out loud.
+
+![One-at-a-time sensitivity of the weighted suitability in @fig-weighted-overlay. Each weight was raised and lowered by 20% with the others rescaled, giving seven weight sets including the original. Cells are colored by how many of the seven put them in the top 10% of suitable land.](../images/raster-analysis/sensitivity.png){#fig-sensitivity fig-alt="A square map with a dark wavy transmission line running from upper left to lower right and gray excluded areas, mainly a band across the lower half. A large dark green block in the lower right and smaller dark green patches along the line in the upper left and center are in the top 10 percent in all seven weight sets. Light green and yellow fringes around them are in the top 10 percent in only some weight sets. Most of the map, away from the line, is pale gray, never in the top 10 percent."}
+
+You can also test the transformations (where slope stops being acceptable), the constraints, the cell size and resampling, or all the weights at once with random draws, a Monte Carlo approach. Report what you tested and what stayed the same.
+
+## From suitability to a decision {#sec-decision}
+
+A suitability map ranks land. It doesn't decide anything. A board still has to weigh things the map leaves out: whether owners want to lease their land, how a solar farm looks from a road, who benefits from the power and the tax revenue, and who bears the change. Two practices help a map serve the decision rather than replace it. **Show the choices**: publish the criteria, the transformations, the weights and where they came from, and the sensitivity results with the map. And **bring people in early**: weights set by stakeholders in a workshop, and maps that show how each group's weights change the answer, make the analysis part of the conversation rather than its conclusion.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Computing the mean suitability of each watershed is a: <select class='webex-select'><option value='blank'></option><option value=''>Local operation</option><option value=''>Focal operation</option><option value='answer'>Zonal operation</option><option value=''>Global operation</option></select>
+
+2.  Multiplying each standardized factor by its weight and adding them up, cell by cell, is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Local operation</option><option value=''>Focal operation</option><option value=''>Zonal operation</option><option value=''>Global operation</option></select>
+
+3.  Which environment setting makes the cell edges of every output line up with one raster? <select class='webex-select'><option value='blank'></option><option value=''>Mask</option><option value=''>Extent</option><option value='answer'>Snap Raster</option><option value=''>Cell Size</option></select>
+
+4.  Which resampling method should you use to project a land cover raster? <select class='webex-select'><option value='blank'></option><option value='answer'>Nearest neighbor</option><option value=''>Bilinear</option><option value=''>Cubic convolution</option><option value=''>Any of them; the result is the same</option></select>
+
+5.  A rule that a solar farm can't be built in the floodplain is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Constraint</option><option value=''>Factor</option><option value=''>Weight</option><option value=''>Transformation</option></select>
+
+6.  In an AHP matrix, if slope is judged 3 times as important as aspect, the cell for aspect compared with slope is: <select class='webex-select'><option value='blank'></option><option value=''>3</option><option value='answer'>1/3</option><option value=''>1</option><option value=''>9</option></select>
+
+7.  A 3 × 3 window holds the values 5, 3, 4, 3, 4, 6, 3, 3, and 5. What is the focal mean for its center cell? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["4","4.0"]'/>
+
+8.  Sites that stay in the top 10% under every changed weight set in a sensitivity analysis are: <select class='webex-select'><option value='blank'></option><option value=''>Errors in the model</option><option value='answer'>Robust choices that don't depend much on the weights</option><option value=''>Always the largest sites</option><option value=''>Excluded by the constraints</option></select>
+
+<div class='webex-solution'><button>Show hint for question 7</button>
+
+A focal mean adds up the values of every cell in the window, including the center, and divides by the number of cells.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Map algebra** sorts raster operations by which input cells feed each output cell: **local** (the same cell), **focal** (a neighborhood), **zonal** (every cell in a zone), and **global** (potentially every cell).
+- **Raster Calculator**, **Focal Statistics**, **Zonal Statistics as Table**, and the distance tools cover most needs. Watch NoData, window edges, and small polygon zones.
+- **Environment settings** (cell size, snap raster, extent, mask) decide the output grid. Set them on purpose, to the raster that defines your analysis.
+- **Resampling** gives values to cells on a new grid. Use **nearest neighbor** or **majority** for categories and **bilinear** or **cubic** for continuous surfaces. Thin features and rare classes are the first casualties.
+- A suitability analysis has **constraints**, which rule land out, and **factors**, which grade it. **Standardizing** puts factors on a common scale: mind the direction, and choose the range from meaning.
+- A **weighted linear combination** ranks land and lets factors **compensate**. The **Suitability Modeler** keeps the steps together, and **Locate Regions** turns a surface into sites.
+- **Weights** can come from ranking, rating, or the **AHP**, which checks **consistency** but doesn't make weights objective. **Sensitivity analysis** shows which sites hold up.
+
+Go back to the planning board. Which of the layers would you resample, and how, to put them on one grid? Which of the members' concerns would you make constraints, which factors, and how would you show them where the answer depends on their weights?
+
+## Exercises
+
+1.  **Classify operations.** Say whether each is local, focal, zonal, or global, and name a Pro tool for it: converting feet to meters; the distance from each cell to the nearest school; the highest elevation within 1 km of each cell; the hectares of forest in each county; ruling out open water.
+2.  **Focal edges.** Compute the 3 × 3 focal mean by hand for a corner cell and a center cell of a 5 × 5 raster of your own. How many cells feed each, and why might that matter for a map of a county?
+3.  **Choose the resampling.** Say which method or tool you'd use to put each on a 30 m grid, and why: NLCD land cover, a 10 m DEM, a 100 m raster of population counts, and a 1 m raster of tree canopy (present or absent).
+4.  **Zonal summary.** For a county, compute the percentage of each watershed in forest two ways: Tabulate Area on land cover, and the zonal mean of a 0 and 1 forest raster. Do they agree? Which watersheds are too small to trust?
+5.  **AHP by hand.** Three factors have the judgments A vs B = 2, A vs C = 4, and B vs C = 2. Fill in the matrix and estimate the weights with the geometric means of the rows. Is it perfectly consistent?
+6.  **Sensitivity.** Raise and lower each weight in a model by 20% and count how much of the top 10% of land stays in the top 10%. Which weight matters most?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Sensitivity of MCDA weights.** One-at-a-time tests change one weight while holding the others' ratios fixed. Design a Monte Carlo analysis that draws all the weights at random (for example, within ±20% of the AHP values, renormalized to sum to 1), runs the model a few hundred times with ModelBuilder iteration or a Python loop (Chapter 17), and maps, for each cell, the share of runs that put it in the top 10% and the spread of its rank. Compare the stable areas with those from the one-at-a-time test [@chen2010]. Which is easier to explain to a planning board, and which would you defend in a paper?
+2.  **Fuzzy membership.** Fuzzy set theory treats "suitable" as a matter of degree from 0 to 1 rather than a yes or no [@zadeh1965]. Rebuild the solar model with Spatial Analyst's **Fuzzy Membership** tool, choosing a function for each factor (such as Linear, Small, Large, Near, or Gaussian), then combine them with **Fuzzy Overlay** using And (the minimum), Or (the maximum), Product, Sum, and Gamma. Map where the fuzzy And result and the weighted linear combination disagree, and explain the difference in terms of compensation. Fuzzy Overlay takes no weights: how would you bring the board's priorities into a fuzzy model?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Dana Tomlin, *Geographic Information Systems and Cartographic Modeling* [-@tomlin1990], which introduced map algebra.
+- Ian McHarg's *Design with Nature* [-@mcharg1969], the classic case for overlay analysis in planning.
+- Thomas Saaty on the analytic hierarchy process [-@saaty1980].
+- Jacek Malczewski's survey of GIS-based multicriteria decision analysis [-@malczewski2006].
+- Yun Chen, Jia Yu, and Shahbaz Khan on sensitivity analysis of weights in land suitability models [-@chen2010].
+- Lotfi Zadeh's paper introducing fuzzy sets [-@zadeh1965].
+
+### Online resources
+
+- The Multi-Resolution Land Characteristics Consortium's pages on the National Land Cover Database, which describe each class code.
+- Your county's zoning ordinance, which often lists the constraints for solar farms, such as setbacks and buffers.
+- The NC Clean Energy Technology Center's guidance on solar development and local ordinances.
+
+### ArcGIS Pro help
+
+- "What is Map Algebra?", "Raster Calculator", "How Focal Statistics works", "How Zonal Statistics works", and "How Tabulate Area works" in the ArcGIS Pro help.
+- "Analysis environments and Spatial Analyst", "Cell Size (Environment setting)", "Snap Raster (Environment setting)", "Mask (Environment setting)", and "Resample" in the ArcGIS Pro help.
+- "What is the Suitability Modeler?", "Transform data in the Suitability Modeler", "Locate regions in the Suitability Modeler", "How Weighted Sum works", "How Fuzzy Membership works", and "How Fuzzy Overlay works" in the ArcGIS Pro help.

@@ -1,0 +1,618 @@
+{
+  "id": "web-gis",
+  "title": "Web GIS, Cloud, and Emerging Technologies",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "hosted",
+      "type": "choice",
+      "prompt": "A hosted feature layer:",
+      "choices": [
+        "Stores features on ArcGIS Online so the browser can query and filter them",
+        "Is a picture of a map",
+        "Can't have pop-ups",
+        "Lives only in ArcGIS Pro"
+      ],
+      "answer": 0,
+      "explain": "Tile layers are drawn ahead for display instead."
+    },
+    {
+      "id": "webmap",
+      "type": "choice",
+      "prompt": "A web map:",
+      "choices": [
+        "References layers with their symbols, pop-ups, and scale ranges",
+        "Is a copy of all the data",
+        "Is a printed layout",
+        "Is a dashboard"
+      ],
+      "answer": 0,
+      "explain": "It is the shared view."
+    },
+    {
+      "id": "share-layer",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which command publishes the whole map with its layers?",
+      "choices": [
+        "Share > Web Map",
+        "Share > Web Layer",
+        "Export > Layout",
+        "Save As"
+      ],
+      "answer": 0,
+      "explain": "Web Layer publishes one layer."
+    },
+    {
+      "id": "public",
+      "type": "truefalse",
+      "prompt": "Sharing an item with everyone is a form of publishing.",
+      "answer": true,
+      "explain": "Anyone can find, copy, and keep public data."
+    },
+    {
+      "id": "popup",
+      "type": "choice",
+      "prompt": "A good pop-up for a council member shows:",
+      "choices": [
+        "A few fields with plain labels and units",
+        "Every attribute with field names",
+        "Only the object ID",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "Pop-ups answer what about here."
+    },
+    {
+      "id": "arcade",
+      "type": "choice",
+      "prompt": "Arcade is:",
+      "choices": [
+        "ArcGIS's expression language for pop-ups, labels, and symbols",
+        "A basemap",
+        "A classification method",
+        "A type of tile layer"
+      ],
+      "answer": 0,
+      "explain": "It computes values on the fly."
+    },
+    {
+      "id": "dashboard",
+      "type": "choice",
+      "prompt": "An ArcGIS Dashboard is best for:",
+      "choices": [
+        "Monitoring and exploring around a question, with linked elements",
+        "Telling a story in order",
+        "Printing a poster",
+        "Editing geometry"
+      ],
+      "answer": 0,
+      "explain": "People come back to dashboards."
+    },
+    {
+      "id": "storymap",
+      "type": "choice",
+      "prompt": "An ArcGIS StoryMap is best for:",
+      "choices": [
+        "Explaining a result once, in order, with text and maps",
+        "Monitoring live data",
+        "Editing attributes",
+        "Running geoprocessing"
+      ],
+      "answer": 0,
+      "explain": "Readers scroll through it."
+    },
+    {
+      "id": "indicator",
+      "type": "choice",
+      "prompt": "A dashboard element that shows a single number is an:",
+      "choices": [
+        "Indicator",
+        "Serial chart",
+        "Selector",
+        "List"
+      ],
+      "answer": 0,
+      "explain": "Such as people beyond 30 minutes."
+    },
+    {
+      "id": "selector",
+      "type": "choice",
+      "prompt": "A dashboard element that filters the other elements is a:",
+      "choices": [
+        "Selector",
+        "Indicator",
+        "Gauge",
+        "Text element"
+      ],
+      "answer": 0,
+      "explain": "Such as a county selector."
+    },
+    {
+      "id": "alt-text",
+      "type": "choice",
+      "prompt": "Alternative text for a map should say:",
+      "choices": [
+        "What the map shows and what it means",
+        "\"A map\"",
+        "The file name",
+        "The software used"
+      ],
+      "answer": 0,
+      "explain": "Screen readers read it aloud."
+    },
+    {
+      "id": "clients",
+      "type": "choice",
+      "prompt": "In web GIS, Map Viewer, a dashboard, and Field Maps are all:",
+      "choices": [
+        "Clients",
+        "Servers",
+        "Services",
+        "Data stores"
+      ],
+      "answer": 0,
+      "explain": "Clients ask the server and display what comes back."
+    },
+    {
+      "id": "tiles",
+      "type": "choice",
+      "prompt": "Map tiles are:",
+      "choices": [
+        "Small squares of the map drawn ahead at fixed zoom levels",
+        "Polygons in a geodatabase",
+        "Pop-up windows",
+        "Credits"
+      ],
+      "answer": 0,
+      "explain": "Usually 256 pixels on a side, in Web Mercator."
+    },
+    {
+      "id": "tiles-calc",
+      "type": "fill",
+      "prompt": "Zoom 0 is one tile, and each level splits every tile into four. How many tiles cover the world at zoom 4?",
+      "answers": [
+        "256"
+      ],
+      "explain": "4 to the power 4 = 256.",
+      "numeric": true
+    },
+    {
+      "id": "raster-tile",
+      "type": "choice",
+      "prompt": "Zooming in past a raster tile's level makes the map:",
+      "choices": [
+        "Blocky, because the pixels are enlarged",
+        "Sharper",
+        "Change projection",
+        "Lose its basemap"
+      ],
+      "answer": 0,
+      "explain": "Raster tiles are pictures drawn on the server."
+    },
+    {
+      "id": "vector-tile",
+      "type": "choice",
+      "prompt": "Vector tiles stay sharp at any zoom because:",
+      "choices": [
+        "The browser draws the geometry with a style",
+        "They are larger pictures",
+        "They use Web Mercator",
+        "They are stored in Pro"
+      ],
+      "answer": 0,
+      "explain": "They can be restyled without rebuilding them, too."
+    },
+    {
+      "id": "hosted-copy",
+      "type": "choice",
+      "prompt": "You fix an error in ArcGIS Pro after publishing a hosted feature layer. The web layer:",
+      "choices": [
+        "Keeps the old value until you overwrite it",
+        "Updates at once",
+        "Is deleted",
+        "Becomes a referenced layer"
+      ],
+      "answer": 0,
+      "explain": "A hosted layer is a copy."
+    },
+    {
+      "id": "referenced",
+      "type": "choice",
+      "prompt": "A referenced layer:",
+      "choices": [
+        "Reads data where they are, such as a registered enterprise geodatabase",
+        "Is a copy stored in ArcGIS Online",
+        "Can't be added to a web map",
+        "Uses feature storage credits"
+      ],
+      "answer": 0,
+      "explain": "Edits in the database show on the web at once."
+    },
+    {
+      "id": "ext-layer",
+      "type": "choice",
+      "prompt": "A layer added to your web map from a county's open data server:",
+      "choices": [
+        "Uses none of your storage but can change or disappear without notice",
+        "Is copied into your account",
+        "Always uses credits",
+        "Can never be updated"
+      ],
+      "answer": 0,
+      "explain": "Keep a dated copy of what an analysis used."
+    },
+    {
+      "id": "credits-store",
+      "type": "choice",
+      "prompt": "Which uses ArcGIS Online credits every month?",
+      "choices": [
+        "Storing a hosted feature layer",
+        "Viewing a web map",
+        "Building a StoryMap",
+        "Building an Instant App"
+      ],
+      "answer": 0,
+      "explain": "Feature storage is charged by size."
+    },
+    {
+      "id": "credits-free",
+      "type": "choice",
+      "prompt": "Which uses no credits?",
+      "choices": [
+        "Building a dashboard on an existing web map",
+        "Batch geocoding 1,000 addresses",
+        "Running a Map Viewer analysis tool",
+        "Storing a hosted tile layer"
+      ],
+      "answer": 0,
+      "explain": "Building and viewing apps is free."
+    },
+    {
+      "id": "credits-livingatlas",
+      "type": "choice",
+      "prompt": "Most Living Atlas layers are free. Which kind uses credits?",
+      "choices": [
+        "Premium content",
+        "Subscriber content",
+        "Basemaps",
+        "Live feeds"
+      ],
+      "answer": 0,
+      "explain": "Subscriber content needs an organizational account but no credits."
+    },
+    {
+      "id": "pro-credits",
+      "type": "truefalse",
+      "prompt": "Running a pretrained model with Detect Objects Using Deep Learning in ArcGIS Pro on your own computer uses ArcGIS Online credits.",
+      "answer": false,
+      "explain": "It needs Image Analyst and the deep learning frameworks, not credits."
+    },
+    {
+      "id": "instant",
+      "type": "choice",
+      "prompt": "Which builds a focused app from a ready-made template in a few minutes?",
+      "choices": [
+        "ArcGIS Instant Apps",
+        "ArcGIS Experience Builder",
+        "ArcGIS Velocity",
+        "ArcGIS Notebooks"
+      ],
+      "answer": 0,
+      "explain": "Speed over flexibility."
+    },
+    {
+      "id": "exb",
+      "type": "choice",
+      "prompt": "Which builds a custom app from connected widgets on pages, with a separate phone layout?",
+      "choices": [
+        "ArcGIS Experience Builder",
+        "ArcGIS Instant Apps",
+        "A web map",
+        "A tile layer"
+      ],
+      "answer": 0,
+      "explain": "The most flexible of the app builders."
+    },
+    {
+      "id": "living-atlas",
+      "type": "choice",
+      "prompt": "ArcGIS Living Atlas of the World is:",
+      "choices": [
+        "Esri's curated collection of maps, layers, imagery, and models",
+        "A desktop extension",
+        "A coordinate system",
+        "A credit plan"
+      ],
+      "answer": 0,
+      "explain": "Read each item's description and date."
+    },
+    {
+      "id": "image-service",
+      "type": "choice",
+      "prompt": "An image service can show NDVI on the fly because:",
+      "choices": [
+        "A raster function applies the band math on the server",
+        "The client downloads every scene",
+        "NDVI is stored as tiles",
+        "It uses vector tiles"
+      ],
+      "answer": 0,
+      "explain": "Only the pixels in view are sent."
+    },
+    {
+      "id": "stac",
+      "type": "choice",
+      "prompt": "A STAC catalog lets you:",
+      "choices": [
+        "Search cloud imagery by place, date, and properties such as cloud cover",
+        "Draw vector tiles",
+        "Geocode addresses",
+        "Train a deep learning model"
+      ],
+      "answer": 0,
+      "explain": "Pro can read the scenes straight from cloud storage."
+    },
+    {
+      "id": "dl-needs",
+      "type": "choice",
+      "prompt": "Detect Objects Using Deep Learning in ArcGIS Pro needs:",
+      "choices": [
+        "The Image Analyst extension and the deep learning frameworks",
+        "Network Analyst",
+        "Only an ArcGIS Online account",
+        "A 3D scene"
+      ],
+      "answer": 0,
+      "explain": "These may not be installed on every computer."
+    },
+    {
+      "id": "confidence",
+      "type": "choice",
+      "prompt": "Keeping only detections with a high confidence score usually:",
+      "choices": [
+        "Raises precision and lowers recall",
+        "Raises recall and lowers precision",
+        "Raises both",
+        "Changes neither"
+      ],
+      "answer": 0,
+      "explain": "Fewer, surer detections."
+    },
+    {
+      "id": "assistant",
+      "type": "choice",
+      "prompt": "An AI assistant in ArcGIS drafts an Arcade expression for you. You should:",
+      "choices": [
+        "Test it on a case you can check, and understand it before relying on it",
+        "Use it without checking",
+        "Never use assistants",
+        "Paste your data into it first"
+      ],
+      "answer": 0,
+      "explain": "Assistants can be confidently wrong."
+    },
+    {
+      "id": "live-feed",
+      "type": "choice",
+      "prompt": "A Living Atlas layer of current weather warnings is an example of a:",
+      "choices": [
+        "Live feed",
+        "Hosted tile layer",
+        "Referenced enterprise layer",
+        "Deep learning package"
+      ],
+      "answer": 0,
+      "explain": "Its provider updates it continuously."
+    },
+    {
+      "id": "refresh",
+      "type": "choice",
+      "prompt": "Setting a layer's refresh interval in a web map makes open maps and dashboards:",
+      "choices": [
+        "Fetch new data every few minutes",
+        "Use less storage",
+        "Draw faster tiles",
+        "Change sharing levels"
+      ],
+      "answer": 0,
+      "explain": "Useful for regularly updated layers."
+    },
+    {
+      "id": "schedule",
+      "type": "choice",
+      "prompt": "A hosted layer of store data that changes every quarter could be kept current by:",
+      "choices": [
+        "A scheduled notebook task that overwrites it",
+        "Choosing a new basemap",
+        "Sharing it with everyone",
+        "Converting it to a tile layer"
+      ],
+      "answer": 0,
+      "explain": "Chapter 17 covers notebook tasks."
+    },
+    {
+      "id": "twin",
+      "type": "choice",
+      "prompt": "A 3D city model becomes a digital twin when:",
+      "choices": [
+        "It is kept up to date with data from the real city and used to test decisions",
+        "It is shared publicly",
+        "It has textures",
+        "It is drawn as tiles"
+      ],
+      "answer": 0,
+      "explain": "Ask what is updated, how often, and by whom."
+    },
+    {
+      "id": "cnn",
+      "type": "choice",
+      "prompt": "A convolutional neural network learns:",
+      "choices": [
+        "Filters that respond first to edges and colors, then to shapes and objects",
+        "Only the values in each band",
+        "Coordinates of each pixel",
+        "Census tract boundaries"
+      ],
+      "answer": 0,
+      "explain": "Layer after layer."
+    },
+    {
+      "id": "objdet",
+      "type": "choice",
+      "prompt": "A model that draws a box around each car is doing:",
+      "choices": [
+        "Object detection",
+        "Pixel classification",
+        "Instance segmentation",
+        "Interpolation"
+      ],
+      "answer": 0,
+      "explain": "Boxes around objects."
+    },
+    {
+      "id": "pixel",
+      "type": "choice",
+      "prompt": "Labeling every pixel as tree canopy or not is:",
+      "choices": [
+        "Pixel classification (semantic segmentation)",
+        "Object detection",
+        "Instance segmentation",
+        "Geocoding"
+      ],
+      "answer": 0,
+      "explain": "Like a land cover map."
+    },
+    {
+      "id": "instance",
+      "type": "choice",
+      "prompt": "Outlining each building as its own polygon, even when two touch, is:",
+      "choices": [
+        "Instance segmentation",
+        "Pixel classification",
+        "Object detection with boxes",
+        "Aggregation"
+      ],
+      "answer": 0,
+      "explain": "Mask R-CNN does this."
+    },
+    {
+      "id": "pretrained",
+      "type": "choice",
+      "prompt": "Most GIS work with deep learning starts from:",
+      "choices": [
+        "A pretrained model, such as one from ArcGIS Living Atlas",
+        "Training a model from scratch on a laptop",
+        "A confusion matrix",
+        "A web map"
+      ],
+      "answer": 0,
+      "explain": "Packaged as a .dlpk and run with Detect Objects Using Deep Learning."
+    },
+    {
+      "id": "domain",
+      "type": "choice",
+      "prompt": "A model trained on suburban roofs misses farm buildings in a rural county. This is:",
+      "choices": [
+        "Domain shift",
+        "Overfitting the reference",
+        "Suppression",
+        "Aggregation"
+      ],
+      "answer": 0,
+      "explain": "Models do best on imagery like their training data."
+    },
+    {
+      "id": "random-errors",
+      "type": "truefalse",
+      "prompt": "A model's errors are usually spread evenly across kinds of buildings and places.",
+      "answer": false,
+      "explain": "Errors can fall on particular groups, such as mobile homes."
+    },
+    {
+      "id": "iou-calc",
+      "type": "fill",
+      "prompt": "Two footprints share 40 m², and together cover 100 m². What is their IoU?",
+      "answers": [
+        "0.4"
+      ],
+      "explain": "40 / 100.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "precision",
+      "type": "fill",
+      "prompt": "A model finds 20 buildings, of which 15 match the reference. What is its precision?",
+      "answers": [
+        "0.75"
+      ],
+      "explain": "15 / 20.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "f1",
+      "type": "choice",
+      "prompt": "The F1 score is high only when:",
+      "choices": [
+        "Both precision and recall are high",
+        "Precision is high",
+        "Recall is high",
+        "IoU is below 0.5"
+      ],
+      "answer": 0,
+      "explain": "It is their harmonic mean."
+    },
+    {
+      "id": "use-recall",
+      "type": "choice",
+      "prompt": "For counting homes in an emergency plan, which matters most?",
+      "choices": [
+        "Recall",
+        "Precision",
+        "The model's file size",
+        "The IoU of the largest building"
+      ],
+      "answer": 0,
+      "explain": "Each missed home is a household no one plans for."
+    },
+    {
+      "id": "use-prec",
+      "type": "choice",
+      "prompt": "For sending assessors to new buildings for tax records, which matters most?",
+      "choices": [
+        "Precision",
+        "Recall",
+        "F1 of zero",
+        "The number of training samples"
+      ],
+      "answer": 0,
+      "explain": "False positives waste visits."
+    },
+    {
+      "id": "reference",
+      "type": "choice",
+      "prompt": "The best reference for checking a model's buildings is:",
+      "choices": [
+        "Footprints digitized from the same imagery, in a random sample of areas",
+        "Another model's footprints",
+        "Footprints from a survey ten years older",
+        "The model's own output"
+      ],
+      "answer": 0,
+      "explain": "Older or modeled references carry their own errors."
+    },
+    {
+      "id": "model-steps",
+      "type": "order",
+      "prompt": "Put the steps of checking a building model in order.",
+      "answer": [
+        "Run the pretrained model on the imagery",
+        "Regularize the footprints",
+        "Compare them with reference footprints at an IoU threshold",
+        "Compute precision, recall, and F1"
+      ],
+      "explain": "Then look at what kinds of buildings it misses."
+    }
+  ]
+}

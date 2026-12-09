@@ -1,0 +1,554 @@
+{
+  "id": "cost-distance",
+  "title": "Cost Distance Modeling",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "euclid",
+      "type": "choice",
+      "prompt": "Euclidean distance is:",
+      "choices": [
+        "Straight-line distance on a flat map",
+        "The cheapest distance across a cost surface",
+        "Distance along a road network",
+        "Distance measured in minutes"
+      ],
+      "answer": 0,
+      "explain": "A raster of Euclidean distance gives each cell its distance to the nearest source."
+    },
+    {
+      "id": "cost-distance",
+      "type": "choice",
+      "prompt": "Cost distance replaces distance with:",
+      "choices": [
+        "The accumulated cost of crossing the cells along the way",
+        "The number of cells to the source",
+        "The elevation difference to the source",
+        "The area of the source"
+      ],
+      "answer": 0,
+      "explain": "Each step's length is multiplied by how costly the ground is."
+    },
+    {
+      "id": "source",
+      "type": "choice",
+      "prompt": "In a distance analysis, the source is:",
+      "choices": [
+        "The cells or features you measure from",
+        "The cost raster",
+        "The output raster",
+        "The cell size"
+      ],
+      "answer": 0,
+      "explain": "Sources can be features, such as trailheads, or a raster."
+    },
+    {
+      "id": "cost-surface",
+      "type": "choice",
+      "prompt": "Each cell of a cost surface holds:",
+      "choices": [
+        "The cost of crossing one unit of distance through that cell",
+        "The total cost of reaching that cell",
+        "The direction to the source",
+        "The straight-line distance to the source"
+      ],
+      "answer": 0,
+      "explain": "Accumulated cost is what the tools compute from it."
+    },
+    {
+      "id": "friction",
+      "type": "choice",
+      "prompt": "Another name for a cost surface, common in ecology, is a:",
+      "choices": [
+        "Resistance surface",
+        "Viewshed",
+        "Hillshade",
+        "Kernel density surface"
+      ],
+      "answer": 0,
+      "explain": "It is also called a friction surface."
+    },
+    {
+      "id": "cost-units",
+      "type": "choice",
+      "prompt": "Which of these could be the units of a cost surface?",
+      "choices": [
+        "Minutes per meter",
+        "Square meters",
+        "Degrees of aspect",
+        "Persons per square kilometer"
+      ],
+      "answer": 0,
+      "explain": "Costs can be real, such as minutes or dollars per meter, or relative, such as 1 to 10."
+    },
+    {
+      "id": "lc-reclass",
+      "type": "choice",
+      "prompt": "The usual way to turn land cover classes into costs is:",
+      "choices": [
+        "Reclassify each class to a cost value",
+        "Run Slope on the land cover",
+        "Buffer each class",
+        "Interpolate the classes"
+      ],
+      "answer": 0,
+      "explain": "As in Chapter 7, reclassification puts criteria on a common scale."
+    },
+    {
+      "id": "combine",
+      "type": "choice",
+      "prompt": "To combine land cover, slope, and other cost factors with weights, you can use:",
+      "choices": [
+        "Weighted Sum or Raster Calculator",
+        "Optimal Path As Line",
+        "Corridor",
+        "XY Table To Point"
+      ],
+      "answer": 0,
+      "explain": "Cost surfaces are built like a weighted overlay, with the scale turned around."
+    },
+    {
+      "id": "barrier",
+      "type": "choice",
+      "prompt": "To make a reservoir a barrier in a cost surface, set its cells to:",
+      "choices": [
+        "NoData",
+        "Zero",
+        "One",
+        "The mean cost"
+      ],
+      "answer": 0,
+      "explain": "Cost distance tools go around NoData cells."
+    },
+    {
+      "id": "zero-cost",
+      "type": "choice",
+      "prompt": "Why should costs be positive rather than zero?",
+      "choices": [
+        "A cost of zero would make travel through the cell free",
+        "Zero is a barrier",
+        "Zero costs make the raster larger",
+        "ArcGIS can't display zero"
+      ],
+      "answer": 0,
+      "explain": "Use NoData for barriers and small positive numbers for easy ground."
+    },
+    {
+      "id": "thin-barrier",
+      "type": "choice",
+      "prompt": "A barrier drawn one cell wide on a diagonal can fail because:",
+      "choices": [
+        "A path can slip between cells that touch only at a corner",
+        "Diagonal cells have no cost",
+        "The raster can't store diagonal lines",
+        "Barriers must be vertical"
+      ],
+      "answer": 0,
+      "explain": "Make barriers at least two cells wide."
+    },
+    {
+      "id": "ratio",
+      "type": "choice",
+      "prompt": "A cost of 10 next to a cost of 1 says that a traveler would:",
+      "choices": [
+        "Go up to ten meters through the cheap land to avoid one meter of the costly land",
+        "Always cross the costly land",
+        "Never cross the costly land",
+        "Move ten times faster through the costly land"
+      ],
+      "answer": 0,
+      "explain": "The ratio between costs is what counts."
+    },
+    {
+      "id": "edge-step",
+      "type": "fill",
+      "prompt": "With 30 m cells, what does a step to an edge neighbor cost when the two cells have costs of 2 and 4?",
+      "answers": [
+        "90"
+      ],
+      "explain": "30 × (2 + 4) / 2 = 90.",
+      "numeric": true
+    },
+    {
+      "id": "corner-step",
+      "type": "fill",
+      "prompt": "With 10 m cells, what does a step to a corner neighbor cost when both cells have a cost of 5? Round to one decimal place.",
+      "answers": [
+        "70.7"
+      ],
+      "explain": "√2 × 10 × (5 + 5) / 2 ≈ 70.7.",
+      "numeric": true,
+      "tolerance": 0.1
+    },
+    {
+      "id": "algorithm",
+      "type": "choice",
+      "prompt": "The accumulated cost to every cell is found with a version of:",
+      "choices": [
+        "Dijkstra's algorithm",
+        "Kriging",
+        "Moran's I",
+        "Inverse distance weighting"
+      ],
+      "answer": 0,
+      "explain": "It settles the cheapest unsettled cell, then updates its neighbors."
+    },
+    {
+      "id": "back-direction",
+      "type": "choice",
+      "prompt": "The back direction raster records, for each cell:",
+      "choices": [
+        "Which neighbor the least-cost route back to the source goes through",
+        "Its accumulated cost",
+        "The aspect of the slope",
+        "The number of sources"
+      ],
+      "answer": 0,
+      "explain": "Following back directions traces the least-cost path."
+    },
+    {
+      "id": "da-tool",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, which tool computes accumulated cost and the back direction raster?",
+      "choices": [
+        "Distance Accumulation",
+        "Optimal Path As Line",
+        "Corridor",
+        "Zonal Statistics"
+      ],
+      "answer": 0,
+      "explain": "It replaces Cost Distance and Cost Back Link."
+    },
+    {
+      "id": "da-nocost",
+      "type": "choice",
+      "prompt": "If you run Distance Accumulation with no cost raster, it returns:",
+      "choices": [
+        "Straight-line distance",
+        "An error",
+        "A back direction raster only",
+        "Slope"
+      ],
+      "answer": 0,
+      "explain": "The same tool computes Euclidean and cost distance."
+    },
+    {
+      "id": "eight-dir",
+      "type": "choice",
+      "prompt": "An advantage of Distance Accumulation over the older Cost Distance tool is that it:",
+      "choices": [
+        "Is not limited to eight directions of travel",
+        "Needs no sources",
+        "Ignores barriers",
+        "Works only on vector data"
+      ],
+      "answer": 0,
+      "explain": "Eight directions leave octagon-shaped distortion."
+    },
+    {
+      "id": "opal",
+      "type": "choice",
+      "prompt": "Optimal Path As Line needs which three inputs?",
+      "choices": [
+        "Destinations, an accumulated cost raster, and a back direction raster",
+        "Sources, a DEM, and a land cover raster",
+        "Two accumulated cost rasters and a threshold",
+        "A network dataset, stops, and a travel mode"
+      ],
+      "answer": 0,
+      "explain": "It follows the back directions from each destination to a source."
+    },
+    {
+      "id": "detour",
+      "type": "fill",
+      "prompt": "A least-cost path is 9 km long, and the straight-line distance between its ends is 6 km. What is its detour index?",
+      "answers": [
+        "1.5"
+      ],
+      "explain": "9 / 6 = 1.5.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "path-certain",
+      "type": "truefalse",
+      "prompt": "A least-cost path one cell wide tells you exactly where a trail or an animal will go.",
+      "answer": false,
+      "explain": "It is a model result, only as good as the costs, and a small change in a weight can move it."
+    },
+    {
+      "id": "corridor-tool",
+      "type": "choice",
+      "prompt": "The Corridor tool computes:",
+      "choices": [
+        "The sum of two accumulated cost surfaces",
+        "The difference between two DEMs",
+        "A buffer around a path",
+        "The mean of the cost surface"
+      ],
+      "answer": 0,
+      "explain": "Run Distance Accumulation from each end, then add."
+    },
+    {
+      "id": "corridor-value",
+      "type": "choice",
+      "prompt": "A cell's value in the Corridor output is:",
+      "choices": [
+        "The cost of the best route from A to B forced through that cell",
+        "The cell's own cost",
+        "The distance to the path",
+        "1 inside the corridor and 0 outside"
+      ],
+      "answer": 0,
+      "explain": "Along the least-cost path, it equals the path's cost."
+    },
+    {
+      "id": "corridor-min",
+      "type": "choice",
+      "prompt": "The minimum value of a Corridor raster equals:",
+      "choices": [
+        "The accumulated cost of the least-cost path between the two ends",
+        "Zero",
+        "The mean cost",
+        "The cell size"
+      ],
+      "answer": 0,
+      "explain": "Every cell on the best path has that value."
+    },
+    {
+      "id": "corridor-threshold",
+      "type": "choice",
+      "prompt": "A least-cost corridor within 5% of the best keeps cells whose corridor value is:",
+      "choices": [
+        "At most 1.05 times the minimum",
+        "At least 1.05 times the minimum",
+        "Within 5 cells of the path",
+        "In the top 5% of costs"
+      ],
+      "answer": 0,
+      "explain": "Raster Calculator can mark them with Con."
+    },
+    {
+      "id": "pinch",
+      "type": "choice",
+      "prompt": "Where a least-cost corridor is narrowest, as at a bridge or underpass, it marks a:",
+      "choices": [
+        "Pinch point that every good route must pass",
+        "Place where costs are highest",
+        "Barrier",
+        "Source"
+      ],
+      "answer": 0,
+      "explain": "Pinch points are where to protect land first."
+    },
+    {
+      "id": "corridor-better",
+      "type": "truefalse",
+      "prompt": "A corridor is often more useful to planners than a single least-cost path because it shows a band of good options.",
+      "answer": true,
+      "explain": "It shows where there is room to choose and where there isn't."
+    },
+    {
+      "id": "isotropic",
+      "type": "choice",
+      "prompt": "Cost that is the same whichever way you cross a cell is:",
+      "choices": [
+        "Isotropic",
+        "Anisotropic",
+        "Geodesic",
+        "Allocated"
+      ],
+      "answer": 0,
+      "explain": "Anisotropic cost depends on the direction of travel."
+    },
+    {
+      "id": "anisotropic",
+      "type": "choice",
+      "prompt": "Which is an example of anisotropic cost?",
+      "choices": [
+        "Walking uphill is slower than walking downhill",
+        "A forest costs more than a field",
+        "A reservoir is a barrier",
+        "Cells are 30 m wide"
+      ],
+      "answer": 0,
+      "explain": "The cost depends on the direction of travel."
+    },
+    {
+      "id": "vertical-factor",
+      "type": "choice",
+      "prompt": "A vertical factor in Distance Accumulation uses:",
+      "choices": [
+        "An elevation surface and the slope of each step",
+        "A raster of wind directions",
+        "A network dataset",
+        "A land cover raster"
+      ],
+      "answer": 0,
+      "explain": "Uphill and downhill steps can cost different amounts."
+    },
+    {
+      "id": "horizontal-factor",
+      "type": "choice",
+      "prompt": "A horizontal factor in Distance Accumulation uses:",
+      "choices": [
+        "A raster of directions, such as wind or current",
+        "An elevation surface",
+        "Population counts",
+        "A land cover raster"
+      ],
+      "answer": 0,
+      "explain": "Steps against the direction cost more."
+    },
+    {
+      "id": "tobler-peak",
+      "type": "choice",
+      "prompt": "Tobler's hiking function says people walk fastest:",
+      "choices": [
+        "On a gentle downhill, about 5%",
+        "On flat ground",
+        "On a steep downhill",
+        "On a gentle uphill"
+      ],
+      "answer": 0,
+      "explain": "The top speed is 6 km/h at a slope of -0.05."
+    },
+    {
+      "id": "tobler-flat",
+      "type": "fill",
+      "prompt": "Tobler's hiking function gives about how many kilometers per hour on flat ground? Round to one decimal place.",
+      "answers": [
+        "5.0",
+        "5"
+      ],
+      "explain": "6 × e^(-3.5 × 0.05) ≈ 5.04 km/h.",
+      "numeric": true,
+      "tolerance": 0.1
+    },
+    {
+      "id": "tobler-same",
+      "type": "truefalse",
+      "prompt": "With Tobler's hiking function, walking a slope uphill takes the same time as walking it downhill.",
+      "answer": false,
+      "explain": "A kilometer at 10% takes about 17 minutes up and 12 down."
+    },
+    {
+      "id": "direction-choice",
+      "type": "choice",
+      "prompt": "With a vertical factor, why does the source direction (from or to the source) matter?",
+      "choices": [
+        "The cost from A to B can differ from the cost from B to A",
+        "It changes the cell size",
+        "It turns barriers off",
+        "It makes the costs isotropic"
+      ],
+      "answer": 0,
+      "explain": "Uphill and downhill cost different amounts."
+    },
+    {
+      "id": "allocation",
+      "type": "choice",
+      "prompt": "Distance Allocation assigns each cell to:",
+      "choices": [
+        "The source it can reach at the least accumulated cost",
+        "The nearest source in a straight line, always",
+        "The largest source",
+        "A random source"
+      ],
+      "answer": 0,
+      "explain": "With no cost raster, the zones are straight-line ones."
+    },
+    {
+      "id": "travel-time",
+      "type": "choice",
+      "prompt": "A cost surface in minutes per meter, accumulated from hospitals, gives:",
+      "choices": [
+        "A travel time surface to the nearest hospital",
+        "A slope map",
+        "A hospital density map",
+        "A network dataset"
+      ],
+      "answer": 0,
+      "explain": "Global travel time maps are made this way."
+    },
+    {
+      "id": "raster-vs-network",
+      "type": "choice",
+      "prompt": "Compared with a road network analysis, a raster travel time surface is better at counting:",
+      "choices": [
+        "The trip from a home to the nearest road",
+        "One-way streets",
+        "Turn restrictions",
+        "Exact highway interchanges"
+      ],
+      "answer": 0,
+      "explain": "It is less precise about the roads themselves."
+    },
+    {
+      "id": "resistance-weak",
+      "type": "choice",
+      "prompt": "In wildlife corridor studies, the weakest part is usually:",
+      "choices": [
+        "The resistance values, which often come from expert opinion",
+        "Dijkstra's algorithm",
+        "The cell size",
+        "The coordinate system"
+      ],
+      "answer": 0,
+      "explain": "Check resistances against movement data such as telemetry or genetics."
+    },
+    {
+      "id": "circuit",
+      "type": "choice",
+      "prompt": "Circuit theory complements least-cost paths by showing:",
+      "choices": [
+        "Where movement is likely to flow along many routes at once",
+        "The single best path",
+        "Only straight-line distance",
+        "Slope"
+      ],
+      "answer": 0,
+      "explain": "It treats the landscape as an electrical circuit."
+    },
+    {
+      "id": "scale-costs",
+      "type": "truefalse",
+      "prompt": "Multiplying every cost in a cost surface by the same number changes the least-cost path.",
+      "answer": false,
+      "explain": "The path stays the same, and its accumulated cost is multiplied by that number."
+    },
+    {
+      "id": "add-constant",
+      "type": "truefalse",
+      "prompt": "Adding the same number to every cost can change the least-cost path.",
+      "answer": true,
+      "explain": "It makes length matter more relative to the differences between cells."
+    },
+    {
+      "id": "sensitivity",
+      "type": "choice",
+      "prompt": "To test how much a least-cost route depends on your weights, you should:",
+      "choices": [
+        "Change the weights, rerun the path, and compare the routes",
+        "Increase the cell size",
+        "Remove the barriers",
+        "Run the same tool twice"
+      ],
+      "answer": 0,
+      "explain": "Report how much the route moves."
+    },
+    {
+      "id": "order-lcp",
+      "type": "order",
+      "prompt": "Put the steps of finding a least-cost path in ArcGIS Pro in order.",
+      "answer": [
+        "Reclassify the factors into costs",
+        "Combine them with Weighted Sum",
+        "Set the barriers to NoData",
+        "Run Distance Accumulation from the source",
+        "Run Optimal Path As Line to the destination"
+      ],
+      "explain": "Build the cost surface first, then accumulate, then trace the path."
+    }
+  ]
+}

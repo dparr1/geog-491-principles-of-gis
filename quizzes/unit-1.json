@@ -1,0 +1,10 @@
+{
+  "id": "unit-1",
+  "title": "Unit 1 quiz: Foundations, coordinates, and data models",
+  "perSession": 20,
+  "chapters": [
+    "giscience-foundations",
+    "geodesy-datums-projections",
+    "data-models-topology"
+  ]
+}

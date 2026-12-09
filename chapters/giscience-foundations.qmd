@@ -1,24 +1,47 @@
 ---
-title: "Foundations of Geographic Information Science"
+title: "Foundations: Geographic Information Science"
 ---
+
+*Estimated reading time: about 26 minutes.*
 
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 
 By the end of this chapter you should be able to:
 
-1.  Explain the difference between a geographic information *system* and geographic information *science*, and give an example of a question each one answers.
-2.  State Tobler's First Law of Geography, and explain spatial dependence and spatial heterogeneity and why they matter for analysis.
-3.  Describe the field and object views of the world, and choose one for a given phenomenon.
-4.  Distinguish cartographic scale, geographic scale, resolution, and level of detail, and explain how changing any of them can change an answer.
-5.  Explain why uncertainty is part of all geographic data, name its main sources, and describe how to report it honestly.
+1.  Name the three threads that run through this book (representation, analysis and inference, and reproducibility), and describe what ArcGIS Pro and ArcGIS Online each do in the course.
+2.  Explain the difference between a geographic information *system* and geographic information *science*, and give an example of a question each one answers.
+3.  State Tobler's First Law of Geography, and explain spatial dependence and spatial heterogeneity and why they matter for analysis.
+4.  Describe the field and object views of the world, and choose one for a given phenomenon.
+5.  Distinguish cartographic scale, geographic scale, resolution, and level of detail, and explain how changing any of them can change an answer.
+6.  Explain why uncertainty is part of all geographic data, name its main sources, and describe how to report it honestly.
 :::
 
 Imagine two analysts given the same task: estimate how much of Orange County, North Carolina, lies within 100 meters of a stream. The first downloads a stream layer, buffers it, and reports 18 percent. The second uses a different stream layer, made at a finer scale, and reports 31 percent. Neither made a mistake with the software. Both pressed the right buttons. So which answer is right?
 
 Your introductory GIS course taught you how to press the buttons: load data, make a map, run a buffer or an overlay. This book asks the questions behind the buttons. *Why* does a tool work? *When* does it fail? And *how do you know* your answer is right? The answer to the stream question, as you'll see by the end of this chapter, is that both answers are correct for the data they used, and that the difference between them is not an error but a property of geographic information itself.
 
-This chapter lays the foundation for the rest of the book. It separates GIS as a set of tools from GIS as a science, introduces the two properties that make geographic data special, compares two ways of seeing the world, and looks closely at scale and uncertainty, which come up in every chapter that follows.
+This chapter lays the foundation for the rest of the book. It first sets out the three threads that tie the chapters together and the software you will use. Then it separates GIS as a set of tools from GIS as a science, introduces the two properties that make geographic data special, compares two ways of seeing the world, and looks closely at scale and uncertainty, which come up in every chapter that follows.
+
+## Three threads and two tools {#sec-threads}
+
+Each chapter teaches its own methods, but three questions run through all of them. Keep them in mind as you read, because every chapter comes back to at least one.
+
+**Representation.** The world is continuous, endlessly detailed, and often fuzzy at the edges. Data are discrete and finite. Every layer you load is the result of choices about what to record and how to record it, and something is always lost between the world and the data. The first question to ask of any data set is what it kept and what it left out.
+
+**Analysis and inference.** A spatial method is a model of the world, and every model rests on assumptions. A buffer assumes that straight-line distance is what matters. A hot spot test assumes a particular definition of who counts as a neighbor. An interpolated surface assumes that nearby values are alike. Treating a tool as a button that returns the truth hides those assumptions; treating it as a model makes you ask whether they hold for your data.
+
+**Reproducibility.** An answer that no one can repeat is hard to check, and hard to update when the data change. The book moves step by step from pointing and clicking toward workflows that are written down and can be run again: first a model built in ModelBuilder, then a Python script. Anyone, including you next year, should be able to rerun your work and get the same answer. @tbl-threads sums up the three threads and where each one is central.
+
+| Thread | The question it asks | Where it is central |
+|:--|:--|:--|
+| Representation | What did this data set keep, and what did it lose? | Chapters 1 to 5, 10, and 16 |
+| Analysis and inference | What does this method assume, and do the assumptions hold here? | Chapters 6 to 16 |
+| Reproducibility | Could someone else get the same answer from the same data? | Chapter 17, and every lab |
+
+: Three threads that run through the book. {#tbl-threads}
+
+The book uses two parts of Esri's ArcGIS platform. **ArcGIS Pro**, the desktop application, is where you do analysis: it has the geoprocessing tools, ModelBuilder, Python notebooks, and the layouts you use to make finished maps. **ArcGIS Online**, the cloud side of the platform, is where you share: you publish **hosted feature layers**, combine layers into **web maps** that open in any browser, collect data on a phone with field apps such as ArcGIS Field Maps and Survey123, and build apps, such as dashboards, from web maps. Some ArcGIS Online services, such as geocoding, routing, and storing hosted data, use **credits** from your organization's account, and the book says so whenever a step uses them. Most of the ideas carry over to other software, such as QGIS or the spatial libraries for Python and R, because they are ideas about geographic information, not about one program. The lab for this chapter runs one small project through both Pro and ArcGIS Online, so that everyone starts the course with the same skills.
 
 ## Systems and science {#sec-systems-science}
 
@@ -43,7 +66,7 @@ GIScience is the science behind the system. It asks how geographic information i
 
 : Two ways of looking at GIS. {#tbl-systems-science}
 
-Every analyst does a little of both. When you choose a projection, decide on a cell size, or wonder why your result differs from a colleague's, you are asking a GIScience question. This course is about learning to ask those questions on purpose.
+Every analyst does a little of both. When you choose a projection, decide on a cell size, or wonder why your result differs from a colleague's, you are asking a GIScience question. That is why the standard textbook in the field is called *Geographic Information Science and Systems* [@longley2015]: the two go together, and this course is about learning to ask the science questions on purpose.
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -67,7 +90,7 @@ The statistical name for spatial dependence is **spatial autocorrelation**: the 
 
 ![Three patterns of spatial autocorrelation in a grid of 144 cells. Each grid has the same number of dark and light cells; only their arrangement differs. Synthetic data.](../images/giscience-foundations/autocorrelation.png){#fig-autocorrelation fig-alt="Three square grids of 12 by 12 cells, each about half dark navy and half light gray. In the left grid, labeled positive autocorrelation, clustered, the dark cells form one large connected band across the middle and right. In the middle grid, labeled no autocorrelation, random, the dark cells are scattered with no pattern. In the right grid, labeled negative autocorrelation, dispersed, dark and light cells alternate in a perfect checkerboard."}
 
-Spatial dependence is a gift and a problem. It is a gift because it makes geography possible at all: if nearby places were no more alike than distant ones, a map would be noise, and we could never estimate the value at an unsampled location from its neighbors. Interpolation, which you will meet later in the book, is the First Law put to work.
+Spatial dependence is a gift and a problem. It is a gift because it makes geography possible at all: if nearby places were no more alike than distant ones, a map would be noise, and we could never estimate the value at an unsampled location from its neighbors. Interpolation, which you will meet in Chapter 11, is the First Law put to work.
 
 It is a problem because most classical statistical tests assume that observations are **independent**: that knowing one value tells you nothing about another. Spatial data break that assumption. Fifty neighboring census tracts are not fifty independent pieces of evidence, because each one is partly a copy of its neighbors. Treating them as independent makes a result look more certain than it is, and that is one of the most common mistakes in published spatial analysis.
 
@@ -81,7 +104,7 @@ Tobler's First Law first appeared almost as an aside, in a 1970 paper about a co
 
 The second property is **spatial heterogeneity**: the world is not the same everywhere. A relationship that holds in one place may be weaker, stronger, or reversed in another. Rainfall predicts crop yield well in western Kansas, where farms depend on it, and poorly in the irrigated Central Valley of California. The link between income and health may be different in rural eastern North Carolina than in the Research Triangle. Michael Goodchild has suggested it as a "second law of geography."
 
-Heterogeneity matters because a single number fitted to a whole study area, such as one average or one regression coefficient, can hide the most interesting part of the answer. An effect that averages out to zero across a state may be strongly positive in the mountains and strongly negative on the coast. Later chapters introduce local statistics and geographically weighted methods that let a relationship change from place to place.
+Heterogeneity matters because a single number fitted to a whole study area, such as one average or one regression coefficient, can hide the most interesting part of the answer. An effect that averages out to zero across a state may be strongly positive in the mountains and strongly negative on the coast. Chapter 12 introduces local statistics and geographically weighted regression, which let a relationship change from place to place.
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -107,7 +130,9 @@ The **object** view sees the world as an empty space filled with **discrete obje
 
 The two views line up loosely with the two main data models you already know. Fields are usually stored as **rasters**, a grid of cells with a value in each, and objects are usually stored as **vectors**: points, lines, and polygons. But the match is loose, and confusing a *view of the world* with a *data model* causes trouble.
 
-A field can be stored as vectors: contour lines, a triangulated irregular network (TIN), or a set of sample points are all vector ways of recording a continuous surface. An object can be stored in a raster: a land-cover raster stores lakes and forests as groups of cells with the same code. The view comes first; the data model is a decision about how to store it.
+A field can be stored as vectors: contour lines, a triangulated irregular network (TIN), or a set of sample points are all vector ways of recording a continuous surface. An object can be stored in a raster: a land-cover raster stores lakes and forests as groups of cells with the same code. The view comes first; the data model is a decision about how to store it. Chapter 3 looks at both data models in detail.
+
+Converting between the two models is never free. Store a river polygon as a raster and each cell becomes either all river or all land, so the smooth banks turn into stair steps. Where the river is narrower than a cell, it can vanish or break into separate pieces, even though the real river is one connected channel. The lab for this chapter converts one river at two cell sizes so you can measure what is kept and what is lost.
 
 | Phenomenon | Usually seen as | Often stored as | Could also be stored as |
 |:--|:--|:--|:--|
@@ -143,7 +168,7 @@ No word in geography causes more confusion than **scale**, because it has two me
 
 ### Resolution and level of detail
 
-**Resolution** is the size of the smallest feature a data set can show. For a raster, it is the cell size: a 10 m elevation model can show features about 10 meters across, and nothing smaller. For vector data, resolution is tied to the scale at which the data were captured. A stream layer digitized from 1:100,000 maps leaves out small streams and smooths the bends of large ones, while one digitized at 1:24,000 keeps far more of both. **Level of detail** is the broader idea: how much of the world's complexity a representation keeps.
+**Resolution** is the size of the smallest feature a data set can show. For a raster, it is the cell size: a 10 m elevation model can show features about 10 meters across, and nothing smaller. For vector data, resolution is tied to the scale at which the data were captured. A stream layer digitized from 1:100,000 maps leaves out small streams and smooths the bends of large ones, while one digitized at 1:24,000 keeps far more of both. **Level of detail** is the broader idea: how much of the world's complexity a representation keeps. A map made for a small scale is **generalized**: small features are dropped, lines are smoothed, and nearby features are merged (Chapter 6 shows how lines are simplified). 3D city models even number their levels of detail, from flat footprints to buildings with roof shapes and windows (Chapter 10). In every case, more detail costs more data and effort, and less detail changes what you can measure.
 
 @fig-resolution shows the same elevation field at three cell sizes. At 200 m the hills and valleys are clear. At 1,000 m their general pattern survives but the shapes are lost. At 2,500 m the 10 km square is reduced to sixteen cells, and only the broad slope from north to south remains.
 
@@ -157,7 +182,7 @@ Resolution is not just about how a map looks. Many measurements change with it. 
 
 This is the answer to the stream question at the start of the chapter. The finer-scale stream layer includes small headwater streams and the true wiggles of every channel, so it has far more stream length, and a buffer around it covers far more land. Neither number is wrong. Each is true at its own scale, and a responsible analyst reports the scale along with the number.
 
-A related problem arises when data are counted or averaged in zones. The **modifiable areal unit problem (MAUP)** is the finding that results can change, sometimes dramatically, when the same data are grouped into different zones: counties rather than census tracts, or the same area split along different lines [@openshaw1984]. A correlation between two variables can be strong at one zoning and disappear at another. You will meet the MAUP again whenever you work with census data or summarize points into areas.
+A related problem arises when data are counted or averaged in zones. The **modifiable areal unit problem (MAUP)** is the finding that results can change when the same data are grouped into different zones: counties rather than census tracts, or the same area split along different lines [@openshaw1984]. It is scale and resolution again, applied to areas. Chapter 12 treats the MAUP fully, with its partner, the ecological fallacy.
 
 ::: {.callout-tip appearance="simple"}
 ## Trivia time: how much longer is California's coast than North Carolina's?
@@ -195,7 +220,7 @@ Because uncertainty can't be removed, the goal is to understand it and communica
 3.  **Testing sensitivity.** Run the analysis with a different data source, cell size, or zoning, and see whether the answer changes. If it does, that change is part of your result.
 4.  **Reporting honestly.** Give ranges or margins of error where you can, round to a sensible number of digits, and say what the data can't show.
 
-Uncertainty runs through this whole book. You will quantify it in projections, measure it in data quality assessments, carry it through analyses, and show it on maps.
+Uncertainty runs through this whole book. You will quantify it in projections (Chapter 2), assess it in data quality standards (Chapter 4), measure it in geocoded and GPS positions (Chapter 5), map it as a prediction error surface (Chapter 11), and show it on maps (Chapter 18).
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -217,7 +242,7 @@ A city wants to know which homes are inside a 500 m buffer around an industrial 
 
 5.  Which map shows a smaller area in more detail? <select class='webex-select'><option value='blank'></option><option value='answer'>1:24,000</option><option value=''>1:1,000,000</option></select>
 
-6.  The finding that results change when the same data are grouped into different zones is called the modifiable areal unit ___ (one word). <input class='webex-solveme nospaces ignorecase' size='8' data-answer='["problem"]'/>
+6.  A square study area 10 km on a side is stored as a raster with 2,500 m cells. How many cells does it have? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["16"]'/>
 
 7.  A coordinate reported to eight decimal places from a phone GPS is very precise, and therefore very accurate. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
 
@@ -237,11 +262,12 @@ The interactive self-check questions for this chapter are in the online version 
 
 ## Summary
 
+- Three threads run through the book: **representation** (what data keep and lose), **analysis and inference** (methods as models with assumptions), and **reproducibility** (workflows others can rerun, built with ModelBuilder and Python). **ArcGIS Pro** is for analysis; **ArcGIS Online** is for sharing hosted layers, web maps, field apps, and apps.
 - A **GIS** is a tool for collecting, storing, analyzing, and displaying geographic data. **GIScience** is the science behind it: how geographic information is represented and analyzed, and how true the results are.
 - **Tobler's First Law** says near things are more related than distant things. This **spatial dependence** (measured as **spatial autocorrelation**) makes interpolation possible, but breaks the independence assumption of classical statistics.
 - **Spatial heterogeneity** means relationships change from place to place, so one number for a whole study area can hide important local patterns.
-- The **field** view sees continuous variables with a value everywhere; the **object** view sees discrete things with edges. The view is a choice about the world; raster and vector are choices about storage.
-- **Cartographic scale** and **geographic scale** run in opposite directions. **Resolution** limits the smallest feature a data set can show, and many measurements, such as coastline length, change with it. The **MAUP** shows that results also change with the zones used.
+- The **field** view sees continuous variables with a value everywhere; the **object** view sees discrete things with edges. The view is a choice about the world; raster and vector are choices about storage, and converting between them changes areas, edges, and connections.
+- **Cartographic scale** and **geographic scale** run in opposite directions. **Resolution** limits the smallest feature a data set can show, and many measurements, such as coastline length, change with it. **Level of detail** is how much complexity a representation keeps. The **MAUP** (Chapter 12) shows that results also change with the zones used.
 - **Uncertainty** is part of all geographic data. It comes from conception, measurement, representation, and analysis. Distinguish **accuracy** from **precision**, test how sensitive your results are, and report them honestly.
 
 Now go back to the two analysts at the start of the chapter. Could you explain to their boss why their answers differ, and what each should have reported along with the number?
@@ -252,28 +278,37 @@ Now go back to the two analysts at the start of the chapter. Could you explain t
 2.  **Testing the First Law.** Find a map of a variable you expect to be positively autocorrelated (such as median household income by census tract) and one you expect to be close to random. Describe what you see, and explain the processes that would produce each pattern.
 3.  **Fields or objects?** For each of the following, say whether you would treat it as a field or as objects, and how you would store it: soil type, wildfire perimeters, traffic noise, cell towers, flood depth, and school districts. For at least one, argue for the other choice.
 4.  **Scale words.** Find a news article or research abstract that uses the phrase "large scale." Which meaning of scale does it use? Rewrite the sentence so that there is no ambiguity.
-5.  **The length of a river.** In ArcGIS Pro or QGIS, load two versions of the same river at different scales (for example, the USGS National Hydrography Dataset at medium and high resolution). Measure the river's length in each. How much do they differ, and which would you report?
+5.  **The length of a river.** In ArcGIS Pro, load two versions of the same river at different scales (for example, the USGS National Hydrography Dataset at medium and high resolution). Measure the river's length in each. How much do they differ, and which would you report?
 6.  **Accuracy and precision.** Record the coordinates of the same spot on campus with your phone five times, a few minutes apart. How precise are the readings? How could you find out how accurate they are?
 
 ::: {.callout-note appearance="simple"}
 ## For graduate students
 
-1.  Read Couclelis [-@couclelis1992] and Goodchild [-@goodchild2004]. In two pages, explain how the choice between a field and an object representation shapes a research question in your own field, using a specific data set you work with or plan to use.
-2.  Anselin [-@anselin1989] argues that spatial data need their own methods. Find a published study in your field that treats spatial observations as independent. What might change if spatial dependence were taken into account?
+1.  **The ontology of geographic information.** Read Couclelis [-@couclelis1992] on fields and objects, Smith and Mark [-@smith2001] on geographic categories, and Smith and Mark [-@smith2003] on whether mountains exist. Come to class ready to explain, in your own words, why "what kinds of things are there?" is a practical question for anyone who builds a data set.
+2.  **Representation and your research question.** In a short essay (about two pages), explain how a representation choice shapes a research question in your own field. Use a specific data set you work with or plan to use, name the choice (field or object, raster or vector, cell size, zones, or categories), and show how a different choice would change the question you could ask or the answer you would get.
+3.  Anselin [-@anselin1989] argues that spatial data need their own methods. Find a published study in your field that treats spatial observations as independent. What might change if spatial dependence were taken into account?
 :::
 
 ## Further reading and online resources
 
-### Books
+### Books and papers
 
 - *Geographic Information Science and Systems*, by Paul Longley, Michael Goodchild, David Maguire, and David Rhind [@longley2015]. The standard text on GIScience; Chapters 1 through 5 cover the ideas in this chapter in more depth.
 - *Uncertainty in Geographical Information*, by Jingxiong Zhang and Michael Goodchild [@zhang2002]. A thorough treatment of where uncertainty comes from and how to model it.
 - *Learning to Think Spatially*, by the National Research Council [@nrc2006]. Why spatial thinking matters, and how GIS supports it. Free to read at <https://nap.nationalacademies.org/catalog/11019>.
-
-### Classic papers
-
 - Michael Goodchild's paper that named the field, "Geographical information science" [@goodchild1992], and his later reflection on GIScience and geography [@goodchild2004].
 - Waldo Tobler's paper that introduced the First Law [@tobler1970], and a forum on whether it is really a law [@sui2004].
 - Helen Couclelis on fields, objects, and the raster-vector debate [@couclelis1992].
+- Barry Smith and David Mark on the ontology of geographic categories [-@smith2001], and on whether mountains exist as objects at all [-@smith2003].
 - Benoit Mandelbrot, "How long is the coast of Britain?" [@mandelbrot1967].
 - Stan Openshaw's short book on the modifiable areal unit problem [@openshaw1984].
+
+### Online resources
+
+- The UCGIS *GIS&T Body of Knowledge*, a free online encyclopedia of GIScience written by specialists, with short entries on the topics in this chapter, such as spatial autocorrelation, scale, and the ontology of geographic information.
+- NC OneMap, North Carolina's portal for state and local geographic data, and the USGS National Map, where you can download the National Hydrography Dataset used in the lab.
+
+### ArcGIS Pro help
+
+- "Coordinate systems, projections, and transformations", "Pairwise Buffer", "Summarize Within", "Polygon To Raster", "Raster To Polygon", "Region Group", "Layouts in ArcGIS Pro", and "Share a web map" in the ArcGIS Pro help.
+- "Get started with Map Viewer", "Configure pop-ups", "Publish hosted feature layers", and "Understand credits" in the ArcGIS Online help.

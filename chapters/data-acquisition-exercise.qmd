@@ -1,0 +1,185 @@
+# Lab exercise: Old Chapel Hill on Today's Map {.unnumbered}
+
+This lab goes with [Chapter 5, Data Acquisition and Creation](data-acquisition.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online, including about 15 minutes outdoors on campus. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch5_Georeferencing_and_Field_Collection_ArcGIS_Pro.docx)
+- **Data:** use the starter folder on Canvas. It has a scan of a historic map of Chapel Hill and the UNC campus from UNC Libraries' North Carolina Maps collection, chosen by your instructor, with its citation and the library's terms of use, and a file geodatabase with today's street centerlines. You will add North Carolina orthoimagery from NC OneMap as a web service, and you will collect field points into a class hosted feature layer in ArcGIS Online with ArcGIS Field Maps on your phone.
+- **Credits:** the required parts of this lab use no geocoding credits. The class field layer uses a small amount of storage credits, which your instructor has set up. The optional Part 6 explains when geocoding would use credits; don't batch geocode a table unless your instructor says to.
+:::
+
+Suppose the university's history office wants to show students where the campus and town of a century ago sit under today's streets and buildings, and asks how far it can trust such an overlay. In this lab you will georeference a scanned historic map of Chapel Hill with ArcGIS Pro's Georeference tools, record the control points, residuals, and RMS error, and compare two transformations against checkpoints. Then you will walk part of campus with ArcGIS Field Maps, collect points into a hosted feature layer, bring them back into ArcGIS Pro, and overlay them on the old map. At the end you will tell the history office how accurate the overlay is and what it is fit for. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding an error message, record it in your AI-use log with how you checked it. The control points, measurements, field points, and written answers must be your own work.
+:::
+
+## Purpose
+
+Chapter 5 explains how data are created: georeferencing with control points and transformations, the difference between fit (RMS) and accuracy (checkpoints), GNSS accuracy on phones, and field collection into hosted feature layers. This lab has you make each kind of data yourself, measure how good it is, and combine layers whose errors come from different sources: a century-old map, your own clicks, and a phone's GNSS.
+
+**Knowledge you will use and build**
+
+- Control points, transformations, residuals, and total RMS error (Chapter 5, Georeferencing scanned maps and images).
+- Checkpoints and positional accuracy (Chapter 4).
+- GNSS error sources and phone accuracy (Chapter 5, GPS and GNSS).
+- Field Maps, hosted feature layers, and bringing field data into ArcGIS Pro (Chapter 5, Field collection with Field Maps and Survey123).
+- Coordinate systems and datum transformations (Chapter 2).
+- Data inventories and lineage (Chapter 5, Keeping a data inventory).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with distances in meters to one decimal place.
+- Includes a screenshot of the Control Point Table, and a map of your field points over the georeferenced scan.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 5 (control point, transformation, residual, RMS error, checkpoint, rectification, GNSS, multipath, hosted feature layer, lineage).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Place control points and read residuals and RMS | 2 |
+| Q2 | Fit a second transformation and compare RMS | 2 |
+| Q3 | Test both transformations with checkpoints and choose one (evaluate) | 3 |
+| Q4 | Collect field points and record their accuracy | 2 |
+| Q5 | Overlay field points on the georeferenced map and explain the differences | 2 |
+| Q6 | Trace the data from phone to ArcGIS Pro, and what used credits | 1 |
+| Q7 | Write the data inventory rows and advise the history office (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Set a map's coordinate system and add an imagery service as a reference.
+- Georeference a scan with the Georeference tab: fit to display, add control points, read the Control Point Table, and change the transformation.
+- Measure checkpoint errors with the Measure tool.
+- Save a georeferenced raster, rectify it with Save as New, and export control points.
+- Collect points with ArcGIS Field Maps into a hosted feature layer.
+- Add a hosted feature layer to ArcGIS Pro, filter it, and export a dated copy.
+
+#### Task
+
+You will work in and around the oldest part of the UNC campus and downtown Chapel Hill, where several buildings and street corners have stood for well over a century. Work through Parts 1 to 5 in order; Part 6 is optional. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**. Part 4 is outdoors, so check the weather and charge your phone.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Historic map scan | Canvas starter folder (`chapel_hill_historic.tif` or `.jpg`), from UNC Libraries' North Carolina Maps collection, with its citation | The image to georeference |
+| NC orthoimagery | NC OneMap's statewide orthoimagery web service (search for "NC OneMap orthoimagery" in the Catalog pane's Portal tab); use the World Imagery basemap if you can't add it, and say so | Reference for control points and checkpoints |
+| Street centerlines | Canvas starter geodatabase (`streets`, Town of Chapel Hill and Orange County centerlines) | Reference for street intersections |
+| Class field layer | A hosted feature layer in ArcGIS Online, `GEOG491_Campus_Field_Points`, in a web map shared with the class group, set up by your instructor | Your field points |
+
+You need ArcGIS Pro 3.x signed in to your UNC ArcGIS account, and a phone with the ArcGIS Field Maps app installed and signed in to the same account.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 5 | Part 1. Set up the map |
+| 5 to 22 | Part 2. Georeference the scan |
+| 22 to 32 | Part 3. Compare two transformations with checkpoints |
+| 32 to 47 | Part 4. Collect field points with Field Maps |
+| 47 to 57 | Part 5. Bring the field points into ArcGIS Pro |
+| 57 to 60 | Finish the answer sheet (Part 6 is optional, after class) |
+
+#### Part 1. Set up the map (5 minutes)
+
+1. Create a new ArcGIS Pro project (**Map** template) named `old_chapel_hill` in your lab folder, and copy the starter folder into it.
+2. Right-click the map > **Properties > Coordinate Systems**, and set the map to **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**, WKID 6542. The scan will take the map's coordinate system when you georeference it.
+3. Add the NC orthoimagery service and the `streets` layer. Zoom to the area around the Old Well and Franklin Street.
+4. Add the scan. If Pro asks to build pyramids, say yes. The scan has no coordinates, so it will not appear over Chapel Hill yet. Open the scan's citation file and note the map's title, date, and scale, if given.
+
+#### Part 2. Georeference the scan (17 minutes)
+
+1. Select the scan in the **Contents** pane. On the **Imagery** tab, choose **Georeference**. The **Georeference** tab opens.
+2. Click **Fit To Display** to bring the scan into the current view. If it is upside down or far off, use **Rotate**, **Scale**, and **Move** to place it roughly over the same area. This step only helps you see; it isn't the fit.
+3. Choose 14 well-defined features that appear on both the scan and today's imagery or streets: street intersections that have not moved, and corners of buildings that still stand, such as Old East, Old West, South Building, Person Hall, or Gerrard Hall. Spread them across the whole scan, not just the middle. You will use **10 as control points** and keep **4 as checkpoints**, spread out too, that you do not add as control points.
+4. Click **Add Control Points**. For each of your 10 control points, click the feature on the scan, then the same feature on the imagery. Zoom in closely for each click. Add at least three before you worry about the fit; after three, the scan starts to snap into place.
+5. Make sure the **Transformation** list on the tab is set to **1st Order Polynomial (Affine)**.
+6. Open the **Control Point Table**. Record each point's residual and the total RMS error. Take a screenshot of the table. **(Q1)**
+7. Find the point with the largest residual. Zoom to it and check both clicks. If one was a mistake, fix it (or delete it and add a better point), and record what you changed and the new RMS. **(Q1)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** The RMS measures how well the transformation fits your control points, not how accurate the georeferenced map is. That is what the checkpoints in Part 3 are for.
+:::
+
+#### Part 3. Compare two transformations with checkpoints (10 minutes)
+
+1. With the first order transformation, use the **Measure** tool (Map tab) to measure, for each of your 4 checkpoints, the distance from the feature on the georeferenced scan to the same feature on the imagery. Record them in meters. **(Q3)**
+2. Change the **Transformation** to **2nd Order Polynomial**. Record the new total RMS and the largest residual. **(Q2)**
+3. Measure the same 4 checkpoints again with the second order transformation. **(Q3)**
+4. Compute the checkpoint RMSE for each transformation, the square root of the mean of the squared distances. Decide which transformation to keep, and set it. **(Q3)**
+5. Click **Save** to store the transformation with the scan. Then use **Export Control Points** (on the Georeference tab) to save your control points as a text file in your project folder.
+6. Click **Save as New** and write a rectified copy of the scan to your project geodatabase as `historic_rectified`, with **Nearest** resampling. Close the Georeference tab.
+
+#### Part 4. Collect field points with Field Maps (15 minutes)
+
+Work in pairs, but each of you collects your own points on your own phone.
+
+1. Open **ArcGIS Field Maps** on your phone, sign in with your UNC account, and open the class web map, **GEOG491 Campus Field Collection**.
+2. Walk to two of the buildings or corners you used as checkpoints in Part 3. At each, stand at the building corner you used (or the center of the intersection, if you can do so safely; otherwise stand at the nearest curb corner and say so). Tap **Add point**, choose **Checkpoint feature** as the type, give its name, and wait about 20 seconds for the location to settle before you submit. Record the horizontal accuracy the app shows. **(Q4)**
+3. Collect three more points of your choice: features that appear on the historic map and still exist, or features that have changed (a building that is gone, a path that moved). Add a short note and a photo of each. Don't photograph people's faces. Record the accuracy shown for each. **(Q4)**
+4. For one point, note whether you were under trees or next to a tall building, and how the reported accuracy changed while you waited. **(Q4)**
+
+#### Part 5. Bring the field points into ArcGIS Pro (10 minutes)
+
+1. Back in ArcGIS Pro, in the Catalog pane's **Portal** tab, find the class layer `GEOG491_Campus_Field_Points` (under **Groups**) and add it to your map. It shows every student's points, live. **(Q6)**
+2. Open the layer's **Properties > Definition Query** and add a query that keeps only your own points, using the `Creator` field (your UNC ArcGIS user name).
+3. Run **Export Features** to save your points in the project geodatabase as `field_pts_` and today's date, such as `field_pts_20270210`. Use this dated copy from here on.
+4. Turn on `historic_rectified` and your exported points. For your two checkpoint features, measure the distance from each field point to (a) the feature on the imagery and (b) the feature on the georeferenced map. **(Q5)**
+5. Make a map of your five field points over the georeferenced scan, with the imagery partly visible, and save it as an image for the answer sheet. **(Q5)**
+
+#### Part 6 (optional). Geocoding and credits
+
+This part is not graded. Do it only if your instructor says to.
+
+1. In ArcGIS Pro, open the **Locate** pane (Map tab) and search for the street addresses of two of the buildings you collected, such as a campus building's address or a business on Franklin Street. Looking up an address here to see where it falls uses no credits.
+2. Measure the distance from each located point to your field point for the same building. Which is closer to the building itself?
+3. Read the help topic on geocoding a table and its cost. Geocoding a whole table of addresses with the ArcGIS World Geocoding Service and saving the results **uses ArcGIS Online credits for every address**, so it is never something to try on a large table just to see what happens. A local locator built with **Create Locator** uses none.
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Paste a screenshot of the Control Point Table for the first order transformation. Complete the table. Which point had the largest residual, and what was its cause? Did you change anything, and how did the RMS change? *(2 pts)*
+
+| Point | Feature | Residual (m) |
+|---|---|---|
+| 1 |   |   |
+| 2 |   |   |
+| ... |   |   |
+| 10 |   |   |
+| | **Total RMS error, first order** |   |
+
+**Q2.** Give the total RMS error and the largest residual for the second order transformation. Why is the RMS lower (or not much lower) than for the first order? *(2 pts)*
+
+**Q3.** Complete the table of checkpoint distances. Which transformation did you keep, and why? Use the difference between fit (RMS) and accuracy (checkpoints) in your answer. *(3 pts)*
+
+| Checkpoint | Feature | First order (m) | Second order (m) |
+|---|---|---|---|
+| A |   |   |   |
+| B |   |   |   |
+| C |   |   |   |
+| D |   |   |   |
+| | **Checkpoint RMSE** |   |   |
+
+**Q4.** Complete the table for your five field points. For the point you watched closely, describe how the reported accuracy changed and why, using the GNSS error sources from Chapter 5. *(2 pts)*
+
+| Point | Type | Name or note | Reported accuracy (m) | Under trees or near a tall building? |
+|---|---|---|---|---|
+| 1 | Checkpoint feature |   |   |   |
+| 2 | Checkpoint feature |   |   |   |
+| 3 |   |   |   |   |
+| 4 |   |   |   |   |
+| 5 |   |   |   |   |
+
+**Q5.** Paste your map. For your two checkpoint features, give the distance from your field point to the feature on the imagery and to the feature on the georeferenced map. Name three sources of the differences you see (for example, the historic map itself, your georeferencing, your phone's GNSS, and where you stood), and say which you think is largest. *(2 pts)*
+
+**Q6.** Describe the path your field points took from your phone to your exported feature class, naming each step (app, layer, web map, ArcGIS Pro, export). Which parts of this lab used ArcGIS Online credits, and which would have used many more? *(1 pt)*
+
+**Q7.** Write the data inventory rows (Name, Provider, Access, Accessed, Vintage, Coordinate system, License and citation, Creation and accuracy, Fitness notes, Processing) for `historic_rectified` and for your exported field points. Then write four to six sentences to the history office: how accurately the old map lines up with today's campus, for which uses the overlay is fit (and not fit), and what you would do to make it better. *(3 pts)*

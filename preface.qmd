@@ -17,7 +17,7 @@ You can also download the whole book as a PDF: [Principles of GIS (PDF)](Princip
 
 ## About this book
 
-This is an interactive textbook written for GEOG 491, a second course in GIS. It's designed for students who have already taken an introductory GIS course and can load data, make a map, and run basic tools in QGIS or ArcGIS Pro. Where an introductory book asks *how do I do this?*, this one asks *why does it work, when does it fail, and how do I know my answer is right?* Chapters explain the principles behind geographic information and analysis, and show how to put them into practice in ArcGIS Pro, QGIS, and scripted workflows.
+This is an interactive textbook written for GEOG 491, a second course in GIS. It's designed for students who have already taken an introductory GIS course and can load data, make a map, and run basic tools in QGIS or ArcGIS Pro. Where an introductory book asks *how do I do this?*, this one asks *why does it work, when does it fail, and how do I know my answer is right?* Its 20 chapters, in seven units, explain the principles behind geographic information and analysis, and show how to put them into practice in ArcGIS Pro and ArcGIS Online and in scripted workflows.
 
 ## How to use this book {#sec-how-to-use}
 
@@ -34,9 +34,9 @@ Most chapters follow the same pattern, so you know where to look:
 - **Check your understanding** questions near the end let you test yourself. You can answer them as many times as you like, and they are not graded.
 - A **Summary** recaps the chapter's main points, **Exercises** give you practice, and **Further reading and online resources** points you to books, websites, data, and tutorials that go deeper.
 
-### QGIS and ArcGIS Pro
+### ArcGIS Pro and ArcGIS Online
 
-This book uses two GIS programs: **QGIS**, which is free and open source, and **ArcGIS Pro**, made by Esri. It assumes you have used at least one of them in an earlier course. The ideas in each chapter are the same whichever program you use, and the skills you learn in one carry over to the other.
+This book uses two parts of Esri's ArcGIS platform. **ArcGIS Pro**, the desktop application, is where you do analysis, with ModelBuilder, Python through ArcPy and notebooks, and layouts for finished maps. Where a chapter needs them, it uses the Spatial Analyst, 3D Analyst, Network Analyst, Geostatistical Analyst, and Image Analyst extensions. **ArcGIS Online** is where you share: hosted feature layers, web maps and web scenes, field apps such as Field Maps and Survey123, StoryMaps, dashboards, and online notebooks. Some ArcGIS Online services, such as geocoding, routing, and storing hosted data, use **credits** from the university's account, and the chapters and labs say so whenever a step uses them. The book assumes you have used ArcGIS Pro or QGIS in an earlier course. The ideas in each chapter don't depend on the program, and most carry over to QGIS and other tools.
 
 Names you would type or see in the software, such as file names like `roads.shp`, field names, and expressions, are printed in a monospaced font.
 
@@ -74,20 +74,37 @@ If something in a chapter doesn't make sense, highlight the text and choose **As
 
 ## How this book is organized
 
-<!--
-  Describe each unit here as it is written, one paragraph per unit, with
-  its chapter numbers.
--->
+The 20 chapters are grouped into seven units. Each unit opens with a page that summarizes its chapters. Three threads run through every unit: **representation** (how the continuous, messy world becomes discrete data, and what is lost along the way), **analysis and inference** (spatial methods as models with assumptions, not as buttons), and **reproducibility** (moving from point-and-click toward documented, repeatable workflows in ModelBuilder and Python). Chapter 1 sets them out in its section [Three threads and two tools](chapters/giscience-foundations.qmd#sec-threads).
 
-The chapters are grouped into units. Each unit opens with a page that summarizes its chapters. Three threads run through every unit: **representation** (how the continuous, messy world becomes discrete data, and what is lost along the way), **analysis and inference** (spatial methods as models with assumptions, not as buttons), and **reproducibility** (moving from point-and-click toward scripted, documented, repeatable workflows).
+**[Unit 1: Foundations, coordinates, and data models](units/unit-1.qmd)** (Chapters 1 to 3) sets up the ideas the rest of the book is built on: GIS as a science as well as a tool, the datums and projections that put data in the right place, and the data models, topology, and formats that store it.
 
-**[Unit 1: Foundations](units/unit-1.qmd)** (Chapter 1) sets up the ideas the rest of the book is built on: GIS as a science as well as a tool, what makes spatial data special, fields and objects, scale and resolution, and uncertainty.
+**[Unit 2: Spatial databases and data acquisition](units/unit-2.qmd)** (Chapters 4 and 5) covers storing and querying data with SQL, geodatabases, and hosted feature layers, measuring and documenting data quality, and making new data by georeferencing, geocoding, GNSS, field collection, OpenStreetMap, and web services.
+
+**[Unit 3: Vector, raster, and cost distance analysis](units/unit-3.qmd)** (Chapters 6 to 8) covers the core operations of GIS: overlay, spatial joins, and areal interpolation, map algebra and multi-criteria suitability models, and least-cost paths and corridors.
+
+**[Unit 4: Surfaces: terrain, 3D, and interpolation](units/unit-4.qmd)** (Chapters 9 to 11) works with continuous surfaces: lidar, terrain, visibility, and watersheds, 3D models of buildings and towns, and interpolation and kriging.
+
+**[Unit 5: Spatial statistics and networks](units/unit-5.qmd)** (Chapters 12 and 13) tests what maps seem to show, with point patterns, autocorrelation, hot spots, the MAUP, and spatial regression, and measures access to services over road networks.
+
+**[Unit 6: Modeling processes and remote sensing](units/unit-6.qmd)** (Chapters 14 to 16) models change: how things spread, how individuals' choices add up in agent-based models, and how satellite images measure land cover and its change.
+
+**[Unit 7: Automation, communication, and ethics](units/unit-7.qmd)** (Chapters 17 to 20) turns workflows into models, scripts, and notebooks that run again, makes honest maps, shares results on the web with ArcGIS Online, and covers privacy, critical GIS, and the ethics of location data.
+
+### Threads across the chapters {#sec-cross-cutting}
+
+Alongside those three, four more threads cut across the chapters, and the labs ask you to practice each of them.
+
+- **Uncertainty.** Every data set and every method can be wrong, so every chapter asks the same question: *how wrong could this be?* You will quantify uncertainty in coordinates (Chapter 2), test data quality (Chapter 4), measure it in geocoded and GNSS positions (Chapter 5), map it as a prediction error surface (Chapter 11), and show it on a map (Chapter 18).
+- **Scale and the MAUP.** An answer can change when you change the scale, the cell size, or the zones you count into. Chapter 1 introduces the modifiable areal unit problem, and it returns when you move counts between zones (Chapter 6), choose a cell size (Chapters 7 and 9), and test for clusters (Chapter 12).
+- **Local North Carolina data.** The chapters and labs use real places you can visit: the Triangle above all, with stops on the coast and in western North Carolina. Seeing the same counties and streams again lets one lab build on another, and lets you judge a result against what you know of the place.
+- **Reproducibility.** Every lab you turn in comes with a short methods write-up and a saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history. Chapter 17 shows how to make that record do the work for you.
+
+The [Capstone Project Guide](capstone.qmd) at the end of the book describes the semester project that ties the units together.
 
 ::: {.content-hidden when-profile="textbook"}
 Each chapter is followed by a chapter quiz you can take as many times as you like.
 :::
 
-*More chapters are being written now and will appear here as they are added.*
 
 ## Fonts and reading settings {#sec-fonts}
 

@@ -181,6 +181,13 @@ terms:
     definition: >-
       How close a measurement is to the true value.
 
+  - term: detection precision
+    aliases: [precision]
+    definition: >-
+      For a model's detections, true positives divided by all detections: of
+      what the model found, how much is real.
+    chapters: [web-gis]
+
   - term: precision
     definition: >-
       How finely a measurement is reported, or how consistent repeated
@@ -195,3 +202,3023 @@ terms:
     definition: >-
       Data about data: who made a data set, when, how, at what scale and
       accuracy, and in what coordinate system.
+
+  # --- Chapters 2 to 20: terms from the first edition -------------------------
+
+  - term: datum
+    aliases: [datums, geodetic datum, horizontal datum]
+    definition: >-
+      A model that places an ellipsoid relative to the Earth (its center,
+      orientation, and scale) so that places can be given latitude,
+      longitude, and height. NAD83 and WGS 84 are datums.
+    chapters: [geodesy-datums-projections]
+
+  - term: reference frame
+    aliases: [reference frames]
+    definition: >-
+      The way a datum is made real on the ground: a network of marks and GPS
+      stations whose coordinates have been measured and published.
+
+  - term: realization
+    aliases: [realizations, datum realization]
+    definition: >-
+      One published version of a reference frame. Each time the network is
+      measured again and its coordinates recomputed, the result is a new
+      realization, such as NAD83(2011).
+    chapters: [geodesy-datums-projections]
+
+  - term: epoch
+    aliases: [epochs]
+    definition: >-
+      The date that a precise coordinate refers to, such as 2010.00 for
+      NAD83(2011). It matters because points slowly move in frames that are
+      not fixed to a tectonic plate.
+    chapters: [geodesy-datums-projections]
+
+  - term: datum transformation
+    aliases: [datum transformations, geographic transformation, geographic transformations]
+    definition: >-
+      A calculation that moves coordinates from one datum to another, such
+      as from WGS 84 to NAD83(2011). Not the same as a projection, which
+      flattens coordinates on one datum.
+
+  - term: grid-based transformation
+    aliases: [grid-based transformations, NADCON]
+    definition: >-
+      A datum transformation that interpolates shifts from a grid of
+      measured differences. NADCON uses one between NAD27 and NAD83.
+
+  - term: Helmert transformation
+    aliases: [Helmert transformations, seven-parameter transformation]
+    definition: >-
+      A datum transformation with three shifts, three rotations, and a scale
+      change (seven parameters), or fourteen if each changes over time.
+
+  - term: null transformation
+    definition: >-
+      Treating two datums as identical, so no shift is applied. Between WGS 84
+      and NAD83 it ignores a difference of one to two meters.
+
+  - term: scale factor
+    aliases: [scale factors, point scale factor, grid scale factor]
+    definition: >-
+      The ratio of a short distance on a projected map to the same distance on
+      the ellipsoid. A value of 1 means no distortion; 1.0002 means distances
+      are 20 cm per kilometer too long.
+
+  - term: areal scale factor
+    aliases: [areal scale]
+    definition: >-
+      The ratio of a small area on a projected map to the same area on the
+      ellipsoid. It is always 1 on an equal-area projection.
+
+  - term: Tissot's indicatrix
+    aliases: [Tissot indicatrix]
+    definition: >-
+      The ellipse that a tiny circle on the ellipsoid becomes on a map. Its
+      size and shape summarize the distortion at that point.
+
+  - term: geodesic distance
+    aliases: [geodesic, geodesics, geodesically]
+    definition: >-
+      The shortest distance between two points on the ellipsoid. It does not
+      depend on any map projection.
+
+  - term: grid distance
+    definition: >-
+      The straight-line distance between two points in a projected coordinate
+      system, using their x and y coordinates.
+
+  - term: ground distance
+    definition: >-
+      The distance measured on the terrain, as with a tape or a total station.
+      On high ground it is longer than the grid distance.
+
+  - term: combined scale factor
+    aliases: [combined factor]
+    definition: >-
+      The grid scale factor times the elevation factor. Divide a grid
+      distance by it to get a ground distance.
+
+  - term: elevation factor
+    definition: >-
+      R / (R + h), where R is the Earth's radius and h the ellipsoid height.
+      It accounts for high ground being farther from the Earth's center.
+
+  - term: projection audit
+    definition: >-
+      A short record of every layer's coordinate system, datum realization,
+      transformation, analysis CRS, and measurement method, with the reasons
+      for each choice.
+
+  - term: simple features
+    definition: >-
+      The OGC and ISO standard model for vector geometry: points, line
+      strings, and polygons made of rings, with multipart versions of each.
+    chapters: [data-models-topology]
+
+  - term: ring
+    definition: >-
+      A closed line string, whose first and last vertices are the same. A
+      polygon has one exterior ring and may have interior rings (holes).
+    chapters: [data-models-topology]
+
+  - term: valid geometry
+    aliases: [valid, invalid geometry]
+    definition: >-
+      A geometry that follows the rules of its model: for a polygon, closed
+      rings that don't cross themselves, holes inside the shell, and the ring
+      orientation its format expects.
+    chapters: [data-models-topology]
+
+  - term: null geometry
+    definition: >-
+      A feature that has attributes but no shape.
+    chapters: [data-models-topology]
+
+  - term: XY resolution
+    definition: >-
+      The smallest difference between coordinates that a geodatabase stores.
+      Coordinates are snapped to a grid this fine.
+    chapters: [data-models-topology]
+
+  - term: XY tolerance
+    definition: >-
+      The distance within which ArcGIS Pro treats two coordinates as the
+      same when it compares geometry.
+    chapters: [data-models-topology]
+
+  - term: cluster tolerance
+    definition: >-
+      The distance within which a geodatabase topology snaps vertices
+      together when it is validated.
+    chapters: [data-models-topology]
+
+  - term: DE-9IM
+    aliases: [nine-intersection model, dimensionally extended nine-intersection model]
+    definition: >-
+      A way to define spatial relationships by comparing the interior,
+      boundary, and exterior of two shapes and recording the dimension of
+      each of the nine intersections.
+    chapters: [data-models-topology]
+
+  - term: topology
+    definition: >-
+      The spatial relationships that survive stretching and bending, such as
+      adjacency, connectivity, and containment. In GIS, either a data
+      structure that stores them or a set of rules that checks them.
+    chapters: [data-models-topology]
+
+  - term: planar graph
+    definition: >-
+      A topological data structure of nodes, edges, and faces, in which each
+      shared boundary is stored once with the faces on its left and right.
+    chapters: [data-models-topology]
+
+  - term: geodatabase topology
+    definition: >-
+      A set of rules applied to feature classes in one feature dataset.
+      Validating it records each place that breaks a rule as an error.
+    chapters: [data-models-topology]
+
+  - term: feature dataset
+    definition: >-
+      A folder inside a geodatabase whose feature classes share one
+      coordinate system and tolerance settings.
+    chapters: [data-models-topology]
+
+  - term: topology error
+    definition: >-
+      A place where features break a topology rule, found when the topology
+      is validated.
+    chapters: [data-models-topology]
+
+  - term: exception
+    definition: >-
+      A topology error that is not a mistake, such as the outer edge of a
+      parcel layer, marked so it is not reported again.
+    chapters: [data-models-topology]
+
+  - term: dangle
+    definition: >-
+      The end of a line that touches no other line. Undershoots and
+      overshoots make dangles, and so do real road ends.
+    chapters: [data-models-topology]
+
+  - term: fitness for use
+    definition: >-
+      The idea that data quality is a match between a dataset and a purpose,
+      not a property of the data alone.
+    chapters: [geodatabases-sql, data-acquisition]
+
+  - term: lineage
+    definition: >-
+      The history of a dataset: its sources and the processing steps that
+      made it.
+    chapters: [geodatabases-sql, data-acquisition]
+
+  - term: checkpoint
+    aliases: [checkpoints]
+    definition: >-
+      A well-defined point whose position is compared in the test data and in
+      a more accurate reference, in a positional accuracy test.
+    chapters: [geodatabases-sql, data-acquisition]
+
+  - term: NSSDA
+    aliases: [National Standard for Spatial Data Accuracy]
+    definition: >-
+      The U.S. standard for testing and reporting positional accuracy, which
+      reports accuracy at the 95 percent confidence level from at least 20
+      checkpoints.
+    chapters: [geodatabases-sql]
+
+  - term: bias
+    aliases: [systematic error]
+    definition: >-
+      Error that shifts every position or value the same way. It shows as a
+      mean error far from zero.
+    chapters: [geodatabases-sql]
+
+  - term: producer's accuracy
+    definition: >-
+      For one class, the share of reference samples that the map labels
+      correctly. Its complement is omission error.
+    chapters: [geodatabases-sql, remote-sensing]
+
+  - term: user's accuracy
+    definition: >-
+      For one class, the share of map samples that are correct on the
+      ground. Its complement is commission error.
+    chapters: [geodatabases-sql, remote-sensing]
+
+  - term: quantity disagreement
+    definition: >-
+      The part of a map's error that comes from having the wrong amount of
+      each class.
+    chapters: [geodatabases-sql, remote-sensing]
+
+  - term: allocation disagreement
+    definition: >-
+      The part of a map's error that comes from having the right amount of a
+      class in the wrong places.
+    chapters: [geodatabases-sql, remote-sensing]
+
+  - term: error propagation
+    definition: >-
+      How uncertainty in the inputs to an analysis becomes uncertainty in its
+      result.
+    chapters: [geodatabases-sql]
+
+  - term: Monte Carlo simulation
+    definition: >-
+      Running an analysis many times with random errors added to its inputs,
+      to see the spread of results the errors produce.
+    chapters: [geodatabases-sql, spatial-diffusion, agent-based-modeling]
+
+  - term: reproducibility
+    aliases: [reproducible]
+    definition: >-
+      Getting the same result from the same data and the same methods.
+    chapters: [automation-reproducibility]
+
+  - term: replicability
+    aliases: [replicable]
+    definition: >-
+      Getting a consistent result when the same question is studied with new
+      data and the same methods.
+    chapters: [automation-reproducibility]
+
+  - term: relative path
+    aliases: [relative paths]
+    definition: >-
+      A file location given from the project's own folder, so the project
+      still works when the whole folder moves.
+    chapters: [automation-reproducibility]
+
+  - term: ModelBuilder
+    definition: >-
+      ArcGIS Pro's visual programming tool, which links data and tools into
+      a diagram that can be saved, rerun, and shared as a tool.
+    chapters: [automation-reproducibility]
+
+  - term: model parameter
+    definition: >-
+      A model variable that appears in the model's dialog when it is run as
+      a tool.
+    chapters: [automation-reproducibility]
+
+  - term: inline variable substitution
+    definition: >-
+      Using a variable's value inside another value in ModelBuilder by
+      wrapping its name in percent signs, as in %County%.
+    chapters: [automation-reproducibility]
+
+  - term: iterator
+    definition: >-
+      A ModelBuilder element that runs a model once for each item in a list,
+      such as each feature class or each value of a field.
+    chapters: [automation-reproducibility]
+
+  - term: AI-use log
+    definition: >-
+      A record of each use of an AI tool in a project: the date, the tool,
+      what was asked, what was used, and how it was checked.
+    chapters: [automation-reproducibility]
+
+  - term: project package
+    definition: >-
+      A single file (.ppkx) that bundles an ArcGIS Pro project with its
+      maps, toolboxes, and local data.
+    chapters: [automation-reproducibility]
+
+  - term: ArcPy
+    definition: >-
+      The Python package that comes with ArcGIS Pro, through which scripts
+      run geoprocessing tools, read and change data, and work with maps and
+      layouts.
+    chapters: [automation-reproducibility]
+
+  - term: environment setting
+    aliases: [environments]
+    definition: >-
+      A default that geoprocessing tools read, such as the workspace, whether
+      outputs may be overwritten, or the output coordinate system; in ArcPy,
+      a property of arcpy.env.
+    chapters: [automation-reproducibility, raster-analysis, terrain-analysis]
+
+  - term: workspace
+    definition: >-
+      The folder or geodatabase where tools look for inputs and write outputs
+      that are given by name alone.
+    chapters: [automation-reproducibility]
+
+  - term: cursor
+    definition: >-
+      An object that moves through a table one row at a time; a search cursor
+      reads rows, an update cursor changes or deletes them, and an insert
+      cursor adds them.
+    chapters: [automation-reproducibility]
+
+  - term: ArcGIS Notebook
+    definition: >-
+      A Jupyter notebook (.ipynb) inside an ArcGIS Pro project, which keeps
+      notes, Python code, and its output together.
+    chapters: [automation-reproducibility]
+
+  - term: script tool
+    definition: >-
+      A geoprocessing tool, stored in a toolbox, that runs a Python script and
+      gives it a dialog with parameters.
+    chapters: [automation-reproducibility]
+
+  - term: arcpy.mp
+    definition: >-
+      The ArcPy module for working with ArcGIS Pro projects, maps, layers, and
+      layouts, including exporting layouts; it replaced ArcMap's arcpy.mapping.
+    chapters: [automation-reproducibility]
+
+  - term: relational database
+    definition: >-
+      A database that stores data as tables of rows and columns, linked to
+      each other through shared key values.
+    chapters: [geodatabases-sql]
+
+  - term: primary key
+    definition: >-
+      A field, or set of fields, whose value is different in every row of a
+      table, such as a stop ID.
+    chapters: [geodatabases-sql]
+
+  - term: foreign key
+    definition: >-
+      A field in one table that holds the primary key values of another table,
+      linking each row to a row there.
+    chapters: [geodatabases-sql]
+
+  - term: normalization
+    definition: >-
+      Designing a database so that each fact is stored once, in one table, and
+      tables are linked by keys.
+    chapters: [geodatabases-sql]
+
+  - term: GTFS
+    aliases: [General Transit Feed Specification]
+    definition: >-
+      The General Transit Feed Specification, a standard set of linked text
+      tables in which transit agencies publish their stops, routes, trips, and
+      schedules.
+    chapters: [geodatabases-sql, network-analysis]
+
+  - term: domain
+    definition: >-
+      A geodatabase rule that limits the values a field may hold, either as a
+      list of coded values or as a range.
+    chapters: [geodatabases-sql]
+
+  - term: subtype
+    definition: >-
+      A group within a feature class or table, such as local and express
+      stops, with its own default values and domains.
+    chapters: [geodatabases-sql]
+
+  - term: attribute rule
+    definition: >-
+      A rule in a geodatabase, written in Arcade, that calculates a value,
+      refuses an edit, or flags a feature when data are added or changed.
+    chapters: [geodatabases-sql]
+
+  - term: SQL
+    aliases: [Structured Query Language]
+    definition: >-
+      Structured Query Language, the standard language for selecting,
+      joining, and summarizing data in relational databases.
+    chapters: [geodatabases-sql]
+
+  - term: spatial index
+    definition: >-
+      A structure of bounding boxes that lets a database skip features that
+      cannot meet a spatial condition, which makes spatial queries fast.
+    chapters: [geodatabases-sql, data-models-topology]
+
+  - term: areal weighting
+    aliases: [areal interpolation]
+    definition: >-
+      Estimating a count for a zone by splitting each source unit's count in
+      proportion to the share of its area inside the zone; it assumes the
+      count is spread evenly across each unit.
+    chapters: [geodatabases-sql, vector-analysis]
+
+  - term: dasymetric mapping
+    definition: >-
+      Spreading a count such as population only over the parts of each unit
+      where it can be, such as residential land, rather than evenly.
+    chapters: [geodatabases-sql, vector-analysis]
+
+  - term: Living Atlas
+    aliases: [ArcGIS Living Atlas of the World]
+    definition: >-
+      Esri's curated collection of ready-to-use layers, maps, and apps, from
+      demographics to imagery; some items are free, some need an
+      organizational account, and premium items use credits.
+    chapters: [data-acquisition, web-gis]
+
+  - term: credits
+    definition: >-
+      The units in which ArcGIS Online charges for services, storage, and
+      premium content.
+    chapters: [data-acquisition, web-gis]
+
+  - term: public domain
+    definition: >-
+      Not covered by copyright, so free for any use; most works of the U.S.
+      federal government are in the public domain in the United States.
+    chapters: [data-acquisition]
+
+  - term: Creative Commons
+    aliases: [CC BY, CC0]
+    definition: >-
+      A family of standard licenses that let others use a work under stated
+      conditions, such as giving credit (BY), no commercial use (NC), or
+      sharing derived work under the same license (SA); CC0 gives up all rights.
+    chapters: [data-acquisition]
+
+  - term: Open Database License
+    aliases: [ODbL]
+    definition: >-
+      OpenStreetMap's license, which allows use and change with credit and
+      requires databases derived from it to be shared under the same license.
+    chapters: [data-acquisition]
+
+  - term: web service
+    aliases: [feature service, map image service]
+    definition: >-
+      A way of delivering data over the web on request. A map image service
+      sends pictures of the data; a feature service sends the features
+      themselves for query and analysis.
+    chapters: [data-acquisition, web-gis]
+
+  - term: API
+    aliases: [application programming interface, web API]
+    definition: >-
+      A way for programs to request data or actions from a service; a web API
+      takes a request with parameters and usually answers in JSON.
+    chapters: [data-acquisition]
+
+  - term: JSON
+    definition: >-
+      JavaScript Object Notation, a plain text format of names and values
+      used by most web APIs; GeoJSON is its form for geographic features.
+    chapters: [data-acquisition]
+
+  - term: cloud-native format
+    aliases: [Cloud Optimized GeoTIFF, COG, GeoParquet, Zarr]
+    definition: >-
+      A file format arranged so that software can read just the parts it
+      needs over the web, such as a Cloud Optimized GeoTIFF for rasters or
+      GeoParquet for large vector tables.
+    chapters: [data-acquisition, data-models-topology]
+
+  - term: STAC
+    aliases: [SpatioTemporal Asset Catalog]
+    definition: >-
+      A standard for describing images and other files in a cloud archive by
+      place, time, and contents, so that a collection can be searched.
+    chapters: [data-acquisition, web-gis]
+
+  - term: volunteered geographic information
+    aliases: [VGI]
+    definition: >-
+      Geographic data made by members of the public, such as OpenStreetMap.
+    chapters: [data-acquisition]
+
+  - term: data inventory
+    definition: >-
+      A table with one row for each dataset in a project, recording its
+      provider, access, dates, license, fitness, and processing; the lineage
+      of the project.
+    chapters: [data-acquisition]
+
+  - term: spatial weights matrix
+    aliases: [spatial weights]
+    definition: >-
+      A table that gives, for every pair of features, how much one counts as
+      a neighbor of the other; zero means not a neighbor.
+    chapters: [spatial-statistics]
+
+  - term: contiguity
+    aliases: [rook contiguity, queen contiguity]
+    definition: >-
+      Defining neighbors by shared boundaries: rook contiguity counts shared
+      edges, and queen contiguity counts shared edges or corners.
+    chapters: [spatial-statistics, agent-based-modeling]
+
+  - term: k nearest neighbors
+    definition: >-
+      Spatial weights that give every feature its k closest features as
+      neighbors, however far away they are.
+    chapters: [spatial-statistics]
+
+  - term: row standardization
+    definition: >-
+      Dividing each feature's spatial weights by their sum so that they add
+      to 1, making the weighted neighbors an average.
+    chapters: [spatial-statistics]
+
+  - term: spatial lag
+    definition: >-
+      The weighted average of a feature's neighbors' values, using
+      row-standardized weights.
+    chapters: [spatial-statistics]
+
+  - term: Moran's I
+    aliases: [global Moran's I]
+    definition: >-
+      A global measure of spatial autocorrelation that correlates a variable
+      with itself at neighboring places; its expected value with no pattern
+      is −1/(n − 1).
+    chapters: [spatial-statistics]
+
+  - term: complete spatial randomness
+    aliases: [CSR]
+    definition: >-
+      The null hypothesis that values (or points) are arranged at random, so
+      that location tells you nothing about them.
+    chapters: [spatial-statistics]
+
+  - term: z-score
+    definition: >-
+      The number of standard deviations an observed statistic lies from its
+      expected value under the null hypothesis; from it comes a p-value.
+    chapters: [spatial-statistics]
+
+  - term: Moran scatterplot
+    definition: >-
+      A plot of each feature's value against its spatial lag, both as
+      z-scores; with row-standardized weights its slope is Moran's I.
+    chapters: [spatial-statistics]
+
+  - term: spatial outlier
+    definition: >-
+      A feature whose value is unlike its neighbors', high among low or low
+      among high.
+    chapters: [spatial-statistics]
+
+  - term: Getis-Ord General G
+    aliases: [General G, High/Low Clustering]
+    definition: >-
+      A global statistic that tests whether high values or low values are
+      clustered.
+    chapters: [spatial-statistics]
+
+  - term: local indicators of spatial association
+    aliases: [LISA]
+    definition: >-
+      Statistics that give each feature its own measure and test of spatial
+      association, so that clusters and outliers can be mapped.
+    chapters: [spatial-statistics]
+
+  - term: Local Moran's I
+    aliases: [Anselin Local Moran's I, Cluster and Outlier Analysis]
+    definition: >-
+      A local statistic that classifies features as High-High or Low-Low
+      clusters, or High-Low or Low-High spatial outliers.
+    chapters: [spatial-statistics]
+
+  - term: Getis-Ord Gi*
+    aliases: [Gi*, Gi star, Hot Spot Analysis]
+    definition: >-
+      A local statistic that gives a z-score for the sum of values around a
+      feature, including itself; large positive values are hot spots and
+      large negative values are cold spots.
+    chapters: [spatial-statistics]
+
+  - term: hot spot
+    aliases: [cold spot]
+    definition: >-
+      A place where high values cluster more than chance would give (a cold
+      spot: low values); not necessarily where the highest values are.
+    chapters: [spatial-statistics]
+
+  - term: multiple testing
+    definition: >-
+      Running many significance tests at once, so that some will be
+      significant by chance alone; in local statistics, one test per feature.
+    chapters: [spatial-statistics]
+
+  - term: false discovery rate
+    aliases: [FDR, FDR correction]
+    definition: >-
+      A correction for multiple testing that controls the share of
+      significant results expected to be false.
+    chapters: [spatial-statistics]
+
+  - term: Bonferroni correction
+    definition: >-
+      A strict correction for multiple testing that divides the significance
+      level by the number of tests.
+    chapters: [spatial-statistics]
+
+  - term: empirical Bayes smoothing
+    definition: >-
+      Adjusting rates from small populations toward a local or overall
+      average, so that chance extremes don't create false patterns.
+    chapters: [spatial-statistics]
+
+  - term: model-based estimate
+    aliases: [small area estimate]
+    definition: >-
+      A value for a small area predicted by a statistical model from survey
+      data and the area's characteristics, rather than counted directly.
+    chapters: [spatial-statistics]
+
+  - term: space-time cube
+    definition: >-
+      A structure that bins data by location and time step, used for
+      analyses such as Emerging Hot Spot Analysis.
+    chapters: [spatial-statistics, spatial-diffusion, agent-based-modeling]
+
+  - term: point pattern
+    definition: >-
+      A set of locations where events happened, such as crashes or cases of
+      a disease, analyzed for how the locations are arranged.
+    chapters: [spatial-statistics]
+
+  - term: intensity
+    definition: >-
+      The expected number of events per unit area in a point pattern; it may
+      be the same everywhere or vary from place to place.
+    chapters: [spatial-statistics]
+
+  - term: nearest neighbor ratio
+    aliases: [Average Nearest Neighbor]
+    definition: >-
+      The mean distance from each point to its nearest neighbor divided by
+      the mean expected under complete spatial randomness; below 1 is
+      clustered and above 1 is dispersed.
+    chapters: [spatial-statistics]
+
+  - term: Ripley's K function
+    aliases: [L function, Multi-Distance Spatial Cluster Analysis]
+    definition: >-
+      A measure of how many neighbors points have within each of a range of
+      distances, compared with complete spatial randomness to find the
+      scales at which points cluster or disperse.
+    chapters: [spatial-statistics]
+
+  - term: confidence envelope
+    definition: >-
+      The band between the highest and lowest values of a statistic from
+      many simulated random patterns; an observed value outside it differs
+      significantly from randomness.
+    chapters: [spatial-statistics]
+
+  - term: kernel density estimation
+    aliases: [KDE, Kernel Density]
+    definition: >-
+      A method that turns points into a smooth surface of intensity by
+      placing a kernel over each point and adding them up.
+    chapters: [spatial-statistics]
+
+  - term: search radius
+    aliases: [bandwidth]
+    definition: >-
+      The distance at which a kernel falls to zero; it controls how smooth a
+      kernel density surface is.
+    chapters: [spatial-statistics]
+
+  - term: exposure
+    definition: >-
+      The amount of the activity that puts people at risk of an event, such
+      as walking or traffic volume for pedestrian crashes; dividing counts by
+      exposure gives a rate.
+    chapters: [spatial-statistics]
+
+  - term: spatial interpolation
+    definition: >-
+      Estimating the values of a continuous surface at places where it
+      wasn't measured, from samples at places where it was.
+    chapters: [interpolation]
+
+  - term: inverse distance weighting
+    aliases: [IDW]
+    definition: >-
+      An interpolation method that predicts with a weighted average of
+      nearby samples, using weights of one over distance raised to a power.
+    chapters: [interpolation]
+
+  - term: semivariogram
+    definition: >-
+      A graph of half the squared difference between pairs of samples
+      against the distance between them, used to model how a variable
+      changes with distance.
+    chapters: [interpolation]
+
+  - term: nugget
+    definition: >-
+      The value at which a semivariogram model meets the vertical axis,
+      from variation at very short distances and measurement error.
+    chapters: [interpolation]
+
+  - term: sill
+    definition: >-
+      The level at which a semivariogram model flattens out, the variance of
+      samples far apart.
+    chapters: [interpolation]
+
+  - term: range (semivariogram)
+    definition: >-
+      The distance at which a semivariogram model reaches its sill; samples
+      farther apart are effectively unrelated.
+    chapters: [interpolation]
+
+  - term: kriging
+    definition: >-
+      A geostatistical interpolation method that chooses weights from a
+      semivariogram model to minimize prediction error, and gives a
+      standard error for each prediction.
+    chapters: [interpolation]
+
+  - term: Empirical Bayesian Kriging
+    aliases: [EBK]
+    definition: >-
+      A kriging method in ArcGIS Pro that simulates many semivariograms for
+      overlapping subsets of the data, so its standard errors include the
+      uncertainty in the semivariogram.
+    chapters: [interpolation]
+
+  - term: cross-validation
+    definition: >-
+      Removing each sample in turn, predicting it from the others, and
+      comparing the prediction with the measured value to judge an
+      interpolation method.
+    chapters: [interpolation]
+
+  - term: root mean square error
+    aliases: [RMSE]
+    definition: >-
+      The square root of the mean squared difference between predicted and
+      measured values; the typical size of an error, in the variable's
+      units.
+    chapters: [interpolation, geodatabases-sql, data-acquisition]
+
+  - term: ordinary least squares
+    aliases: [OLS, OLS regression]
+    definition: >-
+      A regression method that estimates coefficients by making the sum of
+      squared residuals as small as possible.
+    chapters: [spatial-statistics]
+
+  - term: residual
+    definition: >-
+      The difference between a feature's observed value and the value a
+      model predicts for it.
+    chapters: [spatial-statistics]
+
+  - term: variance inflation factor
+    aliases: [VIF]
+    definition: >-
+      A measure of how much an explanatory variable overlaps with the
+      others in a regression; large values signal multicollinearity.
+    chapters: [spatial-statistics]
+
+  - term: multicollinearity
+    definition: >-
+      Explanatory variables in a regression that measure nearly the same
+      thing, which makes their coefficients unstable.
+    chapters: [spatial-statistics]
+
+  - term: nonstationarity
+    definition: >-
+      A relationship between variables that changes from place to place.
+    chapters: [spatial-statistics]
+
+  - term: spatial lag model
+    definition: >-
+      A regression that includes the neighbors' values of the dependent
+      variable, for outcomes that spill over to nearby places.
+    chapters: [spatial-statistics]
+
+  - term: spatial error model
+    definition: >-
+      A regression whose errors are autocorrelated among neighbors, for
+      unmeasured influences shared by nearby places.
+    chapters: [spatial-statistics]
+
+  - term: geographically weighted regression
+    aliases: [GWR]
+    definition: >-
+      A method that fits a separate regression at each feature using its
+      distance-weighted neighbors, giving local coefficients that can be
+      mapped.
+    chapters: [spatial-statistics]
+
+  - term: multiscale geographically weighted regression
+    aliases: [MGWR, multiscale GWR]
+    definition: >-
+      A form of GWR that finds a separate bandwidth for each explanatory
+      variable, so each relationship can vary at its own scale.
+    chapters: [spatial-statistics]
+
+  - term: ecological fallacy
+    definition: >-
+      The mistake of concluding something about individuals from a
+      relationship observed among areas or groups.
+    chapters: [spatial-statistics, ethics-geoai]
+
+  - term: cell size
+    aliases: [resolution of a raster]
+    definition: >-
+      The width on the ground of one cell of a raster, which sets the
+      smallest feature the raster can represent.
+    chapters: [raster-analysis, terrain-analysis, data-models-topology]
+
+  - term: NoData
+    definition: >-
+      A marker for raster cells with no value; most tools skip them, and any
+      calculation that uses one gives NoData.
+    chapters: [raster-analysis, terrain-analysis, data-models-topology]
+
+  - term: snap raster
+    definition: >-
+      An environment setting naming a raster whose cell edges a tool's output
+      lines up with, so outputs from different steps align.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: map algebra
+    definition: >-
+      A vocabulary for raster analysis that combines rasters cell by cell,
+      sorting operations into local, focal, zonal, and global.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: focal operation
+    aliases: [focal operations, neighborhood operation]
+    definition: >-
+      A raster operation in which each output cell is computed from a
+      neighborhood of input cells around it, such as a 3 by 3 mean or slope.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: zonal operation
+    aliases: [zonal operations, zonal statistics]
+    definition: >-
+      A raster operation that summarizes all the cells in each zone, such as
+      the mean elevation of each watershed.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: lidar
+    aliases: [light detection and ranging]
+    definition: >-
+      A way of measuring elevation by timing laser pulses from an aircraft to
+      the surface and back, producing a classified point cloud.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: digital elevation model
+    aliases: [DEM, DEMs, digital terrain model]
+    definition: >-
+      A raster of bare-earth elevation, as if trees and buildings were
+      removed, often made from lidar ground points.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: digital surface model
+    aliases: [DSM, DSMs]
+    definition: >-
+      A raster of the elevation of the highest surfaces, such as treetops and
+      roofs, made from lidar first returns.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: slope
+    definition: >-
+      The steepness of the land at each cell, the largest rate of change of
+      elevation, in degrees or percent rise.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: aspect
+    definition: >-
+      The direction a slope faces, in degrees clockwise from north; a
+      circular variable.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: hillshade
+    definition: >-
+      A raster showing terrain as if lit from one direction, used as a
+      backdrop for display.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: viewshed
+    aliases: [viewsheds]
+    definition: >-
+      The set of cells that can be seen from one or more observer points,
+      given observer and target heights above a surface.
+    chapters: [raster-analysis, terrain-analysis]
+
+  - term: sink
+    aliases: [sinks]
+    definition: >-
+      A cell or group of cells in a DEM lower than all its neighbors, where
+      water has nowhere to flow.
+    chapters: [terrain-analysis]
+
+  - term: flow direction
+    aliases: [D8]
+    definition: >-
+      A raster recording the neighbor each cell drains to; D8 sends all of a
+      cell's water to the neighbor with the steepest drop.
+    chapters: [terrain-analysis]
+
+  - term: flow accumulation
+    definition: >-
+      A raster counting, for each cell, how many cells drain through it.
+    chapters: [terrain-analysis]
+
+  - term: stream threshold
+    definition: >-
+      The flow accumulation above which a cell is treated as part of a
+      stream.
+    chapters: [terrain-analysis]
+
+  - term: watershed
+    aliases: [watersheds, catchment, drainage basin]
+    definition: >-
+      All the land that drains to an outlet, or pour point.
+    chapters: [terrain-analysis]
+
+  - term: pour point
+    aliases: [pour points]
+    definition: >-
+      The outlet from which a watershed is delineated, usually snapped to the
+      cell of highest flow accumulation nearby.
+    chapters: [terrain-analysis]
+
+  - term: height above the nearest drainage
+    aliases: [HAND]
+    definition: >-
+      The height of a cell above the stream cell it drains to, a relative
+      measure of flood exposure.
+    chapters: [terrain-analysis]
+
+  - term: 1% annual chance floodplain
+    aliases: [100-year floodplain, special flood hazard area]
+    definition: >-
+      The area FEMA maps as having a 1% chance of flooding in any year, zones
+      A and AE on a flood insurance rate map.
+    chapters: [terrain-analysis]
+
+  - term: pluvial flooding
+    definition: >-
+      Flooding from heavy rain that overwhelms storm drains and ponds in low
+      places, away from streams.
+    chapters: [terrain-analysis]
+
+  - term: spectral band
+    aliases: [band, bands, spectral bands]
+    definition: >-
+      A range of wavelengths that a sensor records, stored as one layer of a
+      multiband image.
+    chapters: [remote-sensing]
+
+  - term: near infrared
+    aliases: [NIR]
+    definition: >-
+      Wavelengths just longer than red light, invisible to our eyes, which
+      healthy vegetation reflects strongly.
+    chapters: [remote-sensing]
+
+  - term: spectral signature
+    aliases: [spectral signatures]
+    definition: >-
+      The pattern of a surface's reflectance across wavelengths, which lets
+      different surfaces be told apart in an image.
+    chapters: [remote-sensing]
+
+  - term: normalized difference vegetation index
+    aliases: [NDVI]
+    definition: >-
+      A spectral index, (NIR − Red) / (NIR + Red), that is high for healthy
+      vegetation and negative for water.
+    chapters: [remote-sensing]
+
+  - term: surface reflectance
+    definition: >-
+      Image values corrected for the effects of the atmosphere, so that
+      images from different dates can be compared.
+    chapters: [remote-sensing]
+
+  - term: National Land Cover Database
+    aliases: [NLCD]
+    definition: >-
+      A 30 m land cover classification and percent impervious raster for the
+      United States, made from Landsat imagery for a series of years.
+    chapters: [remote-sensing]
+
+  - term: supervised classification
+    definition: >-
+      Image classification in which a classifier learns each class from
+      training samples drawn by the analyst.
+    chapters: [remote-sensing]
+
+  - term: unsupervised classification
+    definition: >-
+      Image classification that groups pixels into clusters of similar
+      values, which the analyst then labels.
+    chapters: [remote-sensing]
+
+  - term: training sample
+    aliases: [training samples]
+    definition: >-
+      An area drawn around a known example of a class, used to teach a
+      supervised classifier what the class looks like.
+    chapters: [remote-sensing]
+
+  - term: object-based classification
+    aliases: [object-based image analysis]
+    definition: >-
+      Classification that first segments an image into patches of similar
+      pixels and then classifies the patches.
+    chapters: [remote-sensing]
+
+  - term: change detection
+    definition: >-
+      Measuring how land cover or another property changed between images or
+      maps of two or more dates, often as from-to classes.
+    chapters: [remote-sensing]
+
+  - term: network dataset
+    aliases: [network datasets]
+    definition: >-
+      An ArcGIS structure that turns lines such as roads into a connected
+      graph of edges and junctions with costs, restrictions, and travel modes.
+    chapters: [data-models-topology, network-analysis]
+
+  - term: impedance
+    definition: >-
+      The cost of traveling along a network edge, such as its length or the
+      time it takes. A path's impedance is the sum of its edges' costs.
+    chapters: [network-analysis]
+
+  - term: travel mode
+    aliases: [travel modes]
+    definition: >-
+      A named set of a cost, restrictions, and settings in Network Analyst,
+      such as Driving Time or Walking Time.
+    chapters: [network-analysis]
+
+  - term: service area
+    aliases: [service areas]
+    definition: >-
+      The part of a network that can be reached from a facility within a cost
+      limit, such as all roads within 15 minutes' drive.
+    chapters: [network-analysis]
+
+  - term: OD cost matrix
+    aliases: [origin-destination cost matrix, OD cost matrices]
+    definition: >-
+      A table of the network cost from every origin to every destination, or
+      to the nearest few or those within a cutoff.
+    chapters: [network-analysis]
+
+  - term: closest facility
+    definition: >-
+      A Network Analyst analysis that finds the nearest facility to each
+      incident and the route to it.
+    chapters: [network-analysis]
+
+  - term: center of population
+    aliases: [centers of population]
+    definition: >-
+      The point where a census unit's population is centered, published by
+      the Census Bureau, which places an origin where people live.
+    chapters: [network-analysis]
+
+  - term: spatial accessibility
+    definition: >-
+      How easily people in a place can reach a service, weighing the supply
+      in reach against the demand for it and the travel cost.
+    chapters: [network-analysis]
+
+  - term: two-step floating catchment area
+    aliases: [2SFCA]
+    definition: >-
+      An accessibility measure that divides each facility's supply by the
+      population within its catchment, then sums those ratios for each place.
+    chapters: [network-analysis]
+
+  - term: location-allocation
+    definition: >-
+      Choosing facilities from a set of candidates and assigning demand to
+      them to meet a goal, such as minimizing travel or maximizing coverage.
+    chapters: [network-analysis]
+
+  - term: p-median problem
+    aliases: [p-median]
+    definition: >-
+      A location problem that chooses p facilities to minimize the total of
+      demand times travel cost.
+    chapters: [network-analysis]
+
+  - term: maximal covering location problem
+    aliases: [maximal coverage]
+    definition: >-
+      A location problem that chooses facilities to cover as much demand as
+      possible within a cutoff distance or time.
+    chapters: [network-analysis]
+
+  - term: linear referencing
+    definition: >-
+      Locating features by a route and a measure along it, such as a crash at
+      milepost 14.3 on I-40.
+    chapters: [network-analysis]
+
+  - term: multi-criteria decision analysis
+    aliases: [MCDA, multicriteria decision analysis]
+    definition: >-
+      Combining several criteria, with judgments about how much each matters,
+      to rank or choose among places or options.
+    chapters: [raster-analysis]
+
+  - term: suitability analysis
+    aliases: [suitability model, suitability modeling]
+    definition: >-
+      Ranking land by how well it suits a use, by combining constraints and
+      weighted factors.
+    chapters: [raster-analysis]
+
+  - term: constraint
+    aliases: [constraints]
+    definition: >-
+      In a suitability analysis, a criterion that rules land out entirely,
+      such as open water for a solar farm.
+    chapters: [raster-analysis]
+
+  - term: factor
+    aliases: [factors]
+    definition: >-
+      In a suitability analysis, a criterion that makes land more or less
+      suitable, such as distance to a transmission line.
+    chapters: [raster-analysis]
+
+  - term: standardization
+    aliases: [standardize, standardized]
+    definition: >-
+      Rescaling criteria measured in different units onto a common
+      suitability scale, such as 1 to 10, before combining them.
+    chapters: [raster-analysis]
+
+  - term: Boolean overlay
+    definition: >-
+      Combining criteria that are each suitable or not, keeping only the land
+      that passes all of them.
+    chapters: [raster-analysis]
+
+  - term: weighted linear combination
+    aliases: [WLC, weighted overlay, weighted sum]
+    definition: >-
+      Multiplying each standardized factor by its weight and adding them up,
+      then applying the constraints.
+    chapters: [raster-analysis]
+
+  - term: analytic hierarchy process
+    aliases: [AHP]
+    definition: >-
+      Saaty's method of setting weights by comparing criteria two at a time,
+      with a check on how consistent the judgments are.
+    chapters: [raster-analysis]
+
+  - term: consistency ratio
+    definition: >-
+      In the AHP, a measure of how far the pairwise judgments are from being
+      perfectly consistent. Values below 0.10 are usually acceptable.
+    chapters: [raster-analysis]
+
+  - term: sensitivity analysis
+    definition: >-
+      Testing how much a model's result changes when its inputs or choices,
+      such as weights, are changed.
+    chapters: [raster-analysis, spatial-diffusion, agent-based-modeling]
+
+  - term: web GIS
+    definition: >-
+      Maps, data, and analysis delivered from servers to browsers and apps,
+      such as ArcGIS Online.
+    chapters: [web-gis]
+
+  - term: hosted feature layer
+    aliases: [hosted feature layers]
+    definition: >-
+      A layer whose features and attributes are stored on ArcGIS Online, so a
+      browser can query, filter, and show pop-ups for them.
+    chapters: [web-gis, giscience-foundations, geodatabases-sql, data-acquisition, data-models-topology]
+
+  - term: web map
+    aliases: [web maps]
+    definition: >-
+      A saved map on ArcGIS Online or Enterprise that references layers with
+      their symbols, pop-ups, and scale ranges.
+    chapters: [web-gis, giscience-foundations, geodatabases-sql, data-acquisition]
+
+  - term: sharing level
+    aliases: [sharing levels]
+    definition: >-
+      Who can see an ArcGIS Online item: only its owner, specific groups, the
+      whole organization, or everyone.
+    chapters: [web-gis]
+
+  - term: Arcade
+    case_sensitive: true
+    definition: >-
+      ArcGIS's expression language for computing values in pop-ups, labels,
+      and symbols.
+    chapters: [web-gis]
+
+  - term: choropleth map
+    aliases: [choropleth, choropleths, choropleth maps]
+    definition: >-
+      A map that shades areas by a value, best used for rates or densities
+      rather than counts.
+    chapters: [web-gis, cartography]
+
+  - term: natural breaks
+    aliases: [Jenks natural breaks]
+    definition: >-
+      A classification that places class breaks to minimize the variation of
+      values within classes.
+    chapters: [web-gis, cartography]
+
+  - term: quantile classification
+    aliases: [quantile]
+    definition: >-
+      A classification that puts the same number of areas in each class.
+    chapters: [web-gis, cartography]
+
+  - term: margin of error
+    aliases: [margins of error, MOE]
+    definition: >-
+      The range around a survey estimate that holds the true value at a given
+      confidence level, 90% for the American Community Survey.
+    chapters: [web-gis, cartography]
+
+  - term: coefficient of variation
+    aliases: [CV]
+    definition: >-
+      An estimate's standard error as a percentage of the estimate, used to
+      judge how reliable it is.
+    chapters: [web-gis, cartography]
+
+  - term: dashboard
+    aliases: [dashboards]
+    definition: >-
+      An app that puts a map beside linked indicators, charts, lists, and
+      selectors, for monitoring and exploring around a question.
+    chapters: [web-gis]
+
+  - term: web accessibility
+    definition: >-
+      Designing web pages, maps, and apps so people with different abilities
+      and devices can use them, for example with alternative text and enough
+      contrast.
+    chapters: [web-gis]
+
+  - term: re-identification
+    aliases: [re-identify, re-identified]
+    definition: >-
+      Working out who a record or a mapped point belongs to, for example by
+      matching a dot on a map to the nearest home.
+
+  - term: geographic masking
+    aliases: [geomasking, masking]
+    definition: >-
+      Moving each point a random distance and direction before sharing it, so
+      the point no longer marks an address.
+    chapters: [ethics-geoai]
+
+  - term: donut geomasking
+    aliases: [donut mask, donut]
+    definition: >-
+      Geographic masking with both a minimum and a maximum displacement, so no
+      point stays near its true location.
+    chapters: [ethics-geoai]
+
+  - term: random displacement
+    definition: >-
+      Geographic masking that moves each point a random distance, from zero up
+      to a maximum, in a random direction.
+    chapters: [ethics-geoai]
+
+  - term: k-anonymity
+    definition: >-
+      A privacy measure: a record is protected if it can't be told apart from at
+      least k − 1 others. For a mask, k is the number of homes within reach of a
+      case.
+
+  - term: suppression
+    aliases: [suppressed]
+    definition: >-
+      Hiding counts below a threshold, such as fewer than 11, so a small area's
+      count can't point to a person.
+    chapters: [ethics-geoai]
+
+  - term: differential privacy
+    definition: >-
+      A way of protecting published statistics by adding calibrated random
+      noise, used for the 2020 Census.
+
+  - term: CARE principles
+    definition: >-
+      Principles for Indigenous data governance: Collective benefit, Authority
+      to control, Responsibility, and Ethics.
+
+  - term: deep learning
+    definition: >-
+      Machine learning with neural networks of many layers, which learn features
+      such as edges, shapes, and objects from labeled examples.
+
+  - term: convolutional neural network
+    definition: >-
+      A neural network that passes small filters over an image, layer after
+      layer, to recognize patterns.
+
+  - term: GeoAI
+    definition: >-
+      The use of artificial intelligence methods, such as deep learning, with
+      geographic data.
+
+  - term: object detection
+    definition: >-
+      A deep learning task that finds each object in an image and draws a box
+      around it.
+    chapters: [web-gis]
+
+  - term: pixel classification
+    aliases: [semantic segmentation]
+    definition: >-
+      A deep learning task that labels every pixel with a class, also called
+      semantic segmentation.
+    chapters: [web-gis]
+
+  - term: instance segmentation
+    definition: >-
+      A deep learning task that outlines each object as its own shape, so
+      touching buildings become separate polygons.
+
+  - term: pretrained model
+    aliases: [pretrained models]
+    definition: >-
+      A deep learning model already trained on many examples, which can be run
+      on new imagery or fine-tuned.
+
+  - term: fine-tune
+    aliases: [fine-tuning, fine-tuned]
+    definition: >-
+      To continue training a pretrained model with a smaller set of local
+      examples.
+
+  - term: domain shift
+    definition: >-
+      A drop in a model's accuracy when it is used on data unlike the data it
+      was trained on.
+
+  - term: intersection over union
+    aliases: [IoU]
+    definition: >-
+      The area two features share divided by the area they cover together; 1 is
+      a perfect match.
+
+  - term: recall
+    definition: >-
+      For a model's detections, true positives divided by all reference
+      features: of what is really there, how much the model found.
+    chapters: [web-gis]
+
+  - term: F1 score
+    aliases: [F1]
+    definition: >-
+      The harmonic mean of precision and recall, high only when both are high.
+
+  - term: false positive
+    aliases: [false positives]
+    definition: >-
+      A detection that matches nothing in the reference.
+    chapters: [web-gis]
+
+  - term: false negative
+    aliases: [false negatives]
+    definition: >-
+      A reference feature that the model missed.
+    chapters: [web-gis]
+
+  - term: large language model
+    aliases: [large language models]
+    definition: >-
+      An AI model trained on large amounts of text that answers questions and
+      writes text and code.
+
+  # --- Chapter 1: Foundations: Geographic Information Science (added with the new order) ---
+
+  - term: generalization
+    aliases: [generalized, generalize, map generalization]
+    definition: >-
+      Reducing the detail of geographic data for a smaller map scale:
+      dropping small features, smoothing and simplifying lines, and merging
+      nearby features.
+
+  - term: rasterization
+    aliases: [rasterize, rasterized, rasterizing]
+    definition: >-
+      Converting vector features to a raster, as Polygon To Raster does. Each
+      cell takes one value, so edges become stair steps and features narrower
+      than a cell can disappear or break apart.
+
+  # --- Chapter 2: Coordinate Systems, Projections, and Geodesy (added with the new order) ---
+
+  - term: ellipsoid
+    aliases: [ellipsoids, reference ellipsoid]
+    definition: >-
+      A smooth mathematical model of the Earth's shape, flattened at the poles,
+      such as GRS 80. Latitude and longitude are measured on it.
+
+  - term: geoid
+    aliases: [geoids]
+    definition: >-
+      The lumpy surface of equal gravity potential that mean sea level would
+      follow if the oceans could flow under the continents. Elevations are
+      usually measured from it.
+
+  - term: ellipsoid height
+    aliases: [ellipsoid heights, ellipsoidal height]
+    definition: >-
+      Height above the ellipsoid (*h*), as a GPS receiver measures it.
+
+  - term: orthometric height
+    aliases: [orthometric heights]
+    definition: >-
+      Height above the geoid (*H*), roughly height above mean sea level, as used
+      on maps and in flood studies.
+
+  - term: geoid height
+    aliases: [geoid heights, geoid undulation]
+    definition: >-
+      The height of the geoid above the ellipsoid (*N*), so that *h* = *H* + *N*.
+      It is negative across the conterminous United States.
+
+  - term: NAVD 88
+    aliases: [NAVD88, North American Vertical Datum of 1988]
+    definition: >-
+      The current vertical datum of the United States, used for elevations in
+      lidar, flood maps, and surveys. NAPGD2022 will replace it.
+
+  - term: tidal datum
+    aliases: [tidal datums]
+    definition: >-
+      A height reference defined by local tide gauges, such as mean higher high
+      water (MHHW), used for shorelines and nautical charts.
+
+  - term: NATRF2022
+    aliases: [North American Terrestrial Reference Frame of 2022]
+    definition: >-
+      The new horizontal reference frame that will replace NAD83 in the
+      modernized National Spatial Reference System.
+
+  - term: State Plane Coordinate System
+    aliases: [State Plane, SPCS]
+    definition: >-
+      A set of projected coordinate systems, one or more zones per state, designed
+      to keep scale error within about 1 part in 10,000. North Carolina uses one
+      Lambert conformal conic zone.
+
+  - term: Universal Transverse Mercator (UTM)
+    aliases: [UTM, Universal Transverse Mercator]
+    definition: >-
+      A worldwide system of 60 Transverse Mercator zones, each 6 degrees of
+      longitude wide. North Carolina lies in zones 17N and 18N.
+
+  - term: US survey foot
+    aliases: [US survey feet, U.S. survey foot, U.S. survey feet]
+    definition: >-
+      A foot of exactly 1200/3937 m, used by North Carolina State Plane, two parts
+      per million longer than the international foot.
+
+  - term: false easting
+    definition: >-
+      A constant added to every x coordinate of a projection so that all x values
+      in its area are positive.
+    chapters: [geodesy-datums-projections]
+
+  - term: conformal projection
+    aliases: [conformal projections, conformal]
+    definition: >-
+      A projection that keeps angles and local shapes, so scale is the same in
+      every direction at a point. Areas are not kept.
+    chapters: [geodesy-datums-projections]
+
+  - term: equal-area projection
+    aliases: [equal-area projections, equal-area]
+    definition: >-
+      A projection that keeps areas everywhere, at the cost of shapes and
+      distances.
+    chapters: [geodesy-datums-projections]
+
+  - term: azimuthal projection
+    aliases: [azimuthal projections, azimuthal]
+    definition: >-
+      A projection that shows true direction from its center point to every other
+      point.
+    chapters: [geodesy-datums-projections]
+
+  - term: great circle
+    aliases: [great circles, great-circle]
+    definition: >-
+      The shortest route between two points on a sphere; on the ellipsoid the
+      equivalent is a geodesic. Its compass bearing changes along the way.
+
+  - term: rhumb line
+    aliases: [rhumb lines, loxodrome]
+    definition: >-
+      A line of constant compass bearing. It is longer than the great circle and
+      is straight only on Mercator.
+
+  # --- Chapter 3: Data Models and Data Structures (added with the new order) ---
+
+  - term: bit depth
+    aliases: [pixel type, pixel depth]
+    definition: >-
+      The number of bits each raster cell uses, which sets the range of values it
+      can hold: 8-bit unsigned holds 0 to 255.
+
+  - term: lossy compression
+    aliases: [lossy]
+    definition: >-
+      Compression that throws away some detail to make a file smaller, such as
+      JPEG. Fine for pictures, wrong for measurements or class codes.
+    chapters: [data-models-topology]
+
+  - term: lossless compression
+    aliases: [lossless]
+    definition: >-
+      Compression, such as LZW or Deflate, that gives back exactly the original
+      values.
+    chapters: [data-models-topology]
+
+  - term: pyramids
+    aliases: [raster pyramids]
+    definition: >-
+      Lower-resolution copies of a raster that let software draw it quickly at
+      small scales.
+    chapters: [data-models-topology]
+
+  - term: lattice
+    aliases: [lattices]
+    definition: >-
+      A surface model that stores values at regularly spaced points rather than
+      for cells; values between the points are interpolated.
+    chapters: [data-models-topology]
+
+  - term: bounding box
+    aliases: [bounding boxes, minimum bounding rectangle, envelope]
+    definition: >-
+      The smallest rectangle, aligned with the axes, that contains a feature.
+      Spatial indexes use bounding boxes to find candidates quickly.
+
+  - term: R-tree
+    aliases: [R-trees]
+    definition: >-
+      A spatial index that groups nearby bounding boxes into larger boxes, and
+      those into larger ones, so a query opens only the boxes it overlaps.
+
+  - term: quadtree
+    aliases: [quadtrees]
+    definition: >-
+      A spatial index that splits space into four cells, and splits each again
+      wherever it holds too many features.
+
+  - term: geohash
+    aliases: [geohashes]
+    definition: >-
+      A short string made by interleaving the bits of latitude and longitude.
+      Places that share a longer prefix are usually close together.
+
+  - term: shapefile
+    aliases: [shapefiles]
+    definition: >-
+      An older, widely readable Esri vector format made of several files (.shp,
+      .shx, .dbf, .prj and others) for one layer, with limits such as 2 GB per
+      file and 10-character field names.
+
+  - term: GeoPackage
+    aliases: [GeoPackages]
+    definition: >-
+      An open OGC standard format that stores vector and raster data in a single
+      SQLite file, with a built-in R-tree spatial index.
+
+  - term: hosted tile layer
+    aliases: [hosted tile layers, tile layer, tile layers]
+    definition: >-
+      An ArcGIS Online layer of pre-drawn image tiles at a set of scales. Fast to
+      display, but it can't be queried or restyled.
+
+  - term: vector tile layer
+    aliases: [vector tile layers, hosted vector tile layer, hosted vector tile layers, vector tiles]
+    definition: >-
+      A layer of tiles that hold vector shapes, drawn and styled in the browser.
+      Fast and crisp at any zoom, but not queryable or editable.
+
+  - term: discrete global grid system
+    aliases: [discrete global grid systems, DGGS]
+    definition: >-
+      A way of dividing the whole Earth into cells of nearly equal area at a
+      series of nested resolutions, such as Uber's H3 hexagons.
+
+  # --- Chapter 4: Spatial Databases and Data Management (added with the new order) ---
+
+  - term: composite key
+    aliases: [composite keys]
+    definition: >-
+      A primary key made of two or more fields together, such as trip_id and
+      stop_sequence in a GTFS stop_times table.
+    chapters: [geodatabases-sql]
+
+  - term: file geodatabase
+    aliases: [file geodatabases]
+    definition: >-
+      An Esri geodatabase stored as a folder ending in .gdb that holds many
+      feature classes, tables, and rasters with their rules; the usual choice
+      for a single-user project.
+
+  - term: enterprise geodatabase
+    aliases: [enterprise geodatabases]
+    definition: >-
+      A geodatabase stored in a database server such as PostgreSQL or SQL
+      Server, so that many people can edit at once with versioning.
+
+  - term: versioning
+    definition: >-
+      In an enterprise geodatabase, a way for each editor to work in their own
+      version of the data and then merge (reconcile and post) the edits.
+    chapters: [geodatabases-sql]
+
+  - term: relationship class
+    aliases: [relationship classes]
+    definition: >-
+      A stored link between two tables or feature classes in a geodatabase,
+      through a primary and a foreign key, with a cardinality such as one to
+      many.
+
+  - term: definition query
+    aliases: [definition queries]
+    definition: >-
+      A where clause attached to a layer in ArcGIS Pro, which hides the rows
+      that don't match from the map, the table, and tools without changing the
+      data.
+
+  - term: positional accuracy
+    definition: >-
+      How close the positions in a dataset are to the true positions, usually
+      reported as RMSE or as the NSSDA accuracy at 95 percent confidence.
+
+  - term: completeness
+    definition: >-
+      The data quality element that asks whether features are missing
+      (omission) or extra (commission) compared with what the data should hold.
+    chapters: [geodatabases-sql]
+
+  - term: logical consistency
+    definition: >-
+      The data quality element that asks whether data follow their own rules,
+      such as domains, field types, and topology.
+
+  - term: ISO 19115
+    definition: >-
+      The international standard for geographic metadata. Its North American
+      Profile adapts it for the United States and Canada.
+
+  - term: FGDC CSDGM
+    aliases: [CSDGM, Content Standard for Digital Geospatial Metadata]
+    definition: >-
+      The Federal Geographic Data Committee's Content Standard for Digital
+      Geospatial Metadata (1998), the older U.S. federal metadata standard.
+
+  - term: open data portal
+    aliases: [open data portals]
+    definition: >-
+      A web catalog where an agency publishes data for anyone to find,
+      download, or stream, such as NC OneMap.
+
+  # --- Chapter 5: Data Acquisition and Creation (added with the new order) ---
+
+  - term: georeferencing
+    aliases: [georeference, georeferenced]
+    definition: >-
+      Giving a scanned map or image real-world coordinates by matching places
+      in it to the same places in data that already have coordinates.
+    chapters: [data-acquisition]
+
+  - term: control point
+    aliases: [control points, ground control point, ground control points]
+    definition: >-
+      A place matched in an image and on the map, used to fit the
+      transformation in georeferencing.
+    chapters: [data-acquisition]
+
+  - term: first order polynomial
+    aliases: [affine transformation, affine]
+    definition: >-
+      A georeferencing transformation that can shift, rotate, scale, and skew
+      an image, keeping straight lines straight; it needs at least three
+      control points.
+    chapters: [data-acquisition]
+
+  - term: total RMS error
+    aliases: [RMS error]
+    definition: >-
+      The square root of the mean squared residual of the control points in
+      georeferencing; it measures how well the transformation fits those
+      points, not how accurate the result is elsewhere.
+    chapters: [data-acquisition]
+
+  - term: rectification
+    definition: >-
+      Writing a georeferenced image to a new raster by resampling its pixels
+      onto a grid aligned with the coordinate system.
+    chapters: [data-acquisition]
+
+  - term: geocoding
+    aliases: [geocode, geocoded, batch geocoding]
+    definition: >-
+      Turning a description of a place, usually a street address, into
+      coordinates.
+    chapters: [data-acquisition]
+
+  - term: address locator
+    aliases: [locator, locators]
+    definition: >-
+      The reference data and matching rules that a GIS uses to geocode
+      addresses; in ArcGIS Pro simply called a locator.
+    chapters: [data-acquisition]
+
+  - term: match score
+    aliases: [minimum match score]
+    definition: >-
+      A number from 0 to 100 that says how well a geocoding candidate agrees
+      with the input address; a candidate matches only if it scores at least
+      the locator's minimum match score.
+    chapters: [data-acquisition]
+
+  - term: match rate
+    definition: >-
+      The share of addresses in a table that a locator matched.
+    chapters: [data-acquisition]
+
+  - term: GNSS
+    aliases: [global navigation satellite system, global navigation satellite systems]
+    definition: >-
+      Satellite positioning systems in general, including the U.S. GPS,
+      GLONASS, Galileo, and BeiDou.
+    chapters: [data-acquisition]
+
+  - term: multipath
+    definition: >-
+      GNSS error from signals that bounce off buildings or other surfaces
+      before they reach the receiver.
+    chapters: [data-acquisition]
+
+  - term: dilution of precision
+    aliases: [DOP, PDOP]
+    definition: >-
+      A measure of how the arrangement of satellites in the sky weakens a
+      GNSS position; lower values are better.
+    chapters: [data-acquisition]
+
+  - term: differential correction
+    definition: >-
+      Improving GNSS positions with the errors measured at a base station
+      whose location is known precisely.
+    chapters: [data-acquisition]
+
+  - term: RTK
+    aliases: [real-time kinematic]
+    definition: >-
+      A real-time differential GNSS method that uses a nearby base station or
+      network and the phase of the satellite signals to reach accuracy of a
+      centimeter or two.
+    chapters: [data-acquisition]
+
+  - term: SBAS
+    aliases: [WAAS]
+    definition: >-
+      Satellite-based augmentation systems, such as WAAS over North America,
+      that broadcast free regional GNSS corrections from satellites.
+    chapters: [data-acquisition]
+
+  - term: ArcGIS Field Maps
+    aliases: [Field Maps]
+    definition: >-
+      Esri's map-centered mobile app for collecting and editing data in
+      hosted feature layers, online or offline.
+    chapters: [data-acquisition]
+
+  - term: Survey123
+    aliases: [ArcGIS Survey123]
+    definition: >-
+      Esri's form-centered app for collecting answers to a survey, with a
+      location, into a hosted feature layer.
+    chapters: [data-acquisition]
+
+  - term: OpenStreetMap
+    aliases: [OSM]
+    definition: >-
+      A free, editable map of the world made by volunteers and shared under
+      the Open Database License.
+    chapters: [data-acquisition]
+
+  - term: WMS
+    aliases: [Web Map Service]
+    definition: >-
+      An OGC standard web service that sends map images for a requested area.
+    chapters: [data-acquisition]
+
+  - term: WFS
+    aliases: [Web Feature Service]
+    definition: >-
+      An OGC standard web service that sends features that can be queried and
+      analyzed.
+    chapters: [data-acquisition]
+
+  - term: OGC API Features
+    definition: >-
+      The newer OGC standard for serving features through plain web
+      addresses that return JSON or GeoJSON.
+    chapters: [data-acquisition]
+
+  # --- Chapter 6: Vector Analysis (added with the new order) ----------------
+
+  - term: overlay
+    aliases: [overlays, vector overlay]
+    definition: >-
+      Combining the geometry of two layers to make a third, by cutting each
+      along the other's boundaries and keeping some of the pieces, as Intersect,
+      Union, Identity, Erase, and Clip do.
+    chapters: [vector-analysis]
+
+  - term: sliver polygon
+    aliases: [sliver polygons, sliver, slivers]
+    definition: >-
+      A long, thin polygon made by an overlay where two versions of the same
+      boundary, digitized separately, don't quite match.
+    chapters: [vector-analysis, data-models-topology]
+
+  - term: spatial join
+    aliases: [spatial joins]
+    definition: >-
+      Transferring attributes from one layer to another by location: each
+      target feature gets the attributes of the join features that meet a
+      spatial condition, such as intersecting or being closest.
+
+  - term: source zones
+    aliases: [source zone]
+    definition: >-
+      In areal interpolation, the units the data were published for, such as
+      census tracts.
+    chapters: [vector-analysis]
+
+  - term: target zones
+    aliases: [target zone]
+    definition: >-
+      In areal interpolation, the units you want estimates for, such as
+      watersheds or school districts, whose boundaries don't match the source
+      zones.
+    chapters: [vector-analysis]
+
+  - term: spatially extensive variable
+    aliases: [spatially extensive, extensive variable, extensive variables]
+    definition: >-
+      A count or total that grows with the size of the zone, such as
+      population or households. It can be split by area and added up.
+    chapters: [vector-analysis]
+
+  - term: spatially intensive variable
+    aliases: [spatially intensive, intensive variable, intensive variables]
+    definition: >-
+      A rate, ratio, average, or median that doesn't grow with the size of the
+      zone, such as median income or population density. It must be averaged
+      with weights, not split by area.
+    chapters: [vector-analysis]
+
+  - term: pycnophylactic property
+    aliases: [pycnophylactic]
+    definition: >-
+      The property of an areal interpolation method that the estimates from
+      each source zone add back up to its total, so nothing is created or lost.
+    chapters: [vector-analysis]
+
+  - term: buffer
+    aliases: [buffers]
+    definition: >-
+      The area within a set distance of a feature: a circle around a point, a
+      band along a line, or a larger (or smaller) polygon.
+    chapters: [vector-analysis]
+
+  - term: Thiessen polygons
+    aliases: [Thiessen polygon, Voronoi polygons, Voronoi polygon, Voronoi diagram, Voronoi diagrams]
+    definition: >-
+      Polygons that divide an area so that every location belongs to the point
+      it is nearest to; also called Voronoi polygons.
+
+  - term: near table
+    aliases: [near tables]
+    definition: >-
+      A table of the distances from features in one layer to the nearest
+      feature, or several nearest features, in another, as made by Generate
+      Near Table.
+    chapters: [vector-analysis]
+
+  - term: Douglas-Peucker algorithm
+    aliases: [Douglas-Peucker]
+    definition: >-
+      A line simplification method that keeps a vertex only if it lies farther
+      than a tolerance from a straight segment joining the vertices kept on
+      either side of it, working recursively from the line's ends.
+
+  # --- Chapter 7: Raster Analysis and Map Algebra (added with the new order) ---
+
+  - term: local operation
+    aliases: [local operations]
+    definition: >-
+      A raster operation in which each output cell is computed only from the
+      same cell in each input, such as multiplying a raster by a weight.
+    chapters: [raster-analysis]
+
+  - term: global operation
+    aliases: [global operations]
+    definition: >-
+      A raster operation in which each output cell can depend on every cell in
+      the input, such as the distance to the nearest road.
+    chapters: [raster-analysis]
+
+  - term: reclassification
+    aliases: [reclassify]
+    definition: >-
+      Giving new values to the values of a raster, such as turning land cover
+      classes into suitability scores or into 0 and 1.
+    chapters: [raster-analysis]
+
+  - term: resampling
+    aliases: [resample, resampled]
+    definition: >-
+      Computing values for the cells of a raster moved onto a new grid, as when
+      it is projected or its cell size changes, with a method such as nearest
+      neighbor, majority, bilinear, or cubic convolution.
+    chapters: [raster-analysis]
+
+  - term: bilinear interpolation
+    aliases: [bilinear]
+    definition: >-
+      A resampling method that gives a new cell a distance-weighted average of
+      the four nearest input cell centers; suited to continuous surfaces but
+      not to categories.
+    chapters: [raster-analysis]
+
+  - term: fuzzy membership
+    aliases: [fuzzy overlay]
+    definition: >-
+      Rescaling a criterion onto 0 to 1 as a degree of belonging to a set such
+      as "suitable", rather than a yes or no.
+    chapters: [raster-analysis]
+
+  # --- Chapter 8: Cost Distance Modeling (added with the new order) ---------
+
+  - term: Euclidean distance
+    aliases: [straight-line distance]
+    definition: >-
+      Straight-line distance on a flat map. A Euclidean distance raster gives
+      each cell its distance to the nearest source.
+    chapters: [cost-distance]
+
+  - term: cost distance
+    aliases: [cost-distance]
+    definition: >-
+      The accumulated cost of reaching a place, adding up distance times the
+      cost of the ground crossed, instead of straight-line distance.
+    chapters: [cost-distance]
+
+  - term: cost surface
+    aliases: [cost surfaces, friction surface, friction surfaces, resistance surface, resistance surfaces, cost raster]
+    definition: >-
+      A raster in which each cell holds the cost of crossing one unit of
+      distance through it, in units such as minutes per meter or on a relative
+      scale. NoData cells are barriers.
+    chapters: [cost-distance]
+
+  - term: accumulated cost surface
+    aliases: [accumulated cost, accumulated cost surfaces]
+    definition: >-
+      A raster giving the least total cost from each cell to its nearest
+      source across a cost surface, as made by Distance Accumulation.
+    chapters: [cost-distance]
+
+  - term: back direction raster
+    aliases: [back direction, backlink raster]
+    definition: >-
+      A raster recording, for each cell, which neighbor the least-cost route
+      back to the source goes through. Following it traces a least-cost path.
+    chapters: [cost-distance]
+
+  - term: least-cost path
+    aliases: [least-cost paths]
+    definition: >-
+      The route between a source and a destination with the lowest
+      accumulated cost across a cost surface.
+    chapters: [cost-distance]
+
+  - term: least-cost corridor
+    aliases: [least-cost corridors]
+    definition: >-
+      The cells through which the best route between two places costs no more
+      than a set margin, such as 5%, above the least-cost path: a band of good
+      options rather than one line.
+    chapters: [cost-distance]
+
+  - term: detour index
+    definition: >-
+      A path's length divided by the straight-line distance between its ends.
+    chapters: [cost-distance]
+
+  - term: anisotropic
+    aliases: [anisotropic cost]
+    definition: >-
+      Depending on direction. Anisotropic cost differs with the direction of
+      travel, as when walking uphill is slower than walking down.
+    chapters: [cost-distance]
+
+  - term: vertical factor
+    aliases: [vertical factors]
+    definition: >-
+      In cost distance, a function of the slope of each step that raises or
+      lowers its cost, so that uphill and downhill can cost different amounts.
+    chapters: [cost-distance]
+
+  - term: horizontal factor
+    aliases: [horizontal factors]
+    definition: >-
+      In cost distance, a function of the angle between the direction of
+      travel and a direction raster, such as wind or current, that raises the
+      cost of moving against it.
+    chapters: [cost-distance]
+
+  - term: path distance
+    definition: >-
+      Anisotropic cost distance that can include surface distance and
+      vertical and horizontal factors; named for the older ArcGIS Path
+      Distance tool.
+    chapters: [cost-distance]
+
+  - term: Tobler's hiking function
+    definition: >-
+      An equation for walking speed on a slope, 6 e^(-3.5 |S + 0.05|) km/h,
+      fastest on a gentle downhill (Tobler, 1993).
+
+  - term: cost allocation
+    definition: >-
+      Assigning each cell to the source it can reach at the least accumulated
+      cost, dividing the land into zones for each source.
+    chapters: [cost-distance]
+
+  - term: travel time surface
+    aliases: [travel time surfaces]
+    definition: >-
+      An accumulated cost surface built from costs in units of time, such as
+      minutes per meter, giving the travel time to the nearest source.
+    chapters: [cost-distance]
+
+  - term: circuit theory
+    definition: >-
+      A model of landscape connectivity that treats the landscape as an
+      electrical circuit to show where movement is likely to flow along many
+      routes at once.
+    chapters: [cost-distance]
+
+  # --- Chapter 9: Terrain and Surface Analysis (added with the new order) ---
+
+  - term: point cloud
+    aliases: [point clouds]
+    definition: >-
+      A set of points with x, y, and z coordinates, usually millions of them,
+      such as the returns from a lidar survey, each of which can carry
+      attributes like intensity, return number, and class.
+
+  - term: LAS dataset
+    aliases: [LAS datasets]
+    definition: >-
+      An ArcGIS file (.lasd) that references a set of LAS, LAZ, or zLAS lidar
+      files and their statistics, so they can be displayed, filtered by class or
+      return, and used by tools without copying the points.
+
+  - term: classification code
+    aliases: [classification codes, class code, class codes]
+    definition: >-
+      A number stored with each lidar point that says what it hit, using the
+      ASPRS standard codes, such as 2 for ground, 6 for building, and 9 for water.
+    chapters: [terrain-analysis]
+
+  - term: first return
+    aliases: [first returns]
+    definition: >-
+      The first echo a lidar pulse sends back, usually from the highest thing in
+      its path, such as a treetop or a roof. Later returns can come from branches
+      and the ground beneath.
+
+  - term: curvature
+    aliases: [profile curvature, plan curvature]
+    definition: >-
+      How slope changes across a surface. Profile curvature is measured along the
+      slope and plan curvature across it, which shows whether flow speeds up or
+      slows down, and converges or spreads out.
+    chapters: [terrain-analysis]
+
+  - term: hydro-flattening
+    aliases: [hydro-flattened]
+    definition: >-
+      Setting lakes and wide rivers in a lidar DEM to one flat elevation, and
+      double-line streams to a smooth downhill surface. It is not the same as
+      hydro-enforcement, which also opens road crossings so water can flow.
+
+  - term: bathtub model
+    aliases: [bathtub models]
+    definition: >-
+      A simple inundation model that floods every cell below a water level,
+      ideally only those connected to the sea or river, without modeling how
+      the water moves.
+
+  # --- Chapter 10: 3D Modeling and Visualization (added with the new order) ---
+
+  - term: 2.5D
+    aliases: [2.5D surface, 2.5D surfaces]
+    definition: >-
+      Data that store one height (z) for each location (x, y), such as a DEM or
+      TIN. A 2.5D surface can be shown in perspective but can't hold a bridge,
+      an overhang, or a cave.
+    case_sensitive: true
+
+  - term: multipatch
+    aliases: [multipatches, multipatch feature, multipatch features]
+    definition: >-
+      An ArcGIS feature type for true 3D shapes, built from flat faces that can
+      enclose a volume and carry colors or photo textures, such as a building
+      model.
+
+  - term: voxel
+    aliases: [voxels, voxel model, voxel models]
+    definition: >-
+      A volume element: one box in a regular 3D grid, holding a value such as
+      clay content, temperature, or a pollutant's concentration. The 3D version
+      of a raster cell.
+
+  - term: voxel layer
+    aliases: [voxel layers]
+    definition: >-
+      A layer in an ArcGIS Pro scene that draws a 3D grid of values from a
+      netCDF file, and can be sliced, filtered, or drawn as isosurfaces.
+
+  - term: photogrammetry
+    definition: >-
+      Measuring the shape and position of things from overlapping photographs,
+      using the shift (parallax) of each point between photos taken from
+      different places.
+
+  - term: structure from motion
+    aliases: [SfM, structure-from-motion]
+    definition: >-
+      Photogrammetry automated for many overlapping photos: software matches
+      features across them, works out where each camera was, and builds a dense
+      point cloud and a textured mesh.
+
+  - term: ground control
+    aliases: [ground control point, ground control points, GCP, GCPs]
+    definition: >-
+      Points surveyed on the ground and visible in the imagery, used to tie a
+      photogrammetric model to real coordinates and heights.
+
+  - term: normalized digital surface model
+    aliases: [normalized DSM, nDSM]
+    definition: >-
+      A DSM minus a DEM: the height above the ground of whatever stands on it,
+      such as buildings and trees.
+    chapters: [modeling-3d]
+
+  - term: extrusion
+    aliases: [extrude, extruded, extruding]
+    definition: >-
+      Raising a 2D feature into a 3D shape by a height or elevation, such as
+      turning building footprints into blocks using a height attribute.
+    chapters: [modeling-3d]
+
+  - term: CityGML
+    definition: >-
+      An open standard of the Open Geospatial Consortium for storing and
+      exchanging semantic 3D city models, in which walls, roofs, doors, and
+      rooms are named objects. It defines levels of detail from LOD0 to LOD4.
+
+  - term: line of sight
+    aliases: [lines of sight, sight line, sight lines]
+    definition: >-
+      A line from an observer to a target, tested against a surface and 3D
+      features to find which parts of it are visible and which are blocked.
+
+  - term: solar radiation analysis
+    aliases: [Area Solar Radiation, insolation]
+    definition: >-
+      Computing how much sunlight each cell of a surface receives over a period,
+      in watt hours per square meter, from the sun's path, the cell's slope and
+      aspect, and shading by its surroundings.
+
+  - term: skyline
+    aliases: [skylines]
+    definition: >-
+      The line where buildings, trees, and terrain meet the sky as seen from an
+      observer.
+    chapters: [modeling-3d]
+
+  - term: cut and fill
+    aliases: [cut fill, Cut Fill]
+    definition: >-
+      Comparing two surfaces of the same area, often from different dates, to
+      find where material was removed (cut) and added (fill), and how much.
+
+  - term: local scene
+    aliases: [local scenes]
+    definition: >-
+      An ArcGIS Pro 3D view of a flat, projected area, such as a town or site,
+      and the usual choice for subsurface data.
+
+  - term: global scene
+    aliases: [global scenes]
+    definition: >-
+      An ArcGIS Pro 3D view of the curved earth, suited to large areas and to
+      most web scenes.
+
+  - term: scene layer
+    aliases: [scene layers, hosted scene layer, hosted scene layers]
+    definition: >-
+      A layer that stores 3D content (3D objects, points, point clouds, meshes,
+      buildings, or voxels) as a cache of tiles at several levels of detail, so
+      a browser can stream what is in view. Scene layers follow the I3S
+      specification.
+
+  - term: web scene
+    aliases: [web scenes]
+    definition: >-
+      The 3D counterpart of a web map: a saved ArcGIS Online item that lists
+      scene layers, a ground surface, and viewpoints, and opens in Scene Viewer
+      and apps.
+
+  - term: integrated mesh
+    aliases: [integrated meshes]
+    definition: >-
+      A single continuous textured 3D surface of everything in an area, such as
+      buildings, trees, and ground, usually made by photogrammetry.
+
+  - term: building information modeling (BIM)
+    aliases: [BIM, building information modeling, building information model, building information models]
+    definition: >-
+      Designing and managing a building as a 3D database of its parts (walls,
+      ducts, doors, beams) with their materials and specifications, in software
+      such as Revit and in the open IFC format.
+
+  - term: digital twin
+    aliases: [digital twins]
+    definition: >-
+      A digital model of a real system, such as a building, campus, or city,
+      that is kept up to date with data from it and used to analyze and
+      simulate it.
+
+  - term: floor-aware map
+    aliases: [floor-aware maps, floor-aware]
+    definition: >-
+      A map of building interiors in which features carry a floor level, so
+      that one floor can be shown at a time with a floor filter.
+
+  - term: vertical exaggeration
+    definition: >-
+      Stretching heights in a 3D view to make low relief or thin layers visible.
+      It also makes slopes look steeper and buildings taller than they are.
+
+  - term: naive realism
+    definition: >-
+      The tendency to trust a realistic display more than its data deserve, and
+      to prefer realism even when a simpler display would work better.
+
+  # --- Chapter 11: Spatial Interpolation and Geostatistics (added with the new order) ---
+
+  - term: spline
+    aliases: [splines]
+    definition: >-
+      An interpolation method that fits a smooth surface through the samples
+      with the least possible bending. It can overshoot the highest and lowest
+      samples.
+    chapters: [interpolation]
+
+  - term: natural neighbor interpolation
+    aliases: [natural neighbor]
+    definition: >-
+      An interpolation method that weights each neighboring sample by the share
+      of its Thiessen polygon that a new point at the prediction location would
+      take. It needs no settings and gives no values outside the outer samples.
+    chapters: [interpolation, terrain-analysis]
+
+  - term: universal kriging
+    definition: >-
+      Kriging that allows the mean to follow a trend, usually a polynomial of
+      the coordinates, by removing the trend and kriging the residuals.
+    chapters: [interpolation]
+
+  - term: prediction standard error
+    definition: >-
+      A surface of the standard error of each kriging prediction, made from the
+      same model as the prediction; it is lowest near samples and highest in
+      gaps and beyond the edges.
+    chapters: [interpolation]
+
+  - term: co-kriging
+    aliases: [cokriging]
+    definition: >-
+      Kriging that predicts one variable from its own samples and from a
+      second, correlated variable, using a cross-semivariogram of how the two
+      vary together.
+    chapters: [interpolation]
+
+  - term: regression kriging
+    definition: >-
+      A method that fits a regression of the variable on covariates, such as
+      elevation, and kriges the regression's residuals.
+    chapters: [interpolation]
+
+  # --- Chapter 12: Spatial Statistics and Pattern Analysis (added with the new order) ---
+
+  - term: Geary's C
+    aliases: [Geary's contiguity ratio]
+    definition: >-
+      A global measure of spatial autocorrelation built on the squared
+      differences between neighbors. Its expected value with no pattern is 1;
+      values below 1 mean neighbors are alike, and values above 1 mean they
+      are unlike.
+    chapters: [spatial-statistics]
+
+  - term: quadrat analysis
+    aliases: [quadrat, quadrats]
+    definition: >-
+      A test of a point pattern that counts events in equal cells (quadrats)
+      and compares the variance of the counts with their mean: a ratio near 1
+      suggests a random pattern, above 1 clustered, and below 1 dispersed.
+    chapters: [spatial-statistics]
+
+  - term: variance-to-mean ratio
+    aliases: [VMR]
+    definition: >-
+      The variance of quadrat counts divided by their mean; about 1 under
+      complete spatial randomness.
+    chapters: [spatial-statistics]
+
+  - term: scale effect
+    definition: >-
+      The part of the modifiable areal unit problem in which results change
+      as the same data are grouped into larger or smaller zones.
+    chapters: [spatial-statistics, spatial-statistics-extra-maup]
+
+  - term: zoning effect
+    definition: >-
+      The part of the modifiable areal unit problem in which results change
+      when zones of about the same size are drawn with different boundaries.
+    chapters: [spatial-statistics, spatial-statistics-extra-maup]
+
+  # --- Chapter 13: Network Analysis and Accessibility (added with the new order) ---
+
+  - term: Dijkstra's algorithm
+    definition: >-
+      A shortest-path method that repeatedly settles the unvisited node with
+      the lowest total cost so far and updates its neighbors, until it reaches
+      the destination or has settled every node.
+    chapters: [network-analysis, cost-distance]
+
+  - term: degree (network)
+    aliases: [degree]
+    definition: >-
+      The number of edges that meet at a node of a graph. A dead end has
+      degree 1.
+    chapters: [network-analysis]
+
+  - term: routing service
+    aliases: [routing services]
+    definition: >-
+      A network analysis service hosted by Esri and used through ArcGIS
+      Online or ArcGIS Pro, which solves routes, service areas, and other
+      analyses on a maintained network and uses credits for each solve.
+    chapters: [network-analysis]
+
+  # --- Chapter 14: Spatial Diffusion and Spread Modeling (added with the new order) ---
+
+  - term: spatial diffusion
+    definition: >-
+      The spread of something, such as an idea, a product, a disease, a pest,
+      or a pollutant, from the places that have it to places that don't yet.
+    chapters: [spatial-diffusion]
+
+  - term: expansion diffusion
+    definition: >-
+      Spread in which the place where something started keeps it while the
+      area that has it grows.
+    chapters: [spatial-diffusion]
+
+  - term: relocation diffusion
+    definition: >-
+      Spread in which the carriers move to new places and leave the old ones
+      behind, as when migrants take a dialect to a new region.
+    chapters: [spatial-diffusion]
+
+  - term: contagious diffusion
+    definition: >-
+      Expansion by direct contact, so the nearest places are reached first and
+      the spread moves outward like a ripple.
+    chapters: [spatial-diffusion]
+
+  - term: hierarchical diffusion
+    definition: >-
+      Expansion that jumps from large places to smaller ones down a hierarchy
+      of settlements, skipping the land between them.
+    chapters: [spatial-diffusion]
+
+  - term: mean information field
+    aliases: [MIF, mean information fields]
+    definition: >-
+      In Hägerstrand's model, a small grid of probabilities centered on an
+      adopter that gives the chance that their next contact lives in each
+      nearby cell.
+    chapters: [spatial-diffusion]
+
+  - term: absorbing barrier
+    aliases: [absorbing barriers]
+    definition: >-
+      In a diffusion model, a place such as a lake where messages or carriers
+      that land are lost.
+    chapters: [spatial-diffusion]
+
+  - term: permeable barrier
+    aliases: [permeable barriers]
+    definition: >-
+      In a diffusion model, a boundary that lets only part of the messages or
+      carriers across, such as a river with few bridges.
+    chapters: [spatial-diffusion]
+
+  - term: S-shaped adoption curve
+    aliases: [S-curve, S-curves, adoption curve]
+    definition: >-
+      The running total of adopters over time, which rises slowly, then
+      quickly, then slowly again as few non-adopters are left.
+    chapters: [spatial-diffusion]
+
+  - term: diffusion front
+    aliases: [diffusion wave]
+    definition: >-
+      The moving edge between the area where most people or places have
+      adopted and the area where few have.
+    chapters: [spatial-diffusion]
+
+  - term: SIR model
+    definition: >-
+      An epidemic model that divides people into susceptible, infectious, and
+      recovered (or removed) groups and tracks how many move between them.
+    chapters: [spatial-diffusion]
+
+  - term: SEIR model
+    definition: >-
+      An SIR model with an added exposed group of people who are infected but
+      not yet infectious.
+    chapters: [spatial-diffusion]
+
+  - term: basic reproduction number
+    definition: >-
+      The average number of people one infectious person infects in a
+      population where everyone is susceptible (R0). An outbreak grows when it
+      is above 1.
+    chapters: [spatial-diffusion]
+
+  - term: metapopulation
+    definition: >-
+      A set of local populations, such as counties, each with its own
+      epidemic, linked by movement of people between them.
+    chapters: [spatial-diffusion]
+
+  - term: cellular automaton
+    aliases: [cellular automata]
+    definition: >-
+      A grid of cells, each in one of a few states, that change state at each
+      time step by rules about their own state and their neighbors' states.
+
+  - term: SLEUTH
+    case_sensitive: true
+    definition: >-
+      A cellular automaton model of urban growth whose name lists its inputs:
+      slope, land use, exclusion, urban extent, transportation, and hillshade.
+
+  - term: calibration
+    aliases: [calibrate, calibrated, calibrating]
+    definition: >-
+      Choosing a model's parameters so that it reproduces observed data, such
+      as the spread recorded so far.
+    chapters: [spatial-diffusion]
+
+  - term: validation
+    aliases: [validate, validated, validating]
+    definition: >-
+      Checking a calibrated model against data it was not fitted to, such as a
+      later period or another region.
+    chapters: [spatial-diffusion]
+
+  - term: equifinality
+    definition: >-
+      The case in which different parameter sets or model structures fit the
+      observations equally well, so the data can't tell them apart.
+
+  # --- Chapter 15: Agent-Based Modeling (added with the new order) ----------
+
+  - term: agent-based model
+    aliases: [agent-based models, agent-based modeling, agent-based modelling, ABM, ABMs]
+    definition: >-
+      A simulation that represents many individual agents, each with its own
+      attributes and rules, and lets their interactions over time produce the
+      patterns of the whole system.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: agent
+    aliases: [agents]
+    definition: >-
+      In an agent-based model, an individual that senses its surroundings,
+      makes decisions by its rules, and acts, such as a household, a driver,
+      or an animal.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: complex adaptive system
+    aliases: [complex adaptive systems]
+    definition: >-
+      A system of many interacting individuals that respond to one another and
+      to their surroundings, such as a city, a traffic stream, or a flock.
+    chapters: [agent-based-modeling]
+
+  - term: emergence
+    aliases: [emergent, emerge, emerges]
+    definition: >-
+      A pattern at the scale of the whole system that arises from the
+      interactions of many individuals, without any of them planning it.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: similarity threshold
+    aliases: [threshold]
+    definition: >-
+      In Schelling's model, the smallest share of like neighbors an agent will
+      accept before it is unhappy and moves.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: Schelling's segregation model
+    aliases: [Schelling's model, Schelling model]
+    definition: >-
+      Thomas Schelling's model in which agents of two groups move when too few
+      of their neighbors are like them; mild preferences produce strong
+      segregation.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: heterogeneity
+    definition: >-
+      Differences among agents in their attributes or rules, such as income or
+      the threshold at which they move.
+    chapters: [agent-based-modeling]
+
+  - term: ODD protocol
+    aliases: [ODD]
+    definition: >-
+      A standard way to describe an agent-based model, in three parts:
+      Overview, Design concepts, and Details.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: verification
+    aliases: [verify, verified]
+    definition: >-
+      Checking that a model's code does what the modeler meant it to do, for
+      example by testing simple cases with known answers.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: pattern-oriented modeling
+    definition: >-
+      Designing and testing a model against several observed patterns at
+      different scales at once, rather than against one.
+    chapters: [agent-based-modeling]
+
+  - term: stochastic
+    aliases: [stochasticity]
+    definition: >-
+      Using random numbers, so that two runs of the same model can give
+      different results.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: random seed
+    aliases: [seed, seeds]
+    definition: >-
+      The starting value of a random number generator; the same seed gives the
+      same random numbers, so a run can be repeated exactly.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: parameter sweep
+    aliases: [parameter sweeps]
+    definition: >-
+      Running a model over a range of values of one or more parameters, usually
+      with repeated runs at each value, to see how the results depend on them.
+    chapters: [agent-based-modeling, agent-based-modeling-exercise]
+
+  - term: equation-based model
+    aliases: [equation-based models]
+    definition: >-
+      A model that describes a whole population with a few aggregate variables
+      and equations, such as the SIR model, rather than with individuals.
+    chapters: [agent-based-modeling]
+
+  # --- Chapter 16: Remote Sensing Integration (added with the new order) ----
+
+  - term: electromagnetic spectrum
+    definition: >-
+      The range of energy that travels as waves, ordered by wavelength, from
+      gamma rays through visible light and infrared to microwaves and radio
+      waves.
+    chapters: [remote-sensing]
+
+  - term: normalized difference water index
+    aliases: [NDWI]
+    definition: >-
+      A spectral index, (Green − NIR) / (Green + NIR) in McFeeters' version,
+      that is positive for open water. A second index of the same name uses
+      NIR and SWIR to measure water in leaves.
+    chapters: [remote-sensing]
+
+  - term: normalized burn ratio
+    aliases: [NBR, dNBR]
+    definition: >-
+      A spectral index, (NIR − SWIR 2) / (NIR + SWIR 2), that drops sharply
+      where vegetation burns; the drop between dates (dNBR) measures burn
+      severity.
+    chapters: [remote-sensing]
+
+  - term: confusion matrix
+    aliases: [error matrix, confusion matrices]
+    definition: >-
+      A table that cross-tabulates the classes on a map against the true
+      classes at a sample of reference points, from which overall, user's,
+      and producer's accuracy are computed.
+    chapters: [remote-sensing, geodatabases-sql]
+
+  - term: kappa
+    aliases: [Cohen's kappa]
+    definition: >-
+      A measure of agreement in a confusion matrix that compares the observed
+      agreement with the agreement expected by chance from the row and column
+      totals.
+    chapters: [remote-sensing]
+
+  - term: multidimensional raster
+    aliases: [multidimensional rasters]
+    definition: >-
+      A raster with extra dimensions, such as time or depth, that stores a
+      stack of images or variables as one dataset, for example an NDVI image
+      for every month of several years.
+    chapters: [remote-sensing]
+
+  - term: Random Trees
+    aliases: [random forest, random forests]
+    definition: >-
+      ArcGIS Pro's name for the random forest classifier, an ensemble of
+      decision trees each trained on a random subset of the samples and bands,
+      which vote on each pixel's class.
+    chapters: [remote-sensing]
+
+  # --- Chapter 17: Automation, Scripting, and Reproducible GIS (added with the new order) ---
+
+  - term: ArcGIS API for Python
+    aliases: [arcgis package]
+    definition: >-
+      Esri's Python package (imported as `arcgis`) for working with web GIS:
+      searching, publishing, updating, and sharing items in ArcGIS Online or
+      another portal.
+    chapters: [automation-reproducibility]
+
+  - term: batch processing
+    definition: >-
+      Running the same steps on many inputs, such as every file in a folder,
+      with a loop in a script or an iterator in a model.
+    chapters: [automation-reproducibility]
+
+  - term: notebook runtime
+    aliases: [runtime, runtimes, notebook runtimes]
+    definition: >-
+      The set of Python packages an ArcGIS Online notebook runs with. The
+      Standard runtime has no ArcPy; the Advanced runtime adds ArcPy and uses
+      credits while it runs.
+    chapters: [automation-reproducibility]
+
+  - term: notebook task
+    aliases: [notebook tasks, scheduled task, scheduled tasks]
+    definition: >-
+      A schedule that runs an ArcGIS Online notebook once or at regular
+      intervals, with no one at the keyboard.
+    chapters: [automation-reproducibility]
+
+  # --- Chapter 18: Cartography and Geovisualization: Beyond the Basics (added with the new order) ---
+
+  - term: normalization (mapping)
+    aliases: [normalization, normalize, normalized, normalizing]
+    definition: >-
+      Dividing a count by another value that measures the size of each place,
+      such as total households or land area, to get a rate or density that can
+      be compared across places.
+    chapters: [cartography]
+
+  - term: visual variables
+    aliases: [visual variable]
+    definition: >-
+      The ways a mark on a map can vary to carry meaning, such as position,
+      size, shape, color value, hue, orientation, and texture.
+    chapters: [cartography]
+
+  - term: classification method
+    aliases: [classification methods]
+    definition: >-
+      The rule that groups data values into classes for a map, such as equal
+      interval, quantile, or natural breaks.
+    chapters: [cartography]
+
+  - term: equal interval
+    aliases: [equal intervals, equal interval classification]
+    definition: >-
+      A classification that divides the range from the minimum to the maximum
+      value into classes of equal width.
+    chapters: [cartography, web-gis]
+
+  - term: goodness of variance fit
+    aliases: [GVF]
+    definition: >-
+      A measure of how well classes fit the data, one minus the squared
+      deviations within classes divided by the squared deviations from the
+      overall mean.
+    chapters: [cartography]
+
+  - term: sequential color scheme
+    aliases: [sequential scheme, sequential schemes, sequential color schemes]
+    definition: >-
+      Colors that run from light to dark in one or a few neighboring hues, for
+      values that go from low to high.
+    chapters: [cartography, web-gis]
+
+  - term: diverging color scheme
+    aliases: [diverging scheme, diverging schemes, diverging color schemes]
+    definition: >-
+      Colors that run from one dark hue through a light middle to another dark
+      hue, for values above and below a meaningful midpoint.
+    chapters: [cartography, web-gis]
+
+  - term: qualitative color scheme
+    aliases: [qualitative scheme, qualitative schemes, qualitative color schemes]
+    definition: >-
+      Distinct hues of similar lightness, for categories that have no order.
+    chapters: [cartography, web-gis]
+
+  - term: ColorBrewer
+    case_sensitive: true
+    definition: >-
+      Cynthia Brewer's tested color schemes for maps, with filters for schemes
+      that suit color-blind readers, printing, and photocopying.
+
+  - term: color-vision deficiency
+    aliases: [color-vision deficiencies, color vision deficiency, color blindness]
+    definition: >-
+      Reduced ability to tell some colors apart, most often red from green.
+      About 8% of men of northern European ancestry have a red-green deficiency.
+
+  - term: visual hierarchy
+    definition: >-
+      The order in which a reader notices the elements of a map, designed so
+      that the most important information stands out first.
+    chapters: [cartography]
+
+  - term: proportional symbol map
+    aliases: [proportional symbols, proportional symbol, proportional symbol maps]
+    definition: >-
+      A map that draws a symbol, usually a circle, whose area is proportional
+      to a count at each place.
+    chapters: [cartography]
+
+  - term: dot density map
+    aliases: [dot density, dot density maps]
+    definition: >-
+      A map that places dots at random within each area, each dot standing for
+      a fixed number of people or things.
+    chapters: [cartography]
+
+  - term: cartogram
+    aliases: [cartograms, Dorling cartogram]
+    definition: >-
+      A map that resizes each area by a value such as population instead of
+      its land area.
+    chapters: [cartography]
+
+  - term: value-by-alpha map
+    aliases: [value-by-alpha, value-by-alpha maps]
+    definition: >-
+      A choropleth whose transparency varies with a second variable, usually
+      population, so that places with few people fade into the background.
+    chapters: [cartography]
+
+  - term: bivariate choropleth
+    aliases: [bivariate map, bivariate maps, bivariate choropleths]
+    definition: >-
+      A map that shows two variables at once with a grid of combined colors,
+      often three classes by three.
+    chapters: [cartography]
+
+  # --- Chapter 19: Web GIS, Cloud, and Emerging Technologies (added with the new order) ---
+
+  - term: map tile
+    aliases: [map tiles, tiles, tile layer, tile layers]
+    definition: >-
+      A small square of a map, usually 256 pixels on a side, drawn ahead of time
+      at a fixed zoom level and named by its zoom, column, and row.
+    chapters: [web-gis]
+
+  - term: zoom level
+    aliases: [zoom levels]
+    definition: >-
+      One level of a tiling scheme. Zoom 0 shows the world in one tile, and each
+      level splits every tile into four.
+    chapters: [web-gis]
+
+  - term: raster tile
+    aliases: [raster tiles]
+    definition: >-
+      A map tile stored as a picture (PNG or JPEG) drawn on the server, so its
+      colors and labels are fixed.
+    chapters: [web-gis]
+
+  - term: referenced layer
+    aliases: [referenced layers]
+    definition: >-
+      A web layer that reads data where they are, such as a registered enterprise
+      geodatabase or another organization's service, instead of a hosted copy.
+    chapters: [web-gis]
+
+  - term: pop-up
+    aliases: [pop-ups]
+    definition: >-
+      The window that opens when you click a feature in a web map, showing chosen
+      attributes and computed values.
+    chapters: [web-gis]
+
+  - term: ArcGIS StoryMaps
+    aliases: [StoryMap, StoryMaps]
+    definition: >-
+      An ArcGIS app for telling a story in order, with text, maps, images, and
+      charts that change as the reader scrolls.
+    chapters: [web-gis]
+
+  - term: ArcGIS Instant Apps
+    aliases: [Instant Apps, Instant App]
+    definition: >-
+      Ready-made ArcGIS app templates that wrap a web map in a focused app after a
+      few setup questions.
+    chapters: [web-gis]
+
+  - term: ArcGIS Experience Builder
+    aliases: [Experience Builder]
+    definition: >-
+      An ArcGIS tool for building web apps from connected widgets on pages you lay
+      out, with separate layouts for large and small screens.
+    chapters: [web-gis]
+
+  - term: image service
+    aliases: [image services, imagery layer, imagery layers]
+    definition: >-
+      A web service that delivers raster data, processing pixels on request, for
+      example to show an NDVI from a multispectral image.
+    chapters: [web-gis]
+
+  - term: confidence score
+    aliases: [confidence scores]
+    definition: >-
+      A deep learning model's score for how sure it is of a detection. Keeping only
+      high scores usually raises precision and lowers recall.
+    chapters: [web-gis]
+
+  - term: live feed
+    aliases: [live feeds]
+    definition: >-
+      A layer that its provider updates continuously, such as weather warnings or
+      stream gauge readings.
+    chapters: [web-gis]
+
+  - term: refresh interval
+    definition: >-
+      How often a web map or app fetches a layer's data again, so that open maps
+      show regularly updated values.
+    chapters: [web-gis]
+
+  # --- Chapter 20: Ethics, Privacy, and Critical GIS (added with the new order) ---
+
+  - term: adaptive masking
+    aliases: [adaptive geomasking]
+    definition: >-
+      Geographic masking that sets each point's displacement from the density
+      of homes around it, larger where homes are sparse, often to reach a target
+      k.
+
+  - term: critical GIS
+    definition: >-
+      Using GIS while questioning its assumptions, its uses, and whom it serves
+      or leaves out; a field that grew out of debates about GIS and society in
+      the 1990s.
+
+  - term: participatory GIS
+    aliases: [PPGIS, public participation GIS]
+    definition: >-
+      GIS practice that puts mapping in the hands of the people and communities
+      being mapped.
+
+  - term: counter-mapping
+    aliases: [counter-map, counter-maps]
+    definition: >-
+      Making maps that challenge official ones, often by the people mapped, to
+      claim land, resources, or recognition.
+
+  - term: Home Owners' Loan Corporation
+    aliases: [HOLC]
+    definition: >-
+      A New Deal agency, created in 1933 to refinance home mortgages, that
+      graded the neighborhoods of about two hundred U.S. cities from A to D in
+      the late 1930s.
+
+  - term: redlining
+    aliases: [redlined]
+    definition: >-
+      Marking neighborhoods as too risky for lending, often because of the race
+      of their residents; named for the red shading of grade D areas on the
+      HOLC maps.
+
+  - term: Indigenous data sovereignty
+    definition: >-
+      The right of Indigenous peoples to govern the collection, ownership, and
+      use of data about their communities, lands, and resources.
+
+  - term: FAIR principles
+    definition: >-
+      Principles that research data be Findable, Accessible, Interoperable, and
+      Reusable.
+
+  - term: GIS&T Body of Knowledge
+    aliases: [Body of Knowledge]
+    definition: >-
+      A reference, kept online by UCGIS, that maps the topics and learning
+      outcomes of geographic information science and technology.
+
+  - term: land surface temperature
+    definition: >-
+      The temperature of the ground and roofs as measured from above by a
+      satellite's thermal band, which can differ from the air temperature
+      people feel.

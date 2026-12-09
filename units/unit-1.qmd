@@ -1,13 +1,35 @@
 ---
-title: "Unit 1: Foundations"
+title: "Unit 1: Foundations, coordinates, and data models"
 ---
 
-This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run.
+This unit sets up the ideas the rest of the book is built on. It starts with the three threads that run through every chapter, and with the two parts of ArcGIS you will use: ArcGIS Pro for analysis and ArcGIS Online for sharing. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It looks closely at scale, resolution, and uncertainty, which affect every analysis you will run. It then turns to the coordinates underneath every layer, datums, transformations, and distortion, and ends with the data models that store the world: valid geometry, topology, rasters, spatial indexes, and file formats.
 
-## Chapter 1: [Foundations of Geographic Information Science](../chapters/giscience-foundations.qmd)
+## Chapter 1: [Foundations: Geographic Information Science](../chapters/giscience-foundations.qmd)
 
-Why do two careful analysts, with the same software, get different answers? This chapter introduces GIScience and the two properties that make spatial data special, spatial dependence (Tobler's First Law) and spatial heterogeneity. It compares the field and object views of the world and how they relate to raster and vector data. It untangles the two meanings of scale, shows how resolution changes measurements such as the length of a coastline, introduces the modifiable areal unit problem, and treats uncertainty as a property of all geographic data that must be measured and reported.
+How much of Orange County lies within 100 meters of a stream, and why do two careful analysts with the same software get 18 percent and 31 percent? This chapter sets out the book's three threads, representation, analysis and inference, and reproducibility, and the roles of ArcGIS Pro and ArcGIS Online. It introduces GIScience and the two properties that make spatial data special, spatial dependence (Tobler's First Law) and spatial heterogeneity, and compares the field and object views of the world. It untangles the meanings of scale, shows how resolution changes measurements such as a coastline's length, introduces the modifiable areal unit problem, and treats uncertainty as part of all geographic data. Its lab runs one small project from ArcGIS Pro to a web map in ArcGIS Online.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
+[Chapter 1 lab exercise](../chapters/giscience-foundations-exercise.qmd) · [Chapter 1 quiz](../chapters/giscience-foundations-quiz.qmd)
+:::
+
+## Chapter 2: [Coordinate Systems, Projections, and Geodesy](../chapters/geodesy-datums-projections.qmd)
+
+Why do hydrants collected with a phone land a meter off the curb, and manholes from an old sewer map tens of meters from their streets? This chapter treats a datum as a frame that is realized again and again, from NAD27 through the realizations of NAD83 to the coming NATRF2022, and shows how to choose the right transformation in ArcGIS Pro. It covers heights and vertical datums on the North Carolina coast, turns projection distortion into scale factors you can calculate, and compares State Plane and UTM, with a warning that Web Mercator in ArcGIS Online is for display, not measurement. It separates grid, ground, and geodesic distance, and ends with the projection audit, a short record that lets anyone check your coordinate choices.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 2 lab exercise](../chapters/geodesy-datums-projections-exercise.qmd) · [Chapter 2 quiz](../chapters/geodesy-datums-projections-quiz.qmd)
+:::
+
+## Chapter 3: [Data Models and Data Structures](../chapters/data-models-topology.qmd)
+
+Why does a buffer fail on a parcel that looks fine, and how do two neighbors end up paying tax on the same strip of land? This chapter looks underneath the vector layer: the simple features model, what makes a geometry valid, and how resolution and tolerance decide when two points are the same. It defines spatial relationships with the nine-intersection model, and shows how a geodatabase topology in ArcGIS Pro finds overlaps, gaps, and dangles. It then covers raster structure, TINs and other surface models, and the spatial indexes that make queries fast. It ends by comparing storage formats, from file geodatabases and GeoPackages to Cloud-Optimized GeoTIFFs and the hosted feature, tile, and vector tile layers of ArcGIS Online.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 3 lab exercise](../chapters/data-models-topology-exercise.qmd) · [Chapter 3 quiz](../chapters/data-models-topology-quiz.qmd)
+:::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 1 quiz
+
+Review the whole unit with the [Unit 1 quiz](unit-1-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
 :::
