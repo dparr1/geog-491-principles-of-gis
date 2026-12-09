@@ -397,3 +397,73 @@ terms:
       The end of a line that touches no other line. Undershoots and
       overshoots make dangles, and so do real road ends.
     chapters: [data-models-topology]
+
+  - term: fitness for use
+    definition: >-
+      The idea that data quality is a match between a dataset and a purpose,
+      not a property of the data alone.
+    chapters: [data-quality-metadata]
+
+  - term: lineage
+    definition: >-
+      The history of a dataset: its sources and the processing steps that
+      made it.
+    chapters: [data-quality-metadata]
+
+  - term: checkpoint
+    aliases: [checkpoints]
+    definition: >-
+      A well-defined point whose position is compared in the test data and in
+      a more accurate reference, in a positional accuracy test.
+    chapters: [data-quality-metadata]
+
+  - term: NSSDA
+    aliases: [National Standard for Spatial Data Accuracy]
+    definition: >-
+      The U.S. standard for testing and reporting positional accuracy, which
+      reports accuracy at the 95 percent confidence level from at least 20
+      checkpoints.
+    chapters: [data-quality-metadata]
+
+  - term: bias
+    aliases: [systematic error]
+    definition: >-
+      Error that shifts every position or value the same way. It shows as a
+      mean error far from zero.
+    chapters: [data-quality-metadata]
+
+  - term: producer's accuracy
+    definition: >-
+      For one class, the share of reference samples that the map labels
+      correctly. Its complement is omission error.
+    chapters: [data-quality-metadata]
+
+  - term: user's accuracy
+    definition: >-
+      For one class, the share of map samples that are correct on the
+      ground. Its complement is commission error.
+    chapters: [data-quality-metadata]
+
+  - term: quantity disagreement
+    definition: >-
+      The part of a map's error that comes from having the wrong amount of
+      each class.
+    chapters: [data-quality-metadata]
+
+  - term: allocation disagreement
+    definition: >-
+      The part of a map's error that comes from having the right amount of a
+      class in the wrong places.
+    chapters: [data-quality-metadata]
+
+  - term: error propagation
+    definition: >-
+      How uncertainty in the inputs to an analysis becomes uncertainty in its
+      result.
+    chapters: [data-quality-metadata]
+
+  - term: Monte Carlo simulation
+    definition: >-
+      Running an analysis many times with random errors added to its inputs,
+      to see the spread of results the errors produce.
+    chapters: [data-quality-metadata]

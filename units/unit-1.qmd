@@ -27,3 +27,11 @@ Why does a buffer fail on a parcel that looks fine, and how do two neighbors end
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 3 lab exercise](../chapters/data-models-topology-exercise.qmd) · [Chapter 3 quiz](../chapters/data-models-topology-quiz.qmd)
 :::
+
+## Chapter 4: [Data Quality, Uncertainty, and Metadata](../chapters/data-quality-metadata.qmd)
+
+How good is OpenStreetMap where you work, and does it matter for your answer? This chapter treats quality as fitness for use and walks through a positional accuracy test from design to report: well-defined checkpoints, RMSE, bias, and the NSSDA and ASPRS statements. It goes beyond overall accuracy for land cover maps, with user's and producer's accuracy and quantity and allocation disagreement, shows how a Monte Carlo simulation carries input error through to a result, and ends with metadata in ArcGIS Pro, where lineage and quality are written down for the next user.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 4 lab exercise](../chapters/data-quality-metadata-exercise.qmd) · [Chapter 4 quiz](../chapters/data-quality-metadata-quiz.qmd)
+:::

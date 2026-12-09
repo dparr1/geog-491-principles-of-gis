@@ -45,6 +45,9 @@ book:
         - chapters/data-models-topology.qmd
         - chapters/data-models-topology-exercise.qmd
         - chapters/data-models-topology-quiz.qmd
+        - chapters/data-quality-metadata.qmd
+        - chapters/data-quality-metadata-exercise.qmd
+        - chapters/data-quality-metadata-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

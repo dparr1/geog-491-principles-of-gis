@@ -1,0 +1,244 @@
+---
+title: "Data Quality, Uncertainty, and Metadata"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe data quality with the elements of ISO 19157, and explain why quality depends on the use as well as the data.
+2.  Design and carry out a positional accuracy test: choose checkpoints, compute RMSE and bias, and report the result to the NSSDA and ASPRS standards.
+3.  Go beyond overall accuracy for categorical data, with user's and producer's accuracy and quantity and allocation disagreement.
+4.  Explain how error in input data carries through an analysis, and use a Monte Carlo simulation to estimate how much it changes a result.
+5.  Read and write metadata in ArcGIS Pro, including lineage and a quality report that another analyst can use.
+:::
+
+In 2026, a Durham nonprofit wants to know how many households live more than a half mile's walk from a grocery store. It builds the walking network from OpenStreetMap, because the data are free and up to date. A county planner asks the obvious question: how good is OpenStreetMap here? If the street lines sit 10 meters from where the streets really are, does the count change? If a footpath is missing, does it? Without a number for the data's quality, the nonprofit can't answer, and the planner has no reason to trust the result.
+
+GEOG 370 introduced the elements of data quality, root mean square error (RMSE), and the confusion matrix. This chapter puts those ideas to work. You will see how a quality test is designed, not just computed, how standards say the result should be reported, why the most common summary of a land cover map can mislead, and how to carry the uncertainty in your inputs through to your answer. It ends with metadata, the place all of this is written down.
+
+## What quality means {#sec-quality-elements}
+
+### Fitness for use
+
+No dataset is good or bad in general. A street layer that is 10 meters off is excellent for a state highway map and useless for placing curb ramps. **Fitness for use** is the idea that quality is a match between the data and a purpose. That is why producers describe quality instead of certifying it: they can tell you what they measured, and you decide whether it is good enough for what you plan to do.
+
+### The elements of quality
+
+The international standard for describing data quality, **ISO 19157**, groups it into a few elements, most of which you met in GEOG 370 [@iso19157]:
+
+| Element | Question it answers | Example measure |
+|:--|:--|:--|
+| Positional accuracy | Are things where the data say they are? | RMSE in meters |
+| Thematic accuracy | Are the attributes and classes right? | Percent correctly classified; user's and producer's accuracy |
+| Completeness | Is anything missing (omission) or extra (commission)? | Percent of reference features present |
+| Logical consistency | Does the data follow its own rules? | Count of topology errors (Chapter 3) |
+| Temporal quality | Is it current, and are its dates right? | Date of the source imagery |
+| Usability | Does it meet the needs of a particular use? | A statement of fitness for use |
+
+: Data quality elements in ISO 19157. {#tbl-elements}
+
+**Lineage**, the history of where data came from and what was done to it, is not a measure of quality, but it is often the best guide to it. A layer digitized from 1:24,000 maps in 1990 will have very different accuracy from one collected with survey-grade GPS last year, even if the two look the same.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Pick a layer you used in GEOG 370. Which quality element would matter most for what you did with it? Where would you look to find out how good it was?
+:::
+
+## Testing positional accuracy {#sec-positional}
+
+### The design comes first
+
+An accuracy test compares the positions in your data (the *test* data) with positions from an independent source of higher accuracy (the *reference* data) at a set of **checkpoints**. Most of the work is in choosing them well. Three rules come from the U.S. National Standard for Spatial Data Accuracy, the **NSSDA** [@fgdc1998nssda]:
+
+1.  **Well-defined points.** A checkpoint must be a place you can find exactly in both datasets: the center of a road intersection, a building corner, a manhole cover. The middle of a curve, or the edge of a forest, is not well defined.
+2.  **Enough points, spread out.** The NSSDA asks for at least 20 checkpoints, spread across the area so that each quarter of it holds at least 20 percent of them. Twenty points clustered in one neighborhood tell you about that neighborhood. The 2023 edition of the ASPRS positional accuracy standards asks for more for most projects [@asprs2023].
+3.  **A better reference.** The reference must be clearly more accurate than the data being tested. If it isn't, you are measuring the reference's error as much as the data's. The ASPRS standards now ask testers to add the reference's own error to the result, rather than assume it is zero.
+
+### Computing the numbers
+
+For each checkpoint *i*, the error in each direction is the test coordinate minus the reference coordinate, $\Delta x_i$ and $\Delta y_i$. From the errors at *n* checkpoints:
+
+$$
+\text{RMSE}_x = \sqrt{\frac{\sum \Delta x_i^2}{n}}, \qquad
+\text{RMSE}_y = \sqrt{\frac{\sum \Delta y_i^2}{n}}, \qquad
+\text{RMSE}_r = \sqrt{\text{RMSE}_x^2 + \text{RMSE}_y^2}
+$$
+
+$\text{RMSE}_r$ is the horizontal (radial) error. The NSSDA reports accuracy at the 95 percent confidence level: if $\text{RMSE}_x$ and $\text{RMSE}_y$ are about equal, it is
+
+$$
+\text{Accuracy}_r = 1.7308 \times \text{RMSE}_r
+$$
+
+and the result is written in a fixed form: "Tested 4.2 meters horizontal accuracy at 95% confidence level." The 2023 ASPRS standards report the RMSE itself instead of the 95 percent figure [@asprs2023]. Either way, say which one you mean.
+
+### Bias and pattern
+
+RMSE mixes two kinds of error. **Bias** (systematic error) is a shift that is the same everywhere: the mean of the $\Delta x_i$ or $\Delta y_i$ is not zero. A layer in the wrong datum (Chapter 2) or digitized from a slightly misregistered image has bias. **Random error** scatters in every direction around the true position. Report the mean errors as well as the RMSE, and map the error vectors. A layer whose errors all point northeast has a problem you can fix with a shift; a layer whose errors point every which way does not.
+
+![Error vectors at 20 simulated checkpoints, exaggerated 100 times. In the left panel the errors are random; in the right panel the same errors have a 2-meter shift to the northeast added. The shift raises the RMSE, but only the mean errors and the map of arrows show that it is a shift, which can be corrected.](../images/data-quality-metadata/error-vectors.png){#fig-error-vectors fig-alt="Two square panels of the same 20 checkpoints, drawn as dots spread across a study area. From each dot an arrow shows its error, magnified 100 times. In the left panel, labeled random error, the arrows point in many directions. In the right panel, labeled bias plus random error, most arrows point toward the upper right. Each panel lists its mean x and y error and its RMSE."}
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The factor 1.7308 comes from the circular normal distribution. If errors in x and y are independent, normal, and equal in size, 95 percent of points fall within 1.7308 RMSE~r~ of their true positions. The NSSDA gives a different formula when RMSE~x~ and RMSE~y~ are far apart, and the 2023 ASPRS standards dropped the 95 percent figure partly because those assumptions often fail.
+:::
+
+### How good is OpenStreetMap?
+
+OpenStreetMap (OSM) is built by volunteers, so its quality varies from place to place. One of the first careful tests, by Muki Haklay, compared OSM roads in England with Ordnance Survey data and found them on average within about 6 meters, but with completeness that fell off in poorer and rural areas [@haklay2010]. Many later studies found the same pattern: OSM can be as good as official data where many people map, and much worse where few do. That is why you should test it in your own study area, as you will in the lab.
+
+## Thematic accuracy beyond the percent correct {#sec-thematic}
+
+GEOG 370 introduced the **confusion matrix** (error matrix), which cross-tabulates map classes against reference classes at sample points, and **overall accuracy**, the share of samples on the diagonal. Overall accuracy hides a lot. Suppose a land cover map of Orange County is 90 percent correct. That could mean every class is 90 percent right, or that forest (most of the county) is nearly perfect and impervious surface is wrong half the time.
+
+Two measures fix this, one for each kind of user:
+
+- **Producer's accuracy** for a class is the share of reference samples of that class that the map got right. It answers the mapmaker's question: how much of the real forest did I find? Its complement is **omission error**.
+- **User's accuracy** for a class is the share of map samples of that class that are right on the ground. It answers the map user's question: if the map says forest, how often is it forest? Its complement is **commission error**.
+
+For years, papers also reported **kappa**, which claims to adjust overall accuracy for chance agreement. Pontius and Millones [-@pontius2011] showed that kappa answers a question nobody is asking, and suggested two numbers that are easier to use: **quantity disagreement**, how far the map's total amount of each class is from the truth, and **allocation disagreement**, how much is the right amount in the wrong places. Together they add up to the overall error. A map can have the right acres of impervious surface in the wrong places (allocation), or the wrong acres (quantity); the fixes are different. Chapter 16 uses these measures for a classified image.
+
+| | Ref: Forest | Ref: Developed | Ref: Water | Map total | User's accuracy |
+|:--|--:|--:|--:|--:|--:|
+| **Map: Forest** | 140 | 15 | 2 | 157 | 89% |
+| **Map: Developed** | 10 | 25 | 0 | 35 | 71% |
+| **Map: Water** | 0 | 0 | 8 | 8 | 100% |
+| **Reference total** | 150 | 40 | 10 | 200 | |
+| **Producer's accuracy** | 93% | 62.5% | 80% | | **Overall: 86.5%** |
+
+: A small confusion matrix (made-up numbers). Overall accuracy is 86.5 percent, but more than a third of the developed land on the ground was mapped as something else. {#tbl-confusion}
+
+In @tbl-confusion the total error is 13.5 percent (27 of 200 samples are off the diagonal). Quantity disagreement is half the sum of the differences between the map and reference totals, divided by the sample size: the map has 7 forest samples too many, 5 developed too few, and 2 water too few, so it is 7 out of 200, or 3.5 percent. Allocation disagreement is the remaining 10 percent. Sample design matters here too. Olofsson and colleagues [-@olofsson2014] show how to sample, and how to adjust the areas of each class, so that the matrix gives unbiased answers.
+
+## Uncertainty in, uncertainty out {#sec-propagation}
+
+Every input to an analysis has some error, and the error travels. A flood map made from a digital elevation model (DEM) inherits the DEM's vertical error. A count of households within 400 meters of a bus stop inherits the error in the stops, the streets, and the census counts. **Error propagation** is the study of how input uncertainty becomes output uncertainty [@heuvelink1998].
+
+For simple formulas, there are rules. For a GIS workflow with buffers, overlays, and thresholds, the practical tool is **Monte Carlo simulation**:
+
+1.  Describe the error in each input, for example "elevations have random errors with an RMSE of 0.2 m."
+2.  Make many versions of the input (often 100 or more), each with random errors of that size added.
+3.  Run the whole analysis on each version.
+4.  Look at the spread of the results. Report a range, or a map of how often each place got each answer.
+
+![Monte Carlo error propagation in a simulated floodplain. Each of 200 runs added random errors (RMSE 0.25 m) to the same DEM and mapped land below a 2-meter flood level. The colors show the share of runs in which each cell flooded. Cells near 0 or 100 percent are certain; the band in between is where the DEM's error changes the answer.](../images/data-quality-metadata/monte-carlo-flood.png){#fig-monte-carlo fig-alt="Two panels. The left panel is a shaded elevation surface of a small simulated valley with a stream along its floor, and dark lines on each side of the valley showing where the 2-meter flood level falls on the original DEM. The right panel shows the same area colored from white (never flooded) through light blue to dark blue (flooded in every run), with a band of medium blues along the edge of the flood where the runs disagree. A histogram in the lower left shows the flooded area in each run, from about 27 to 31 percent of the map."}
+
+The answer is often sobering. A flood line drawn as one crisp edge is really a band, and a count of "households at risk" is really a range. Reporting that range is not a weakness of the analysis; it is what lets a reader decide how much to rely on it. In ArcGIS Pro you can run a Monte Carlo simulation with ModelBuilder or Python (Chapters 5 and 6), and Chapter 12 uses the same idea when kriging maps its standard error.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The nonprofit at the start of the chapter counts households more than a half mile from a grocery store. Which inputs carry error? Which errors would you expect to cancel out across a whole county, and which would bias the count up or down?
+:::
+
+## Metadata {#sec-metadata}
+
+### Why metadata
+
+**Metadata** is data about data: who made it, when, from what, in what coordinate system, with what accuracy, and with what limits on its use. It is how a quality test, a lineage, and a projection audit (Chapter 2) travel with the data, so the next person doesn't have to guess. It is also how people find data in a catalog such as NC OneMap or the ArcGIS Living Atlas.
+
+### Standards
+
+Several metadata standards are in use in North Carolina:
+
+- The **FGDC Content Standard for Digital Geospatial Metadata (CSDGM)**, from 1998, is the older U.S. federal standard. Much state and county data still carries it.
+- **ISO 19115** (and its XML form, ISO 19139) is the international standard that replaced it for federal agencies. The *North American Profile* adapts it for the United States and Canada.
+- **ArcGIS metadata** is Esri's own format. ArcGIS Pro stores metadata in it and can show, import, and export it in the other standards.
+
+### Metadata in ArcGIS Pro
+
+In ArcGIS Pro, right-click any item in the Catalog pane and choose **View Metadata** or **Edit Metadata**. The **metadata style** (Project > Options > Metadata) controls which pages and fields you see: *Item Description* shows only a title, tags, summary, description, credits, and use limitations, while the *FGDC CSDGM* and *ISO 19139* styles show the full standard, including sections for lineage and data quality. Some information, such as the coordinate system and extent, is filled in automatically; the rest is up to you.
+
+A useful metadata record answers the questions a careful user would ask:
+
+- **Summary and purpose.** What is this, and what was it made for?
+- **Lineage.** What sources and processing steps made it? Many geoprocessing tools add their own history; edit it into sentences a person can follow.
+- **Quality.** What did you test, how, and what did you find? Give the positional accuracy statement, the completeness check, and known problems.
+- **Use limitations.** What should it *not* be used for?
+- **Contact and date.** Who can answer questions, and when was it current?
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The NSSDA was written so that accuracy reports would look the same everywhere. A metadata record that says "Tested 2.4 meters horizontal accuracy at 95% confidence level" tells any reader the method, the confidence level, and the result in one line. A record that says "accurate to about 2 meters" tells them almost nothing.
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  The NSSDA asks for at least how many checkpoints? <input class='webex-solveme nospaces' size='4' data-answer='["20"]'/>
+
+2.  A good checkpoint is: <select class='webex-select'><option value='blank'></option><option value='answer'>A well-defined point you can find exactly in both datasets</option><option value=''>Any point chosen at random</option><option value=''>The middle of a forest stand</option><option value=''>A point from the data being tested only</option></select>
+
+3.  If the mean of the x errors is far from zero, the data have: <select class='webex-select'><option value='blank'></option><option value='answer'>Bias</option><option value=''>Only random error</option><option value=''>Allocation disagreement</option><option value=''>Perfect accuracy</option></select>
+
+4.  With RMSE~r~ = 3.0 m and equal x and y errors, the NSSDA accuracy at 95 percent confidence is about (one decimal place): <input class='webex-solveme nospaces' size='5' data-answer='["5.2"]'/> m
+
+5.  "If the map says developed, how often is it developed on the ground?" is answered by: <select class='webex-select'><option value='blank'></option><option value='answer'>User's accuracy</option><option value=''>Producer's accuracy</option><option value=''>Overall accuracy</option><option value=''>Kappa</option></select>
+
+6.  The right amount of a class in the wrong places is: <select class='webex-select'><option value='blank'></option><option value=''>Quantity disagreement</option><option value='answer'>Allocation disagreement</option><option value=''>Omission error</option><option value=''>Bias</option></select>
+
+7.  A Monte Carlo simulation of error propagation runs the analysis once, with the best input. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+8.  The history of where data came from and how it was processed is its: <input class='webex-solveme nospaces ignorecase' size='10' data-answer='["lineage"]'/>
+
+<div class='webex-solution'><button>Show hint for question 4</button>
+
+Multiply RMSE~r~ by 1.7308.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Quality is **fitness for use**: a match between data and a purpose. ISO 19157 describes it with positional and thematic accuracy, completeness, logical consistency, temporal quality, and usability, and **lineage** is often the best guide.
+- A positional accuracy test compares test data with a better **reference** at **well-defined checkpoints**, at least 20 and spread across the area. Compute RMSE~x~, RMSE~y~, and RMSE~r~, report the **NSSDA** 95 percent figure (1.7308 × RMSE~r~) or the RMSE as the 2023 **ASPRS** standards do, and look for **bias** by mapping the error vectors.
+- For categorical data, report **user's** and **producer's accuracy** for each class, and **quantity** and **allocation disagreement**, rather than overall accuracy and kappa alone.
+- Error in the inputs travels through an analysis. A **Monte Carlo simulation** runs the analysis many times with simulated errors and reports the spread of the results.
+- **Metadata** records lineage, quality, limits, and contacts so that data can be found and judged. ArcGIS Pro stores it and shows it in FGDC, ISO, or simpler styles.
+
+Go back to the nonprofit's grocery store question. What test would you run on the OSM streets, and what would you write in the metadata of the final layer so that the county planner could decide whether to trust it?
+
+## Exercises
+
+1.  **Read a quality report.** Find the metadata for a layer on NC OneMap, such as county parcels or orthoimagery. What does it say about positional accuracy, completeness, and currency? What does it leave out?
+2.  **Design a test.** You are asked to test the positional accuracy of fire hydrants in Carrboro. Describe your checkpoints, your reference data, and how you would spread the points across town.
+3.  **Compute by hand.** Five checkpoints have errors (Δx, Δy) in meters of (1, −2), (−1, 1), (2, 0), (0, −1), and (−2, 2). Compute the mean errors, RMSE~x~, RMSE~y~, RMSE~r~, and the NSSDA accuracy. Would you report this result? Why not?
+4.  **Fill in a matrix.** Using @tbl-confusion, compute omission and commission error for each class. Then change the numbers so that overall accuracy stays at 86.5 percent but user's accuracy for developed land rises above 90 percent.
+5.  **Think about propagation.** A county buffers streams by 50 feet to protect them, using a stream layer with a horizontal RMSE of 30 feet. What would a Monte Carlo simulation of the buffered area show, and how could the county use it?
+6.  **Write the record.** Write the summary, lineage, quality, and use limitation sections of a metadata record for a layer you made in GEOG 370.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Read Pontius and Millones [-@pontius2011] and Olofsson and colleagues [-@olofsson2014]. Take an accuracy assessment from a published land cover study in your field, recompute it as quantity and allocation disagreement, and say whether its conclusions change.
+2.  Design a Monte Carlo analysis of the main result of your thesis or a planned project. Which inputs would you simulate, with what error model, and how many runs? Write it as the methods paragraph of a paper.
+:::
+
+## Further reading and online resources
+
+### Standards
+
+- *Geospatial Positioning Accuracy Standards, Part 3: National Standard for Spatial Data Accuracy* [@fgdc1998nssda], short and still the clearest description of a checkpoint test.
+- *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2 [@asprs2023], the current standard for mapping and lidar projects.
+- ISO 19157-1 [@iso19157], the international framework for describing data quality.
+
+### Papers and books
+
+- Muki Haklay, "How good is volunteered geographical information?" [@haklay2010], the classic test of OpenStreetMap.
+- Gerard Heuvelink, *Error Propagation in Environmental Modelling with GIS* [@heuvelink1998], on Monte Carlo and analytical methods.
+- Robert Gilmore Pontius Jr. and Marco Millones, "Death to Kappa" [@pontius2011].
+
+### ArcGIS Pro help
+
+- The ArcGIS Pro help pages on viewing and editing metadata, and on metadata styles, show each page of the metadata editor.
