@@ -1,0 +1,191 @@
+# Extra lab: Is Income Clustered in North Carolina? {.unnumbered}
+
+This optional extra lab goes with [Chapter 12, Spatial Statistics and Pattern Analysis](spatial-statistics.qmd). It isn't required, and it takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch12_Extra_Morans_I_ArcGIS_Pro.docx)
+- **Data:** you will get median household income for every North Carolina tract and county from the Census Data API in Part 1, with a short notebook. If a starter geodatabase is posted on Canvas, you may use it instead, but record its source and date.
+:::
+
+A reporter wants to write that "wealth in North Carolina is concentrated in a few places." In this lab you will test that claim with global Moran's I on median household income for every census tract in the state. Then you will run it again with different spatial weights and at the county level, to see how much the answer depends on choices that a map never shows. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding a tool's warning, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 12 introduces spatial weights and global Moran's I. This lab applies them to a real question and shows that "is it clustered?" has a firm answer while "how clustered?" depends on how you define neighbors and which units you use. You will also see why missing-value codes and features without neighbors have to be dealt with before you trust any statistic.
+
+**Knowledge you will use and build**
+
+- Spatial autocorrelation and its three forms (Chapter 12, Patterns and spatial dependence).
+- Contiguity, distance, and k-nearest-neighbor weights, and row standardization (Spatial weights: who is a neighbor?, and How the choice changes results).
+- Moran's I, its expected value, z-score, and p-value (Global spatial autocorrelation).
+- Incremental Spatial Autocorrelation (Running global Moran's I in ArcGIS Pro).
+- The MAUP (The modifiable areal unit problem and the ecological fallacy), and web APIs and missing-value codes (Chapter 5).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the Moran's I, expected I, z-score, and p-value for each run.
+- Includes a map of income by tract and the Incremental Spatial Autocorrelation graph.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 12 (weights, neighbors, z-score, expected value, MAUP).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Prepare the tracts and handle missing values | 1 |
+| Q2 | Map income and make a prediction | 2 |
+| Q3 | Run global Moran's I with queen contiguity, and with shuffled values | 3 |
+| Q4 | Choose a distance with Incremental Spatial Autocorrelation | 2 |
+| Q5 | Compare four kinds of weights | 3 |
+| Q6 | Repeat for counties, and explain the difference (evaluate) | 2 |
+| Q7 | Write an answer for the reporter (create) | 2 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Request a statewide table from the Census API and join it to tract boundaries.
+- Exclude features with missing values before an analysis.
+- Run Spatial Autocorrelation (Global Moran's I) with different conceptualizations of spatial relationships.
+- Read the z-score, p-value, and warnings in a tool's messages and report.
+- Use Incremental Spatial Autocorrelation to find a distance.
+- Compare results across weights and units.
+
+#### Task
+
+You will get median household income for all North Carolina tracts and counties, map it, and test whether it is clustered with global Moran's I. Then you will run the test with four kinds of spatial weights, and again on counties, and write a short answer for the reporter. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| ACS 5-year table B19013, median household income | Census Data API, all tracts and all counties in North Carolina, 2019 to 2023 release | `B19013_001E` (estimate) and `B19013_001M` (margin of error) |
+| Census tract boundaries | TIGER/Line tracts for North Carolina, 2023 | Boundaries and `GEOID` |
+| County boundaries | TIGER/Line counties for the United States, 2023, North Carolina only (`STATEFP = '37'`) | Boundaries and `GEOID` |
+
+You need ArcGIS Pro 3.x and an internet connection for the Census Data API, which needs no key for a few requests.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 12 | Part 1. Get the data and remove missing values |
+| 12 to 17 | Part 2. Map income and predict |
+| 17 to 28 | Part 3. Global Moran's I with queen contiguity |
+| 28 to 36 | Part 4. Choose a distance |
+| 36 to 48 | Part 5. Compare the weights |
+| 48 to 60 | Part 6. Counties, and the answer for the reporter |
+
+#### Part 1. Get the data and remove missing values (12 minutes)
+
+1. Create a project `nc_income` with a file geodatabase `income.gdb`.
+2. Open a new notebook in the project (**Insert > New Notebook**) and run the code below. It asks the Census Data API for table B19013 for every tract and every county in North Carolina, and writes two CSV files with a `GEOID` column (state plus county plus tract for tracts, state plus county for counties) into the project folder. Record the number of rows in each answer.
+
+    ```python
+    import csv, requests
+    URL = "https://api.census.gov/data/2023/acs/acs5"
+
+    def get(geo, within, out):
+        params = {"get": "NAME,B19013_001E,B19013_001M", "for": geo, "in": within}
+        rows = requests.get(URL, params=params, timeout=60).json()
+        head, data = rows[0], rows[1:]
+        with open(out, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(head + ["GEOID"])
+            for r in data:
+                d = dict(zip(head, r))
+                w.writerow(r + [d["state"] + d["county"] + d.get("tract", "")])
+        print(out, len(data), "rows")
+
+    get("tract:*", ["state:37", "county:*"], "b19013_nc_tracts.csv")
+    get("county:*", "state:37", "b19013_nc_counties.csv")
+    ```
+
+3. Bring both CSVs into `income.gdb` with **Export Table**. If Pro reads `GEOID` as a number, add a text field and calculate it as `str(int(!GEOID!))`, so that it matches the text `GEOID` of the boundaries.
+4. Export the North Carolina tracts from the TIGER file into `income.gdb`, projected to **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)** (WKID 6542), as `tracts`. Do the same for the 100 counties as `counties`. TIGER/Line files are in NAD 1983, so the **Project** tool asks for a geographic transformation to NAD 1983 (2011); accept the one it suggests (Chapter 2).
+5. Run **Join Field** to bring `B19013_001E` and `B19013_001M` into `tracts` and `counties` on the text key. Add a Double field `INCOME` and calculate it from `B19013_001E`.
+6. Select tracts where `INCOME IS NULL OR INCOME < 0`. These are the tracts the API could not give an estimate for, or that did not match. Record how many there are, and look at a few on the map: what kind of places are they? Then select the rest (`INCOME > 0`) and export them as `tracts_inc`. **(Q1)**
+
+#### Part 2. Map income and predict (5 minutes)
+
+1. Map `tracts_inc` by `INCOME` with a graduated colors renderer, **Quantile** with 5 classes. **(Q2)**
+2. Before you run anything, write down whether you think income is clustered, random, or dispersed, and roughly how strong you expect Moran's I to be, from 0 to 1. **(Q2)**
+
+#### Part 3. Global Moran's I with queen contiguity (11 minutes)
+
+1. Run **Spatial Autocorrelation (Global Moran's I)** on `tracts_inc` with:
+    - **Input Field:** `INCOME`
+    - **Generate Report:** checked
+    - **Conceptualization of Spatial Relationships:** Contiguity edges corners
+    - **Standardization:** Row
+2. Open the tool's messages (View Details). Record Moran's index, the expected index, the z-score, and the p-value, and any warnings. Open the HTML report and take a screenshot of the graphic. **(Q3)**
+3. **A check with shuffled values.** Add a Double field `SHUFFLED`. Calculate it with the Python code block below and the expression `shuffle(!INCOME!)`, which deals out the same incomes to random tracts:
+
+    ```python
+    import random, arcpy
+    vals = [r[0] for r in arcpy.da.SearchCursor("tracts_inc", ["INCOME"])]
+    random.seed(491)
+    random.shuffle(vals)
+    it = iter(vals)
+    def shuffle(x):
+        return next(it)
+    ```
+
+    Run the tool again on `SHUFFLED` with the same settings, and record the four numbers. How do they compare with the real incomes? **(Q3)**
+
+#### Part 4. Choose a distance (8 minutes)
+
+1. Run **Incremental Spatial Autocorrelation** on `tracts_inc`, field `INCOME`, with **Number of Distance Bands** 10, and leave **Beginning Distance** and **Distance Increment** blank so that the tool picks them. Check **Row Standardization** and give an output report file in the project folder.
+2. Open the report. Record the beginning distance the tool used, the distance of the first peak in the z-score (if there is one), and the largest z-score. Save the graph. **(Q4)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** The tool may warn that some tracts have no neighbors at the beginning distance, or that some have very many. Tracts range from a few blocks in Charlotte to most of a rural county, so no single distance is fair to all of them. That is the reason to try k nearest neighbors in Part 5.
+:::
+
+#### Part 5. Compare the weights (12 minutes)
+
+Run global Moran's I on `INCOME` in `tracts_inc` three more times, with row standardization each time, and record Moran's index, the expected index, the z-score, the p-value, and any warnings for each. **(Q5)**
+
+1. **Fixed distance band**, with the distance of your first peak from Part 4 (or, if there was no peak, 20,000 meters).
+2. **K nearest neighbors**, with **Number of Neighbors** 8.
+3. **Inverse distance**, with the same distance as in step 1 as the **Distance Band or Threshold Distance**.
+
+#### Part 6. Counties, and the answer for the reporter (12 minutes)
+
+1. Check `counties` for any county with a missing or negative income (there should be none). Run global Moran's I on `INCOME` in `counties` with queen contiguity and row standardization, and record the four numbers. **(Q6)**
+2. Compare the county result with the tract result from Part 3. **(Q6)**
+3. Write the answer for the reporter. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** How many tracts did the API return for North Carolina, and how many tracts were left in `tracts_inc`? How many tracts had a missing or negative income, and what kinds of places were they? Why must they be removed before running Moran's I? *(1 pt)*
+
+**Q2.** Paste your map. Before running any test, did you expect income to be clustered, random, or dispersed, and how strong did you expect Moran's I to be? *(2 pts)*
+
+**Q3.** Fill in the first two rows of the table below. What does the shuffled run show, and why is it a useful check? Did the tool warn about any tracts? *(3 pts)*
+
+| Run | Moran's I | Expected I | z-score | p-value |
+|---|---|---|---|---|
+| Queen contiguity, INCOME |   |   |   |   |
+| Queen contiguity, SHUFFLED |   |   |   |   |
+| Fixed distance band (___ m) |   |   |   |   |
+| K nearest neighbors (k = 8) |   |   |   |   |
+| Inverse distance (___ m) |   |   |   |   |
+| Counties, queen contiguity |   |   |   |   |
+
+**Q4.** Give the beginning distance, the distance of the first peak, and the largest z-score from Incremental Spatial Autocorrelation, and paste the graph. What might the peak distance mean about how income is organized across the state? *(2 pts)*
+
+**Q5.** Fill in rows 3 to 5 of the table. Which weights gave the largest Moran's I, and which the smallest? Explain the difference using what each kind of weights treats as "nearby." Which would you choose for this question, and why? *(3 pts)*
+
+**Q6.** Fill in the last row of the table. Is Moran's I for counties larger or smaller than for tracts, and is its z-score larger or smaller? Explain both, using the number of features and the MAUP. *(2 pts)*
+
+**Q7.** Write four to six sentences for the reporter. Say whether income is clustered in North Carolina, how strongly, and how sure you are. Say what "nearby" meant in your test, how much the answer changed with other choices, and one thing Moran's I can't tell them (such as where the clusters are, or why they exist). *(2 pts)*

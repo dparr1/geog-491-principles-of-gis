@@ -1,0 +1,558 @@
+{
+  "id": "spatial-diffusion",
+  "title": "Spatial Diffusion and Spread Modeling",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "diffusion-def",
+      "type": "choice",
+      "prompt": "Spatial diffusion is:",
+      "choices": [
+        "The spread of something from places that have it to places that don't yet",
+        "The blurring of a raster with a focal mean",
+        "The loss of accuracy when data are projected",
+        "The movement of a map's labels"
+      ],
+      "answer": 0,
+      "explain": "Ideas, diseases, pests, fires, and pollutants all diffuse."
+    },
+    {
+      "id": "expansion",
+      "type": "choice",
+      "prompt": "In expansion diffusion, the place where something started:",
+      "choices": [
+        "Keeps it while the area that has it grows",
+        "Loses it as carriers move away",
+        "Is always the largest city",
+        "Is never known"
+      ],
+      "answer": 0,
+      "explain": "Relocation is the case where the origin loses it."
+    },
+    {
+      "id": "relocation",
+      "type": "choice",
+      "prompt": "Families migrate and take a dialect to a new region, where it had not been spoken. This is:",
+      "choices": [
+        "Relocation diffusion",
+        "Contagious diffusion",
+        "Hierarchical diffusion",
+        "A permeable barrier"
+      ],
+      "answer": 0,
+      "explain": "The carriers move and leave the old place behind."
+    },
+    {
+      "id": "contagious",
+      "type": "choice",
+      "prompt": "Which pattern points to contagious diffusion?",
+      "choices": [
+        "New cases are next to old cases, spreading outward like a ripple",
+        "New cases appear in the largest cities first",
+        "The original place has no cases left",
+        "Cases appear at random everywhere at once"
+      ],
+      "answer": 0,
+      "explain": "Contact means the nearest places are reached first."
+    },
+    {
+      "id": "hierarchical",
+      "type": "choice",
+      "prompt": "A new service opens in Raleigh and Charlotte, then in Greenville and Wilmington, then in small towns. This is:",
+      "choices": [
+        "Hierarchical diffusion",
+        "Contagious diffusion",
+        "Relocation diffusion",
+        "Physical diffusion"
+      ],
+      "answer": 0,
+      "explain": "It jumps down the settlement hierarchy, skipping the land between."
+    },
+    {
+      "id": "pyle",
+      "type": "choice",
+      "prompt": "Pyle found that cholera in the United States spread mostly along rivers and canals in 1832 but jumped between cities along railroads in 1866. The change was from:",
+      "choices": [
+        "Mostly contagious to more hierarchical spread",
+        "Hierarchical to relocation spread",
+        "Relocation to contagious spread",
+        "Physical to social spread"
+      ],
+      "answer": 0,
+      "explain": "Railroads linked cities directly, so the disease skipped the land between."
+    },
+    {
+      "id": "mixed",
+      "type": "truefalse",
+      "prompt": "Real spread, such as an invasive insect, often mixes contagious spread with long jumps carried by people.",
+      "answer": true,
+      "explain": "Short flights give contagious spread; trucks and firewood give jumps."
+    },
+    {
+      "id": "hagerstrand-who",
+      "type": "choice",
+      "prompt": "Torsten Hägerstrand's model of innovation diffusion was:",
+      "choices": [
+        "A Monte Carlo simulation of adopters telling others",
+        "A regression of adoption on income",
+        "An equation for heat flow",
+        "A survey of farmers' opinions"
+      ],
+      "answer": 0,
+      "explain": "He used random draws to play out who told whom."
+    },
+    {
+      "id": "mif",
+      "type": "choice",
+      "prompt": "The mean information field gives:",
+      "choices": [
+        "The probability that an adopter's next contact lives in each nearby cell",
+        "The number of households in each cell",
+        "The generation in which each cell adopted",
+        "The speed of the diffusion front"
+      ],
+      "answer": 0,
+      "explain": "It is a small grid of probabilities centered on the teller."
+    },
+    {
+      "id": "mif-decay",
+      "type": "choice",
+      "prompt": "Hägerstrand's MIF puts 0.4432 in the center cell and less than 0.01 in each corner. This reflects:",
+      "choices": [
+        "Distance decay in contact",
+        "Hierarchical diffusion",
+        "An absorbing barrier",
+        "Resistance to adoption"
+      ],
+      "answer": 0,
+      "explain": "People mostly talk to people near them."
+    },
+    {
+      "id": "mif-sum",
+      "type": "fill",
+      "prompt": "What do the 25 values of a mean information field add up to?",
+      "answers": [
+        "1"
+      ],
+      "explain": "They are probabilities for where one contact goes.",
+      "numeric": true
+    },
+    {
+      "id": "mif-outside",
+      "type": "fill",
+      "prompt": "In Hägerstrand's MIF the center cell holds 0.4432. What is the probability, to 4 decimal places, that a contact lands outside the teller's own cell?",
+      "answers": [
+        "0.5568"
+      ],
+      "explain": "1 − 0.4432 = 0.5568.",
+      "numeric": true
+    },
+    {
+      "id": "mif-rook",
+      "type": "fill",
+      "prompt": "In Hägerstrand's MIF, each of the four cells sharing an edge with the center holds 0.0547. What is the probability, to 4 decimal places, that a contact lands in one of those four cells?",
+      "answers": [
+        "0.2188"
+      ],
+      "explain": "4 × 0.0547 = 0.2188.",
+      "numeric": true
+    },
+    {
+      "id": "absorbing",
+      "type": "choice",
+      "prompt": "In Hägerstrand's model, a lake with no people, where messages are lost, is:",
+      "choices": [
+        "An absorbing barrier",
+        "A permeable barrier",
+        "A spreading center",
+        "A mean information field"
+      ],
+      "answer": 0,
+      "explain": "Messages that land there go nowhere."
+    },
+    {
+      "id": "permeable",
+      "type": "choice",
+      "prompt": "A river with few bridges that lets one message in four across is modeled as:",
+      "choices": [
+        "A permeable barrier",
+        "An absorbing barrier",
+        "A reflecting MIF",
+        "A random seed"
+      ],
+      "answer": 0,
+      "explain": "Part of the messages get through."
+    },
+    {
+      "id": "resistance",
+      "type": "choice",
+      "prompt": "In Hägerstrand's model, resistance means:",
+      "choices": [
+        "A household must hear about the innovation more than once before it adopts",
+        "A message is lost at the edge of the grid",
+        "The MIF is flatter",
+        "Adopters stop telling people"
+      ],
+      "answer": 0,
+      "explain": "It slows the start of adoption."
+    },
+    {
+      "id": "generation-rule",
+      "type": "choice",
+      "prompt": "In each generation of the basic model, every adopter:",
+      "choices": [
+        "Tells one person, in a cell chosen by the MIF",
+        "Tells everyone in their cell",
+        "Moves to a new cell",
+        "Becomes a non-adopter"
+      ],
+      "answer": 0,
+      "explain": "One message per adopter per generation."
+    },
+    {
+      "id": "monte-carlo-one-run",
+      "type": "truefalse",
+      "prompt": "One run of a Monte Carlo diffusion model is a forecast of what will happen.",
+      "answer": false,
+      "explain": "It is one possible history. Run it many times and report the range."
+    },
+    {
+      "id": "seed",
+      "type": "choice",
+      "prompt": "Why fix the random seed for each run?",
+      "choices": [
+        "So that you or anyone else can repeat the run exactly",
+        "To make the spread faster",
+        "To remove randomness from the model's design",
+        "To set the MIF"
+      ],
+      "answer": 0,
+      "explain": "Same seed, same random numbers, same result."
+    },
+    {
+      "id": "scurve-shape",
+      "type": "choice",
+      "prompt": "A typical adoption curve over time is:",
+      "choices": [
+        "S-shaped: slow, then fast, then slow",
+        "A straight line from the start",
+        "Highest at the start and falling",
+        "A circle"
+      ],
+      "answer": 0,
+      "explain": "Few tellers at first; few non-adopters left at the end."
+    },
+    {
+      "id": "scurve-top",
+      "type": "choice",
+      "prompt": "Why does the adoption curve flatten near the top?",
+      "choices": [
+        "Most people adopters talk to have already adopted",
+        "Adopters stop telling people",
+        "The MIF shrinks",
+        "The grid gets smaller"
+      ],
+      "answer": 0,
+      "explain": "Messages are wasted on adopters."
+    },
+    {
+      "id": "scurve-start",
+      "type": "choice",
+      "prompt": "Why is the adoption curve flat at first?",
+      "choices": [
+        "There are few adopters to tell anyone",
+        "Nobody wants to adopt",
+        "Messages cannot leave the first cell",
+        "The random seed is zero"
+      ],
+      "answer": 0,
+      "explain": "Growth is proportional to the number of tellers."
+    },
+    {
+      "id": "decay-curve",
+      "type": "choice",
+      "prompt": "Compared with a flat MIF, strong distance decay makes the adoption curve:",
+      "choices": [
+        "Stretch out over more generations",
+        "Rise faster",
+        "Stay the same",
+        "Fall over time"
+      ],
+      "answer": 0,
+      "explain": "Adopters keep telling neighbors who have already heard."
+    },
+    {
+      "id": "front",
+      "type": "choice",
+      "prompt": "The diffusion front is:",
+      "choices": [
+        "The moving edge between where most have adopted and where few have",
+        "The first cell to adopt",
+        "The largest city",
+        "The center of the MIF"
+      ],
+      "answer": 0,
+      "explain": "A map of first-arrival time shows it as contour lines."
+    },
+    {
+      "id": "sir-compartments",
+      "type": "choice",
+      "prompt": "In an SIR model, the three compartments are:",
+      "choices": [
+        "Susceptible, infectious, recovered",
+        "Spread, impact, response",
+        "Source, intermediate, receiver",
+        "Slope, infrastructure, roads"
+      ],
+      "answer": 0,
+      "explain": "Kermack and McKendrick's classic model."
+    },
+    {
+      "id": "seir",
+      "type": "choice",
+      "prompt": "The SEIR model adds a compartment for people who are:",
+      "choices": [
+        "Infected but not yet infectious",
+        "Immune from birth",
+        "Living in the largest city",
+        "Traveling between places"
+      ],
+      "answer": 0,
+      "explain": "E stands for exposed."
+    },
+    {
+      "id": "r0",
+      "type": "fill",
+      "prompt": "In an SIR model, β = 0.5 per day and γ = 0.2 per day. What is R0?",
+      "answers": [
+        "2.5"
+      ],
+      "explain": "R0 = β / γ = 0.5 / 0.2 = 2.5.",
+      "numeric": true
+    },
+    {
+      "id": "infectious-days",
+      "type": "fill",
+      "prompt": "In an SIR model the recovery rate γ is 0.1 per day. On average, how many days does a person stay infectious?",
+      "answers": [
+        "10"
+      ],
+      "explain": "The average infectious period is 1/γ.",
+      "numeric": true
+    },
+    {
+      "id": "r0-threshold",
+      "type": "truefalse",
+      "prompt": "An outbreak grows when R0 is above 1.",
+      "answer": true,
+      "explain": "Each case infects more than one other on average."
+    },
+    {
+      "id": "metapop",
+      "type": "choice",
+      "prompt": "A metapopulation epidemic model links places such as counties by:",
+      "choices": [
+        "Movement of people between them, such as commuting or flights",
+        "Their alphabetical order",
+        "Their elevation",
+        "Their land cover"
+      ],
+      "answer": 0,
+      "explain": "Links let a disease jump to well-connected places."
+    },
+    {
+      "id": "network-jump",
+      "type": "choice",
+      "prompt": "In a spatial SIR model, a city far from the outbreak but linked to it by heavy commuting is reached:",
+      "choices": [
+        "Early, by a jump along the link",
+        "Only after the wave crosses the land between",
+        "Never",
+        "At the same time as every rural cell"
+      ],
+      "answer": 0,
+      "explain": "This is hierarchical diffusion made explicit as a network."
+    },
+    {
+      "id": "effective-distance",
+      "type": "choice",
+      "prompt": "Brockmann and Helbing's effective distance replaces kilometers with distance based on:",
+      "choices": [
+        "Travel flows, such as air traffic",
+        "Elevation",
+        "Land value",
+        "Census tract size"
+      ],
+      "answer": 0,
+      "explain": "With it, global disease spread looks like a regular wave."
+    },
+    {
+      "id": "cliff-haggett",
+      "type": "choice",
+      "prompt": "Cliff, Haggett, and colleagues traced epidemic waves of which disease in Iceland?",
+      "choices": [
+        "Measles",
+        "Cholera",
+        "Smallpox",
+        "Malaria"
+      ],
+      "answer": 0,
+      "explain": "Each wave arrived through Reykjavík."
+    },
+    {
+      "id": "ca-def",
+      "type": "choice",
+      "prompt": "A cellular automaton is:",
+      "choices": [
+        "A grid of cells that change state at each step by rules about their neighbors",
+        "A self-driving car",
+        "A table of addresses",
+        "A type of map projection"
+      ],
+      "answer": 0,
+      "explain": "Simple local rules can make complex patterns."
+    },
+    {
+      "id": "sleuth",
+      "type": "choice",
+      "prompt": "SLEUTH is a cellular automaton model of:",
+      "choices": [
+        "Urban growth",
+        "Measles",
+        "Groundwater plumes",
+        "Bird migration"
+      ],
+      "answer": 0,
+      "explain": "Its name lists its inputs: slope, land use, exclusion, urban extent, transportation, hillshade."
+    },
+    {
+      "id": "sleuth-cal",
+      "type": "choice",
+      "prompt": "SLEUTH chooses its growth coefficients by:",
+      "choices": [
+        "Calibration against historical urban maps",
+        "Asking city planners",
+        "Using the same values everywhere",
+        "Picking them at random once"
+      ],
+      "answer": 0,
+      "explain": "It is run many times and the best-fitting coefficients are kept."
+    },
+    {
+      "id": "abm",
+      "type": "choice",
+      "prompt": "Compared with a cellular automaton, an agent-based model represents:",
+      "choices": [
+        "Individuals with their own attributes, rules, and movement",
+        "Only fixed grid cells",
+        "Only counts of S, I, and R",
+        "Only physical processes"
+      ],
+      "answer": 0,
+      "explain": "Chapter 15 covers ABMs in depth."
+    },
+    {
+      "id": "fire-cost",
+      "type": "choice",
+      "prompt": "Using Distance Accumulation with a cost surface of minutes to burn each cell gives:",
+      "choices": [
+        "The arrival time of a fire from an ignition point, ignoring changing wind",
+        "The fire's intensity",
+        "The area that will never burn",
+        "The fire's smoke plume"
+      ],
+      "answer": 0,
+      "explain": "Accumulated cost is arrival time."
+    },
+    {
+      "id": "plume",
+      "type": "choice",
+      "prompt": "A pollutant plume in a river or in groundwater mostly follows:",
+      "choices": [
+        "The flow of water, plus spreading out as it goes",
+        "The settlement hierarchy",
+        "Word of mouth",
+        "A mean information field"
+      ],
+      "answer": 0,
+      "explain": "Advection carries it; dispersion spreads it."
+    },
+    {
+      "id": "calibrate-validate",
+      "type": "choice",
+      "prompt": "Calibration and validation differ in that validation:",
+      "choices": [
+        "Checks the model against data it was not fitted to",
+        "Chooses the parameters",
+        "Uses the same data as calibration",
+        "Is done before calibration"
+      ],
+      "answer": 0,
+      "explain": "A model that fits only its calibration data has been tuned, not tested."
+    },
+    {
+      "id": "envelope",
+      "type": "choice",
+      "prompt": "A stochastic spread model is a good match to observed spread when:",
+      "choices": [
+        "The observed spread falls within the range of many runs",
+        "One run matches it exactly",
+        "It runs fastest",
+        "It has the most parameters"
+      ],
+      "answer": 0,
+      "explain": "Compare with the envelope, not one run."
+    },
+    {
+      "id": "equifinality",
+      "type": "choice",
+      "prompt": "Different parameter sets fit the observed spread equally well. This is:",
+      "choices": [
+        "Equifinality",
+        "Validation",
+        "Distance decay",
+        "Resistance"
+      ],
+      "answer": 0,
+      "explain": "Beven's term. Report the set that fits, not only the best one."
+    },
+    {
+      "id": "sensitivity",
+      "type": "choice",
+      "prompt": "Sensitivity analysis of a spread model asks:",
+      "choices": [
+        "How much the results change when each parameter changes",
+        "Whether the code has bugs",
+        "Which basemap to use",
+        "How fast the computer is"
+      ],
+      "answer": 0,
+      "explain": "It shows which parameters the data must pin down."
+    },
+    {
+      "id": "time-enabled",
+      "type": "choice",
+      "prompt": "To animate a diffusion model's output by generation in ArcGIS Pro, you would:",
+      "choices": [
+        "Give each feature a date field and enable time on the layer",
+        "Make one map for every cell",
+        "Add a field called ANIMATE",
+        "Project the data to WGS84"
+      ],
+      "answer": 0,
+      "explain": "Then use the time slider or an animation."
+    },
+    {
+      "id": "order-hagerstrand",
+      "type": "order",
+      "prompt": "Put the steps of one generation of Hägerstrand's model in order.",
+      "answer": [
+        "Each adopter draws a cell from the MIF centered on it",
+        "Drop messages that land off the grid or in a barrier",
+        "Pick a household at random in the target cell",
+        "If the household hasn't adopted, it adopts"
+      ],
+      "explain": "Then the next generation begins with the new adopters telling others."
+    }
+  ]
+}

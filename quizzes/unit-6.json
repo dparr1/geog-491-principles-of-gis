@@ -1,9 +1,10 @@
 {
   "id": "unit-6",
-  "title": "Unit 6 quiz: Networks and decisions",
+  "title": "Unit 6 quiz: Modeling processes and remote sensing",
   "perSession": 20,
   "chapters": [
-    "network-analysis",
-    "suitability"
+    "spatial-diffusion",
+    "agent-based-modeling",
+    "remote-sensing"
   ]
 }

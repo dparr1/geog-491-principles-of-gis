@@ -1,6 +1,6 @@
 {
   "id": "geodesy-datums-projections",
-  "title": "Geodesy, Datums, and Projections in Depth",
+  "title": "Coordinate Systems, Projections, and Geodesy",
   "perSession": 10,
   "questions": [
     {
@@ -446,6 +446,133 @@
       ],
       "answer": 0,
       "explain": "An audit records source CRS and realization, transformations, the analysis CRS, measurement method, and the largest scale error."
+    },
+    {
+      "id": "geo-equal-area-tissot",
+      "type": "choice",
+      "prompt": "On an equal-area projection, how do Tissot's ellipses compare from place to place?",
+      "choices": [
+        "They all have the same area, but their shapes vary",
+        "They are all circles of different sizes",
+        "They are all identical circles",
+        "They all have the same shape, but their areas vary"
+      ],
+      "answer": 0,
+      "explain": "Equal-area means the product of the two scale factors is 1 everywhere, so every ellipse has the same area; shapes stretch away from the standard lines."
+    },
+    {
+      "id": "geo-conformal-circles",
+      "type": "truefalse",
+      "prompt": "On a conformal projection such as Mercator, every Tissot ellipse is a circle, although the circles can differ in size.",
+      "answer": true,
+      "explain": "Conformal projections keep angles, so scale is the same in every direction at a point. Mercator's circles grow toward the poles, which is why its areas are so wrong."
+    },
+    {
+      "id": "geo-direction",
+      "type": "choice",
+      "prompt": "You need true distances and directions from a radio tower in Johnston County to everything around it. Which projection fits best?",
+      "choices": [
+        "An azimuthal equidistant projection centered on the tower",
+        "Web Mercator",
+        "Conus Albers",
+        "Equirectangular (plate carrée)"
+      ],
+      "answer": 0,
+      "explain": "An azimuthal equidistant projection keeps true direction and true distance from its center point."
+    },
+    {
+      "id": "geo-rhumb",
+      "type": "choice",
+      "prompt": "On which projection does every line of constant compass bearing (a rhumb line) plot as a straight line?",
+      "choices": [
+        "Mercator",
+        "Albers equal-area conic",
+        "Lambert conformal conic",
+        "Azimuthal equidistant"
+      ],
+      "answer": 0,
+      "explain": "That is what Mercator was designed for: navigation by constant bearing. The shortest route, a great circle, is curved on it."
+    },
+    {
+      "id": "geo-codes-units",
+      "type": "choice",
+      "prompt": "NC State Plane WKIDs 6543 and 6542 differ only in:",
+      "choices": [
+        "Their linear unit (US survey feet or meters)",
+        "Their datum realization",
+        "Their projection",
+        "Their standard parallels"
+      ],
+      "answer": 0,
+      "explain": "Both are NAD83(2011) Lambert conformal conic for North Carolina. 6543 is in US survey feet and 6542 in meters, so moving between them needs no transformation."
+    },
+    {
+      "id": "geo-feet-ratio",
+      "type": "fill",
+      "prompt": "If North Carolina State Plane coordinates in US survey feet are read as meters, every coordinate is too large by what factor? (two decimal places)",
+      "answers": [
+        "3.28"
+      ],
+      "explain": "One meter is about 3.2808 US survey feet, so the layer is read as 3.28 times too far from the projection's origin and lands far away, often in the ocean.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "geo-define-fix",
+      "type": "choice",
+      "prompt": "A layer's coordinates are in State Plane feet, but its label says State Plane meters. How should you fix it?",
+      "choices": [
+        "Run Define Projection and set the feet coordinate system",
+        "Run Project to the feet coordinate system",
+        "Run Project to WGS 84, then back",
+        "Delete the layer's .prj and do nothing else"
+      ],
+      "answer": 0,
+      "explain": "Define Projection changes only the label, which is what is wrong. Project would compute new numbers from the wrong starting place."
+    },
+    {
+      "id": "geo-silent",
+      "type": "truefalse",
+      "prompt": "A layer with a mislabeled datum (for example, NAD27 data labeled as NAD83) usually fails to draw or gives an error in ArcGIS Pro.",
+      "answer": false,
+      "explain": "Datum mistakes are quiet: the layer draws a few meters or tens of meters off, and joins, buffers, and change maps just come out wrong."
+    },
+    {
+      "id": "geo-utm-zones",
+      "type": "choice",
+      "prompt": "Which UTM zones cover North Carolina?",
+      "choices": [
+        "17N and 18N",
+        "16N and 17N",
+        "18N and 19N",
+        "17N only"
+      ],
+      "answer": 0,
+      "explain": "Zone 17N runs from 84 to 78 degrees west and 18N from 78 to 72 degrees west; the boundary passes a little east of Raleigh."
+    },
+    {
+      "id": "geo-utm-k0",
+      "type": "fill",
+      "prompt": "What is the scale factor on the central meridian of every UTM zone?",
+      "answers": [
+        "0.9996"
+      ],
+      "explain": "0.9996 makes scale slightly small in the middle of the zone and slightly large at its edges, balancing the error across the zone.",
+      "numeric": true,
+      "tolerance": 1e-05
+    },
+    {
+      "id": "geo-tidal",
+      "type": "choice",
+      "prompt": "A marsh shoreline on the Pamlico Sound is mapped as mean higher high water (MHHW). What kind of vertical datum is that?",
+      "choices": [
+        "A tidal datum, defined by local tide gauges",
+        "An ellipsoid height",
+        "NAVD 88",
+        "A geoid model"
+      ],
+      "answer": 0,
+      "explain": "Tidal datums differ from NAVD 88 by different amounts along the coast; NOAA's VDatum converts between them."
     }
   ]
 }

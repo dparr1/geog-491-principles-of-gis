@@ -1,6 +1,6 @@
 {
   "id": "ethics-geoai",
-  "title": "Ethics, Privacy, and GeoAI",
+  "title": "Ethics, Privacy, and Critical GIS",
   "perSession": 10,
   "questions": [
     {
@@ -24,19 +24,6 @@
       "explain": "Addresses and other facts can identify people."
     },
     {
-      "id": "mobility",
-      "type": "choice",
-      "prompt": "In a study of phone records for 1.5 million people, how many places and times singled out 95% of them?",
-      "choices": [
-        "Four",
-        "Forty",
-        "Four hundred",
-        "One"
-      ],
-      "answer": 0,
-      "explain": "de Montjoye and colleagues, 2013."
-    },
-    {
       "id": "sweeney",
       "type": "choice",
       "prompt": "Sweeney showed that a ZIP code, a birth date, and sex:",
@@ -48,45 +35,6 @@
       ],
       "answer": 0,
       "explain": "So removing names isn't enough."
-    },
-    {
-      "id": "katrina",
-      "type": "choice",
-      "prompt": "Researchers recovered homes from a published map of Hurricane Katrina deaths by:",
-      "choices": [
-        "Georeferencing the map image and matching dots to buildings",
-        "Reading addresses printed on the map",
-        "Requesting the original data",
-        "Using phone records"
-      ],
-      "answer": 0,
-      "explain": "The map had no addresses on it."
-    },
-    {
-      "id": "linked",
-      "type": "choice",
-      "prompt": "Data that are safe alone can identify people when:",
-      "choices": [
-        "Joined to other data by location",
-        "Projected to a new coordinate system",
-        "Symbolized with a new color",
-        "Saved as a shapefile"
-      ],
-      "answer": 0,
-      "explain": "Linked data."
-    },
-    {
-      "id": "decimals",
-      "type": "choice",
-      "prompt": "Coordinates reported to six decimal places of a degree claim a precision of about:",
-      "choices": [
-        "10 cm",
-        "10 m",
-        "1 km",
-        "100 km"
-      ],
-      "answer": 0,
-      "explain": "Far more than a case record needs."
     },
     {
       "id": "hipaa",
@@ -102,63 +50,11 @@
       "explain": "Every unit smaller than a state is removed otherwise."
     },
     {
-      "id": "ferpa",
-      "type": "choice",
-      "prompt": "FERPA protects:",
-      "choices": [
-        "Student records",
-        "Health records",
-        "Tax records",
-        "Census responses"
-      ],
-      "answer": 0,
-      "explain": "HIPAA covers health data."
-    },
-    {
-      "id": "irb",
-      "type": "choice",
-      "prompt": "Research with people needs approval from:",
-      "choices": [
-        "An Institutional Review Board",
-        "The Census Bureau",
-        "Esri",
-        "The county GIS office"
-      ],
-      "answer": 0,
-      "explain": "The IRB asks how locations are stored and shared."
-    },
-    {
       "id": "legal",
       "type": "truefalse",
       "prompt": "Data that are legal to publish can still be harmful to publish.",
       "answer": true,
       "explain": "The law is the floor, not the goal."
-    },
-    {
-      "id": "aggregation",
-      "type": "choice",
-      "prompt": "Reporting counts of cases by tract instead of points is:",
-      "choices": [
-        "Aggregation",
-        "Suppression",
-        "Geographic masking",
-        "Differential privacy"
-      ],
-      "answer": 0,
-      "explain": "It hides individual locations."
-    },
-    {
-      "id": "agg-cost",
-      "type": "choice",
-      "prompt": "What does aggregation cost?",
-      "choices": [
-        "Patterns smaller than the areas",
-        "All patterns at every scale",
-        "The ability to count",
-        "Nothing"
-      ],
-      "answer": 0,
-      "explain": "And the MAUP applies."
     },
     {
       "id": "suppression",
@@ -174,32 +70,6 @@
       "explain": "Small counts can point to a person."
     },
     {
-      "id": "supp-cost",
-      "type": "choice",
-      "prompt": "Suppression tends to leave gaps:",
-      "choices": [
-        "Often in rural areas, where counts are small",
-        "Only in cities",
-        "Only on the coast",
-        "Nowhere"
-      ],
-      "answer": 0,
-      "explain": "A cost to weigh."
-    },
-    {
-      "id": "dp",
-      "type": "choice",
-      "prompt": "The 2020 Census was protected with:",
-      "choices": [
-        "Differential privacy, adding calibrated noise to published counts",
-        "Donut geomasking",
-        "Suppression below 11",
-        "Removing all block data"
-      ],
-      "answer": 0,
-      "explain": "State totals were kept exact."
-    },
-    {
       "id": "masking",
       "type": "choice",
       "prompt": "Geographic masking:",
@@ -211,19 +81,6 @@
       ],
       "answer": 0,
       "explain": "It keeps points while hiding addresses."
-    },
-    {
-      "id": "random",
-      "type": "choice",
-      "prompt": "With random displacement from zero to a maximum:",
-      "choices": [
-        "Some points move only a few meters and stay near their homes",
-        "Every point moves the maximum distance",
-        "Points move only along streets",
-        "No point stays near its home"
-      ],
-      "answer": 0,
-      "explain": "The donut fixes this."
     },
     {
       "id": "donut",
@@ -239,32 +96,6 @@
       "explain": "Hampton and colleagues, 2010."
     },
     {
-      "id": "donut-why",
-      "type": "choice",
-      "prompt": "The donut's minimum distance:",
-      "choices": [
-        "Removes the points that barely move",
-        "Blurs the pattern more",
-        "Is required by HIPAA",
-        "Makes points snap to streets"
-      ],
-      "answer": 0,
-      "explain": "No case stays near its home."
-    },
-    {
-      "id": "donut-max",
-      "type": "choice",
-      "prompt": "The donut's maximum distance:",
-      "choices": [
-        "Limits how much the spatial pattern is blurred",
-        "Ensures every point moves at least that far",
-        "Sets the number of cases",
-        "Sets the suppression threshold"
-      ],
-      "answer": 0,
-      "explain": "Larger maximum, more blur."
-    },
-    {
       "id": "attack",
       "type": "choice",
       "prompt": "The simplest attack on a mask:",
@@ -278,19 +109,6 @@
       "explain": "If the nearest is the true home, the mask failed."
     },
     {
-      "id": "k",
-      "type": "choice",
-      "prompt": "If a mask could have placed a case's dot from any of k homes, an attacker can at best:",
-      "choices": [
-        "Guess among k homes",
-        "Identify the home exactly",
-        "Learn nothing",
-        "Find the person's name"
-      ],
-      "answer": 0,
-      "explain": "k-anonymity."
-    },
-    {
       "id": "k-calc",
       "type": "fill",
       "prompt": "A mask could have placed a dot from any of 15 homes. What is k?",
@@ -301,30 +119,17 @@
       "numeric": true
     },
     {
-      "id": "k-goal",
-      "type": "choice",
-      "prompt": "A common goal for k is at least:",
-      "choices": [
-        "20 to 50",
-        "1 to 2",
-        "1,000",
-        "Exactly 11"
-      ],
-      "answer": 0,
-      "explain": "In a rural area this may take a kilometer or more."
-    },
-    {
       "id": "rural",
       "type": "choice",
-      "prompt": "Why should displacement be larger in rural areas?",
+      "prompt": "Why does the same displacement distance protect rural cases less than town cases?",
       "choices": [
-        "Homes are farther apart, so a short move leaves few homes to choose from",
-        "Rural maps are smaller scale",
+        "Homes are farther apart, so few homes lie within the distance",
+        "Rural maps are drawn at smaller scales",
         "Rural addresses are less accurate",
-        "It makes maps prettier"
+        "HIPAA requires it"
       ],
       "answer": 0,
-      "explain": "A fixed distance protects city residents more."
+      "explain": "A fixed distance protects town residents far more."
     },
     {
       "id": "trade",
@@ -340,26 +145,6 @@
       "explain": "Test both protection and usefulness."
     },
     {
-      "id": "test-use",
-      "type": "choice",
-      "prompt": "To check that a mask leaves the analysis usable, you could:",
-      "choices": [
-        "Run the same hot spot analysis on true and masked points and compare",
-        "Count the masked points",
-        "Change the basemap",
-        "Publish both versions"
-      ],
-      "answer": 0,
-      "explain": "Test both sides."
-    },
-    {
-      "id": "both",
-      "type": "truefalse",
-      "prompt": "Publishing the true points and a masked version together is safe if the masked version uses a donut.",
-      "answer": false,
-      "explain": "Never publish both, or two masks of the same data."
-    },
-    {
       "id": "two-masks",
       "type": "choice",
       "prompt": "Why not publish two different masks of the same data?",
@@ -373,380 +158,398 @@
       "explain": "Each mask leaks information."
     },
     {
-      "id": "notes",
+      "id": "adaptive",
       "type": "choice",
-      "prompt": "In a masked map's notes, state:",
+      "prompt": "Adaptive masking sets each case's displacement from:",
       "choices": [
-        "The method, without the random seed",
-        "The true coordinates",
-        "Nothing at all",
-        "The random seed"
+        "The density of homes around it, larger where homes are sparse",
+        "The case's age",
+        "A fixed distance for every case",
+        "The size of the county"
       ],
       "answer": 0,
-      "explain": "Readers should know dots aren't homes."
+      "explain": "It often aims for a target k."
     },
     {
-      "id": "purpose",
+      "id": "tradeoff",
       "type": "choice",
-      "prompt": "People who gave their address for a blood test:",
+      "prompt": "As a mask's maximum distance grows, fewer cases are re-identified, and also:",
       "choices": [
-        "Didn't agree to appear on a map",
-        "Agreed to any use of their data",
-        "Must be mapped by law",
-        "Can't be in any data set"
+        "Fewer cases stay in their own block group or grid cell",
+        "More cases stay exactly at their homes",
+        "Clusters become sharper",
+        "Nothing else changes"
       ],
       "answer": 0,
-      "explain": "Purpose and consent."
+      "explain": "Privacy rises as accuracy falls."
     },
     {
-      "id": "reuse",
+      "id": "critical",
       "type": "choice",
-      "prompt": "Data collected for one purpose, such as 911 calls, can:",
+      "prompt": "Critical GIS is best described as:",
       "choices": [
-        "Harm people when reused for another, such as enforcement",
-        "Never be reused",
-        "Only be used by the police",
-        "Be published freely"
+        "Using GIS while questioning its assumptions, uses, and silences",
+        "Refusing to use GIS",
+        "Checking the accuracy of GPS receivers",
+        "Mapping only critical infrastructure"
       ],
       "answer": 0,
-      "explain": "Ask what data were collected for."
+      "explain": "Schuurman traced how the field grew out of 1990s debates."
     },
     {
-      "id": "missing",
+      "id": "kwan",
       "type": "choice",
-      "prompt": "Why ask who is missing from a data set?",
+      "prompt": "Kwan used GIS to:",
       "choices": [
-        "A map built on undercounted people can steer resources away from them",
-        "Missing people make files smaller",
-        "Missing records are always random",
-        "It isn't relevant to GIS"
+        "Draw the daily space-time paths of individual women, for feminist research",
+        "Mask health data",
+        "Digitize the HOLC maps",
+        "Write a code of ethics"
       ],
       "answer": 0,
-      "explain": "Data reflect who was counted."
+      "explain": "She argued GIS could serve feminist research."
     },
     {
-      "id": "care",
+      "id": "ppgis",
       "type": "choice",
-      "prompt": "The CARE principles concern:",
+      "prompt": "Participatory GIS:",
       "choices": [
-        "Indigenous data governance",
-        "Color schemes",
-        "Coordinate systems",
-        "Geocoding accuracy"
+        "Puts mapping in the hands of the people being mapped",
+        "Uses only satellite imagery",
+        "Requires a GISP",
+        "Publishes all data openly"
+      ],
+      "answer": 0,
+      "explain": "Elwood showed its promise and its limits."
+    },
+    {
+      "id": "counter",
+      "type": "choice",
+      "prompt": "Counter-mapping means:",
+      "choices": [
+        "Making maps that challenge official ones, often to claim land, resources, or recognition",
+        "Counting features on a map",
+        "Mapping counts instead of rates",
+        "Removing points to protect privacy"
+      ],
+      "answer": 0,
+      "explain": "The term comes from Peluso's work in Indonesia."
+    },
+    {
+      "id": "warren",
+      "type": "truefalse",
+      "prompt": "The 1982 protests against a PCB landfill in Warren County, North Carolina, helped start the environmental justice movement.",
+      "answer": true,
+      "explain": "Communities have mapped hazards against where people live ever since."
+    },
+    {
+      "id": "holc",
+      "type": "choice",
+      "prompt": "The Home Owners' Loan Corporation was:",
+      "choices": [
+        "A New Deal agency created in 1933 to refinance home mortgages",
+        "A private bank in Durham",
+        "A 1960s urban renewal program",
+        "A census agency"
+      ],
+      "answer": 0,
+      "explain": "It made residential security maps of about 200 cities."
+    },
+    {
+      "id": "holc-d",
+      "type": "choice",
+      "prompt": "On the HOLC maps, grade D areas were:",
+      "choices": [
+        "Shaded red and labeled \"Hazardous\"",
+        "Shaded green and labeled \"Best\"",
+        "Shaded blue and labeled \"Still Desirable\"",
+        "Shaded yellow and labeled \"Definitely Declining\""
+      ],
+      "answer": 0,
+      "explain": "Hence the word redlining."
+    },
+    {
+      "id": "holc-race",
+      "type": "choice",
+      "prompt": "The HOLC area descriptions recorded:",
+      "choices": [
+        "The race, ethnicity, and class of residents, and Black neighborhoods were almost always graded D",
+        "Only the age of buildings",
+        "Only flood risk",
+        "Nothing about residents"
+      ],
+      "answer": 0,
+      "explain": "Race was part of the grading."
+    },
+    {
+      "id": "mi",
+      "type": "choice",
+      "prompt": "Mapping Inequality is:",
+      "choices": [
+        "A University of Richmond project that digitized the HOLC maps and area descriptions",
+        "A CDC health data set",
+        "An Esri basemap",
+        "A federal law"
+      ],
+      "answer": 0,
+      "explain": "It shares the maps as an atlas with downloadable polygons."
+    },
+    {
+      "id": "nc-city",
+      "type": "choice",
+      "prompt": "Which of these North Carolina cities is in the Mapping Inequality archive?",
+      "choices": [
+        "Durham",
+        "Chapel Hill",
+        "Cary",
+        "Boone"
+      ],
+      "answer": 0,
+      "explain": "Asheville, Charlotte, Greensboro, and Winston-Salem are in it too."
+    },
+    {
+      "id": "hillier",
+      "type": "choice",
+      "prompt": "Some historians, such as Hillier, argue that the HOLC maps:",
+      "choices": [
+        "Recorded lenders' existing racist standards more than they created them",
+        "Had no racial content",
+        "Were never used",
+        "Covered every town in the country"
+      ],
+      "answer": 0,
+      "explain": "The FHA, private lenders, and zoning did much of the excluding."
+    },
+    {
+      "id": "hoffman",
+      "type": "choice",
+      "prompt": "In a study of 108 U.S. urban areas, formerly D-graded neighborhoods were, in most cities:",
+      "choices": [
+        "Hotter in summer, by land surface temperature, than A-graded ones",
+        "Cooler than A-graded ones",
+        "No different from A-graded ones",
+        "Not measurable"
+      ],
+      "answer": 0,
+      "explain": "Hoffman and colleagues, 2020."
+    },
+    {
+      "id": "eco",
+      "type": "choice",
+      "prompt": "Tracts that overlap D areas have higher modeled asthma rates. Concluding that redlining caused a particular resident's asthma is:",
+      "choices": [
+        "The ecological fallacy",
+        "Good practice",
+        "Differential privacy",
+        "Suppression"
+      ],
+      "answer": 0,
+      "explain": "An association among areas says nothing certain about individuals."
+    },
+    {
+      "id": "units",
+      "type": "choice",
+      "prompt": "A tract's single health value is spread over areas of several HOLC grades. This is a problem of:",
+      "choices": [
+        "Units that don't line up, the MAUP",
+        "Map projection",
+        "Geocoding",
+        "Suppression"
+      ],
+      "answer": 0,
+      "explain": "Results can change with the units you choose."
+    },
+    {
+      "id": "other",
+      "type": "choice",
+      "prompt": "Which is a reasonable other explanation for a difference between D and A areas today?",
+      "choices": [
+        "D areas were often older, denser, and nearer rail lines, industry, and later highways",
+        "The HOLC grades were random",
+        "Satellites can't see D areas",
+        "Tree canopy doesn't vary"
+      ],
+      "answer": 0,
+      "explain": "An overlay shows an association, not a cause."
+    },
+    {
+      "id": "lst",
+      "type": "choice",
+      "prompt": "Land surface temperature from a satellite measures:",
+      "choices": [
+        "How hot the ground and roofs are from above",
+        "The air temperature people feel",
+        "The temperature inside homes",
+        "The average yearly temperature"
+      ],
+      "answer": 0,
+      "explain": "It is also one day, at one time."
+    },
+    {
+      "id": "places",
+      "type": "choice",
+      "prompt": "CDC PLACES values for tracts are:",
+      "choices": [
+        "Modeled estimates, not counts of patients",
+        "Exact counts from hospital records",
+        "Census responses",
+        "Masked points"
+      ],
+      "answer": 0,
+      "explain": "Say so on any map that uses them."
+    },
+    {
+      "id": "outside",
+      "type": "truefalse",
+      "prompt": "Areas outside a city's HOLC map make a fair \"ungraded\" comparison group.",
+      "answer": false,
+      "explain": "The maps covered only the 1930s city."
+    },
+    {
+      "id": "ids",
+      "type": "choice",
+      "prompt": "Indigenous data sovereignty is:",
+      "choices": [
+        "The right of Indigenous peoples to govern the collection, ownership, and use of data about them",
+        "A rule that all Indigenous data must be open",
+        "A map projection",
+        "A federal privacy law for health data"
+      ],
+      "answer": 0,
+      "explain": "Published locations of sacred or archaeological sites can lead to harm."
+    },
+    {
+      "id": "care-a",
+      "type": "choice",
+      "prompt": "The A in the CARE principles stands for:",
+      "choices": [
+        "Authority to control",
+        "Accessible",
+        "Accuracy",
+        "Attribution"
       ],
       "answer": 0,
       "explain": "Collective benefit, Authority to control, Responsibility, Ethics."
     },
     {
-      "id": "code",
+      "id": "fair",
       "type": "choice",
-      "prompt": "The GIS Certification Institute's Code of Ethics asks practitioners to:",
+      "prompt": "The FAIR principles ask that data be:",
       "choices": [
-        "Protect privacy and tell people the limits of their data and results",
-        "Publish all data openly",
-        "Use only Esri software",
-        "Avoid working with health data"
+        "Findable, Accessible, Interoperable, and Reusable",
+        "Fair, Accurate, Impartial, and Reliable",
+        "Free, Anonymous, Indexed, and Released",
+        "Federal, Approved, Indigenous, and Restricted"
       ],
       "answer": 0,
-      "explain": "Professional responsibility."
+      "explain": "Wilkinson and colleagues, 2016."
     },
     {
-      "id": "cnn",
+      "id": "fair-care",
       "type": "choice",
-      "prompt": "A convolutional neural network learns:",
+      "prompt": "How do FAIR and CARE relate?",
       "choices": [
-        "Filters that respond first to edges and colors, then to shapes and objects",
-        "Only the values in each band",
-        "Coordinates of each pixel",
-        "Census tract boundaries"
+        "CARE was written to go with FAIR, adding who benefits and who decides",
+        "CARE replaces FAIR",
+        "FAIR forbids CARE",
+        "They are the same principles"
       ],
       "answer": 0,
-      "explain": "Layer after layer."
+      "explain": "Use them together."
     },
     {
-      "id": "objdet",
+      "id": "nc-tribes",
+      "type": "fill",
+      "prompt": "How many tribes does the state of North Carolina recognize?",
+      "answers": [
+        "8"
+      ],
+      "explain": "Including the Eastern Band of Cherokee Indians and the Lumbee Tribe.",
+      "numeric": true
+    },
+    {
+      "id": "bok",
       "type": "choice",
-      "prompt": "A model that draws a box around each car is doing:",
+      "prompt": "The GIS&T Body of Knowledge:",
       "choices": [
-        "Object detection",
-        "Pixel classification",
-        "Instance segmentation",
-        "Interpolation"
+        "Maps the field's topics and learning outcomes, and is kept online by UCGIS",
+        "Is a software license",
+        "Is a privacy law",
+        "Lists every GIS data set"
       ],
       "answer": 0,
-      "explain": "Boxes around objects."
+      "explain": "Its area on GIS&T and society covers ethics."
     },
     {
-      "id": "pixel",
+      "id": "code-groups",
       "type": "choice",
-      "prompt": "Labeling every pixel as tree canopy or not is:",
+      "prompt": "The GIS Code of Ethics is organized around obligations to:",
       "choices": [
-        "Pixel classification (semantic segmentation)",
-        "Object detection",
-        "Instance segmentation",
-        "Geocoding"
+        "Society, employers and funders, colleagues and the profession, and individuals in society",
+        "Esri, the county, and the state",
+        "Only the client",
+        "Only the public"
       ],
       "answer": 0,
-      "explain": "Like a land cover map."
+      "explain": "They can pull against each other."
     },
     {
-      "id": "instance",
-      "type": "choice",
-      "prompt": "Outlining each building as its own polygon, even when two touch, is:",
-      "choices": [
-        "Instance segmentation",
-        "Pixel classification",
-        "Object detection with boxes",
-        "Aggregation"
-      ],
-      "answer": 0,
-      "explain": "Mask R-CNN does this."
-    },
-    {
-      "id": "pretrained",
-      "type": "choice",
-      "prompt": "Most GIS work with deep learning starts from:",
-      "choices": [
-        "A pretrained model, such as one from ArcGIS Living Atlas",
-        "Training a model from scratch on a laptop",
-        "A confusion matrix",
-        "A web map"
-      ],
-      "answer": 0,
-      "explain": "Packaged as a .dlpk."
-    },
-    {
-      "id": "finetune",
-      "type": "choice",
-      "prompt": "Continuing to train a pretrained model with a few hundred local examples is:",
-      "choices": [
-        "Fine-tuning",
-        "Geocoding",
-        "Suppression",
-        "Regularizing"
-      ],
-      "answer": 0,
-      "explain": "Train Deep Learning Model."
-    },
-    {
-      "id": "regularize",
-      "type": "choice",
-      "prompt": "Which tool straightens a model's irregular building outlines into right angles?",
-      "choices": [
-        "Regularize Building Footprint",
-        "Simplify Polygon",
-        "Buffer",
-        "Dissolve"
-      ],
-      "answer": 0,
-      "explain": "Applied after detection."
-    },
-    {
-      "id": "domain",
-      "type": "choice",
-      "prompt": "A model trained on suburban roofs misses farm buildings in a rural county. This is:",
-      "choices": [
-        "Domain shift",
-        "Overfitting the reference",
-        "Suppression",
-        "Aggregation"
-      ],
-      "answer": 0,
-      "explain": "Models do best on imagery like their training data."
-    },
-    {
-      "id": "random-errors",
+      "id": "credit",
       "type": "truefalse",
-      "prompt": "A model's errors are usually spread evenly across kinds of buildings and places.",
+      "prompt": "If a data license doesn't require credit, you don't need to credit the source.",
       "answer": false,
-      "explain": "Errors can fall on particular groups, such as mobile homes."
+      "explain": "Credit is owed even when a license doesn't demand it."
     },
     {
-      "id": "iou",
+      "id": "derived",
       "type": "choice",
-      "prompt": "Intersection over union is:",
+      "prompt": "A layer you build from a restricted source:",
       "choices": [
-        "The shared area divided by the area two features cover together",
-        "The larger area divided by the smaller",
-        "The perimeter ratio",
-        "The number of vertices that match"
+        "Can't be published more openly than the source allows",
+        "Becomes public domain",
+        "Is always yours to share",
+        "Needs no data record"
       ],
       "answer": 0,
-      "explain": "A perfect match is 1."
-    },
-    {
-      "id": "iou-calc",
-      "type": "fill",
-      "prompt": "Two footprints share 40 m², and together cover 100 m². What is their IoU?",
-      "answers": [
-        "0.4"
-      ],
-      "explain": "40 / 100.",
-      "numeric": true,
-      "tolerance": 0.01
-    },
-    {
-      "id": "fp",
-      "type": "choice",
-      "prompt": "A detection that matches no reference feature is a:",
-      "choices": [
-        "False positive",
-        "False negative",
-        "True positive",
-        "True negative"
-      ],
-      "answer": 0,
-      "explain": "Such as a shed or trailer."
-    },
-    {
-      "id": "fn",
-      "type": "choice",
-      "prompt": "A reference building the model missed is a:",
-      "choices": [
-        "False negative",
-        "False positive",
-        "True positive",
-        "Commission error"
-      ],
-      "answer": 0,
-      "explain": "Recall counts these."
-    },
-    {
-      "id": "precision",
-      "type": "fill",
-      "prompt": "A model finds 20 buildings, of which 15 match the reference. What is its precision?",
-      "answers": [
-        "0.75"
-      ],
-      "explain": "15 / 20.",
-      "numeric": true,
-      "tolerance": 0.01
-    },
-    {
-      "id": "recall",
-      "type": "fill",
-      "prompt": "There are 30 reference buildings and the model matched 24. What is its recall?",
-      "answers": [
-        "0.8"
-      ],
-      "explain": "24 / 30.",
-      "numeric": true,
-      "tolerance": 0.01
-    },
-    {
-      "id": "prec-like",
-      "type": "choice",
-      "prompt": "Precision is most like:",
-      "choices": [
-        "User's accuracy",
-        "Producer's accuracy",
-        "Overall accuracy",
-        "Kappa"
-      ],
-      "answer": 0,
-      "explain": "Of what the map says, how much is right."
-    },
-    {
-      "id": "f1",
-      "type": "choice",
-      "prompt": "The F1 score is high only when:",
-      "choices": [
-        "Both precision and recall are high",
-        "Precision is high",
-        "Recall is high",
-        "IoU is below 0.5"
-      ],
-      "answer": 0,
-      "explain": "It is their harmonic mean."
-    },
-    {
-      "id": "use-recall",
-      "type": "choice",
-      "prompt": "For counting homes in an emergency plan, which matters most?",
-      "choices": [
-        "Recall",
-        "Precision",
-        "The model's file size",
-        "The IoU of the largest building"
-      ],
-      "answer": 0,
-      "explain": "Each missed home is a household no one plans for."
-    },
-    {
-      "id": "use-prec",
-      "type": "choice",
-      "prompt": "For sending assessors to new buildings for tax records, which matters most?",
-      "choices": [
-        "Precision",
-        "Recall",
-        "F1 of zero",
-        "The number of training samples"
-      ],
-      "answer": 0,
-      "explain": "False positives waste visits."
-    },
-    {
-      "id": "reference",
-      "type": "choice",
-      "prompt": "The best reference for checking a model's buildings is:",
-      "choices": [
-        "Footprints digitized from the same imagery, in a random sample of areas",
-        "Another model's footprints",
-        "Footprints from a survey ten years older",
-        "The model's own output"
-      ],
-      "answer": 0,
-      "explain": "Older or modeled references carry their own errors."
+      "explain": "Derived data carry the terms of their sources."
     },
     {
       "id": "llm",
       "type": "choice",
-      "prompt": "Code from an AI assistant should be treated as:",
+      "prompt": "Output from an AI assistant should be treated as:",
       "choices": [
-        "A draft to test and understand before relying on it",
+        "A draft to check against something you know before relying on it",
         "Always correct",
         "Always wrong",
         "Finished work"
       ],
       "answer": 0,
-      "explain": "Assistants can be confidently wrong."
+      "explain": "Record it in your AI-use log (Chapter 17)."
     },
     {
       "id": "llm-privacy",
       "type": "choice",
       "prompt": "Before pasting data into an AI service, remember that:",
       "choices": [
-        "What you paste may be stored by the company that runs it",
+        "The company that runs it may keep what you send",
         "It is always deleted at once",
         "It is protected by HIPAA",
-        "It can't be read by anyone"
+        "No one can read it"
       ],
       "answer": 0,
       "explain": "Keep protected data out."
     },
     {
-      "id": "mask-steps",
+      "id": "holc-order",
       "type": "order",
-      "prompt": "Put the steps of testing a donut mask in order.",
+      "prompt": "Put the HOLC grade labels in order from A to D.",
       "answer": [
-        "Mask the points with a minimum and a maximum distance",
-        "Find the nearest address to each masked point",
-        "Count addresses within the maximum distance of each case",
-        "Compare the analysis on true and masked points"
+        "Best",
+        "Still Desirable",
+        "Definitely Declining",
+        "Hazardous"
       ],
-      "explain": "Mask, attack, measure k, check usefulness."
-    },
-    {
-      "id": "model-steps",
-      "type": "order",
-      "prompt": "Put the steps of checking a building model in order.",
-      "answer": [
-        "Run the pretrained model on the imagery",
-        "Regularize the footprints",
-        "Compare them with reference footprints at an IoU threshold",
-        "Compute precision, recall, and F1"
-      ],
-      "explain": "Then look at what kinds of buildings it misses."
+      "explain": "Green, blue, yellow, red."
     }
   ]
 }

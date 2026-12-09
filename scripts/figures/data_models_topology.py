@@ -2,13 +2,15 @@
 (images/data-models-topology/).
 
 Run from the repository root:  python3 scripts/figures/data_models_topology.py
-Needs matplotlib only.
+Needs matplotlib and numpy. The quadtree figure uses simulated points with a
+fixed random seed, so rerunning gives the same image.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from style import *  # noqa
+import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon as Poly, FancyArrowPatch, Circle
+from matplotlib.patches import Polygon as Poly, FancyArrowPatch, Circle, Rectangle
 
 OUT = "images/data-models-topology"
 os.makedirs(OUT, exist_ok=True)
@@ -136,7 +138,58 @@ def planar_graph():
     save(fig, f"{OUT}/planar-graph.png")
 
 
+def _quadtree(pts, idx, x0, y0, x1, y1, cap, depth, out):
+    """Split a cell into four until it holds at most `cap` points."""
+    if len(idx) <= cap or depth >= 9:
+        out.append((x0, y0, x1, y1, idx))
+        return
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    for a, b, c, d in ((x0, y0, xm, ym), (xm, y0, x1, ym), (x0, ym, xm, y1), (xm, ym, x1, y1)):
+        sel = idx[(pts[idx, 0] >= a) & (pts[idx, 0] < c) & (pts[idx, 1] >= b) & (pts[idx, 1] < d)]
+        _quadtree(pts, sel, a, b, c, d, cap, depth + 1, out)
+
+
+def quadtree():
+    """A point quadtree on 600 simulated points (three clusters plus scatter),
+    and a box query that only has to look inside the cells it overlaps."""
+    rng = np.random.default_rng(3)
+    parts = [rng.normal((0.28, 0.70), 0.06, (200, 2)), rng.normal((0.70, 0.35), 0.08, (200, 2)),
+             rng.normal((0.75, 0.80), 0.04, (100, 2)), rng.uniform(0, 1, (100, 2))]
+    pts = np.clip(np.vstack(parts), 0.001, 0.999)
+    leaves = []
+    _quadtree(pts, np.arange(len(pts)), 0, 0, 1, 1, 12, 0, leaves)
+    q = (0.60, 0.28, 0.72, 0.40)          # query box: xmin, ymin, xmax, ymax
+    hit = [L for L in leaves if not (L[2] <= q[0] or L[0] >= q[2] or L[3] <= q[1] or L[1] >= q[3])]
+    checked = np.concatenate([L[4] for L in hit]) if hit else np.array([], int)
+    inside = ((pts[:, 0] >= q[0]) & (pts[:, 0] <= q[2]) & (pts[:, 1] >= q[1]) & (pts[:, 1] <= q[3]))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    for k, ax in enumerate(axes):
+        for (a, b, c, d, idx) in leaves:
+            h = k == 1 and any(a == L[0] and b == L[1] and c == L[2] for L in hit)
+            ax.add_patch(Rectangle((a, b), c - a, d - b, fc=SAND if h else "none",
+                                   ec=BASIN, lw=0.6))
+        if k == 0:
+            ax.plot(pts[:, 0], pts[:, 1], "o", ms=2.6, color=NAVY)
+            ax.set_title(f"A quadtree: {len(leaves)} cells, at most 12 points each", loc="left", fontsize=11.5)
+        else:
+            ax.plot(pts[:, 0], pts[:, 1], "o", ms=2.4, color=CORNER)
+            ax.plot(pts[checked, 0], pts[checked, 1], "o", ms=2.8, color=POPLAR)
+            ax.plot(pts[inside, 0], pts[inside, 1], "o", ms=3.4, color=CLAY)
+            ax.add_patch(Rectangle((q[0], q[1]), q[2] - q[0], q[3] - q[1], fc="none", ec=CLAY, lw=2.2))
+            ax.set_title(f"A box query checks {len(checked)} of {len(pts)} points", loc="left", fontsize=11.5)
+            ax.text(0.0, -0.06, f"Shaded: the {len(hit)} cells the box overlaps. Orange: points checked. "
+                    f"Red: the {inside.sum()} points inside the box.",
+                    transform=ax.transAxes, fontsize=9, color=BASIN, va="top")
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal")
+        ax.set_xticks([]); ax.set_yticks([])
+    fig.tight_layout()
+    save(fig, f"{OUT}/quadtree.png")
+    print(f"quadtree: {len(leaves)} leaves, query checks {len(checked)} of {len(pts)}, "
+          f"{inside.sum()} inside, {len(hit)} cells")
+
+
 if __name__ == "__main__":
     invalid_geometry()
     relationships()
     planar_graph()
+    quadtree()

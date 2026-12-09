@@ -1,23 +1,23 @@
 ---
-title: "Unit 2: Reproducible workflows and AI"
+title: "Unit 2: Spatial databases and data acquisition"
 ---
 
-An analysis is only as good as your ability to show how you did it. This unit turns one-off clicking into work that someone else, or you next semester, can run again and get the same answer. It starts with the habits that make a GIS project reproducible: a tidy folder, relative paths, a README, a data record, and a decision log. It builds a ModelBuilder model with parameters and variables, looks honestly at where AI tools help and where they mislead, and ends by writing the same workflow in Python so it can run over many places at once.
+Every analysis starts with data, and most of the time on a real project goes into finding it, making it, and putting it in a shape you can trust. This unit treats GIS data the way a database professional would. It looks at SQL, the language behind every query, at where data can live, from a file geodatabase to a hosted feature layer in ArcGIS Online, and at the rules, quality tests, and metadata that let other people trust your layers. It then turns to where data come from when no one has made them yet: scanned maps fitted to the earth, addresses turned into points, positions from GNSS, field collection on a phone, OpenStreetMap, and web services and APIs, each with its own kind of error.
 
-## Chapter 5: [Reproducible Workflows, AI, and ModelBuilder](../chapters/reproducible-workflows.qmd)
+## Chapter 4: [Spatial Databases and Data Management](../chapters/geodatabases-sql.qmd)
 
-Why can't a classmate get your answer from your own project folder? This chapter separates reproducibility from replicability and shows the small habits that make GIS work repeatable: folder structure, relative paths, a README, a data record, and a decision log. It builds a ModelBuilder model with parameters, inline variables, and an iterator, and exports it to Python. It then looks at AI tools in a GIS workflow, the mistakes they tend to make, and how to check and record any AI help the course allows, and it ends with Package Project.
+What share of Durham households without a car can walk to a bus that comes every 15 minutes? This chapter shows that the answer is hidden in a set of linked tables, a GTFS transit feed, and that getting it out takes keys, joins, where clauses, and summaries. It matches each part of an SQL query to a tool in ArcGIS Pro, introduces spatial SQL and areal weighting, and compares shapefiles, geodatabases, and ArcGIS Online hosted feature layers as places for data to live. It designs geodatabases that refuse bad data with domains, subtypes, and attribute rules, describes data quality and tests positional accuracy to the NSSDA, and ends with metadata and open data portals such as NC OneMap.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 5 lab exercise](../chapters/reproducible-workflows-exercise.qmd) · [Chapter 5 quiz](../chapters/reproducible-workflows-quiz.qmd)
+[Chapter 4 lab exercise](../chapters/geodatabases-sql-exercise.qmd) · [Chapter 4 quiz](../chapters/geodatabases-sql-quiz.qmd)
 :::
 
-## Chapter 6: [Automating GIS with Python and ArcPy](../chapters/python-arcpy.qmd)
+## Chapter 5: [Data Acquisition and Creation](../chapters/data-acquisition.qmd)
 
-What if the health department wants the food access map for four counties, then again with a different distance, then again next year? This chapter moves the workflow from clicks and models into Python. It shows where Python runs in ArcGIS Pro, how ArcPy runs tools and sets environments, and how Describe, List functions, and cursors let a script check and change data row by row. It covers catching errors so that one bad input doesn't stop a run, using `arcpy.mp` to export a map for each county, and sharing a script as a notebook or a script tool.
+How far can you trust a century-old map of Chapel Hill laid over today's streets? This chapter covers the main ways data are acquired and created, starting with finding existing data and reading its license. It georeferences scanned maps with control points and judges the fit from residuals, RMS error, and checkpoints, geocodes addresses and reads their match rates, and explains how GNSS computes a position and what limits its accuracy. It plans field collection with ArcGIS Field Maps and Survey123, sending points to a hosted feature layer in ArcGIS Online and back into ArcGIS Pro. It evaluates OpenStreetMap for quality and bias, reads data from web services and APIs, and ends with the data inventory that traces every layer to its source.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 6 lab exercise](../chapters/python-arcpy-exercise.qmd) · [Chapter 6 quiz](../chapters/python-arcpy-quiz.qmd)
+[Chapter 5 lab exercise](../chapters/data-acquisition-exercise.qmd) · [Chapter 5 quiz](../chapters/data-acquisition-quiz.qmd) · [Extra lab: Data inventory](../chapters/data-acquisition-extra-data-inventory.qmd) · [Extra lab: OpenStreetMap accuracy](../chapters/data-acquisition-extra-osm-accuracy.qmd)
 :::
 
 ::: {.content-hidden when-profile="textbook"}

@@ -1,9 +1,9 @@
 {
   "id": "unit-2",
-  "title": "Unit 2 quiz: Reproducible workflows and AI",
+  "title": "Unit 2 quiz: Spatial databases and data acquisition",
   "perSession": 20,
   "chapters": [
-    "reproducible-workflows",
-    "python-arcpy"
+    "geodatabases-sql",
+    "data-acquisition"
   ]
 }

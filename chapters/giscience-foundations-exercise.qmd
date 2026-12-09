@@ -1,196 +1,207 @@
-# Lab exercise: Scale, Zones, and the MAUP {.unnumbered}
+# Lab exercise: Recap and Representation {.unnumbered}
 
-This lab goes with [Chapter 1, Foundations of Geographic Information Science](giscience-foundations.qmd). It takes about an hour in ArcGIS Pro, and you do it on your own in Week 2. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+This lab goes with [Chapter 1, Foundations: Geographic Information Science](giscience-foundations.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online, and you do it on your own in Week 2. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
 
-- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch1_Scale_and_MAUP_ArcGIS_Pro.docx)
-- **Data:** [ch1_simulated_households.csv](../exercises/data/ch1_simulated_households.csv), 12,000 simulated households around Durham, each marked for whether it is below the poverty line and whether it has no car.
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch1_Recap_and_Representation_ArcGIS_Pro.docx)
+- **Data:** the starter geodatabase `ch1_recap.gdb` on Canvas, which has Orange County's boundary and its streams mapped at two scales, and [ch1_simulated_river.json](../exercises/data/ch1_simulated_river.json), one simulated river reach for Part 5. Sharing to ArcGIS Online in Part 4 stores a small hosted feature layer, which uses a small amount of your organization's credits each month.
 :::
 
-A county commissioner has a map of poverty rates and a map of households without a car, and the two look almost the same. "So the poor households are the ones without cars," the commissioner says, "and a bus pass program for low-income families will reach nearly everyone who needs one." You will test that claim. You will count the same 12,000 households into zones of three sizes and two shapes, and watch the relationship between poverty and car ownership grow, shrink, and change with nothing but the zones. Then you will look at the households themselves. Fill in the answer sheet at the end as you go.
+You came to this course from different intro classes, with different software, data, and habits. This lab puts everyone on the same footing. In the first four parts you run a small project from start to finish: bring in data, put it in one coordinate system, answer a question with a buffer and Summarize Within, make a layout, and share the result to ArcGIS Online as a hosted feature layer and a web map. The question is the one that opens Chapter 1: how much of Orange County lies within 100 meters of a stream? You will answer it with two stream layers made at different scales. In Part 5 you turn to representation: you store one river as a polygon and as rasters with two cell sizes, and measure what each version says about it. Fill in the answer sheet at the end as you go.
 
 ::: {.callout-note appearance="simple"}
-**These households are made up.** The data were simulated so that you can see the whole truth, household by household, which real census data never shows you. They are placed around Durham so that they sit on a real basemap, but no point is a real home. The rates are made up, but they are in a realistic range.
+**The river in Part 5 is made up.** It was simulated so that everyone gets the same numbers and the instructor knows the exact answer. It sits in northern Orange County, near Cedar Grove, so that it lands on a real basemap, but it does not follow any real stream, so don't expect it to line up with the rivers on the basemap. The county and stream layers in Parts 1 to 4 are real public data.
 :::
 
 ::: {.callout-important appearance="simple"}
-**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the numbers, and the written answers must be your own work.
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the numbers, the maps, and the written answers must be your own work.
 :::
 
 ## Purpose
 
-Chapter 1 says that results can change, sometimes dramatically, when the same data are grouped into different zones. That is the modifiable areal unit problem (MAUP), and it has two parts. The **scale effect** is the change you see when zones get bigger or smaller. The **zoning effect** is the change you see when zones stay the same size but their boundaries move. This lab measures both with data where you know the answer.
-
-It also tests a related trap, the **ecological fallacy**: concluding something about individuals from a pattern among zones. Almost every map you make from census data is a map of zones, and almost every question someone asks of it is about people. After this lab you should be able to say what a zone-level map can and cannot tell you, and to explain that to someone who isn't a GIS analyst.
+Chapter 1 argues that a GIS answer depends on choices made before any tool runs: the scale of the data, the coordinate system, and whether a thing is stored as an object or as a field. This lab lets you see that in your own numbers. The recap parts check that you can run a whole project, from data to a shared web map, which every later lab assumes. The representation part shows what is kept and what is lost when the same river is stored as a polygon or as a grid of cells.
 
 **Knowledge you will use and build**
 
-- Spatial dependence, and why nearby places are alike (Chapter 1, What is special about spatial data?).
-- Cartographic and geographic scale, resolution, and measurements that depend on scale (Scale, resolution, and detail).
-- The modifiable areal unit problem (Measurements that depend on scale).
-- Uncertainty that comes from the data, not from carelessness (Uncertainty).
+- GIS as a system and GIScience as a field (Chapter 1, Systems and science).
+- Scale, resolution, and measurements that depend on scale (Scale, resolution, and detail).
+- Fields, objects, rasters, and vectors (Fields and objects).
+- Uncertainty, and how to report it honestly (Uncertainty).
+- Coordinate systems, which Chapter 2 covers in depth, and sharing to ArcGIS Online, which Chapter 19 covers in depth.
 
 ## Criteria for success
 
 A complete, successful submission:
 
-- Answers every question on the answer sheet.
-- Reports rates as percentages to one decimal place and R² to two decimal places.
-- Explains the "why" questions in one to three sentences, using terms from Chapter 1 and this lab (scale effect, zoning effect, MAUP, ecological fallacy, spatial dependence).
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the exported layout and the address of your web map, shared with the course group.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 1 (scale, resolution, level of detail, field, object, raster, vector, uncertainty).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
 
 | Question | What it checks | Points |
 |---|---|---|
-| Q1 | Make points from a table and describe the data | 2 |
-| Q2 | Measure the relationship at the household level | 2 |
-| Q3 | Measure the scale effect | 3 |
-| Q4 | Measure the zoning effect | 2 |
-| Q5 | Pool counts correctly, and compare with an average of rates | 2 |
-| Q6 | Explain the small-numbers problem | 2 |
-| Q7 | Explain the ecological fallacy to a decision maker (create/evaluate) | 2 |
+| Q1 | Check coordinate systems and project data | 2 |
+| Q2 | Buffer and summarize streams at two scales | 2 |
+| Q3 | Make a layout and share a web map | 2 |
+| Q4 | Convert a river between vector and raster and measure it | 3 |
+| Q5 | Explain what changed with each representation | 2 |
+| Q6 | Choose a representation for a question (evaluate) | 2 |
+| Q7 | Describe the shared map honestly (create) | 2 |
 |   | **Total** | **15** |
 
 ## Instructions
 
 #### Skills you will practice
 
-- Make points from a table with x and y coordinates in a projected coordinate system.
-- Count points and sum their attributes in zones with Summarize Within.
-- Build square and hexagon zones with Generate Tessellation.
-- Calculate rates from counts, and use a definition query to leave out zones with too few cases.
-- Measure a relationship with a scatter plot and its R².
-- Tell the difference between a pattern among zones and a pattern among people.
+- Organize a project with a folder, a geodatabase, and a folder connection.
+- Read a layer's coordinate system, set the map's coordinate system, and project data with the Project tool.
+- Buffer lines with Pairwise Buffer, and total the buffered area inside a polygon with Summarize Within.
+- Add and calculate fields.
+- Make a layout with a map frame, title, legend, scale bar, north arrow, and source note, and export it.
+- Share a map to ArcGIS Online as a web map with a hosted feature layer, set its pop-ups, and write its item description.
+- Convert between vector and raster with Polygon To Raster and Raster To Polygon, and count connected pieces with Region Group.
 
 #### Task
 
-You will make the 12,000 households into points, count them into square zones of 1, 9, and 36 km², and measure how strongly the poverty rate and the no-car rate are related at each size. Then you will redraw the 36 km² zones as hexagons and measure again. Finally you will look at the households themselves. Work through Parts 1 to 5 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+You will work with the boundary of Orange County, North Carolina, its streams from two versions of the National Hydrography Dataset, and one simulated river. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
 
 #### What you need
 
-| File | What it is |
-|---|---|
-| ch1_simulated_households.csv | 12,000 simulated households. `hh_id` is an ID. `x` and `y` are coordinates in meters in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542. `poor` is 1 if the household's income is below the poverty line and 0 if not. `nocar` is 1 if the household has no vehicle and 0 if it has one or more. |
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `orange_county` | Canvas starter geodatabase `ch1_recap.gdb`. Orange County's boundary from the North Carolina county boundaries on NC OneMap, stored by your instructor in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (US Feet), WKID 6543 | The study area and its area |
+| `nhd_hr` | Canvas starter geodatabase. Stream and river flowlines from the USGS National Hydrography Dataset (NHD) High Resolution, mapped at 1:24,000 or finer, clipped to Orange County, in GCS North American 1983 (WKID 4269) as downloaded | Streams at a fine scale |
+| `nhd_mr` | Canvas starter geodatabase. Flowlines from NHDPlus Version 2, built on the medium resolution NHD mapped at 1:100,000, clipped to Orange County, also in WKID 4269 | Streams at a coarse scale |
+| `ch1_simulated_river.json` | This book's data folder. One simulated river reach, in Esri JSON format, in NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542 | The river you convert in Part 5 |
 
-You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
-
-#### Get the data
-
-1. Make a new folder for this lab, such as `GEOG491_Ch1`.
-2. Download [ch1_simulated_households.csv](../exercises/data/ch1_simulated_households.csv) into it.
-3. Create a new ArcGIS Pro project (**Map** template) in the folder.
+You need ArcGIS Pro 3.x with the Spatial Analyst extension (for Region Group), and your UNC ArcGIS Online account. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
 
 #### Plan for the hour
 
 | Minutes | Part |
 |---|---|
-| 0 to 10 | Part 1. Make the households and look at them |
-| 10 to 32 | Part 2. Count the households into squares of three sizes |
-| 32 to 42 | Part 3. Same size, different zones |
-| 42 to 48 | Part 4. Two ways to get a rate |
-| 48 to 58 | Part 5. Back to the households, and a note to the commissioner |
-| 58 to 60 | Finish and submit the answer sheet |
+| 0 to 10 | Part 1. Set up and check coordinate systems |
+| 10 to 22 | Part 2. Streams at two scales |
+| 22 to 30 | Part 3. A layout |
+| 30 to 40 | Part 4. Share to ArcGIS Online |
+| 40 to 56 | Part 5. One river, two data models |
+| 56 to 60 | Part 6. Write it up |
 
-#### Part 1. Make the households and look at them (10 minutes)
+#### Part 1. Set up and check coordinate systems (10 minutes)
 
-1. Run **XY Table To Point**. Set:
-    - Input Table: `ch1_simulated_households.csv`
-    - Output Feature Class: `households` in the project geodatabase
-    - X Field: `x`; Y Field: `y`
-    - Coordinate System: click the globe button, search for `6542`, and choose **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**. The coordinates are in meters, so a geographic coordinate system or the US feet version (6543) would put the points in the wrong place.
-2. Check that the points land around Durham on the basemap. Symbolize `households` by `poor` (**Unique Values**) with small dots, and look at where the poor households are. Then do the same for `nocar`.
-3. Right-click `households` > **Attribute Table**. Record the number of households. **(Q1)**
-4. Run **Summary Statistics** on `households`, with `poor` **SUM** and `nocar` **SUM** as the statistics fields and no case field. Output Table: `hh_totals`. Divide each sum by the number of households to get the share of all households that are poor and the share that have no car, as percentages. **(Q1)**
+1. Make a folder for this lab, such as `GEOG491_Ch1`. Download `ch1_recap.gdb` (unzip it) and [ch1_simulated_river.json](../exercises/data/ch1_simulated_river.json) into it.
+2. Create a new ArcGIS Pro project (**Map** template) named `ch1_recap` in the folder. In the **Catalog** pane, right-click **Folders > Add Folder Connection** and choose the lab folder, so you can see both the starter geodatabase and the JSON file.
+3. Add `orange_county`, `nhd_hr`, and `nhd_mr` to the map. For each layer, right-click it > **Properties > Source**, open **Spatial Reference**, and record the coordinate system's name, its WKID, and its units (US feet, meters, or degrees). **(Q1)**
+4. Set the map's coordinate system: right-click **Map** in the Contents pane > **Properties > Coordinate Systems**, search for `6542`, and choose **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)**. The layers now draw in that system, but their data have not changed.
+5. Run **Project** three times, once for each layer, with **Output Coordinate System** set to 6542. Name the outputs `orange_m`, `nhd_hr_m`, and `nhd_mr_m`, in the project geodatabase. If the tool shows a **Geographic Transformation**, accept the one it suggests: the data use two versions of the NAD 1983 datum, and Chapter 2 explains what the transformation does. Remove the three original layers from the map. **(Q1)**
+6. Open the attribute table of `orange_m`. `Shape_Area` is now in square meters. Divide it by 1,000,000 and record the county's area in square kilometers. **(Q2)**
 
-#### Part 2. Count the households into squares of three sizes (22 minutes)
+#### Part 2. Streams at two scales (12 minutes)
 
-You will do the same four steps three times, once for each size. Do the 1 km² grid carefully first; the other two go faster.
-
-1. Run **Generate Tessellation**. Set:
-    - Output Feature Class: `sq1` (for 1 km²)
-    - Extent: choose **As Specified Below** and type **Top** `261000`, **Left** `606000`, **Right** `630000`, **Bottom** `237000`. Typing the extent makes everyone's grid line up the same way.
-    - Shape Type: **Square**
-    - Size: `1` **Square Kilometers**
-    - Spatial Reference: **6542**
-2. Run **Summarize Within**. Set:
-    - Input Polygons: `sq1`
-    - Input Summary Features: `households`
-    - Output Feature Class: `sq1_sum`
+1. Open the attribute table of `nhd_hr_m`, right-click the `Shape_Length` field heading > **Statistics**, and record the **Sum**, converted to kilometers. Do the same for `nhd_mr_m`. Also record the number of features in each. **(Q2)**
+2. Run **Pairwise Buffer** with Input Features `nhd_hr_m`, Output Feature Class `hr_buf100`, Distance `100` **Meters**, and Dissolve Type set to dissolve all output features into a single feature. Run it again on `nhd_mr_m`, as `mr_buf100`.
+3. Run **Summarize Within** with:
+    - Input Polygons: `orange_m`
+    - Input Summary Features: `hr_buf100`
+    - Output Feature Class: `county_hr`
     - Keep all input polygons: checked
-    - Summary Fields: `poor` **Sum** and `nocar` **Sum**
+    - Shape Unit: **Square Kilometers**
 
-    The output has a `Point_Count` field (the number of households in each square) and `SUM_poor` and `SUM_nocar`. If your version names the count field differently, use that name in the steps below.
-3. Add two **Double** fields to `sq1_sum`, `pct_poor` and `pct_nocar`. Select the squares with at least one household (**Select By Attributes**, `Point_Count > 0`), then use **Calculate Field** on the selection:
-    - `pct_poor` = `!SUM_poor! / !Point_Count! * 100`
-    - `pct_nocar` = `!SUM_nocar! / !Point_Count! * 100`
-
-    Clear the selection.
-4. A rate from a handful of households can swing wildly, so set a **definition query** on `sq1_sum` (**Properties > Definition Query**): `Point_Count` is greater than or equal to `20`. Record how many squares have at least one household and how many have 20 or more. **(Q3)** Before you set the query, also note the highest `pct_poor` among squares with fewer than 20 households, and how many of them have a poverty rate of 0. **(Q6)**
-5. Right-click `sq1_sum` > **Create Chart > Scatter Plot**. Put `pct_nocar` on the x-axis and `pct_poor` on the y-axis. The chart shows a trend line and its **R²**, the share of the variation in one rate that goes along with the other. Record R², and the lowest and highest `pct_poor` among the squares in the chart. **(Q3)**
-6. Repeat steps 1 to 5 with a size of `9` square kilometers (`sq9`, 3 km on a side) and then `36` square kilometers (`sq36`, 6 km on a side). Use the same typed extent each time. **(Q3)**
-7. Look at the three charts side by side. Note how the number of points, the spread of the rates, and R² change as the squares get bigger. **(Q3)**
+    The output has a field with the summed buffer area inside the county, named something like `sum_Area_SQUAREKILOMETERS`. Record it. Run the tool again with `mr_buf100`, as `county_mr`, and record that area too. **(Q2)**
+4. Compute each share: buffer area inside the county divided by the county's area, times 100. **(Q2)**
+5. Add two **Double** fields to `orange_m`, `pct_hr` and `pct_mr`, and use **Calculate Field** to put your two shares in them, rounded to one decimal place. You will show them in a pop-up in Part 4.
 
 ::: {.callout-note appearance="simple"}
-**Remember:** R² is not a property of the households. It is a property of the households *and* the zones you drew. That is the whole lesson of the MAUP.
+**Why Summarize Within?** Streams near the county line have buffers that spill into the next county. The buffer layer's own `Shape_Area` counts that spill. Summarize Within counts only the part of each buffer that falls inside the county, which is what the question asks.
 :::
 
-#### Part 3. Same size, different zones (10 minutes)
+#### Part 3. A layout (8 minutes)
 
-1. Run **Generate Tessellation** again with the same typed extent and spatial reference, but set Shape Type to **Hexagon** and Size to `36` **Square Kilometers**. Name it `hex36`.
-2. Repeat Part 2 steps 2 to 5 on `hex36` (`hex36_sum`). Hexagons along the edge stick out past the study area, and some hold only a few households; the definition query takes care of those. Record the number of hexagons with 20 or more households and R². **(Q4)**
-3. Compare R² for `hex36` with R² for `sq36`. The households and the zone size are the same; only the boundaries moved. **(Q4)**
-4. If a classmate's hexagon R² differs from yours, check the extent you each typed. A different extent shifts the whole grid, and that, too, is the zoning effect.
+1. Use the **Light Gray Canvas** basemap. Symbolize `orange_m` with a dark outline and no fill, `hr_buf100` with a light blue fill, `mr_buf100` with a dark blue outline and no fill, and `nhd_hr_m` with a thin blue line. Give the layers plain names in the Contents pane, such as "Within 100 m of a stream (1:24,000 streams)".
+2. Choose **Insert > New Layout** and pick **ANSI Letter**, landscape. Choose **Insert > Map Frame** and pick your map, then zoom the frame to the county.
+3. Add a title, a legend, a scale bar in kilometers, a north arrow, and a text box with your name, the date, the data sources (NC OneMap, USGS National Hydrography Dataset), and the coordinate system.
+4. Choose **Share > Export Layout** and export a PNG at 150 dpi. **(Q3)**
 
-#### Part 4. Two ways to get a rate (6 minutes)
+#### Part 4. Share to ArcGIS Online (10 minutes)
 
-Use the 9 km² squares, where every square has at least 20 households.
-
-1. Run **Summary Statistics** on `sq9_sum` with `pct_poor` **MEAN**, `SUM_poor` **SUM**, and `Point_Count` **SUM**. Output Table: `sq9_stats`. **(Q5)**
-2. The **mean of the rates** is `MEAN_pct_poor`. The **pooled rate** is `SUM_SUM_poor` divided by `SUM_Point_Count`, times 100. Record both. **(Q5)**
-
-#### Part 5. Back to the households, and a note to the commissioner (10 minutes)
-
-The zones have shown you one relationship. Now look at the people.
-
-1. Run **Summary Statistics** on `households`, with `hh_id` **COUNT** as the statistic and **both** `poor` and `nocar` as case fields. Output Table: `hh_crosstab`. It has four rows, one for each combination. Copy the counts into the table on the answer sheet. **(Q2)**
-2. Calculate the share of poor households that have no car, and the share of households that are *not* poor that have no car. **(Q2)**
-3. Calculate how many of all the households without a car are poor. This is the number the commissioner's bus pass plan depends on. **(Q2)**
-4. Write your note to the commissioner. **(Q7)**
+1. Check that you are signed in to your UNC ArcGIS Online account (top right of the Pro window).
+2. Go back to the map view and remove any layers you don't want to share, such as `county_hr` and `county_mr`. The basemap is shared by reference, not copied, so it adds nothing to storage.
+3. Choose **Share > Web Map**. Name it `GEOG491 Ch1 stream buffers (your onyen)`, add a one-line summary and the tags `GEOG491, NHD, Orange County`, set the configuration to **Copy all data: Exploratory** (which publishes your layers as a hosted feature layer), and share with the **course group only**. Click **Analyze**, fix any errors (warnings are fine), and click **Share**.
+4. Sign in to ArcGIS Online in a browser and open **Content**. You should see two new items: the web map and a hosted feature layer with the same name. Open the web map in **Map Viewer**.
+5. Select the `orange_m` layer and open **Pop-ups**. Make the pop-up show the county name, `pct_hr`, and `pct_mr` with plain labels, such as "Percent within 100 m of a stream (1:24,000)". Click the county to test it. Choose **Save** in Map Viewer.
+6. Open the web map's item page (**Content**, then the item's title). Paste your description from Q7 into the **Description**, and check that the item is shared with the course group. Copy the item page's address. **(Q3)** **(Q7)**
 
 ::: {.callout-note appearance="simple"}
-**The ecological fallacy:** a strong relationship among zones does not mean a strong relationship among the people in them. Two rates can rise and fall together across neighborhoods because both depend on the neighborhood (its jobs, its housing, its bus routes) even when, inside any one neighborhood, the poor households and the car-free households are mostly different people.
+**Credits:** viewing and saving a web map uses no credits, but a hosted feature layer uses a small amount of storage credits each month for as long as it exists. Keep it until grades are posted, then delete it unless your instructor says otherwise.
 :::
+
+#### Part 5. One river, two data models (16 minutes)
+
+1. Run **JSON To Features** with Input JSON `ch1_simulated_river.json` and Output Features `river_vec`. Check that its coordinate system is 6542 and zoom to it, near Cedar Grove. Open its attribute table and record `Shape_Area` (convert to hectares: 1 ha = 10,000 m²) and `Shape_Length` (the perimeter, in kilometers). **(Q4)**
+2. Run **Polygon To Raster** with:
+    - Input Features: `river_vec`
+    - Value field: `CLASS` (it is 1 for the river)
+    - Output Raster Dataset: `river_r10` in the project geodatabase
+    - Cell assignment type: **Cell center**
+    - Priority field: **None**
+    - Cellsize: `10`
+
+    Before you click **Run**, open the tool's **Environments** tab. Set **Output Coordinate System** to 6542, and set **Processing Extent** to **As Specified Below** with **Top** `270000`, **Left** `591900`, **Right** `596700`, and **Bottom** `267600`. Typing the extent puts everyone's cells in the same place.
+3. Open the attribute table of `river_r10` (if it has none, run **Build Raster Attribute Table** first). `Count` is the number of river cells. Multiply it by the area of one cell (100 m²) and record the area in hectares. **(Q4)**
+4. Run **Raster To Polygon** with Input raster `river_r10`, Field `Value`, Output polygon features `river_p10`, **Simplify polygons** unchecked (so the polygons follow the cell edges), and **Create multipart features** unchecked. Use **Statistics** on `Shape_Length` and record its sum as the perimeter, in kilometers. **(Q4)**
+5. Run **Region Group** on `river_r10` with **Number of neighbors to use** set to **Four** and **Zone grouping method** set to **Within**, as `river_g10`. Each row of its attribute table is one connected piece of river. Record the number of rows. **(Q4)**
+6. Repeat steps 2 to 5 with a cell size of `30` (one cell is 900 m²) and the same typed extent, as `river_r30`, `river_p30`, and `river_g30`. Then run **Region Group** on `river_r30` once more with **Number of neighbors to use** set to **Eight**, as `river_g30_8`, and record its number of rows. **(Q4)**
+7. Turn on `river_vec` (outline only), `river_r10`, and `river_r30`. Zoom in to the narrowest parts of the river and to its widest pools, and compare the three versions. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** 30 m is the cell size of Landsat imagery and of the National Land Cover Database (NLCD). The `river_r30` you just made is roughly what a river this size looks like in national land cover data.
+:::
+
+#### Part 6. Write it up (4 minutes)
+
+1. Answer Q5 and Q6 from what you saw in Part 5.
+2. Finish the item description for Q7, if you haven't already, and paste it into the web map's item page.
 
 #### Questions
 
 Answer these on the answer sheet at the end of the handout.
 
-**Q1.** How many households are there? What share are poor, and what share have no car (percentages, one decimal place)? Why did you set the coordinate system to 6542 and not to a geographic coordinate system? *(2 pts)*
+**Q1.** Complete the table. Then explain in two or three sentences why you projected every layer into one coordinate system in meters before measuring anything. What would the `Shape_Length` field of `nhd_hr`, as delivered, have been measured in? *(2 pts)*
 
-**Q2.** Fill in the household table and the shares. *(2 pts)*
-
-|   | Has a car (`nocar` = 0) | No car (`nocar` = 1) |
+| Layer | Coordinate system (name and WKID) | Units |
 |---|---|---|
-| Not poor (`poor` = 0) |   |   |
-| Poor (`poor` = 1) |   |   |
+| `orange_county` |   |   |
+| `nhd_hr` |   |   |
+| `nhd_mr` |   |   |
 
-Share of poor households with no car: ____%. Share of households that are not poor with no car: ____%. Share of all car-free households that are poor: ____%. Are poor households more likely to be car-free? Is the relationship strong enough that "the poor households are the ones without cars"?
+**Q2.** Complete the table (lengths and areas to one decimal place, shares to one). Then answer: which share would you report as "the part of Orange County within 100 m of a stream," and how would you word the answer so that a reader knows why the two layers disagree? *(2 pts)*
 
-**Q3.** Fill in the table (R² to two decimal places, rates to one). *(3 pts)*
+| Stream layer | Features | Total stream length (km) | Buffer area inside the county (km²) | Share of the county (%) |
+|---|---|---|---|---|
+| NHD High Resolution (1:24,000) |   |   |   |   |
+| NHDPlus V2, medium resolution (1:100,000) |   |   |   |   |
 
-| Zones | Squares with any households | Squares with 20 or more | Lowest `pct_poor` | Highest `pct_poor` | R² |
-|---|---|---|---|---|---|
-| 1 km² squares |   |   |   |   |   |
-| 9 km² squares |   |   |   |   |   |
-| 36 km² squares |   |   |   |   |   |
+County area (km²): ________
 
-Describe how the spread of the rates and R² change as the squares get bigger, and explain why in terms of what averaging does to many households. Which part of the MAUP is this?
+**Q3.** Paste your exported layout. Give the address of your web map's item page and say who it is shared with. Name one thing that ArcGIS Pro did better than ArcGIS Online in this lab, and one thing that ArcGIS Online did better than ArcGIS Pro. *(2 pts)*
 
-**Q4.** Give R² for the 36 km² hexagons and for the 36 km² squares, and the number of hexagons with 20 or more households. What changed between the two, and what didn't? Which part of the MAUP is this? If a report gave you only one of these two numbers, what would you want to know before trusting it? *(2 pts)*
+**Q4.** Complete the table. Give areas in hectares to two decimal places and perimeters in kilometers to two. The percent changes compare each row with the original polygon. *(3 pts)*
 
-**Q5.** Give the mean of the 9 km² square rates and the pooled rate (one decimal place each), and compare them with the share of all households from Q1. Why is the mean of the rates different? Which would you report as the poverty rate for the whole area, and why? *(2 pts)*
+| Version of the river | River cells | Area (ha) | Area change (%) | Perimeter (km) | Perimeter change (%) | Pieces (four neighbors) |
+|---|---|---|---|---|---|---|
+| Original polygon (`river_vec`) | none |   | 0 |   | 0 | 1 |
+| 10 m cells (`river_r10`, `river_p10`) |   |   |   |   |   |   |
+| 30 m cells (`river_r30`, `river_p30`) |   |   |   |   |   |   |
 
-**Q6.** How many 1 km² squares have between 1 and 19 households? What was the highest poverty rate among them, and how many had a rate of 0? Explain why rates from small counts are unreliable, and why leaving those squares out (or merging them) is not the same as hiding data. *(2 pts)*
+Pieces in `river_r30` with eight neighbors: ________
 
-**Q7.** Write a note of four to six sentences to the commissioner. Say what the zone maps do show, what they don't, and what the household numbers from Q2 say about the bus pass plan. Use one number from Q3 or Q4 and one from Q2, and suggest one better way to decide who gets a bus pass. Avoid jargon: if you use "ecological fallacy" or "MAUP," explain it in plain words. *(2 pts)*
+**Q5.** Using what you saw when you zoomed in, explain (a) why the area barely changed with 10 m cells but changed more with 30 m cells, (b) why the perimeter is much longer than the original even with 10 m cells, and how that connects to the coastline example in Chapter 1, and (c) why the 30 m river breaks into many pieces with four neighbors but only a few with eight. *(2 pts)*
+
+**Q6.** For each question below, say which version of the river you would use (the polygon, the 10 m raster, or the 30 m raster) and why, in one or two sentences each. Use the words field, object, or resolution in at least one answer. *(2 pts)*
+
+(a) Can a fish swim the whole reach without leaving the water? (b) What share of the land within 50 m of the river is forest, using NLCD land cover? (c) What is the surface area of the river, for a water-quality report?
+
+**Q7.** Write the description you pasted into your web map's item page, in four to six sentences. Say what the layers show, where the data came from and at what scale, which coordinate system you used, why the two shares differ, and one thing the map can't tell a reader. Write it for a reader who has never taken a GIS course. *(2 pts)*

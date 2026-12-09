@@ -1,30 +1,31 @@
 ---
-title: "Geodatabases and Spatial SQL"
+title: "Spatial Databases and Data Management"
 ---
 
-*Estimated reading time: about 11 minutes.*
+*Estimated reading time: about 28 minutes.*
 
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 
 By the end of this chapter you should be able to:
 
-1.  Compare shapefiles with file, mobile, and enterprise geodatabases, and choose a format for a project.
-2.  Design a geodatabase that protects its own data, with field types, domains, subtypes, relationship classes, and attribute rules.
-3.  Read and write SQL queries that select, filter, join, and summarize tables, and match each part of a query to a tool in ArcGIS Pro.
-4.  Explain how spatial SQL predicates such as ST_Intersects relate to the spatial relationships in Chapter 3.
-5.  Estimate the population of an area that cuts across census units with areal weighting, and state the assumption behind it.
+1.  Explain how a relational database stores data in tables linked by keys, and read and write SQL queries that select, join, and summarize tables, including spatial predicates such as ST_Intersects.
+2.  Use SQL in ArcGIS Pro through Select By Attributes, definition queries, and Select By Location, and match each part of a query to a tool.
+3.  Compare shapefiles, file, mobile, and enterprise geodatabases, and ArcGIS Online hosted feature layers, and choose where a project's data should live.
+4.  Design a geodatabase that protects its own data with field types, domains, subtypes, relationship classes, and attribute rules.
+5.  Describe a dataset's quality in terms of accuracy, precision, completeness, logical consistency, and lineage, and carry out and report a positional accuracy test to the NSSDA.
+6.  Find data on open data portals such as NC OneMap, and read and write metadata to the ISO 19115 and FGDC standards in ArcGIS Pro and ArcGIS Online.
 :::
 
 Imagine that a Durham city council member asks a simple question: what share of households without a car can walk to a bus that comes at least every 15 minutes in the morning? The answer is in public data. GoDurham publishes its schedule in a standard format that any GIS can read, and the Census Bureau counts households without a vehicle in every block group. But the schedule is not a map. It is a set of linked tables, tens of thousands of rows long, that say which bus stops where, when, and on which days. Getting from those tables to the council member's number takes a database way of thinking: keys, joins, filters, and summaries.
 
-GEOG 370 introduced attribute tables, joins, and Select By Attributes. This chapter treats data as a database. It looks at the geodatabase formats in ArcGIS Pro and the rules you can build into them, at SQL, the language behind every where clause you have written, and at the spatial version of SQL that professional databases use. It ends with areal weighting, the standard way to count people inside an area that census units don't line up with.
+Then a city planner reads your answer and asks three more questions. Which version of the schedule did you use? How far off could the bus stop locations be? And where can the planner see your layer, with a note on what it may and may not be used for? Those are questions about data management: where data come from, how good they are, where they are stored and shared, and how they are documented.
+
+GEOG 370 introduced attribute tables, joins, Select By Attributes, and the elements of data quality. This chapter treats GIS data as a database: SQL and how ArcGIS Pro uses it, where data can live (from a file geodatabase to a hosted feature layer on ArcGIS Online), how to design a geodatabase that refuses bad data, how to describe and test data quality, and how metadata and open data portals let others find your data and judge it.
 
 ## Why a database? {#sec-why-database}
 
-A **database** is an organized collection of data with software that stores, protects, and queries it. Most of the world's data, from bank accounts to bus schedules, lives in **relational databases**, which store data as **tables** of rows and columns and link tables through shared values called **keys** [@codd1970]. Each table has a **primary key**, a field whose value is different in every row, such as a stop ID. Another table refers to that row through a **foreign key**, a field holding the same values. A schedule table doesn't repeat a stop's name and location on every row. It stores the stop's ID, and the database looks up the rest.
-
-Storing each fact once, in one table, and linking tables by keys is called **normalization**. It keeps data consistent: if a stop is renamed, one row changes, and every trip that uses it sees the new name. The price is that answering a question usually means putting tables back together with **joins**.
+A **database** is an organized collection of data with software that stores, protects, and queries it. Most of the world's data, from bank accounts to bus schedules, lives in **relational databases**, which store data as **tables** of rows and columns and link tables through shared values called **keys** [@codd1970]. Each table has a **primary key**, a field whose value is different in every row, such as a stop ID. Another table refers to that row through a **foreign key**, a field holding the same values. A schedule table doesn't repeat a stop's name and location on every row. It stores the stop's ID, and the database looks up the rest. Storing each fact once, in one table, and linking tables by keys is called **normalization**. It keeps data consistent: if a stop is renamed, one row changes, and every trip that uses it sees the new name. The price is that answering a question usually means putting tables back together with **joins**.
 
 ### The GTFS schedule as a relational database
 
@@ -39,37 +40,6 @@ The General Transit Feed Specification (**GTFS**) is the format that GoDurham, G
 - **stop_times** is the big table: one row for each time a trip stops at a stop. A feed for a mid-size bus system has tens of thousands of these rows.
 
 Notice that stop_times has no primary key of its own. A row is identified by the pair (trip_id, stop_sequence), a **composite key**. And notice what is missing: no table says "Route 10 comes every 15 minutes." Frequency has to be computed by counting rows of stop_times, which is the job of a query.
-
-## Geodatabase formats {#sec-formats}
-
-A **geodatabase** is Esri's database for geographic data. It stores feature classes, tables, and rasters together with the rules that keep them consistent. There are three kinds, and they share one data model, so a feature class behaves the same way in each (@tbl-formats).
-
-| Format | What it is | Good for | Limits |
-|:--|:--|:--|:--|
-| Shapefile | A set of files (.shp, .shx, .dbf, .prj, ...) for one layer | Sharing a simple layer with any software | 2 GB per file, field names of 10 characters, no domains, weak support for nulls and dates |
-| File geodatabase | A folder (.gdb) of many datasets | Most single-user projects | One editor at a time per dataset; SQL limited to what tools and where clauses allow |
-| Mobile geodatabase | A single SQLite file (.geodatabase) | Sharing a whole geodatabase as one file, field apps, SQL with spatial functions | One editor at a time |
-| Enterprise geodatabase | Tables in a database server such as PostgreSQL or SQL Server | Many editors at once, versioning, web services | Needs a server and a database administrator |
-
-: Vector data formats in ArcGIS Pro. {#tbl-formats}
-
-For coursework and most analysis, a file geodatabase is the right default. Its fields have full names, it stores dates and nulls properly, it builds a spatial index automatically, and it holds the rules in the next section. Use shapefiles only to hand data to someone whose software needs them, and record what was lost in the conversion: long field names are cut to 10 characters without warning.
-
-### Building rules into the database
-
-A database is more than storage. It can refuse bad data before it gets in, which is far cheaper than finding it later (Chapter 4).
-
-- **Field types and lengths.** A field typed as Short Integer can't hold "N/A", and a date field can't hold "next Tuesday". Choose the narrowest type that fits the data.
-- **Domains** limit what a field may hold. A **coded value domain** lists the allowed values, such as Frequent, Basic, and None, and stores a short code for each. A **range domain** sets a minimum and maximum, such as 0 to 60 for trips per hour.
-- **Subtypes** split one feature class into groups, such as local and express stops, each with its own default values and domains, without making separate feature classes.
-- **Relationship classes** store a link between two tables, such as stops and the shelters at them, so that selecting a stop finds its shelter and the database can keep the two in step.
-- **Attribute rules**, written in the Arcade language, run when a feature is added or changed. A calculation rule can fill in a value, a constraint rule can refuse an edit, and a validation rule can flag features to check later.
-
-::: {.callout-tip appearance="simple"}
-## Think about it
-
-A field crew records shelter conditions at bus stops on tablets. Which of the rules above would stop the three most likely data entry mistakes you can think of?
-:::
 
 ## SQL: the language of queries {#sec-sql}
 
@@ -108,9 +78,7 @@ Most query mistakes in a GIS are small and silent. A few rules for file geodatab
 
 ### Joins and keys
 
-A join is only as good as its key. Before you join, check three things. Do the key fields have the same type? A stop ID stored as text in one table and as a number in another won't match "0153" with 153. Are the keys unique on the side that should be unique? And which kind of join do you want? An **inner join** keeps only rows that match on both sides, and an **outer join** keeps every row of one table and fills the others with nulls. Add Join in ArcGIS Pro can do either: uncheck **Keep All Target Features** for an inner join.
-
-When one row matches many, as one stop matches hundreds of stop_times rows, summarize the many first and then join the summary to the one. Counting stop_times per stop with Summary Statistics, then joining the counts to stops, gives one row per stop and an answer you can check.
+A join is only as good as its key. Before you join, check three things. Do the key fields have the same type? A stop ID stored as text in one table and as a number in another won't match "0153" with 153. Are the keys unique on the side that should be unique? And which kind of join do you want? An **inner join** keeps only rows that match on both sides, and an **outer join** keeps every row of one table and fills the others with nulls. Add Join in ArcGIS Pro can do either: uncheck **Keep All Target Features** for an inner join. When one row matches many, as one stop matches hundreds of stop_times rows, summarize the many first and then join the summary to the one. Counting stop_times per stop with Summary Statistics, then joining the counts to stops, gives one row per stop and an answer you can check.
 
 ::: {.callout-note .did-you-know appearance="simple" icon=false}
 ## Did you know..?
@@ -118,7 +86,15 @@ When one row matches many, as one stop matches hundreds of stop_times rows, summ
 Relational databases were proposed by Edgar Codd, an IBM researcher, in a 1970 paper [@codd1970]. SQL followed at IBM a few years later and became a standard in the 1980s. The where clauses you type in ArcGIS Pro today use the same language that runs most of the world's business databases.
 :::
 
-## Spatial SQL {#sec-spatial-sql}
+## SQL in ArcGIS Pro {#sec-db-sql-pro}
+
+ArcGIS Pro puts SQL behind three everyday tools. Each writes the same SQL you would type at a database; the difference is where the result goes: a selection, a filtered layer, or, with an export, a new feature class.
+
+- **Select By Attributes** builds a where clause and selects the rows that match. The selection is temporary, and most geoprocessing tools then run on the selected rows only. Its **selection type** says how a new selection combines with the current one: a new selection, add to it, remove from it, or select a subset of it. The expression builder has a clause mode that writes the SQL for you and an SQL mode where you type it, which is the quickest way to learn the syntax. Verify a long expression before you run it.
+- A **definition query** (Layer Properties > Definition Query) is a where clause attached to a layer. Rows that don't match are hidden from the map, the table, and every tool that uses the layer, but they stay in the data. A layer can hold several definition queries with one active at a time, so you can switch the same stops layer between "weekday frequent" and "all stops" without copying it. A definition query is easy to forget: if a count looks too small, check the layer's properties.
+- **Select By Location** selects features by their spatial relationship to features in another layer: intersect, within a distance, contain, are within, have their center in, share a line segment with, and others. You can select from the source layer by attributes first, such as frequent stops only, which is how attribute and spatial queries combine.
+
+### Spatial SQL {#sec-spatial-sql}
 
 Professional databases add geometry as a column type and spatial functions to SQL. PostgreSQL with the PostGIS extension, SQL Server, Oracle, and Esri's own ST_Geometry type all follow the simple features standard from Chapter 3, so the functions have the same names everywhere: `ST_Intersects`, `ST_Contains`, `ST_Within`, `ST_Touches`, `ST_Distance`, `ST_Buffer`, `ST_Area`. Each spatial predicate is one of the DE-9IM relationships from Chapter 3, and each has a counterpart in Select By Location and Spatial Join.
 
@@ -130,33 +106,143 @@ JOIN stops s ON ST_DWithin(b.geom, s.geom, 400)
 WHERE s.am_trips_per_hour >= 4;
 ```
 
-`ST_DWithin` ("within distance") is faster than buffering every stop, because the database can use its **spatial index**, a grid or tree of bounding boxes that lets it skip features that are obviously too far away. Distances are in the units of the geometry's coordinate system, so the query above needs the data in a projected system in meters (Chapter 2).
+`ST_DWithin` ("within distance") is faster than buffering every stop, because the database can use its **spatial index**, a grid or tree of bounding boxes that lets it skip features that are obviously too far away. Distances are in the units of the geometry's coordinate system, so the query above needs the data in a projected system in meters (Chapter 2). In ArcGIS Pro, the same query is Select By Location with **Within a distance** of 400 meters, after a where clause on the stops. To practice spatial SQL without a server, a **query layer** runs an SQL statement against an enterprise geodatabase, a mobile geodatabase, or a SQLite database and shows the result as a layer, and **Make Query Table** joins and filters tables in the same file geodatabase.
 
-You don't need a database server to practice. In ArcGIS Pro, a **query layer** runs an SQL statement against an enterprise geodatabase, a mobile geodatabase, or a SQLite database and shows the result as a layer. **Make Query Table** joins and filters tables in the same file geodatabase. And every spatial SQL query has a tool-based version: the query above is Select By Location with **Within a distance** of 400 meters, after a where clause on the stops.
+### Areal weighting {#sec-areal-weighting}
 
-## Areal weighting {#sec-areal-weighting}
+The council member's question ends with a count: a walk zone around frequent stops cuts across census block groups. **Areal weighting** splits each block group's count by the share of its area inside the zone: a block group with 400 households and 25 percent of its area in the zone adds 100 [@goodchild1980]. In database terms it is an intersect, a calculated field, and a `GROUP BY`. It assumes that households are spread evenly across each block group, which they never are. Chapter 6 teaches areal interpolation in full, with the tools, the assumption, and the dasymetric methods that relax it.
 
-The council member's question has one more step. Once you have the area within a 400-meter walk of frequent service, you need the number of households in it. But census block groups don't stop at the edge of a buffer. A block group may lie half inside the walk zone and half outside.
+## Where the data live {#sec-formats}
 
-**Areal weighting** (also called areal interpolation by area weighting) splits each census unit's count in proportion to the share of its area inside the target zone [@goodchild1980]. For one target zone,
+A **geodatabase** is Esri's database for geographic data. It stores feature classes, tables, and rasters together with the rules that keep them consistent. There are three kinds, and they share one data model, so a feature class behaves the same way in each. ArcGIS Online adds another home for the same features, the hosted feature layer (@tbl-formats).
 
-$$\hat{y} = \sum_i y_i \frac{A_i^{\text{in}}}{A_i},$$
+| Format | What it is | Good for | Limits |
+|:--|:--|:--|:--|
+| Shapefile | A set of files (.shp, .shx, .dbf, .prj, ...) for one layer | Sharing a simple layer with any software | 2 GB per file, field names of 10 characters, no domains, weak support for nulls and dates |
+| File geodatabase | A folder (.gdb) of many datasets | Most single-user projects | One editor at a time per dataset; SQL limited to what tools and where clauses allow |
+| Mobile geodatabase | A single SQLite file (.geodatabase) | Sharing a whole geodatabase as one file, field apps, SQL with spatial functions | One editor at a time |
+| Enterprise geodatabase | Tables in a database server such as PostgreSQL or SQL Server | Many editors at once, versioning, history, web services | Needs a server and a database administrator |
+| Hosted feature layer | Tables in ArcGIS Online's own data store, reached through a web service | Sharing, web maps and apps, field collection | Storage uses credits; fewer design tools than a geodatabase |
 
-where $y_i$ is the count in census unit $i$, $A_i$ is its area, and $A_i^{\text{in}}$ is the area of the part inside the zone. @fig-areal-weighting works through an example.
+: Where vector data can live in ArcGIS Pro and ArcGIS Online. {#tbl-formats}
 
-![Areal weighting for one walk zone. Block group A has 400 households and 25% of its area in the zone, so it adds 100; block group B has 300 households and 60% of its area inside, so it adds 180. The estimate for the zone is 280 households.](../images/geodatabases-sql/areal-weighting.png){#fig-areal-weighting fig-alt="Two side-by-side rectangles represent block groups A and B, with a dashed outline for a 400-meter walk zone overlapping both (drawn with straight edges so the shares are easy to check). The part of A inside the zone is shaded and labeled 25 percent of A's area, times 400 households, equals 100. The part of B inside is shaded and labeled 60 percent of B's area, times 300 households, equals 180. A box below gives the total: 100 plus 180 equals 280 households in the walk zone."}
+For coursework and most analysis, a **file geodatabase** is the right default. Its fields have full names, it stores dates and nulls properly, it builds a spatial index automatically, and it holds the rules in the next section. Use shapefiles only to hand data to someone whose software needs them, and record what was lost in the conversion: long field names are cut to 10 characters without warning.
 
-In ArcGIS Pro, the steps are: save each block group's area in a field, run **Pairwise Intersect** with the walk zone, divide each piece's new area by the saved area, and multiply that share by the counts. Summary Statistics adds up the pieces. The **Apportion Polygon** tool does the same split in one step, and is worth knowing once you understand what it does.
+An **enterprise geodatabase** keeps the same feature classes in a database server that a city, a utility, or a university runs. Many people can edit at once, because **versioning** lets each editor work in their own version and then merge (reconcile and post) the edits, and **archiving** keeps the history of every change. The cost is a database administrator, who manages accounts, backups, and permissions.
 
-The method rests on one assumption: **people are spread evenly across each census unit**. They never are. A block group that is half woods and half apartments puts all its households in one half. If the walk zone covers the apartments, areal weighting undercounts; if it covers the woods, it overcounts. Errors tend to cancel over many units, but can be large for a single small zone. **Dasymetric** methods reduce them by spreading the counts only over land where people live, such as residential parcels, building footprints, or developed land cover [@mennis2003].
+### Hosted feature layers as a cloud database {#sec-db-hosted}
+
+When you share a layer from ArcGIS Pro to ArcGIS Online as a **hosted feature layer** (Share > Web Layer), Pro copies the features and their attributes into ArcGIS Online's data store and makes an item that points to a **feature service**. From then on, ArcGIS Online is the database. Web maps, dashboards, Field Maps, and Survey123 all read and write the same tables, and a browser sends where clauses and spatial filters to the service, which is SQL by another route. Field types and coded value domains come along; some geodatabase behaviors, such as some attribute rules and relationship class settings, may not, so check the published layer. A hosted feature layer also has database settings of its own. You choose whether others may edit it, whether edits are tracked, and who it is shared with: just you, a group, your organization, or everyone. A **hosted feature layer view** shows a filtered part of the same data, such as frequent stops only, without a copy, much like a definition query. Publishing itself doesn't use credits, but **storing** hosted feature layers uses some of your organization's credits every month, based on their size, so delete what you no longer need. Chapter 19 builds web maps and apps on hosted layers.
+
+## Designing a geodatabase {#sec-db-design}
+
+A database is more than storage. It can refuse bad data before it gets in, which is far cheaper than finding it later. Designing a geodatabase means deciding what tables and feature classes you need, what fields each holds, how they link, and what rules protect them. Start from the questions the data must answer and the people who will edit it, and work toward a **schema**, the full description of the tables, fields, and rules. @fig-db-design shows a small one for bus stop shelters.
+
+![A small geodatabase design for bus stops and shelter inspections. A relationship class links each stop to its many inspections through stop_id. Subtypes split stops into local and express, a range domain keeps trips per hour between 0 and 60, and a coded value domain limits shelter condition to four codes.](../images/geodatabases-sql/design-schema.png){#fig-db-design fig-alt="Two boxes across the top. The left box, bus_stops, a point feature class, lists stop_id as primary key, stop_name, stop_type marked as the subtype field, tph marked as a field with a domain, and wheelchair. The right box, shelter_inspections, a table, lists insp_id as primary key, stop_id as foreign key, insp_date, condition marked as a field with a domain, and inspector. A curved arrow labeled relationship class StopHasInspections, one stop to many inspections, runs from stop_id in bus_stops to stop_id in shelter_inspections, with 1 at the stops end and M at the inspections end. Three boxes below describe the rules: subtypes 1 Local and 2 Express, each able to have its own default values and domains; a range domain TripsPerHour from 0 to 60 for tph; and a coded value domain ShelterCondition with G Good, F Fair, P Poor, and N None for condition."}
+
+- **Field types and lengths.** A field typed as Short Integer can't hold "N/A", and a date field can't hold "next Tuesday". Choose the narrowest type that fits the data.
+- **Domains** limit what a field may hold. A **coded value domain** lists the allowed values, such as Good, Fair, Poor, and None, and stores a short code for each. A **range domain** sets a minimum and maximum, such as 0 to 60 for trips per hour. Domains belong to the geodatabase, so one domain can serve many fields.
+- **Subtypes** split one feature class into groups, such as local and express stops, each with its own default values and domains, without making separate feature classes.
+- **Relationship classes** store a link between two tables, such as stops and their shelter inspections, so that selecting a stop finds its inspections. A relationship class has a **cardinality** (one-to-one, one-to-many, or many-to-many), and a composite one deletes the inspections when their stop is deleted.
+- **Attribute rules**, written in the Arcade language, run when a feature is added or changed. A calculation rule can fill in a value, a constraint rule can refuse an edit, and a validation rule can flag features to check later.
+
+Good design is mostly normalization done with judgment. Inspections go in their own table, because a stop has many of them and repeating the stop's name in each inspection invites typos. But an analysis layer, such as stops with their morning trip counts, is often better **denormalized** into one flat table that is easy to map and share. Keep the normalized version as the source and make the flat one from it, so there is only ever one place to fix a mistake.
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
 
-The 400-meter circle around a stop assumes people walk in straight lines. Where in Durham would the real walking area around a stop be much smaller than the circle? How would that change the estimate?
+A field crew records shelter conditions at bus stops on tablets. Which of the rules above would stop the three most likely data entry mistakes you can think of?
 :::
 
-Two more choices shape the answer as much as the method. The 400-meter (about a quarter mile) walk is a planning rule of thumb; studies find that many riders walk farther to frequent or rail service [@elgeneidy2014]. And "frequent" is a threshold you pick: four trips per hour means a bus every 15 minutes on average, but not if all four come in a bunch. State both choices in your results, and test how much the answer moves when you change them.
+## Data quality {#sec-db-quality}
+
+No dataset is good or bad in general. A street layer that is 10 meters off is excellent for a state highway map and useless for placing curb ramps. **Fitness for use** is the idea that quality is a match between the data and a purpose. That is why producers describe quality instead of certifying it: they can tell you what they measured, and you decide whether it is good enough for what you plan to do. The international standard for describing data quality, **ISO 19157**, groups it into a few elements [@iso19157], and @tbl-db-quality shows the ones you will use most.
+
+| Element | Question it answers | Example measure |
+|:--|:--|:--|
+| Positional accuracy | Are things where the data say they are? | RMSE in meters at checkpoints |
+| Thematic (attribute) accuracy | Are the attributes and classes right? | Percent correct; user's and producer's accuracy |
+| Temporal quality | Is it current, and are its dates right? | Date of the feed or the source imagery |
+| Completeness | Is anything missing (omission) or extra (commission)? | Percent of reference features present |
+| Logical consistency | Does the data follow its own rules? | Domain violations; topology errors (Chapter 3) |
+
+: Data quality elements, after ISO 19157. {#tbl-db-quality}
+
+**Accuracy** is how close a value is to the truth. **Precision** is how finely a value is recorded, or how closely repeated measurements agree. They are not the same. A bus stop stored with coordinates to the millimeter is precise, but if it was placed by eye on an old aerial photo, it may be 15 meters from the real pole. Reporting more decimal places than the data support is **false precision**.
+
+**Lineage**, the history of where data came from and what was done to it, is not a measure of quality, but it is often the best guide to it. A layer digitized from 1:24,000 maps in 1990 will have very different accuracy from one collected with survey-grade GPS last year, even if the two look the same. For categorical data, such as land cover, GEOG 370's **confusion matrix** gives thematic accuracy: **user's accuracy** says how often a class on the map is right on the ground, and **producer's accuracy** says how much of the real class the map found. Chapter 16 uses them for a classified image.
+
+The database helps: domains and attribute rules enforce logical consistency, a field that doesn't allow nulls keeps a key attribute complete, and a collection date on each feature records temporal quality. Errors in the inputs also carry through an analysis to the result; Chapter 11 maps that uncertainty for interpolation, and Chapter 17 shows how to rerun a model with simulated errors to see how much the answer moves.
+
+### Testing positional accuracy {#sec-db-positional}
+
+An accuracy test compares positions in your data (the *test* data) with positions from an independent source of higher accuracy (the *reference* data) at a set of **checkpoints**. The U.S. National Standard for Spatial Data Accuracy, the **NSSDA**, sets three rules for choosing them [@fgdc1998nssda]. Each checkpoint must be a **well-defined point** you can find exactly in both datasets, such as the center of a road intersection or a building corner. There must be at least 20, spread so that each quarter of the area holds at least 20 percent of them. And the reference must be clearly more accurate than the data being tested.
+
+For each checkpoint *i*, the error in each direction is the test coordinate minus the reference coordinate, $\Delta x_i$ and $\Delta y_i$. From the errors at *n* checkpoints:
+
+$$
+\text{RMSE}_x = \sqrt{\frac{\sum \Delta x_i^2}{n}}, \qquad
+\text{RMSE}_y = \sqrt{\frac{\sum \Delta y_i^2}{n}}, \qquad
+\text{RMSE}_r = \sqrt{\text{RMSE}_x^2 + \text{RMSE}_y^2}
+$$
+
+When $\text{RMSE}_x$ and $\text{RMSE}_y$ are about equal, the NSSDA reports horizontal accuracy at the 95 percent confidence level as $1.7308 \times \text{RMSE}_r$, in a fixed form: "Tested 4.2 meters horizontal accuracy at 95% confidence level." The 2023 ASPRS standards report the RMSE itself instead, ask for more checkpoints for most projects, and ask testers to include the reference's own error rather than assume it is zero [@asprs2023]. Either way, say which one you mean.
+
+RMSE mixes two kinds of error. **Bias** (systematic error) is a shift that is the same everywhere, so the mean of the $\Delta x_i$ or $\Delta y_i$ is not zero. A layer in the wrong datum (Chapter 2) has bias. **Random error** scatters in every direction. Report the mean errors as well as the RMSE, and map the error vectors (@fig-db-error-vectors). A layer whose errors all point northeast has a problem you can fix with a shift; a layer whose errors point every which way does not.
+
+![Error vectors at 20 simulated checkpoints, exaggerated 100 times. In the left panel the errors are random; in the right panel the same errors have a shift of about 2 meters to the northeast added. The shift raises the RMSE, but only the mean errors and the map of arrows show that it is a shift, which can be corrected.](../images/geodatabases-sql/error-vectors.png){#fig-db-error-vectors fig-alt="Two square panels of the same 20 checkpoints, drawn as dots spread across a study area divided into quarters by dashed lines, with five points in each quarter. From each dot an arrow shows its error, magnified 100 times. In the left panel, labeled random error, the arrows point in many directions, and the box reads mean x error plus 0.1 meters, mean y error plus 0.0 meters, RMSE r 2.4 meters. In the right panel, labeled bias plus random error, most arrows point toward the upper right, and the box reads mean x error plus 1.5 meters, mean y error plus 1.4 meters, RMSE r 3.2 meters."}
+
+Volunteered data such as OpenStreetMap need this test most, because their quality varies from place to place. An early careful test found OSM roads in England within about 6 meters of Ordnance Survey positions on average, but less complete in poorer and rural areas [@haklay2010]. Chapter 5 returns to volunteered data and to the positional error of geocoding and GPS.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Go back to the council member's question. Which quality element matters most for the bus stops, which for the GTFS schedule, and which for the census counts? Which error would change the answer the most?
+:::
+
+## Metadata and documentation {#sec-db-metadata}
+
+**Metadata** is data about data: who made it, when, from what, in what coordinate system, with what accuracy, and with what limits on its use. It is how a quality test and a lineage travel with the data, so the next person doesn't have to guess, and it is how people find data in a catalog or portal.
+
+Two metadata standards matter most in North Carolina:
+
+- The **FGDC Content Standard for Digital Geospatial Metadata (CSDGM)** is the older U.S. federal standard [@fgdc1998csdgm]. Much state and county data still carries it, with sections for identification, data quality (including lineage), spatial reference, entities and attributes, distribution, and the metadata record itself.
+- **ISO 19115** is the international standard for geographic metadata [@iso19115]. Its XML forms (ISO 19139, and now ISO 19115-3) are how records are exchanged, and the *North American Profile* adapts it for the United States and Canada. Federal agencies have been moving from CSDGM to ISO.
+
+Both ask the same core questions; they differ in structure and detail. **ArcGIS metadata** is Esri's own format. ArcGIS Pro stores metadata in it and can show, import, and export it in the FGDC and ISO standards.
+
+### Metadata in ArcGIS Pro and ArcGIS Online
+
+In ArcGIS Pro, right-click an item in the Catalog pane and choose **View Metadata** or **Edit Metadata**. The **metadata style** (Project > Options > Metadata) controls which pages and fields you see. *Item Description* shows only a title, tags, summary, description, credits, and use limitations, while the FGDC CSDGM and ISO styles show the full standard, including lineage and data quality. Some information, such as the coordinate system and extent, is filled in automatically; the rest is up to you. Geoprocessing tools add their own history, which you should edit into sentences a person can follow.
+
+In ArcGIS Online, a hosted feature layer's **item details** page is its public metadata: a summary, a description, tags, **credits** (who made the data), and **terms of use** (what it may be used for). Many people read only this page, so it should stand on its own. A useful record, in either place, answers the questions a careful user would ask:
+
+- **Summary and purpose.** What is this, and what was it made for?
+- **Lineage.** What sources, with what dates, and what processing steps made it?
+- **Quality.** What did you test, how, and what did you find? Give the accuracy statement, the completeness check, and known problems.
+- **Use limitations.** What should it *not* be used for?
+- **Contact and date.** Who can answer questions, and when was it current?
+
+## Open data portals {#sec-db-portals}
+
+Most of the data in this book comes from **open data portals**, web catalogs where agencies publish data for anyone to download or stream. The ones you will use most often in North Carolina are in @tbl-db-portals, alongside city and county portals such as Durham's and Orange County's.
+
+| Portal | What you find there | Watch for |
+|:--|:--|:--|
+| NC OneMap | The state's catalog: statewide orthoimagery, parcels compiled from the counties, boundaries, elevation | Each layer's own date and producer; parcels differ by county |
+| NCDOT GIS data | The state road network, traffic volumes, bridges, rail | Road attributes tied to route and milepost (Chapter 13) |
+| U.S. Census Bureau | TIGER/Line boundaries and roads; ACS and decennial tables at data.census.gov | Boundary year must match the table year; ACS margins of error |
+| USGS (The National Map) | 3DEP elevation and lidar, the National Hydrography Dataset, topographic maps | Resolution and collection date vary by area |
+
+: Open data portals often used in North Carolina. {#tbl-db-portals}
+
+A portal makes data easy to get, not easy to trust. Before you use a layer, read its metadata for the date, the producer, the coordinate system, and any accuracy statement, and read its license or terms of use. Then write your own data record (Chapter 17): where you got it, when, which version, and what you did to it. That record becomes the lineage in your own metadata, which is how the chain of documentation keeps going.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The Census Bureau's TIGER/Line roads and NCDOT's road network both cover Durham County. How would you decide which to use for a walking analysis? What would you look for in each one's metadata, and what quick test could you run yourself?
+:::
 
 ## Check your understanding
 
@@ -164,23 +250,23 @@ Two more choices shape the answer as much as the method. The 400-meter (about a 
 
 1.  A field whose value is different in every row of a table, such as a stop ID, is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Primary key</option><option value=''>Foreign key</option><option value=''>Domain</option><option value=''>Subtype</option></select>
 
-2.  Which geodatabase is a single SQLite file? <select class='webex-select'><option value='blank'></option><option value=''>File geodatabase</option><option value='answer'>Mobile geodatabase</option><option value=''>Enterprise geodatabase</option><option value=''>Shapefile</option></select>
+2.  `departure_time < '09:00:00'` correctly finds a GTFS departure written as `7:15:00`. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
 
-3.  A rule that lists the only values a field may hold, such as Frequent, Basic, or None, is a coded value ___. <input class='webex-solveme nospaces ignorecase' size='10' data-answer='["domain"]'/>
+3.  Which hides rows that don't match a where clause from a layer's map, table, and tools, without changing the data? <select class='webex-select'><option value='blank'></option><option value=''>Select By Location</option><option value='answer'>A definition query</option><option value=''>Join Field</option><option value=''>Export Features</option></select>
 
-4.  In ArcGIS Pro, SQL's GROUP BY with COUNT is done by: <select class='webex-select'><option value='blank'></option><option value=''>Select By Location</option><option value='answer'>Summary Statistics with a case field</option><option value=''>Add Join</option><option value=''>Calculate Geometry</option></select>
+4.  Which lets many people edit the same data at once, with versioning? <select class='webex-select'><option value='blank'></option><option value=''>Shapefile</option><option value=''>File geodatabase</option><option value=''>Mobile geodatabase</option><option value='answer'>Enterprise geodatabase</option></select>
 
-5.  `departure_time < '09:00:00'` correctly finds a GTFS departure written as `7:15:00`. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+5.  Linking each bus stop to its many shelter inspections inside the geodatabase uses: <select class='webex-select'><option value='blank'></option><option value=''>A range domain</option><option value=''>A subtype</option><option value='answer'>A relationship class</option><option value=''>A definition query</option></select>
 
-6.  To find rows with a missing value, write: <select class='webex-select'><option value='blank'></option><option value=''>field = NULL</option><option value='answer'>field IS NULL</option><option value=''>field = ''</option><option value=''>field = 0</option></select>
+6.  A stop stored with coordinates to the millimeter but placed 15 meters from the real pole is: <select class='webex-select'><option value='blank'></option><option value=''>Accurate but not precise</option><option value='answer'>Precise but not accurate</option><option value=''>Both accurate and precise</option><option value=''>Logically inconsistent</option></select>
 
-7.  A block group of 500 households has 40% of its area in a walk zone. Areal weighting assigns the zone how many of its households? <input class='webex-solveme nospaces' size='6' data-answer='["200"]'/>
+7.  With RMSE~r~ = 3.0 m and equal x and y errors, the NSSDA accuracy at 95 percent confidence is about (one decimal place): <input class='webex-solveme nospaces' size='5' data-answer='["5.2"]'/> m
 
-8.  Areal weighting assumes that people are: <select class='webex-select'><option value='blank'></option><option value='answer'>Spread evenly across each census unit</option><option value=''>Clustered near roads</option><option value=''>Counted without error</option><option value=''>Within 400 m of a stop</option></select>
+8.  Which metadata standard is the international one, adapted for the United States and Canada by the North American Profile? <select class='webex-select'><option value='blank'></option><option value=''>FGDC CSDGM</option><option value='answer'>ISO 19115</option><option value=''>GTFS</option><option value=''>NSSDA</option></select>
 
-<div class='webex-solution'><button>Show hint for question 5</button>
+<div class='webex-solution'><button>Show hint for question 7</button>
 
-Compare the two strings one character at a time, starting from the left.
+Multiply RMSE~r~ by 1.7308.
 
 </div>
 
@@ -193,28 +279,29 @@ The interactive self-check questions for this chapter are in the online version 
 ## Summary
 
 - A **relational database** stores data in tables linked by **primary** and **foreign keys**. **Normalization** stores each fact once; **joins** put tables back together. A GTFS feed is a small relational database in which frequency has to be computed.
-- ArcGIS Pro reads **shapefiles** and **file**, **mobile**, and **enterprise geodatabases**. A file geodatabase is the default for most projects; shapefiles lose long field names, domains, and proper nulls.
-- A geodatabase can refuse bad data with **field types**, **domains**, **subtypes**, **relationship classes**, and **attribute rules**.
-- **SQL** chooses columns (`SELECT`), rows (`WHERE`), combines tables (`JOIN`), and summarizes them (`GROUP BY`). Each clause has a tool in Pro. Watch quotes, NULLs, and text that looks like numbers or times.
-- **Spatial SQL** adds geometry and functions such as `ST_Intersects` and `ST_DWithin`, the DE-9IM relationships of Chapter 3, sped up by a **spatial index**.
-- **Areal weighting** splits a census count by the share of each unit's area in a zone. It assumes an even spread of people; **dasymetric** methods relax that assumption.
+- **SQL** chooses columns (`SELECT`), rows (`WHERE`), combines tables (`JOIN`), and summarizes them (`GROUP BY`). Watch quotes, NULLs, and text that looks like numbers or times. **Spatial SQL** adds predicates such as `ST_Intersects` and `ST_DWithin`, sped up by a **spatial index**.
+- In ArcGIS Pro, **Select By Attributes** makes a selection, a **definition query** filters a layer, and **Select By Location** selects by spatial relationship. **Areal weighting** (Chapter 6) turns a zone into a count.
+- Data can live in **shapefiles**, **file**, **mobile**, or **enterprise geodatabases**, or as **hosted feature layers** in ArcGIS Online, a cloud database whose storage uses credits.
+- A well-designed geodatabase refuses bad data with **field types**, **domains**, **subtypes**, **relationship classes**, and **attribute rules**.
+- Quality is **fitness for use**. Describe it with **accuracy**, **precision**, **completeness**, **logical consistency**, and **lineage**. Test positional accuracy at 20 or more well-defined **checkpoints**, report the **NSSDA** figure (1.7308 × RMSE~r~) or the RMSE, and check for **bias**.
+- **Metadata** in the **FGDC** or **ISO 19115** standard, and the item details of a hosted layer, record lineage, quality, and limits. **Open data portals** such as NC OneMap, NCDOT, the Census Bureau, and USGS are where most data start.
 
-Go back to the council member's question at the start of the chapter. Which tables, joins, and thresholds sit between the GTFS feed and the answer, and which of them would you report as assumptions?
+Go back to the council member and the planner. Which tables, joins, and thresholds sit between the GTFS feed and the answer, and what would you write in the item details of your published layer so the planner could decide whether to trust it?
 
 ## Exercises
 
 1.  **Keys.** For each GTFS table in @fig-gtfs, name its primary key (single or composite) and its foreign keys.
-2.  **Where clauses.** Write where clauses that select (a) stops whose names contain "Station", (b) routes 10, 11, and 12, and (c) stop_times with no departure time.
-3.  **Format test.** Export a feature class with a field named `ZERO_VEH_HOUSEHOLDS` to a shapefile. What happened to the field name, and what would a reader of the shapefile need to know?
-4.  **Domains.** Create a coded value domain for bus shelter condition (Good, Fair, Poor, None) and assign it to a field. What happens when you try to type "Bad" in an edit session?
-5.  **Areal weighting by hand.** A walk zone covers 30% of a block group with 600 households and 80% of one with 200. Estimate the households in the zone, and describe a land use pattern that would make your estimate too high.
-6.  **Translate.** Rewrite the PostGIS query in the Spatial SQL section as a sequence of ArcGIS Pro tools.
+2.  **Where clauses.** Write where clauses that select (a) stops whose names contain "Station", (b) routes 10, 11, and 12, and (c) stop_times with no departure time. Then set (a) as a definition query on a stops layer and check how many features the layer's table shows.
+3.  **Design a schema.** Sketch a geodatabase for trees on UNC's campus: a tree feature class, a table of inspections, and a table of species. Name the primary and foreign keys, one coded value domain, one range domain, one subtype field, and the relationship classes, with their cardinality.
+4.  **Compute by hand.** Five checkpoints have errors (Δx, Δy) in meters of (1, −2), (−1, 1), (2, 0), (0, −1), and (−2, 2). Compute the mean errors, RMSE~x~, RMSE~y~, RMSE~r~, and the NSSDA accuracy. Would you report this result? Why not?
+5.  **Read a portal's metadata.** Find a layer on NC OneMap or NCDOT's GIS data page, such as county parcels or traffic volumes. What does its metadata say about its date, producer, positional accuracy, and completeness? What does it leave out, and which standard does it follow?
+6.  **Write the record.** Write the summary, description (with lineage), credits, and use limitations for a layer you made in GEOG 370, as you would on an ArcGIS Online item details page.
 
 ::: {.callout-note appearance="simple"}
 ## For graduate students
 
-1.  Install PostgreSQL and PostGIS, or use a mobile geodatabase with a query layer, and load the GTFS tables. Write the full weekday morning frequency query from this chapter in SQL, and check its counts against your ArcGIS Pro results from the lab.
-2.  Read Mennis [-@mennis2003] and design a dasymetric version of the lab's estimate for Durham using building footprints or land cover. What data would you need, and how would you test whether it is better?
+1.  **Normalize a spatial schema.** Take a research dataset you work with, or plan to, that now lives in one wide spreadsheet or shapefile. Find the repeated groups and the facts stored more than once, and normalize it into related tables with primary and foreign keys. Draw the schema as in @fig-db-design, build it in a file geodatabase with domains and relationship classes (or in PostGIS), and write a paragraph on what the new design prevents and which denormalized view you would still make for analysis.
+2.  **Evaluate a public dataset.** Choose a public dataset from NC OneMap, NCDOT, the Census Bureau, or USGS, and write a two- to three-page quality assessment against the elements of ISO 19157 [@iso19157]. Read its metadata for lineage and stated accuracy, run a positional test to the NSSDA [@fgdc1998nssda] with at least 20 checkpoints from a better reference such as recent orthoimagery, check completeness against a second source, and end with a statement of fitness for one specific use.
 :::
 
 ## Further reading and online resources
@@ -222,14 +309,22 @@ Go back to the council member's question at the start of the chapter. Which tabl
 ### Books and papers
 
 - Edgar Codd, "A relational model of data for large shared data banks" [@codd1970], the paper that began relational databases.
-- Michael Goodchild and Nina Lam, "Areal interpolation" [@goodchild1980], and Jeremy Mennis, "Generating surface models of population using dasymetric mapping" [@mennis2003].
-- Ahmed El-Geneidy and colleagues, "New evidence on walking distances to transit stops" [@elgeneidy2014].
+- Muki Haklay, "How good is volunteered geographical information?" [@haklay2010], the classic test of OpenStreetMap.
+- Paul Longley and colleagues, *Geographic Information Science and Systems* [-@longley2015], for its chapters on data, databases, and uncertainty.
+
+### Standards
+
+- The GTFS Schedule Reference [@gtfs2024], which defines every file and field in a GTFS feed.
+- *Geospatial Positioning Accuracy Standards, Part 3: National Standard for Spatial Data Accuracy* [@fgdc1998nssda], short and still the clearest description of a checkpoint test, and the *ASPRS Positional Accuracy Standards for Digital Geospatial Data*, Edition 2 [@asprs2023].
+- ISO 19157-1 [@iso19157] for data quality, ISO 19115-1 [@iso19115] for metadata, and the FGDC Content Standard for Digital Geospatial Metadata [@fgdc1998csdgm].
 
 ### Online resources
 
-- The GTFS Schedule Reference [@gtfs2024], which defines every file and field in a GTFS feed.
+- NC OneMap, North Carolina's catalog of state and local geospatial data, and NCDOT's GIS data layers page.
+- The Census Bureau's TIGER/Line files and data.census.gov, and the USGS National Map download pages for elevation and hydrography.
 
-### ArcGIS Pro help
+### ArcGIS Pro and ArcGIS Online help
 
-- "What is a geodatabase?", "Introduction to domains", "Introduction to attribute rules", and "SQL reference for query expressions used in ArcGIS" in the ArcGIS Pro help.
-- The tool pages for GTFS Stops To Features, Make Query Table, Summary Statistics, and Apportion Polygon.
+- "What is a geodatabase?", "Introduction to domains", "Introduction to subtypes", "Introduction to relationship classes", "Introduction to attribute rules", and "SQL reference for query expressions used in ArcGIS" in the ArcGIS Pro help.
+- The pages on Select By Attributes, Select By Location, definition queries, and viewing and editing metadata in the ArcGIS Pro help, and the tool pages for GTFS Stops To Features, Make Query Table, and Summary Statistics.
+- "Share a web feature layer" in the ArcGIS Pro help, and "Publish hosted feature layers", "Item details", and "Understand credits" in the ArcGIS Online help.

@@ -1,4 +1,4 @@
-"""Diagrams for Chapter 16, Remote Sensing and Change Detection (images/remote-sensing/).
+"""Diagrams for Chapter 16, Remote Sensing Integration (images/remote-sensing/).
 
 Run from the repository root:  python3 scripts/figures/remote_sensing.py
 Needs matplotlib and numpy. Spectral curves are simplified typical shapes, and
@@ -99,3 +99,58 @@ axs[0].legend(handles=[Patch(color=c, label=l) for c, l in [(BLUE, "Water"), (CL
 axs[2].legend(handles=[Patch(color=c, label=l) for c, l in [(CLAY, "Forest to developed"), (POPLAR, "Grass and crops to developed"), (DUSK, "Forest to grass and crops"), (FOG, "No change")]],
               loc="upper center", bbox_to_anchor=(0.5, -0.03), ncol=2, frameon=False, fontsize=10)
 save(fig, f"{OUT}/change.png")
+
+# 3. Simulated storm change detection: NDVI before and after, and the difference
+from matplotlib.colors import LinearSegmentedColormap
+rng3 = np.random.default_rng(924)
+N3 = 200                      # 200 x 200 cells of 10 m: a 2 km square
+yy, xx = np.mgrid[0:N3, 0:N3]
+river_y = 95 + 18 * np.sin(xx / 32.0)                      # a winding river, west to east
+dist_r = np.abs(yy - river_y)
+before = 0.80 + rng3.normal(0, 0.035, (N3, N3))            # forest
+water0 = dist_r <= 3
+before[water0] = -0.25 + rng3.normal(0, 0.03, water0.sum())
+bank = (dist_r > 3) & (dist_r <= 9)                        # floodplain fields, roads, houses
+before[bank] = 0.55 + rng3.normal(0, 0.06, bank.sum())
+# After: autumn decline everywhere, a scoured river corridor, and landslide scars
+after = before - 0.06 + rng3.normal(0, 0.04, (N3, N3))
+scour = (dist_r > 3) & (dist_r <= 7 + 5 * (np.sin(xx / 11.0) > 0.3))
+after[scour] = 0.10 + rng3.normal(0, 0.05, scour.sum())
+after[water0] = -0.25 + rng3.normal(0, 0.03, water0.sum())
+slides = np.zeros((N3, N3), bool)
+for k in range(14):
+    x0 = rng3.uniform(10, 190)
+    side = 1 if k % 2 else -1
+    ystart = river_y[0, int(x0)] + side * rng3.uniform(55, 90)
+    length = abs(ystart - river_y[0, int(x0)]) - rng3.uniform(8, 25)
+    width = rng3.uniform(1.2, 2.6)
+    t = np.linspace(0, 1, 300)
+    for tt in t:
+        cy = ystart - side * tt * length
+        cx = x0 + 6 * np.sin(tt * 3 + k)
+        w = width * (0.6 + 0.8 * tt)
+        m = (xx - cx) ** 2 + (yy - cy) ** 2 <= w ** 2
+        slides |= m
+slides &= ~water0
+after[slides] = 0.12 + rng3.normal(0, 0.06, slides.sum())
+diff = after - before
+true_dist = (slides | scour) & ~water0
+land = ~water0
+ha = 0.01                                                  # one 10 m cell = 0.01 ha
+for thr in (-0.3, -0.1):
+    det = (diff < thr) & land
+    hit = (det & true_dist).sum(); fa = (det & ~true_dist).sum()
+    print("threshold %.1f: detected %.1f ha, %.0f%% of %.1f ha disturbed found, %.1f ha false" % (
+        thr, det.sum() * ha, 100 * hit / true_dist.sum(), true_dist.sum() * ha, fa * ha))
+print("forest mean NDVI before %.2f after %.2f" % (before[~(water0 | bank | slides)].mean(), after[~(water0 | bank | slides)].mean()))
+NDV = LinearSegmentedColormap.from_list("ndvi", [BLUE, WATER, SAND, DOGWOOD, PINE, NAVY])
+DIF = LinearSegmentedColormap.from_list("dif", [CLAY, "#F6B2AF", "white", DOGWOOD, PINE])
+fig, axs = plt.subplots(1, 3, figsize=(14, 4.9))
+for ax, arr, title, cm, lo, hi in [(axs[0], before, "NDVI before the storm", NDV, -0.4, 1.0),
+                                   (axs[1], after, "NDVI after the storm", NDV, -0.4, 1.0),
+                                   (axs[2], diff, "Difference (after minus before)", DIF, -0.8, 0.8)]:
+    im = ax.imshow(arr, cmap=cm, vmin=lo, vmax=hi, interpolation="nearest")
+    ax.set_title(title, fontsize=12); ax.set_xticks([]); ax.set_yticks([])
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+axs[2].contour((diff < -0.3) & land, levels=[0.5], colors=NAVY, linewidths=0.6)
+save(fig, f"{OUT}/storm-change.png")

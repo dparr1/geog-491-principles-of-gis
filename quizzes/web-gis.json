@@ -1,34 +1,8 @@
 {
   "id": "web-gis",
-  "title": "Cartography and Web GIS for Analysis",
+  "title": "Web GIS, Cloud, and Emerging Technologies",
   "perSession": 10,
   "questions": [
-    {
-      "id": "webgis",
-      "type": "choice",
-      "prompt": "Web GIS puts maps and data:",
-      "choices": [
-        "On servers that people reach through a browser or app",
-        "Only on printed maps",
-        "Only on your own computer",
-        "In a file geodatabase"
-      ],
-      "answer": 0,
-      "explain": "ArcGIS Online is one such server."
-    },
-    {
-      "id": "item",
-      "type": "choice",
-      "prompt": "In ArcGIS Online, a web map, a layer, or a dashboard is stored as an:",
-      "choices": [
-        "Item",
-        "Attribute",
-        "Feature class",
-        "Geoprocessing tool"
-      ],
-      "answer": 0,
-      "explain": "Items live in your content."
-    },
     {
       "id": "hosted",
       "type": "choice",
@@ -40,20 +14,7 @@
         "Lives only in ArcGIS Pro"
       ],
       "answer": 0,
-      "explain": "Tile layers are pre-drawn instead."
-    },
-    {
-      "id": "tile",
-      "type": "choice",
-      "prompt": "Tile layers are best for:",
-      "choices": [
-        "Fast display of large or detailed data, such as a basemap",
-        "Editing attributes",
-        "Running queries",
-        "Storing tables"
-      ],
-      "answer": 0,
-      "explain": "They are pre-drawn."
+      "explain": "Tile layers are drawn ahead for display instead."
     },
     {
       "id": "webmap",
@@ -82,63 +43,11 @@
       "explain": "Web Layer publishes one layer."
     },
     {
-      "id": "mercator",
-      "type": "choice",
-      "prompt": "Web basemaps use which coordinate system?",
-      "choices": [
-        "Web Mercator",
-        "NAD 1983 StatePlane North Carolina",
-        "UTM zone 17",
-        "Albers equal area"
-      ],
-      "answer": 0,
-      "explain": "Pro's analyzer warns about mismatches."
-    },
-    {
-      "id": "credits",
-      "type": "choice",
-      "prompt": "Hosted layers on ArcGIS Online:",
-      "choices": [
-        "Use storage in your organization's account, which costs credits",
-        "Are always free",
-        "Can't be deleted",
-        "Are public by default"
-      ],
-      "answer": 0,
-      "explain": "Publish what the map needs."
-    },
-    {
-      "id": "levels",
-      "type": "choice",
-      "prompt": "Which is NOT an ArcGIS Online sharing level?",
-      "choices": [
-        "Only people with ArcGIS Pro",
-        "Owner only",
-        "Groups",
-        "Everyone"
-      ],
-      "answer": 0,
-      "explain": "Owner, groups, organization, everyone."
-    },
-    {
       "id": "public",
       "type": "truefalse",
       "prompt": "Sharing an item with everyone is a form of publishing.",
       "answer": true,
       "explain": "Anyone can find, copy, and keep public data."
-    },
-    {
-      "id": "layers-level",
-      "type": "choice",
-      "prompt": "A web map shared with your organization shows a layer shared only with you:",
-      "choices": [
-        "Only to you",
-        "To everyone in the organization",
-        "To the public",
-        "To no one, including you"
-      ],
-      "answer": 0,
-      "explain": "Share the map and its layers at the same level."
     },
     {
       "id": "popup",
@@ -165,311 +74,6 @@
       ],
       "answer": 0,
       "explain": "It computes values on the fly."
-    },
-    {
-      "id": "counts",
-      "type": "choice",
-      "prompt": "Why shouldn't a choropleth usually show counts?",
-      "choices": [
-        "Large areas draw the eye, so the map mostly shows which areas have more people",
-        "Counts can't be classified",
-        "Counts are always wrong",
-        "Choropleths can't show numbers"
-      ],
-      "answer": 0,
-      "explain": "Map rates or densities instead."
-    },
-    {
-      "id": "counts-symbol",
-      "type": "choice",
-      "prompt": "Counts are better shown with:",
-      "choices": [
-        "Proportional symbols",
-        "A choropleth",
-        "A hillshade",
-        "A diverging color scheme"
-      ],
-      "answer": 0,
-      "explain": "Symbol size shows the amount."
-    },
-    {
-      "id": "equal",
-      "type": "choice",
-      "prompt": "Which classification divides the range into equal steps?",
-      "choices": [
-        "Equal interval",
-        "Quantile",
-        "Natural breaks",
-        "Standard deviation"
-      ],
-      "answer": 0,
-      "explain": "With skewed data, most areas fall in a few classes."
-    },
-    {
-      "id": "quantile",
-      "type": "choice",
-      "prompt": "Which classification puts the same number of areas in each class?",
-      "choices": [
-        "Quantile",
-        "Equal interval",
-        "Natural breaks",
-        "Manual"
-      ],
-      "answer": 0,
-      "explain": "Very different values can share a class."
-    },
-    {
-      "id": "jenks",
-      "type": "choice",
-      "prompt": "Natural breaks (Jenks) places breaks to:",
-      "choices": [
-        "Minimize the variation within classes",
-        "Make classes equal in width",
-        "Put equal numbers in each class",
-        "Match policy thresholds"
-      ],
-      "answer": 0,
-      "explain": "Breaks change when the data change."
-    },
-    {
-      "id": "jenks-compare",
-      "type": "choice",
-      "prompt": "Why are two maps with natural breaks hard to compare?",
-      "choices": [
-        "Each has breaks fitted to its own data",
-        "They use different colors",
-        "They have no legend",
-        "They can't have five classes"
-      ],
-      "answer": 0,
-      "explain": "Use the same breaks for comparisons."
-    },
-    {
-      "id": "meaningful",
-      "type": "choice",
-      "prompt": "Breaks set by hand at 10, 20, and 30 minutes are best when:",
-      "choices": [
-        "A standard or policy defines a threshold",
-        "The data are categories",
-        "You want equal counts",
-        "You don't know the data"
-      ],
-      "answer": 0,
-      "explain": "Meaningful breaks."
-    },
-    {
-      "id": "sequential",
-      "type": "choice",
-      "prompt": "Values that go from low to high suit a:",
-      "choices": [
-        "Sequential color scheme",
-        "Qualitative scheme",
-        "Diverging scheme",
-        "Random colors"
-      ],
-      "answer": 0,
-      "explain": "Light to dark."
-    },
-    {
-      "id": "diverging",
-      "type": "choice",
-      "prompt": "A change from last year, positive or negative, suits a:",
-      "choices": [
-        "Diverging color scheme",
-        "Sequential scheme",
-        "Qualitative scheme",
-        "Single hue"
-      ],
-      "answer": 0,
-      "explain": "Two hues from a neutral middle."
-    },
-    {
-      "id": "qualitative",
-      "type": "choice",
-      "prompt": "Land cover categories suit a:",
-      "choices": [
-        "Qualitative color scheme",
-        "Sequential scheme",
-        "Diverging scheme",
-        "Grayscale ramp"
-      ],
-      "answer": 0,
-      "explain": "Distinct hues for categories."
-    },
-    {
-      "id": "brewer",
-      "type": "choice",
-      "prompt": "ColorBrewer schemes were designed:",
-      "choices": [
-        "For maps, including schemes that people with common color blindness can tell apart",
-        "For printing photographs",
-        "By Esri for basemaps",
-        "For 3D scenes only"
-      ],
-      "answer": 0,
-      "explain": "ArcGIS Pro includes them."
-    },
-    {
-      "id": "legend",
-      "type": "choice",
-      "prompt": "A legend for an analysis map should state:",
-      "choices": [
-        "The classes, the units, and the source and date of the data",
-        "Only the title",
-        "Only the colors",
-        "The analyst's name only"
-      ],
-      "answer": 0,
-      "explain": "Readers can't judge breaks they can't see."
-    },
-    {
-      "id": "acs",
-      "type": "choice",
-      "prompt": "ACS estimates come with margins of error because:",
-      "choices": [
-        "The ACS is a sample",
-        "The census counts everyone",
-        "Maps are generalized",
-        "Coordinates are rounded"
-      ],
-      "answer": 0,
-      "explain": "Small areas have large margins."
-    },
-    {
-      "id": "moe-level",
-      "type": "fill",
-      "prompt": "At what confidence level, in percent, are ACS margins of error published?",
-      "answers": [
-        "90"
-      ],
-      "explain": "Divide by 1.645 to get the standard error.",
-      "numeric": true
-    },
-    {
-      "id": "se",
-      "type": "fill",
-      "prompt": "An ACS margin of error is 16.45. What is its standard error?",
-      "answers": [
-        "10"
-      ],
-      "explain": "16.45 / 1.645 = 10.",
-      "numeric": true,
-      "tolerance": 0.01
-    },
-    {
-      "id": "cv",
-      "type": "choice",
-      "prompt": "The coefficient of variation is:",
-      "choices": [
-        "The standard error as a percentage of the estimate",
-        "The margin of error times the estimate",
-        "The estimate divided by the population",
-        "The number of samples"
-      ],
-      "answer": 0,
-      "explain": "CV = (MOE / 1.645) / estimate × 100."
-    },
-    {
-      "id": "cv-calc",
-      "type": "fill",
-      "prompt": "An estimate is 20% with an MOE of ±6.58 points. What is its CV, in percent?",
-      "answers": [
-        "20"
-      ],
-      "explain": "6.58 / 1.645 = 4; 4 / 20 × 100 = 20.",
-      "numeric": true,
-      "tolerance": 0.5
-    },
-    {
-      "id": "rel-high",
-      "type": "choice",
-      "prompt": "Under the common rule of thumb, a CV under 12% means:",
-      "choices": [
-        "High reliability",
-        "Medium reliability",
-        "Low reliability",
-        "No estimate"
-      ],
-      "answer": 0,
-      "explain": "12 to 40% is medium, over 40% low."
-    },
-    {
-      "id": "rel-low",
-      "type": "choice",
-      "prompt": "Under the common rule of thumb, a CV of 50% means:",
-      "choices": [
-        "Low reliability",
-        "High reliability",
-        "Medium reliability",
-        "The estimate is exact"
-      ],
-      "answer": 0,
-      "explain": "Consider not showing it."
-    },
-    {
-      "id": "range-ci",
-      "type": "choice",
-      "prompt": "An estimate of 18% has an MOE of ±15 points. The true value could plausibly be:",
-      "choices": [
-        "Anywhere from 3% to 33%",
-        "Exactly 18%",
-        "From 15% to 18%",
-        "Over 33%"
-      ],
-      "answer": 0,
-      "explain": "Estimate minus and plus the MOE."
-    },
-    {
-      "id": "show-unc",
-      "type": "choice",
-      "prompt": "Which is a way to show uncertainty on a map?",
-      "choices": [
-        "Hatching estimates with low reliability",
-        "Removing the legend",
-        "Using quantiles",
-        "Making all colors darker"
-      ],
-      "answer": 0,
-      "explain": "Also side by side, bivariate, or in pop-ups."
-    },
-    {
-      "id": "bivariate",
-      "type": "choice",
-      "prompt": "A bivariate map of uncertainty shows:",
-      "choices": [
-        "The estimate and its reliability with two combined color scales",
-        "Two time periods",
-        "Two basemaps",
-        "Only the margin of error"
-      ],
-      "answer": 0,
-      "explain": "One of several ways to combine them."
-    },
-    {
-      "id": "compare",
-      "type": "choice",
-      "prompt": "Before saying two tracts differ, you should check:",
-      "choices": [
-        "Whether their difference is larger than its own margin of error",
-        "Whether they have the same color",
-        "Whether they touch",
-        "Their area"
-      ],
-      "answer": 0,
-      "explain": "Many map differences aren't significant."
-    },
-    {
-      "id": "other-unc",
-      "type": "choice",
-      "prompt": "Which earlier result also comes with uncertainty you could map?",
-      "choices": [
-        "A kriging standard error",
-        "A county name",
-        "A basemap",
-        "A legend title"
-      ],
-      "answer": 0,
-      "explain": "Also classification accuracy and geocoding error."
     },
     {
       "id": "dashboard",
@@ -524,39 +128,6 @@
       "explain": "Such as a county selector."
     },
     {
-      "id": "one-question",
-      "type": "choice",
-      "prompt": "Good dashboards start with:",
-      "choices": [
-        "One question and a few elements",
-        "As many charts as possible",
-        "Every field in the data",
-        "No map"
-      ],
-      "answer": 0,
-      "explain": "Twelve charts usually means no question was decided."
-    },
-    {
-      "id": "indicator-moe",
-      "type": "truefalse",
-      "prompt": "A number on a dashboard indicator shows its margin of error automatically.",
-      "answer": false,
-      "explain": "Put it there if it matters."
-    },
-    {
-      "id": "color-alone",
-      "type": "choice",
-      "prompt": "Which practice helps people who can't tell colors apart?",
-      "choices": [
-        "Pair color with labels or patterns",
-        "Use more colors",
-        "Use red and green only",
-        "Remove the legend"
-      ],
-      "answer": 0,
-      "explain": "Don't rely on color alone."
-    },
-    {
       "id": "alt-text",
       "type": "choice",
       "prompt": "Alternative text for a map should say:",
@@ -570,55 +141,478 @@
       "explain": "Screen readers read it aloud."
     },
     {
-      "id": "table",
+      "id": "clients",
       "type": "choice",
-      "prompt": "Giving the numbers in a table as well as on the map helps:",
+      "prompt": "In web GIS, Map Viewer, a dashboard, and Field Maps are all:",
       "choices": [
-        "People who can't read the map",
-        "Only print readers",
-        "No one",
-        "The basemap load faster"
+        "Clients",
+        "Servers",
+        "Services",
+        "Data stores"
       ],
       "answer": 0,
-      "explain": "The result shouldn't depend on reading the map."
+      "explain": "Clients ask the server and display what comes back."
     },
     {
-      "id": "phone",
+      "id": "tiles",
       "type": "choice",
-      "prompt": "Why check a web map on a phone?",
+      "prompt": "Map tiles are:",
       "choices": [
-        "Legends shrink and pop-ups cover the map",
-        "Phones use a different projection",
-        "Phones can't show pop-ups",
-        "Dashboards don't work on phones"
+        "Small squares of the map drawn ahead at fixed zoom levels",
+        "Polygons in a geodatabase",
+        "Pop-up windows",
+        "Credits"
       ],
       "answer": 0,
-      "explain": "Many people will open it there."
+      "explain": "Usually 256 pixels on a side, in Web Mercator."
     },
     {
-      "id": "privacy",
+      "id": "tiles-calc",
+      "type": "fill",
+      "prompt": "Zoom 0 is one tile, and each level splits every tile into four. How many tiles cover the world at zoom 4?",
+      "answers": [
+        "256"
+      ],
+      "explain": "4 to the power 4 = 256.",
+      "numeric": true
+    },
+    {
+      "id": "raster-tile",
       "type": "choice",
-      "prompt": "Results built from health records should be shared publicly only after:",
+      "prompt": "Zooming in past a raster tile's level makes the map:",
       "choices": [
-        "Aggregation and review",
-        "Converting to a tile layer",
-        "Adding a basemap",
-        "Classifying with quantiles"
+        "Blocky, because the pixels are enlarged",
+        "Sharper",
+        "Change projection",
+        "Lose its basemap"
       ],
       "answer": 0,
-      "explain": "See Chapter 20."
+      "explain": "Raster tiles are pictures drawn on the server."
     },
     {
-      "id": "order-publish",
+      "id": "vector-tile",
+      "type": "choice",
+      "prompt": "Vector tiles stay sharp at any zoom because:",
+      "choices": [
+        "The browser draws the geometry with a style",
+        "They are larger pictures",
+        "They use Web Mercator",
+        "They are stored in Pro"
+      ],
+      "answer": 0,
+      "explain": "They can be restyled without rebuilding them, too."
+    },
+    {
+      "id": "hosted-copy",
+      "type": "choice",
+      "prompt": "You fix an error in ArcGIS Pro after publishing a hosted feature layer. The web layer:",
+      "choices": [
+        "Keeps the old value until you overwrite it",
+        "Updates at once",
+        "Is deleted",
+        "Becomes a referenced layer"
+      ],
+      "answer": 0,
+      "explain": "A hosted layer is a copy."
+    },
+    {
+      "id": "referenced",
+      "type": "choice",
+      "prompt": "A referenced layer:",
+      "choices": [
+        "Reads data where they are, such as a registered enterprise geodatabase",
+        "Is a copy stored in ArcGIS Online",
+        "Can't be added to a web map",
+        "Uses feature storage credits"
+      ],
+      "answer": 0,
+      "explain": "Edits in the database show on the web at once."
+    },
+    {
+      "id": "ext-layer",
+      "type": "choice",
+      "prompt": "A layer added to your web map from a county's open data server:",
+      "choices": [
+        "Uses none of your storage but can change or disappear without notice",
+        "Is copied into your account",
+        "Always uses credits",
+        "Can never be updated"
+      ],
+      "answer": 0,
+      "explain": "Keep a dated copy of what an analysis used."
+    },
+    {
+      "id": "credits-store",
+      "type": "choice",
+      "prompt": "Which uses ArcGIS Online credits every month?",
+      "choices": [
+        "Storing a hosted feature layer",
+        "Viewing a web map",
+        "Building a StoryMap",
+        "Building an Instant App"
+      ],
+      "answer": 0,
+      "explain": "Feature storage is charged by size."
+    },
+    {
+      "id": "credits-free",
+      "type": "choice",
+      "prompt": "Which uses no credits?",
+      "choices": [
+        "Building a dashboard on an existing web map",
+        "Batch geocoding 1,000 addresses",
+        "Running a Map Viewer analysis tool",
+        "Storing a hosted tile layer"
+      ],
+      "answer": 0,
+      "explain": "Building and viewing apps is free."
+    },
+    {
+      "id": "credits-livingatlas",
+      "type": "choice",
+      "prompt": "Most Living Atlas layers are free. Which kind uses credits?",
+      "choices": [
+        "Premium content",
+        "Subscriber content",
+        "Basemaps",
+        "Live feeds"
+      ],
+      "answer": 0,
+      "explain": "Subscriber content needs an organizational account but no credits."
+    },
+    {
+      "id": "pro-credits",
+      "type": "truefalse",
+      "prompt": "Running a pretrained model with Detect Objects Using Deep Learning in ArcGIS Pro on your own computer uses ArcGIS Online credits.",
+      "answer": false,
+      "explain": "It needs Image Analyst and the deep learning frameworks, not credits."
+    },
+    {
+      "id": "instant",
+      "type": "choice",
+      "prompt": "Which builds a focused app from a ready-made template in a few minutes?",
+      "choices": [
+        "ArcGIS Instant Apps",
+        "ArcGIS Experience Builder",
+        "ArcGIS Velocity",
+        "ArcGIS Notebooks"
+      ],
+      "answer": 0,
+      "explain": "Speed over flexibility."
+    },
+    {
+      "id": "exb",
+      "type": "choice",
+      "prompt": "Which builds a custom app from connected widgets on pages, with a separate phone layout?",
+      "choices": [
+        "ArcGIS Experience Builder",
+        "ArcGIS Instant Apps",
+        "A web map",
+        "A tile layer"
+      ],
+      "answer": 0,
+      "explain": "The most flexible of the app builders."
+    },
+    {
+      "id": "living-atlas",
+      "type": "choice",
+      "prompt": "ArcGIS Living Atlas of the World is:",
+      "choices": [
+        "Esri's curated collection of maps, layers, imagery, and models",
+        "A desktop extension",
+        "A coordinate system",
+        "A credit plan"
+      ],
+      "answer": 0,
+      "explain": "Read each item's description and date."
+    },
+    {
+      "id": "image-service",
+      "type": "choice",
+      "prompt": "An image service can show NDVI on the fly because:",
+      "choices": [
+        "A raster function applies the band math on the server",
+        "The client downloads every scene",
+        "NDVI is stored as tiles",
+        "It uses vector tiles"
+      ],
+      "answer": 0,
+      "explain": "Only the pixels in view are sent."
+    },
+    {
+      "id": "stac",
+      "type": "choice",
+      "prompt": "A STAC catalog lets you:",
+      "choices": [
+        "Search cloud imagery by place, date, and properties such as cloud cover",
+        "Draw vector tiles",
+        "Geocode addresses",
+        "Train a deep learning model"
+      ],
+      "answer": 0,
+      "explain": "Pro can read the scenes straight from cloud storage."
+    },
+    {
+      "id": "dl-needs",
+      "type": "choice",
+      "prompt": "Detect Objects Using Deep Learning in ArcGIS Pro needs:",
+      "choices": [
+        "The Image Analyst extension and the deep learning frameworks",
+        "Network Analyst",
+        "Only an ArcGIS Online account",
+        "A 3D scene"
+      ],
+      "answer": 0,
+      "explain": "These may not be installed on every computer."
+    },
+    {
+      "id": "confidence",
+      "type": "choice",
+      "prompt": "Keeping only detections with a high confidence score usually:",
+      "choices": [
+        "Raises precision and lowers recall",
+        "Raises recall and lowers precision",
+        "Raises both",
+        "Changes neither"
+      ],
+      "answer": 0,
+      "explain": "Fewer, surer detections."
+    },
+    {
+      "id": "assistant",
+      "type": "choice",
+      "prompt": "An AI assistant in ArcGIS drafts an Arcade expression for you. You should:",
+      "choices": [
+        "Test it on a case you can check, and understand it before relying on it",
+        "Use it without checking",
+        "Never use assistants",
+        "Paste your data into it first"
+      ],
+      "answer": 0,
+      "explain": "Assistants can be confidently wrong."
+    },
+    {
+      "id": "live-feed",
+      "type": "choice",
+      "prompt": "A Living Atlas layer of current weather warnings is an example of a:",
+      "choices": [
+        "Live feed",
+        "Hosted tile layer",
+        "Referenced enterprise layer",
+        "Deep learning package"
+      ],
+      "answer": 0,
+      "explain": "Its provider updates it continuously."
+    },
+    {
+      "id": "refresh",
+      "type": "choice",
+      "prompt": "Setting a layer's refresh interval in a web map makes open maps and dashboards:",
+      "choices": [
+        "Fetch new data every few minutes",
+        "Use less storage",
+        "Draw faster tiles",
+        "Change sharing levels"
+      ],
+      "answer": 0,
+      "explain": "Useful for regularly updated layers."
+    },
+    {
+      "id": "schedule",
+      "type": "choice",
+      "prompt": "A hosted layer of store data that changes every quarter could be kept current by:",
+      "choices": [
+        "A scheduled notebook task that overwrites it",
+        "Choosing a new basemap",
+        "Sharing it with everyone",
+        "Converting it to a tile layer"
+      ],
+      "answer": 0,
+      "explain": "Chapter 17 covers notebook tasks."
+    },
+    {
+      "id": "twin",
+      "type": "choice",
+      "prompt": "A 3D city model becomes a digital twin when:",
+      "choices": [
+        "It is kept up to date with data from the real city and used to test decisions",
+        "It is shared publicly",
+        "It has textures",
+        "It is drawn as tiles"
+      ],
+      "answer": 0,
+      "explain": "Ask what is updated, how often, and by whom."
+    },
+    {
+      "id": "cnn",
+      "type": "choice",
+      "prompt": "A convolutional neural network learns:",
+      "choices": [
+        "Filters that respond first to edges and colors, then to shapes and objects",
+        "Only the values in each band",
+        "Coordinates of each pixel",
+        "Census tract boundaries"
+      ],
+      "answer": 0,
+      "explain": "Layer after layer."
+    },
+    {
+      "id": "objdet",
+      "type": "choice",
+      "prompt": "A model that draws a box around each car is doing:",
+      "choices": [
+        "Object detection",
+        "Pixel classification",
+        "Instance segmentation",
+        "Interpolation"
+      ],
+      "answer": 0,
+      "explain": "Boxes around objects."
+    },
+    {
+      "id": "pixel",
+      "type": "choice",
+      "prompt": "Labeling every pixel as tree canopy or not is:",
+      "choices": [
+        "Pixel classification (semantic segmentation)",
+        "Object detection",
+        "Instance segmentation",
+        "Geocoding"
+      ],
+      "answer": 0,
+      "explain": "Like a land cover map."
+    },
+    {
+      "id": "instance",
+      "type": "choice",
+      "prompt": "Outlining each building as its own polygon, even when two touch, is:",
+      "choices": [
+        "Instance segmentation",
+        "Pixel classification",
+        "Object detection with boxes",
+        "Aggregation"
+      ],
+      "answer": 0,
+      "explain": "Mask R-CNN does this."
+    },
+    {
+      "id": "pretrained",
+      "type": "choice",
+      "prompt": "Most GIS work with deep learning starts from:",
+      "choices": [
+        "A pretrained model, such as one from ArcGIS Living Atlas",
+        "Training a model from scratch on a laptop",
+        "A confusion matrix",
+        "A web map"
+      ],
+      "answer": 0,
+      "explain": "Packaged as a .dlpk and run with Detect Objects Using Deep Learning."
+    },
+    {
+      "id": "domain",
+      "type": "choice",
+      "prompt": "A model trained on suburban roofs misses farm buildings in a rural county. This is:",
+      "choices": [
+        "Domain shift",
+        "Overfitting the reference",
+        "Suppression",
+        "Aggregation"
+      ],
+      "answer": 0,
+      "explain": "Models do best on imagery like their training data."
+    },
+    {
+      "id": "random-errors",
+      "type": "truefalse",
+      "prompt": "A model's errors are usually spread evenly across kinds of buildings and places.",
+      "answer": false,
+      "explain": "Errors can fall on particular groups, such as mobile homes."
+    },
+    {
+      "id": "iou-calc",
+      "type": "fill",
+      "prompt": "Two footprints share 40 m², and together cover 100 m². What is their IoU?",
+      "answers": [
+        "0.4"
+      ],
+      "explain": "40 / 100.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "precision",
+      "type": "fill",
+      "prompt": "A model finds 20 buildings, of which 15 match the reference. What is its precision?",
+      "answers": [
+        "0.75"
+      ],
+      "explain": "15 / 20.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "f1",
+      "type": "choice",
+      "prompt": "The F1 score is high only when:",
+      "choices": [
+        "Both precision and recall are high",
+        "Precision is high",
+        "Recall is high",
+        "IoU is below 0.5"
+      ],
+      "answer": 0,
+      "explain": "It is their harmonic mean."
+    },
+    {
+      "id": "use-recall",
+      "type": "choice",
+      "prompt": "For counting homes in an emergency plan, which matters most?",
+      "choices": [
+        "Recall",
+        "Precision",
+        "The model's file size",
+        "The IoU of the largest building"
+      ],
+      "answer": 0,
+      "explain": "Each missed home is a household no one plans for."
+    },
+    {
+      "id": "use-prec",
+      "type": "choice",
+      "prompt": "For sending assessors to new buildings for tax records, which matters most?",
+      "choices": [
+        "Precision",
+        "Recall",
+        "F1 of zero",
+        "The number of training samples"
+      ],
+      "answer": 0,
+      "explain": "False positives waste visits."
+    },
+    {
+      "id": "reference",
+      "type": "choice",
+      "prompt": "The best reference for checking a model's buildings is:",
+      "choices": [
+        "Footprints digitized from the same imagery, in a random sample of areas",
+        "Another model's footprints",
+        "Footprints from a survey ten years older",
+        "The model's own output"
+      ],
+      "answer": 0,
+      "explain": "Older or modeled references carry their own errors."
+    },
+    {
+      "id": "model-steps",
       "type": "order",
-      "prompt": "Put the steps of sharing a result in order.",
+      "prompt": "Put the steps of checking a building model in order.",
       "answer": [
-        "Design the map and pop-ups in Pro",
-        "Run Analyze and fix errors",
-        "Share the web map with a group",
-        "Build a dashboard from the web map"
+        "Run the pretrained model on the imagery",
+        "Regularize the footprints",
+        "Compare them with reference footprints at an IoU threshold",
+        "Compute precision, recall, and F1"
       ],
-      "explain": "Test with someone outside the analysis."
+      "explain": "Then look at what kinds of buildings it misses."
     }
   ]
 }

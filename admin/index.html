@@ -1775,7 +1775,7 @@
   // Each unit quiz (unit-1 ... unit-5) comes right after its unit's last chapter.
   // Quiz bank ids (quizzes/*.json) in book order, so the admin page lists
   // chapter quizzes in the order of the book. Add each new bank's id here.
-  const BOOK_ORDER = ["giscience-foundations", "geodesy-datums-projections", "data-models-topology", "data-quality-metadata", "unit-1", "reproducible-workflows", "python-arcpy", "unit-2", "geodatabases-sql", "data-acquisition", "unit-3", "spatial-autocorrelation", "hot-spot-analysis", "point-patterns", "interpolation", "spatial-regression", "unit-4", "rasters-terrain", "hydrology", "remote-sensing", "unit-5", "network-analysis", "suitability", "unit-6", "web-gis", "ethics-geoai", "unit-7"];
+  const BOOK_ORDER = ["giscience-foundations", "geodesy-datums-projections", "data-models-topology", "unit-1", "geodatabases-sql", "data-acquisition", "unit-2", "vector-analysis", "raster-analysis", "cost-distance", "unit-3", "terrain-analysis", "modeling-3d", "interpolation", "unit-4", "spatial-statistics", "network-analysis", "unit-5", "spatial-diffusion", "agent-based-modeling", "remote-sensing", "unit-6", "automation-reproducibility", "cartography", "web-gis", "ethics-geoai", "unit-7"];
   const isUnitQuiz = (c) => /^unit-\d+$/.test(c);
   function chapters() {
     const titles = {};

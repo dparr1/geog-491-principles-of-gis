@@ -1,0 +1,645 @@
+{
+  "id": "automation-reproducibility",
+  "title": "Automation, Scripting, and Reproducible GIS",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "repro-def",
+      "type": "choice",
+      "prompt": "Same data, same methods, same result. This is:",
+      "choices": [
+        "Reproducibility",
+        "Replicability",
+        "Robustness",
+        "Generalizability"
+      ],
+      "answer": 0,
+      "explain": "Reproducibility is the minimum standard: your own steps on your own data give your answer again."
+    },
+    {
+      "id": "repli-def",
+      "type": "choice",
+      "prompt": "New data, same methods, consistent result. This is:",
+      "choices": [
+        "Replicability",
+        "Reproducibility",
+        "Robustness",
+        "Lineage"
+      ],
+      "answer": 0,
+      "explain": "Replication tests whether a finding holds in another place or time."
+    },
+    {
+      "id": "robust-def",
+      "type": "choice",
+      "prompt": "Same data, different reasonable methods, same conclusion. The Turing Way calls this:",
+      "choices": [
+        "Robust",
+        "Replicable",
+        "Reproducible",
+        "Generalizable"
+      ],
+      "answer": 0,
+      "explain": "A robust result does not depend on one particular method."
+    },
+    {
+      "id": "replication-fail",
+      "type": "truefalse",
+      "prompt": "In geography, a failure to replicate a result in another place can be a real finding rather than a mistake.",
+      "answer": true,
+      "explain": "Spatial heterogeneity means relationships can honestly differ between places, as Kedron and colleagues argue."
+    },
+    {
+      "id": "why-hard",
+      "type": "choice",
+      "prompt": "Which is NOT a common reason GIS work is hard to reproduce?",
+      "choices": [
+        "Geoprocessing tools always give random results",
+        "Clicks in dialog boxes leave no record you look at",
+        "Web data are edited after you use them",
+        "Absolute file paths break on another computer"
+      ],
+      "answer": 0,
+      "explain": "Most tools are deterministic; the problems are records, hidden settings, changing data and software, and paths."
+    },
+    {
+      "id": "raw",
+      "type": "choice",
+      "prompt": "How should you treat files in a project's data/raw folder?",
+      "choices": [
+        "As read-only originals; write changes elsewhere",
+        "As scratch space",
+        "As the place to save edits",
+        "As outputs you can delete"
+      ],
+      "answer": 0,
+      "explain": "Keeping raw data untouched means you can always rerun from the start."
+    },
+    {
+      "id": "relative",
+      "type": "choice",
+      "prompt": "Why store relative paths in an ArcGIS Pro project?",
+      "choices": [
+        "So it still finds its data when the folder moves to another computer",
+        "To make maps draw faster",
+        "To reproject data automatically",
+        "To shrink the geodatabase"
+      ],
+      "answer": 0,
+      "explain": "A path given from the project's own folder moves with the folder."
+    },
+    {
+      "id": "data-record",
+      "type": "choice",
+      "prompt": "Which belongs in a data record for a download?",
+      "choices": [
+        "Source, address or catalog, download date, vintage, coordinate system, license",
+        "Only the file name",
+        "Only the map's title",
+        "Your grade"
+      ],
+      "answer": 0,
+      "explain": "A data record is the lineage of each input."
+    },
+    {
+      "id": "history",
+      "type": "fill",
+      "prompt": "Which ArcGIS Pro pane lists every geoprocessing tool you have run, with its parameters?",
+      "answers": [
+        "History"
+      ],
+      "explain": "The History pane (Analysis tab) can reopen a tool or copy its Python command.",
+      "ignoreCase": true
+    },
+    {
+      "id": "history-clean",
+      "type": "truefalse",
+      "prompt": "The History pane records only the steps that worked.",
+      "answer": false,
+      "explain": "It records everything you ran, mistakes included, which is why you turn the good steps into a model."
+    },
+    {
+      "id": "value-var",
+      "type": "choice",
+      "prompt": "A model element that holds a number such as a distance is a:",
+      "choices": [
+        "Value variable",
+        "Data variable",
+        "Derived data",
+        "Precondition"
+      ],
+      "answer": 0,
+      "explain": "Value variables hold settings that you want to see and change."
+    },
+    {
+      "id": "param",
+      "type": "choice",
+      "prompt": "Marking a variable with P in ModelBuilder means:",
+      "choices": [
+        "It appears in the dialog when the model runs as a tool",
+        "It is deleted after the run",
+        "It runs first",
+        "It is private"
+      ],
+      "answer": 0,
+      "explain": "Parameters turn a one-off diagram into a reusable tool."
+    },
+    {
+      "id": "inline",
+      "type": "fill",
+      "prompt": "If the model variable Name holds wake, what does the output name low_access_%Name% become?",
+      "answers": [
+        "low_access_wake"
+      ],
+      "explain": "Percent signs around a variable's name insert its value.",
+      "ignoreCase": true
+    },
+    {
+      "id": "iter-field",
+      "type": "choice",
+      "prompt": "Which iterator runs a model once for each unique value of a field, such as each county name?",
+      "choices": [
+        "Iterate Field Values",
+        "For",
+        "Iterate Feature Classes",
+        "Iterate Rasters"
+      ],
+      "answer": 0,
+      "explain": "Iterate Field Values steps through the distinct values in a field."
+    },
+    {
+      "id": "iter-for",
+      "type": "choice",
+      "prompt": "Which iterator runs a model for each number in a range, such as distances from 0.5 to 2 miles?",
+      "choices": [
+        "For",
+        "Iterate Field Values",
+        "Iterate Row Selection",
+        "While"
+      ],
+      "answer": 0,
+      "explain": "The For iterator steps from a start value to an end value by an increment."
+    },
+    {
+      "id": "one-iter",
+      "type": "truefalse",
+      "prompt": "A single model can contain more than one iterator.",
+      "answer": false,
+      "explain": "A model holds only one iterator, so a common pattern is a small iterating model that calls a larger model."
+    },
+    {
+      "id": "export-py",
+      "type": "choice",
+      "prompt": "Where can you turn a model into a Python script?",
+      "choices": [
+        "Export on the ModelBuilder tab",
+        "The Symbology pane",
+        "Map Properties",
+        "The Catalog's Portal tab"
+      ],
+      "answer": 0,
+      "explain": "The exported script is a starting point; check paths and test it before trusting it."
+    },
+    {
+      "id": "export-ready",
+      "type": "truefalse",
+      "prompt": "A model exported to Python is always ready to run on another computer without changes.",
+      "answer": false,
+      "explain": "Exported scripts can contain hard-coded paths and model-only settings. Test before you trust them."
+    },
+    {
+      "id": "git",
+      "type": "choice",
+      "prompt": "Why do analysts often move a finished workflow from a model into a Python script?",
+      "choices": [
+        "Scripts are plain text that version control like Git can track and compare",
+        "Scripts need no license",
+        "Models cannot be saved",
+        "Scripts draw better maps"
+      ],
+      "answer": 0,
+      "explain": "Toolboxes and .aprx files are binary; scripts and READMEs can be compared line by line."
+    },
+    {
+      "id": "log-cols",
+      "type": "choice",
+      "prompt": "Which belongs in an AI-use log?",
+      "choices": [
+        "Date, tool, what was asked, what was used, how it was checked",
+        "Only the final answer",
+        "Your password",
+        "The AI's full training data"
+      ],
+      "answer": 0,
+      "explain": "The log makes AI use visible and your work reproducible."
+    },
+    {
+      "id": "ppkx",
+      "type": "choice",
+      "prompt": "Which tool bundles a project with its maps, toolboxes, and local data into one file?",
+      "choices": [
+        "Package Project",
+        "Export Features",
+        "Consolidate Locator",
+        "Copy Features"
+      ],
+      "answer": 0,
+      "explain": "Package Project makes a .ppkx file."
+    },
+    {
+      "id": "ppkx-web",
+      "type": "truefalse",
+      "prompt": "A project package contains full copies of layers that come from web services.",
+      "answer": false,
+      "explain": "Web layers are included as links, so keep your own copies of downloaded data with records."
+    },
+    {
+      "id": "readme-last",
+      "type": "choice",
+      "prompt": "Why write the README last?",
+      "choices": [
+        "So you can check that its steps run, in order, on the packaged copy",
+        "Because it is optional",
+        "Because Pro writes it",
+        "To save time"
+      ],
+      "answer": 0,
+      "explain": "A README that doesn't match what actually runs is worse than none."
+    },
+    {
+      "id": "why-scale",
+      "type": "choice",
+      "prompt": "Which is a reason to move a workflow from a model to a script?",
+      "choices": [
+        "A loop can run it over hundreds of inputs with no one-iterator limit",
+        "Scripts need no ArcGIS license",
+        "Scripts always run faster than tools",
+        "Models can't be saved"
+      ],
+      "answer": 0,
+      "explain": "Scale, logic, and a plain-text record are the main reasons."
+    },
+    {
+      "id": "always-script",
+      "type": "truefalse",
+      "prompt": "A script is always better than clicking through the tools, even for a one-off task.",
+      "answer": false,
+      "explain": "For a task you will never repeat, clicking is often faster. Scripts pay off when work is repeated or must be recorded."
+    },
+    {
+      "id": "env-name",
+      "type": "choice",
+      "prompt": "ArcGIS Pro's default Python environment is called:",
+      "choices": [
+        "arcgispro-py3",
+        "base",
+        "arcpy-env",
+        "pro-python"
+      ],
+      "answer": 0,
+      "explain": "Pro installs Python 3 with ArcPy in a conda environment named arcgispro-py3."
+    },
+    {
+      "id": "where-notebook",
+      "type": "choice",
+      "prompt": "Which is best for building a workflow step by step with notes, code, and output together?",
+      "choices": [
+        "A notebook in ArcGIS Pro",
+        "The Python window",
+        "A script tool",
+        "The History pane"
+      ],
+      "answer": 0,
+      "explain": "Notebooks (.ipynb) keep explanations, code cells, and results in one document."
+    },
+    {
+      "id": "addfield",
+      "type": "choice",
+      "prompt": "The ArcPy function for the Add Field tool is:",
+      "choices": [
+        "arcpy.management.AddField",
+        "arcpy.analysis.AddField",
+        "arcpy.da.AddField",
+        "arcpy.AddFieldTool"
+      ],
+      "answer": 0,
+      "explain": "Tools are named by toolbox alias and tool name without spaces. Add Field is in Data Management."
+    },
+    {
+      "id": "copy-cmd",
+      "type": "choice",
+      "prompt": "What's the quickest way to see a tool's ArcPy syntax with the exact values you used?",
+      "choices": [
+        "Right-click it in the History pane and copy the Python command",
+        "Search the web for an example",
+        "Export the map",
+        "Open the tool's metadata"
+      ],
+      "answer": 0,
+      "explain": "Copy Python Command gives a working line with every parameter you set."
+    },
+    {
+      "id": "overwrite",
+      "type": "choice",
+      "prompt": "A script stops the second time you run it with ERROR 000725, dataset already exists. Which setting fixes it?",
+      "choices": [
+        "arcpy.env.overwriteOutput = True",
+        "arcpy.env.workspace = None",
+        "arcpy.env.scratchGDB = True",
+        "arcpy.env.outputCoordinateSystem = None"
+      ],
+      "answer": 0,
+      "explain": "overwriteOutput lets tools replace existing outputs."
+    },
+    {
+      "id": "standalone-env",
+      "type": "truefalse",
+      "prompt": "A standalone script automatically uses the environment settings you made in the ArcGIS Pro session.",
+      "answer": false,
+      "explain": "A standalone script starts from the defaults, so set every environment it relies on at the top."
+    },
+    {
+      "id": "describe",
+      "type": "choice",
+      "prompt": "Which function tells you a feature class's geometry type and coordinate system?",
+      "choices": [
+        "arcpy.Describe",
+        "arcpy.ListFields",
+        "arcpy.Exists",
+        "arcpy.GetMessages"
+      ],
+      "answer": 0,
+      "explain": "Describe returns properties such as shapeType and spatialReference."
+    },
+    {
+      "id": "exists",
+      "type": "choice",
+      "prompt": "What does arcpy.Exists(\"supermarkets\") return if the dataset isn't there?",
+      "choices": [
+        "False",
+        "An error",
+        "None",
+        "0 features"
+      ],
+      "answer": 0,
+      "explain": "Exists lets a script check an input before a tool fails on it."
+    },
+    {
+      "id": "update",
+      "type": "fill",
+      "prompt": "To change values row by row, use an arcpy.da.___Cursor.",
+      "answers": [
+        "Update",
+        "UpdateCursor"
+      ],
+      "explain": "An update cursor changes a row with updateRow or removes it with deleteRow.",
+      "ignoreCase": true
+    },
+    {
+      "id": "insert",
+      "type": "choice",
+      "prompt": "Which cursor method adds a new row?",
+      "choices": [
+        "insertRow",
+        "updateRow",
+        "addRow",
+        "appendRow"
+      ],
+      "answer": 0,
+      "explain": "InsertCursor.insertRow takes the values in the order of the fields you listed."
+    },
+    {
+      "id": "with",
+      "type": "choice",
+      "prompt": "Why open a cursor in a with block?",
+      "choices": [
+        "It closes the cursor and releases its lock even if an error occurs",
+        "It makes the cursor faster",
+        "It's required for search cursors only",
+        "It reads every field"
+      ],
+      "answer": 0,
+      "explain": "A cursor left open can lock the data so other tools can't write to it."
+    },
+    {
+      "id": "execerr",
+      "type": "choice",
+      "prompt": "Which exception does a failed geoprocessing tool raise?",
+      "choices": [
+        "arcpy.ExecuteError",
+        "IndexError",
+        "KeyError",
+        "arcpy.ToolError"
+      ],
+      "answer": 0,
+      "explain": "Catch arcpy.ExecuteError and print arcpy.GetMessages(2)."
+    },
+    {
+      "id": "sev2",
+      "type": "choice",
+      "prompt": "arcpy.GetMessages(2) returns:",
+      "choices": [
+        "Only the error messages",
+        "Only warnings",
+        "Every message",
+        "The tool's run time"
+      ],
+      "answer": 0,
+      "explain": "Severity 0 is information, 1 warnings, and 2 errors."
+    },
+    {
+      "id": "empty-silent",
+      "type": "truefalse",
+      "prompt": "Running Select with a where clause that matches nothing usually raises an error.",
+      "answer": false,
+      "explain": "It makes an empty output and succeeds, which is why a script should check counts."
+    },
+    {
+      "id": "debug",
+      "type": "order",
+      "prompt": "Put these habits for a new script in a sensible order.",
+      "answer": [
+        "Test it on one small input",
+        "Check the output's count and a value you know",
+        "Run it on every input",
+        "Record what you ran in the README"
+      ],
+      "explain": "Small test, check, scale up, then record."
+    },
+    {
+      "id": "mp-module",
+      "type": "choice",
+      "prompt": "Which module scripts ArcGIS Pro maps and layouts?",
+      "choices": [
+        "arcpy.mp",
+        "arcpy.mapping",
+        "arcpy.carto",
+        "arcpy.layout"
+      ],
+      "answer": 0,
+      "explain": "arcpy.mapping was ArcMap's module; ArcGIS Pro uses arcpy.mp."
+    },
+    {
+      "id": "current-standalone",
+      "type": "truefalse",
+      "prompt": "arcpy.mp.ArcGISProject(\"CURRENT\") works in a standalone script run outside ArcGIS Pro.",
+      "answer": false,
+      "explain": "There is no current project when Pro isn't running the code."
+    },
+    {
+      "id": "getparam",
+      "type": "choice",
+      "prompt": "In a script tool, which function reads the first parameter from the dialog?",
+      "choices": [
+        "arcpy.GetParameterAsText(0)",
+        "arcpy.GetParameter(1)",
+        "sys.argv[0]",
+        "arcpy.ReadParameter(0)"
+      ],
+      "answer": 0,
+      "explain": "Parameters are numbered from 0 in the order set in the tool's properties."
+    },
+    {
+      "id": "arcgis-api",
+      "type": "choice",
+      "prompt": "Which package works with ArcGIS Online items, such as publishing hosted layers?",
+      "choices": [
+        "The ArcGIS API for Python (arcgis)",
+        "arcpy.da",
+        "arcpy.mp",
+        "os"
+      ],
+      "answer": 0,
+      "explain": "ArcPy works with local data through ArcGIS Pro; the arcgis package works with items in a portal such as ArcGIS Online."
+    },
+    {
+      "id": "api-gis-home",
+      "type": "choice",
+      "prompt": "In an ArcGIS Online notebook, what does gis = GIS(\"home\") do?",
+      "choices": [
+        "Opens the ArcGIS Pro project on your computer",
+        "Signs in as the account running the notebook, with no password in the code",
+        "Connects anonymously to public content only",
+        "Creates a new ArcGIS Online organization"
+      ],
+      "answer": 1,
+      "explain": "GIS(\"home\") uses the signed-in account, so the notebook can be shared without exposing a password."
+    },
+    {
+      "id": "api-gis-pro",
+      "type": "truefalse",
+      "prompt": "In an ArcGIS Pro notebook, GIS(\"pro\") connects the ArcGIS API for Python to the portal you are signed in to in Pro.",
+      "answer": true,
+      "explain": "It reuses Pro's sign-in, such as your UNC ArcGIS Online account."
+    },
+    {
+      "id": "api-search",
+      "type": "choice",
+      "prompt": "Which ArcGIS API for Python call finds items in ArcGIS Online, such as your feature layers about food access?",
+      "choices": [
+        "arcpy.ListFeatureClasses()",
+        "gis.content.search()",
+        "arcpy.da.SearchCursor()",
+        "aprx.listMaps()"
+      ],
+      "answer": 1,
+      "explain": "gis.content.search takes a query and an item type and returns matching items; the arcpy functions work with local data."
+    },
+    {
+      "id": "runtime-arcpy",
+      "type": "choice",
+      "prompt": "Which ArcGIS Online notebook runtime includes ArcPy?",
+      "choices": [
+        "Standard",
+        "Advanced",
+        "Every runtime",
+        "None; ArcPy never runs in ArcGIS Online"
+      ],
+      "answer": 1,
+      "explain": "The Standard runtime has the ArcGIS API for Python but not ArcPy; the Advanced runtime adds ArcPy and uses credits while it runs."
+    },
+    {
+      "id": "runtime-credits",
+      "type": "truefalse",
+      "prompt": "A notebook that runs on ArcGIS Online's Advanced runtime uses credits for the time it runs.",
+      "answer": true,
+      "explain": "Advanced and GPU runtimes use credits by the minute, so plan their use, especially on a schedule."
+    },
+    {
+      "id": "schedule-owner",
+      "type": "choice",
+      "prompt": "Which is true of a scheduled notebook task in ArcGIS Online?",
+      "choices": [
+        "It runs as the notebook's owner, and stops working if that account loses access",
+        "It runs as whoever last opened the item",
+        "It never uses credits",
+        "It can only run once"
+      ],
+      "answer": 0,
+      "explain": "Document who owns a task, because it depends on that account's privileges."
+    },
+    {
+      "id": "schedule-check",
+      "type": "choice",
+      "prompt": "A nightly task overwrites a hosted food access layer. What should the notebook do before it overwrites the layer?",
+      "choices": [
+        "Nothing; the schedule guarantees new data",
+        "Check that the new input arrived and that its counts are plausible, and raise an error rather than publish an empty layer",
+        "Delete the old layer first in case the new run fails",
+        "Share the layer with Everyone"
+      ],
+      "answer": 1,
+      "explain": "No one watches a scheduled run, so the notebook has to check its own inputs and outputs and fail loudly."
+    },
+    {
+      "id": "api-version",
+      "type": "choice",
+      "prompt": "Older examples on the web add items with gis.content.add and share them with item.share. What should you record so that your notebook can be rerun?",
+      "choices": [
+        "Nothing; the API never changes",
+        "The version from arcgis.__version__, along with the ArcGIS Pro version, in the README",
+        "Your ArcGIS Online password",
+        "The time of day you ran it"
+      ],
+      "answer": 1,
+      "explain": "The API changed how items are added and shared in version 2.3, so the version is part of the record."
+    },
+    {
+      "id": "batch-glob",
+      "type": "choice",
+      "prompt": "What does glob.glob(os.path.join(folder, \"tracts_*.csv\")) return?",
+      "choices": [
+        "A list of the paths of every file in the folder whose name matches tracts_*.csv",
+        "The first matching file only",
+        "A feature class",
+        "The number of files in the folder"
+      ],
+      "answer": 0,
+      "explain": "A batch loop runs the same steps on each path in the list."
+    },
+    {
+      "id": "share-scope",
+      "type": "choice",
+      "prompt": "You publish a hosted layer of results from a notebook. Who should you share it with?",
+      "choices": [
+        "Everyone, so it is easy to find",
+        "The smallest group that needs it",
+        "No one, ever",
+        "Every group you belong to"
+      ],
+      "answer": 1,
+      "explain": "Sharing decides who sees data; share as narrowly as the purpose allows, especially for data about people."
+    },
+    {
+      "id": "miles",
+      "type": "fill",
+      "prompt": "Near reports NEAR_DIST = 3218.688 meters. How many miles is that?",
+      "answers": [
+        "2"
+      ],
+      "explain": "3218.688 / 1609.344 = 2 miles.",
+      "numeric": true,
+      "tolerance": 0.01
+    }
+  ]
+}

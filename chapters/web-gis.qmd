@@ -1,38 +1,72 @@
 ---
-title: "Cartography and Web GIS for Analysis"
+title: "Web GIS, Cloud, and Emerging Technologies"
 ---
 
-*Estimated reading time: about 13 minutes.*
+*Estimated reading time: about 26 minutes.*
 
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 
 By the end of this chapter you should be able to:
 
-1.  Share analysis results from ArcGIS Pro as web layers and a web map, and choose who can see them.
-2.  Choose a classification, a color scheme, and a measure (count or rate) that show a result honestly, and explain how each choice changes the map.
-3.  Compute the reliability of American Community Survey estimates from their margins of error, and map an estimate together with its uncertainty.
-4.  Decide when a result needs a dashboard, a story, or a single map, and design a dashboard around one question.
-5.  Apply web accessibility practices, such as alternative text, contrast, and not relying on color alone, to maps and apps.
+1.  Describe how web GIS works, from servers and services to clients, and explain raster tiles, vector tiles, and hosted and referenced layers.
+2.  Share analysis results from ArcGIS Pro as hosted layers and a web map with clear pop-ups, choose who can see them, and say which ArcGIS Online actions use credits or storage.
+3.  Choose among StoryMaps, Dashboards, Instant Apps, and Experience Builder for a purpose and an audience, and design what you build so everyone can use it.
+4.  Find and use cloud data in ArcGIS: Living Atlas layers, image services, and STAC catalogs in ArcGIS Pro.
+5.  Run a pretrained deep learning model in ArcGIS Pro, measure its accuracy with intersection over union, precision, recall, and F1, and use AI assistants with care.
+6.  Explain how live feeds, regularly updated layers, and digital twins keep a web GIS current, and what keeping it current costs.
 :::
 
-Suppose the health council from Chapter 17 liked your clinic access results and now asks for something its members can use themselves: a map they can open on a phone before a meeting, click on their own neighborhood, and see the travel time, the 2SFCA score, and how many people live there. One member adds a caution. Last year someone showed the council a census map of households without a car, and the numbers for some small rural tracts turned out to be little better than guesses. Can your map show which numbers to trust?
+Suppose the health council from Chapter 13 liked your clinic access results and now asks for something its members can use themselves: a map they can open on a phone before a meeting, a page that tells them how many people live far from a clinic, and a short story they can send to county commissioners. The same week, Orange County's emergency management office asks whether its storm dashboard could show stream gauges as the water rises, and the county's planning office asks whether a free AI model could update its building footprints from new aerial photos.
 
-That is a question about **communicating analysis**. This chapter covers the step that comes after the analysis: sharing results to the web, making the cartographic choices that decide what a map seems to say, showing the uncertainty that comes with every estimate, and building dashboards and stories that let people explore without being misled.
+All three requests are about the web and the cloud. This chapter explains how web maps reach a browser, how to share results from ArcGIS Pro and build apps on them in ArcGIS Online, where cloud data and imagery come from, how to run and check a pretrained GeoAI model, and how live data, digital twins, and AI assistants are changing GIS work. The habit that runs through it is the same one as in the rest of the book: know what your map rests on, and check it before anyone relies on it.
+
+## How web GIS works {#sec-web-architecture}
+
+**Web GIS** puts maps, data, and analysis on servers that people reach through a browser or an app. It has three parts (@fig-web-architecture):
+
+- **Servers** store data and answer requests. In the ArcGIS system they are ArcGIS Online, which Esri runs in the cloud, or ArcGIS Enterprise, which an organization runs on its own computers.
+- **Services** are the server's ways of answering. A feature service sends features, a map or tile service sends images, and an image service sends raster data. Chapter 5 compares ArcGIS REST services with the open OGC standards, such as WMS and OGC API Features.
+- **Clients** ask and display: Map Viewer in a browser, the apps built on web maps, Field Maps on a phone, ArcGIS Pro, or a program you write.
+
+Each time you pan a web map, the client sends requests and the server answers, often dozens of times a second. A request for a tile names its zoom level and position; a request to a feature service is a query with a where clause and an extent, like the SQL of Chapter 4.
+
+![The parts of web GIS. Data from an ArcGIS Pro project are copied to ArcGIS Online as hosted layers; data in an enterprise geodatabase or in cloud storage can be served where they are. Web maps combine layers, and apps are built on web maps. Clients and servers trade requests and responses.](../images/web-gis/architecture.png){#fig-web-architecture fig-alt="A diagram in three columns. Left, where the data live: an ArcGIS Pro project with a file geodatabase, an enterprise geodatabase, and cloud storage holding Cloud Optimized GeoTIFFs searchable through a STAC catalog. Middle, servers: a hosted feature layer and a hosted tile or vector tile layer in light blue, reached by arrows labeled share: copy from the Pro project; a referenced map or feature layer in green, reached by an arrow labeled register: reference from the enterprise geodatabase; and an imagery layer in green, reached by an arrow labeled read only what is needed from cloud storage. Right, clients: a web map in Map Viewer, with an arrow down to apps built on web maps (Dashboards, StoryMaps, Instant Apps, Experience Builder), and other clients (ArcGIS Pro, Field Maps, JavaScript apps, Python). Two-way arrows join the server items to the clients. A note says clients request a tile or a query and servers answer with image tiles, vector tiles, or JSON features."}
+
+### Tiles {#sec-web-tiles}
+
+Drawing a detailed map from scratch for every request would be slow, so most basemaps and many large layers are drawn ahead of time as **tiles**: small squares, usually 256 pixels on a side, cut from the map at a fixed set of **zoom levels**. At zoom 0 one tile shows the whole world, and each level splits every tile into four, so a tile is named by its zoom, column, and row (@fig-web-tiles, @tbl-web-zoom). The scheme is built on the Web Mercator projection (Chapter 2), which is why web basemaps use it, and why areas far from the equator look larger than they are.
+
+![Left: the tile pyramid. Each zoom level splits every tile into four, and the tile that holds Chapel Hill is highlighted, named zoom/column/row. Right: a road drawn as a raster tile and as a vector tile, both shown at a zoom far beyond the tile's own level.](../images/web-gis/tiles.png){#fig-web-tiles fig-alt="Four square grids in a row: zoom 0 with one tile, zoom 1 with four, zoom 2 with sixteen, and zoom 3 with sixty-four. In each grid a red dot marks Chapel Hill and its tile is orange; the labels below read Chapel Hill 0/0/0, 1/0/0, 2/1/1, and 3/2/3. To the right, under the title A road, zoomed in past its tile's level, two boxes show the same wavy red road. In the box labeled Raster tile, pixels styled on the server, the road is a jagged staircase of large square pixels. In the box labeled Vector tile, geometry styled in the browser, the road is a smooth curve."}
+
+| Zoom level | Tiles to cover the world | Meters per pixel at the equator | Meters per pixel at Chapel Hill |
+|---|---|---|---|
+| 0 | 1 | 156,543 | 126,785 |
+| 4 | 256 | 9,784 | 7,924 |
+| 8 | 65,536 | 611.5 | 495.3 |
+| 12 | about 16.8 million | 38.2 | 31.0 |
+| 16 | about 4.3 billion | 2.39 | 1.93 |
+| 19 | about 275 billion | 0.30 | 0.24 |
+
+: Zoom levels of the Web Mercator tiling scheme with 256-pixel tiles. Each level has four times the tiles and half the meters per pixel of the one before; the Mercator stretch makes pixels cover less ground away from the equator. {#tbl-web-zoom}
+
+Tiles come in two kinds. **Raster tiles** are pictures (PNG or JPEG) drawn on the server. They look the same everywhere, but their colors and labels are fixed, and zooming in past their level only enlarges the pixels. **Vector tiles** hold the geometry and attributes in a compact binary form, and the browser draws them with a **style** it receives separately. They stay sharp at any zoom, take less space, and can be restyled without rebuilding them, for example as a muted gray version of a basemap for a thematic map. Esri's default basemaps are vector tiles.
+
+### Hosted and referenced layers {#sec-web-hosted}
+
+When you share from ArcGIS Pro to ArcGIS Online, Pro copies your data into ArcGIS Online's data store and creates a **hosted layer**. A **hosted feature layer** keeps features and attributes that the browser can query, filter, and edit, so ArcGIS Online acts as a database (Chapter 4). A **hosted tile layer** or **hosted vector tile layer** stores the data drawn ahead as tiles, for fast display of large or detailed data that people only look at. A hosted layer is a copy: if you fix an error in Pro, the web layer doesn't change until you overwrite it.
+
+A **referenced layer** leaves the data where they are. In ArcGIS Enterprise, an organization registers its enterprise geodatabase with the server, and a map image or feature layer reads the live tables, so edits in the database appear on the web at once. ArcGIS Online can also add layers by their web address from other servers, such as NC OneMap or a county open data site. Those layers use none of your storage, but they can change or disappear without notice, which is why Chapter 17 asks you to keep a dated copy of what an analysis used.
 
 ## From ArcGIS Pro to the web {#sec-web-map}
 
-**Web GIS** puts maps and data on servers that people reach through a browser or an app. In the ArcGIS system, the server is ArcGIS Online (or an organization's own ArcGIS Enterprise), and the pieces are **items** in a content library:
+In ArcGIS Online, everything is an **item** in a content library: a hosted layer, a web map, a dashboard, a StoryMap. A **web map** is an item that references layers with their symbols, pop-ups, labels, and scale ranges. It holds no data itself; it is the shared view.
 
-- **Web layers** hold the data. A **hosted feature layer** stores features and their attributes on ArcGIS Online, so the browser can query them, show pop-ups, and filter them. **Tile layers** and **vector tile layers** are pre-drawn for fast display of large or detailed data, such as a basemap, but can't be queried the same way.
-- A **web map** is a saved map that references layers, with their symbols, pop-ups, and scale ranges. It is the shared view.
-- **Apps** such as dashboards, StoryMaps, and Instant Apps present one or more web maps for a purpose.
-
-From ArcGIS Pro, **Share > Web Layer** publishes a layer, and **Share > Web Map** publishes the whole map with its layers. Before sharing, Pro's analyzer checks the map for problems, such as a layer in a coordinate system the basemap doesn't use (web basemaps use Web Mercator, Chapter 2) or symbols the web can't draw. Hosted layers use storage in your organization's account, which costs credits, so publish what the map needs, not every intermediate layer.
+From ArcGIS Pro, **Share > Web Layer** publishes one layer, and **Share > Web Map** publishes the map with all its layers. Before sharing, Pro runs an analyzer that lists errors you must fix and warnings worth reading, such as a layer whose symbols the web can't draw. Some Pro symbols, such as layered hatch fills, are simplified or dropped in Map Viewer, so open the web map and check it. Publish what the map needs, not every intermediate layer.
 
 Every item has a **sharing level**: only you, specific **groups**, your whole **organization**, or **everyone** (public). A web map can only show layers its viewers are allowed to see, so share the map and its layers at the same level. Treat "everyone" as publishing: anyone can find, copy, and keep public data. Results built from health records, or any data about identifiable people, should be aggregated and reviewed before they leave your organization (Chapter 20).
 
-**Pop-ups** are often the most-used part of a web map, because they answer "what about here?". Configure them to show a few fields with plain labels and units rather than every attribute, and use **Arcade**, ArcGIS's expression language, to compute values on the fly, such as a rounded percentage or a sentence like "About 1,240 people here live 34 minutes from a clinic."
+**Pop-ups** are often the most-used part of a web map, because they answer "what about here?". Show a few fields with plain labels and units, not every attribute. **Arcade**, ArcGIS's expression language, computes values on the fly in pop-ups, labels, and symbols, for example a rounded number or a sentence such as "About 1,240 people here live 34 minutes from the nearest clinic." How to classify values, choose colors, and show uncertainty is the subject of Chapter 18, and the same choices apply on the web.
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it
@@ -40,100 +74,158 @@ Every item has a **sharing level**: only you, specific **groups**, your whole **
 A council member opens your web map on a phone, on a rural cell signal. What would you leave out of the map, and what would you make sure the pop-up says?
 :::
 
-## Cartographic choices for analysis results {#sec-carto}
+### What uses credits {#sec-web-credits}
 
-GEOG 370 introduced map design. For analysis results, three choices matter most, because each can change what a map seems to say.
+ArcGIS Online charges an organization's account in **credits** for storage and for some services. The university buys a fixed number each year, so it helps to know which actions spend them (@tbl-web-credits). Esri's help topic "Understand credits" gives the current rates.
 
-**Counts or rates.** A choropleth map shades areas, so large areas draw the eye. Shading areas by a count, such as the number of people more than 30 minutes from a clinic, mostly shows which areas have more people. Map a **rate or density**, such as the share of people beyond 30 minutes, with choropleths, and show counts with proportional symbols.
+| Action in ArcGIS Online | Credits or storage? |
+|---|---|
+| Making and viewing web maps, Dashboards, StoryMaps, Instant Apps, and Experience Builder apps | No credits |
+| Storing hosted feature layers | Feature storage, charged every month by size; the most expensive storage per megabyte |
+| Storing hosted tile, vector tile, and scene layers, and uploaded files | Tile and data storage, charged every month by size |
+| Running analysis tools in Map Viewer | Credits, by the number of features processed |
+| Batch geocoding, routing and other network services, GeoEnrichment | Credits, by the address, route, or data variable |
+| Living Atlas layers | Most are free; subscriber content needs an organizational account; premium content uses credits |
+| Notebooks | Standard runtime free; Advanced and GPU runtimes use credits while they run (Chapter 17) |
+| Hosted imagery and raster analysis, including deep learning in the cloud | Storage and credits, and a separate ArcGIS Image license |
 
-**Classification.** Most choropleth maps group values into classes, and the method changes the picture (@fig-classification):
+: Which ArcGIS Online actions use credits or storage. Tools run in ArcGIS Pro on your own computer use no credits, except those that call ArcGIS Online services, such as geocoding or routing with Esri's services. {#tbl-web-credits}
 
-- **Equal interval** divides the range into equal steps. It is easy to read, but with skewed data most areas fall in a few classes.
-- **Quantile** puts the same number of areas in each class. Every class is used, but areas with very different values can share a class, and nearly equal values can be split.
-- **Natural breaks (Jenks)** places breaks where they minimize the variation within classes [@jenks1967]. It fits this data set, so breaks change when the data change, which makes two maps hard to compare.
-- **Meaningful breaks** are set by hand at values that matter, such as 10, 20, and 30 minutes. They are the best choice when a standard or a policy defines a threshold.
+## Dashboards, stories, and apps {#sec-dashboards}
 
-![The same made-up travel times, in minutes, for 143 tracts, mapped with four classifications into five classes. The share of tracts in the two darkest classes ranges from 28% with equal intervals to 58% with breaks set at 10, 15, 20, and 30 minutes. The number in parentheses is the number of tracts in each class.](../images/web-gis/classification.png){#fig-classification fig-alt="Four hexagon maps of the same area, each with five classes from pale yellow to purple. With equal intervals most hexagons are yellow or orange, and only a small cluster in the lower right and a few in the upper left are purple. With quantiles each color covers about the same number of hexagons, and the upper left and lower right corners are purple. Natural breaks looks similar to quantiles. With meaningful breaks at 10, 15, 20, and 30 minutes, more than half the hexagons are red or purple, and only small areas around two towns are pale."}
+A single well-designed web map is often enough. When it isn't, ArcGIS Online offers several ways to build an app on top of web maps without writing code (@tbl-web-apps).
 
-**Color.** Use a **sequential** scheme (light to dark in one or two hues) for values that go from low to high, a **diverging** scheme (two hues from a neutral middle) when a midpoint matters, such as a change of zero or the regional average, and a **qualitative** scheme (distinct hues) for categories. ColorBrewer's schemes [@brewer2003], which ArcGIS Pro includes, were designed for these uses and include schemes that people with common forms of color blindness can tell apart.
+| App | What it does | Good for |
+|---|---|---|
+| ArcGIS StoryMaps | Tells a story in order, mixing text, maps, images, and charts as the reader scrolls | Explaining a result once, with the reasoning |
+| ArcGIS Dashboards | Puts a map beside indicators, charts, lists, and selectors that filter each other | Monitoring and exploring, often by people who come back |
+| ArcGIS Instant Apps | Wraps a web map in a ready-made template, such as a sidebar viewer or a side-by-side comparison, set up in minutes | A focused app, fast |
+| ArcGIS Experience Builder | Builds a web app from widgets (map, list, filter, chart, table, edit, and more) on pages you lay out yourself, for desktop and phone | A custom app with several maps, pages, or tasks |
 
-Whatever you choose, say it in the legend: the classes, the units, and the date and source of the data. A reader can't judge a map whose breaks they can't see.
+: Ways to build apps on web maps in ArcGIS Online. None of them uses credits to build or view. {#tbl-web-apps}
 
-## Mapping uncertainty {#sec-uncertainty}
+An **ArcGIS Dashboard** works best around **one question**. For the council it might be "where are people far from a clinic, and how many?": a map of travel time, an **indicator** of the number of people more than 30 minutes away, a **chart** of that number by county, a **list** of the farthest places, and a **category selector** for county that filters all of them. Every element should answer part of the question; a dashboard with twelve charts usually means the question wasn't decided. Interactivity has costs too. A filter can hide the context a reader needs, and an indicator shows a number without its uncertainty unless you add it.
 
-Every result in this book comes with uncertainty: the standard error of a kriged surface (Chapter 12), the accuracy of a land cover classification (Chapter 16), and the error in a geocoded address (Chapter 4). Census data are a common case. The **American Community Survey** (ACS) is a sample, so each estimate comes with a **margin of error** (MOE) at the 90% confidence level [@census2020acs]. For small areas such as tracts and block groups, the margins can be large compared with the estimates.
+An **ArcGIS StoryMap** suits a reader who won't explore, such as a commissioner who needs the result, the reasoning, and the limits in five minutes. It can embed a live web map or dashboard, and a sidecar block changes the map as the reader scrolls.
 
-A useful summary is the **coefficient of variation** (CV), the standard error as a percentage of the estimate:
+**Instant Apps** trade flexibility for speed: you pick a template, choose a web map, and answer a few setup questions. **Experience Builder** is the most flexible. You lay out pages and widgets and connect them, so that selecting a feature in a list zooms the map and fills a table, and you design separate layouts for large and small screens. A researcher could use it to serve a study's data with a map, a filter by year, a chart, and a page that explains the methods.
 
-$$
-CV = \frac{MOE / 1.645}{\text{estimate}} \times 100
-$$
+## Designing for everyone {#sec-web-design}
 
-A common rule of thumb, used in Esri's ACS layers, sorts estimates into high reliability (CV under 12%), medium (12% to 40%), and low (over 40%). An estimate of 20% of households without a car with an MOE of ±13 points has a CV of about 40%: the true value could plausibly be anywhere from 7% to 33%.
+Web maps reach people with different eyes, screens, and abilities. **Web accessibility** practices, set out in the Web Content Accessibility Guidelines [@wcag22], make sure they can all use them:
 
-Uncertainty can be shown in several ways [@maceachren2005]:
+- **Don't rely on color alone.** Pair color with labels, patterns, or shapes, and use color schemes that people with color-vision deficiencies can tell apart (Chapter 18).
+- **Use enough contrast** between text and its background.
+- **Write alternative text** for maps, charts, and images in StoryMaps and on web pages: what the map shows and what it means, not "a map". Screen readers read it aloud.
+- **Give the numbers another way,** such as a list, a table, or a sentence in the pop-up, so the result doesn't depend on reading the map.
+- **Check on a phone,** where legends shrink and pop-ups cover the map.
 
-- **Side by side:** a map of the estimates next to a map of their reliability.
-- **Combined in one map:** the estimate as color and the reliability as a pattern, transparency, or a second color scale (a bivariate map), as in @fig-uncertainty.
-- **Withheld:** estimates too unreliable to use are hatched or shown as "not shown" rather than given a color that looks certain.
-- **Interactive:** a pop-up that gives the estimate with its margin of error and reliability.
+These practices help everyone else too: a map that a screen reader user can follow is usually a map whose point is clear. Testing with real users, as interactive mapping research recommends [@roth2013], finds problems that the designer can't see.
 
-![A made-up map of the share of households without a car, from ACS-style estimates. On the left, every tract gets a confident color. On the right, tracts with medium reliability are dotted, and the 13 tracts with low reliability (a coefficient of variation over 40%) are hatched and their estimates not shown.](../images/web-gis/uncertainty.png){#fig-uncertainty fig-alt="Two hexagon maps of the same area shaded in five blues from pale, under 10 percent of households without a car, to navy, 25 percent or more. The share is higher toward the top of the map. The left map shows every hexagon as a solid color. In the right map, about a third of the hexagons are solid, for high reliability, most of the rest are dotted, for medium reliability, and 13 hexagons scattered mostly in the lower half are white with diagonal hatching, for low reliability, with no estimate shown."}
+## Cloud data in ArcGIS {#sec-web-cloud}
 
-When you compare two estimates, such as two tracts or two years, check whether their difference is larger than its own margin of error. The Census Bureau's handbook gives the formulas. Many differences that look large on a map are not statistically different.
+Much of the data you use in ArcGIS Pro never needs to be downloaded. **ArcGIS Living Atlas of the World** is Esri's curated collection of maps, layers, imagery, and models from Esri, government agencies, and other organizations. It includes basemaps, census and demographic layers, land cover, elevation, and live feeds, and you can search it from Pro's Catalog pane or from Map Viewer. Read each item's description before you use it: who made it, when it was last updated, and its terms of use.
+
+**Image services**, called imagery layers in ArcGIS Online, deliver raster data that a server processes on request. Living Atlas has multispectral Landsat and Sentinel-2 image services that can show natural color, false color, or an index such as NDVI (Chapter 16) on the fly, for dates across their archives, without your downloading a scene. Behind each request, a **raster function** applies the band math on the server, and only the pixels in view travel to your screen.
+
+The newest source is the cloud archive itself. Satellite agencies and companies store imagery as **Cloud Optimized GeoTIFFs**, files arranged so that software can read just the tiles it needs over the web [@cog2023], and they describe their holdings in **STAC** catalogs, so that you can search millions of scenes by place, date, and cloud cover [@stac2021] (Chapter 5). Since version 3.2, ArcGIS Pro can connect to a STAC catalog, such as the public catalogs of Landsat and Sentinel-2 imagery, search it by your map's extent, a date range, and a property such as cloud cover, and add the scenes it finds to a map, reading them straight from cloud storage. Pro's **cloud storage connections** do the same for files an organization keeps in Amazon, Microsoft, or Google cloud storage. Reading in place saves downloads and disk space, but your project now depends on the catalog and the network, so record the item IDs and dates you used.
+
+## GeoAI: pretrained models {#sec-web-geoai}
+
+Chapter 16 classified images pixel by pixel, from the values in each band. A person reading an aerial photo uses much more: the shape of a roof, its shadow, the driveway beside it, the pattern of houses along a street. **Deep learning** models learn such patterns from labeled examples [@lecun2015]. A **convolutional neural network** passes small filters over an image, layer after layer, learning to respond first to edges and colors and then to shapes and objects. **GeoAI** is the broader use of artificial intelligence methods with geographic data [@janowicz2020; @zhu2017].
+
+Deep learning models in GIS usually do one of three tasks:
+
+- **Object detection** finds each object and draws a box around it, such as each car in a parking lot or each well pad.
+- **Pixel classification** (also called semantic segmentation) labels every pixel with a class, such as tree canopy or impervious surface, much like Chapter 16's land cover maps.
+- **Instance segmentation** outlines each object separately, so two touching buildings become two polygons. Mask R-CNN is a widely used model of this kind [@he2017].
+
+Training a model from scratch takes thousands of labeled examples and a powerful graphics processor (GPU). Most GIS work instead starts from a **pretrained model**. Living Atlas offers many, packaged as deep learning packages (`.dlpk`), such as building footprint extraction for the United States, tree detection, and land cover classification. Each model's item page says what imagery it expects, such as its resolution and bands, and how it was trained.
+
+In ArcGIS Pro, the Image Analyst extension's **Detect Objects Using Deep Learning** tool runs a detection or instance segmentation model over your imagery and writes a feature class with a confidence score for each feature, and **Classify Pixels Using Deep Learning** writes a classified raster. Both need Image Analyst and Esri's deep learning frameworks, a separate free installer, and they run far faster on a computer with a suitable GPU, so try a small test area first. Building outlines from a model are often irregular, and **Regularize Building Footprint** straightens them into right angles. If a model does poorly on your area, you can **fine-tune** it: label a few hundred local examples with **Label Objects for Deep Learning**, export them with **Export Training Data For Deep Learning**, and continue training with **Train Deep Learning Model**.
+
+A model's output is a map like any other, so it has errors like any other. Two cautions matter most:
+
+- **Domain shift.** A model performs best on imagery like the imagery it learned from. A model trained mostly on suburban roofs, at a given resolution and season, may miss mobile homes, farm buildings, or roofs under trees, and do worse on imagery taken at a different resolution or angle.
+- **Errors are not random.** If a model misses mobile homes more than other houses, a population estimate or an emergency plan built from its footprints undercounts the people who live in them, who may already be among the most vulnerable (Chapter 20). Check accuracy separately for the places and kinds of features that matter.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The planning office wants to use the model's footprints to count homes in the floodplain of the Eno River near Hillsborough. Which buildings would you expect the model to miss, and which way would that push the count?
+:::
+
+## Is the model right? {#sec-web-geoai-accuracy}
+
+Chapter 16 measured a land cover map with a confusion matrix of sample points. For objects, you compare the model's features with **reference** features, such as footprints digitized by hand from the same imagery, and ask which ones match.
+
+Two features match when they overlap enough. **Intersection over union** (IoU) measures the overlap: the area the two share, divided by the area they cover together (@fig-web-geoai-accuracy). An IoU of 1 means a perfect match, and a common rule, from computer vision benchmarks, counts a detection as correct when its IoU with a reference feature is at least 0.5 [@everingham2010]. Each detection is then a **true positive** (it matches a reference feature) or a **false positive** (it matches nothing, such as a shed or a parked trailer). Each reference feature with no match is a **false negative**, a feature the model missed. From these counts come three measures:
+
+- **Precision** = true positives ÷ all detections. Of what the model found, how much is real? This is like user's accuracy (Chapter 16).
+- **Recall** = true positives ÷ all reference features. Of what is really there, how much did the model find? This is like producer's accuracy.
+- The **F1 score** is the harmonic mean of the two, 2 × precision × recall ÷ (precision + recall), so it is high only when both are.
+
+![Measuring a model. Left: intersection over union for a detection offset from its reference footprint, 75 ÷ 141 = 0.53. Right: precision, recall, and F1 for synthetic detections of 300 buildings, as detections below a confidence score are dropped. Raising the cutoff from 0.1 to 0.9 raises precision from 0.80 to 1.00 but lowers recall from 0.86 to 0.31.](../images/web-gis/geoai-accuracy.png){#fig-web-geoai-accuracy fig-alt="Left panel: a gray reference rectangle labeled 108 square meters and a dashed blue detection rectangle of the same size, offset up and to the right, with their overlap shaded green and labeled 75 square meters. Below, the text IoU equals overlap divided by union equals 75 divided by 141 equals 0.53, a match at a threshold of 0.5 but not at 0.75. Right panel: a line chart of score from 0 to 1 against the lowest confidence score kept, from 0.05 to 0.95. Precision rises from about 0.79 to 1.0. Recall stays near 0.85 up to a cutoff of 0.3, then falls, steeply after 0.7, to about 0.13. The dashed F1 line stays near 0.85 up to 0.65, peaks at 0.86 at a cutoff of 0.5, marked by a dotted line, and then falls to about 0.23."}
+
+In ArcGIS Pro, **Compute Accuracy For Object Detection** compares detected and reference features at the IoU threshold you set and reports precision, recall, F1, and the counts. Every detection also carries a **confidence score**, and keeping only the confident ones trades recall for precision, as @fig-web-geoai-accuracy shows. In those synthetic data, at a cutoff of 0.5 the model found 95% of the buildings in the open but only 38% of those under trees and 44% of the mobile homes, so one overall recall of 0.80 hides who is missed.
+
+Which measure matters most depends on the use. A map to update tax records needs high precision, because each false positive sends an assessor to a building that isn't there. A count of homes for emergency planning needs high recall, because each missed home is a household no one plans for. Choose the reference data with care, too. Footprints from an older survey count new houses as false positives and demolished ones as misses, and footprints from another model carry that model's errors. A good reference is digitized from the same imagery, for a random sample of areas that includes the kinds of places where the model may struggle.
+
+## AI assistants in ArcGIS {#sec-web-assistants}
+
+Large language models, the AI assistants that answer questions and write text and code, are part of GIS work now. Esri has been adding assistants to its products, some still in beta and changing quickly: helpers that answer questions from the documentation, draft Arcade expressions or Python, help find layers, or suggest a first version of a survey form, a dashboard, or a story. Whether you see them depends on your software version and on your organization's settings, since administrators can turn them on or off.
+
+Used well, they save time on a first draft. They can also be confidently wrong: an assistant may name a tool that doesn't exist, use a parameter from an older version, or write an expression that runs but computes the wrong thing. Treat their output as a draft from a fast but unreliable colleague. Test it on a small case you can check by hand, understand every line before you rely on it, and record it in your AI-use log as the course AI policy asks. Privacy applies here too: don't paste addresses, health data, or anything your data agreement or IRB protocol restricts into an AI service.
+
+## Real-time and regularly updated data {#sec-web-realtime}
+
+Some data change faster than anyone could republish them: stream gauges during a storm, buses on their routes, air quality sensors, weather warnings. Goodchild called people with phones "citizens as sensors" [@goodchild2007], and networks of physical sensors now report every few minutes. Web GIS handles changing data at three speeds:
+
+- **Live feeds.** Living Atlas includes layers that their providers update continuously, such as current weather warnings, stream gauge readings, earthquakes, and active wildfires. Add one to a web map like any layer, and read its description to learn how often it updates and how old a reading can be.
+- **Regularly updated hosted layers.** Your own hosted feature layer can be refreshed on a schedule, for example by a notebook task that reads a new file or a web service every night and overwrites the layer (Chapter 17), or by ArcGIS Data Pipelines, a no-code tool for scheduled updates that uses credits while it runs. In a web map, set a layer's **refresh interval** so that open maps and dashboards fetch new data every few minutes.
+- **Streams.** For thousands of readings a second from vehicles or sensors, an organization uses a dedicated real-time product, such as ArcGIS Velocity, a separate subscription for ArcGIS Online, which takes in feeds, analyzes them as they arrive, and sends alerts, for example when a gauge crosses flood stage.
+
+Live data raise their own questions. A dashboard that shows the latest reading should show when it was taken, because a sensor that stopped reporting looks like a calm river. Every automatic update needs an owner who checks that it still runs.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Should the health council's dashboard show live data at all? Which of its numbers change every day, which change once a year, and what would it take to keep each one current?
+:::
 
 ::: {.callout-note .did-you-know appearance="simple" icon=false}
 ## Did you know..?
 
-The American Community Survey replaced the census "long form" after 2000. Instead of asking one household in six detailed questions once a decade, it asks about 3.5 million addresses a year, so small areas get new estimates every year from five years of pooled responses, at the cost of larger margins of error.
+When Google Maps launched in 2005, people were surprised that the map moved smoothly when they dragged it. The trick was tiles: instead of asking the server to draw a whole new map, the browser fetched small square images for the area coming into view. Almost every web map since, including ArcGIS basemaps, uses the same idea and the same numbering of tiles by zoom level, column, and row.
 :::
 
-## Dashboards, stories, and maps {#sec-dashboards}
+## Digital twins and 3D on the web {#sec-web-twins}
 
-A single well-designed web map is often enough. Two kinds of apps add more:
-
-- An **ArcGIS Dashboard** puts a map beside **indicators** (single numbers), **charts**, **lists**, and **selectors** that filter each other. Clicking a county in a list can zoom the map and update the numbers. Dashboards suit monitoring and exploring: people come back to them, often with their own questions.
-- An **ArcGIS StoryMap** tells a story in order, mixing text, maps, images, and charts as the reader scrolls. StoryMaps suit explaining a result once, with the reasoning, to people who won't explore on their own.
-
-Good dashboards start with **one question** and a small number of elements. For the council, the question might be "where are people far from a clinic, and how many?": a map of travel time, an indicator of the number of people beyond 30 minutes, a chart of that number by county, and a selector for county. Every element should answer part of the question. A dashboard with twelve charts usually means the question wasn't decided.
-
-Interactivity has costs. Filters can hide the context a reader needs, and a number on an indicator loses its margin of error unless you put it there. Test the app with someone who wasn't part of the analysis, ideally on a phone.
-
-## Designing for everyone {#sec-web-design}
-
-Web maps reach people with different eyes, screens, and abilities. **Web accessibility** practices make sure they can all use them:
-
-- **Don't rely on color alone.** Pair color with labels, patterns, or shapes, as the hatching does in @fig-uncertainty.
-- **Use enough contrast** between text and its background, and between adjacent classes.
-- **Write alternative text** for maps and charts in StoryMaps and on web pages: what the map shows and what it means, not "a map". Screen readers read it aloud.
-- **Give the numbers another way,** such as a table or a list, so the result doesn't depend on reading the map.
-- **Check on a phone,** where legends shrink and pop-ups cover the map.
-
-These practices also help everyone else: a map that a screen reader user can follow is usually a map whose point is clear.
+Web GIS is not flat. ArcGIS Online shares 3D content as **scene layers** in **web scenes**, which stream only the detail in view: buildings, trees, lidar point clouds, and textured meshes (Chapter 10). A **digital twin** is a model of a real system, such as a campus, a city, or a watershed, kept up to date with data from the real thing and used to test decisions. Put together, the pieces of this chapter make one: a 3D city model in a web scene, hosted layers updated on a schedule, sensor feeds that refresh every few minutes, and an Experience Builder app for the people who use it. Chapter 10 explains the 3D side. The questions worth asking of any twin are what in it is updated, how often, and by whom.
 
 ## Check your understanding
 
 ::: {.content-visible when-format="html"}
 
-1.  A layer on ArcGIS Online that the browser can query, filter, and show pop-ups for is a: <select class='webex-select'><option value='blank'></option><option value='answer'>Hosted feature layer</option><option value=''>Tile layer</option><option value=''>Basemap</option><option value=''>Layout</option></select>
+1.  In web GIS, Map Viewer, a dashboard, and Field Maps are all: <select class='webex-select'><option value='blank'></option><option value='answer'>Clients</option><option value=''>Servers</option><option value=''>Services</option><option value=''>Geodatabases</option></select>
 
-2.  Sharing an item with "everyone" means: <select class='webex-select'><option value='blank'></option><option value=''>Only your organization can see it</option><option value='answer'>Anyone can find and use it, as a public item</option><option value=''>Only your groups can see it</option><option value=''>It is deleted after 30 days</option></select>
+2.  Why does a vector tile basemap stay sharp when you zoom in past its level? <select class='webex-select'><option value='blank'></option><option value=''>It stores larger pictures</option><option value='answer'>The browser draws the geometry with a style, instead of enlarging pixels</option><option value=''>It uses a different projection</option><option value=''>It is stored on your computer</option></select>
 
-3.  Which should usually be mapped with a choropleth? <select class='webex-select'><option value='blank'></option><option value=''>The number of people in each county</option><option value='answer'>The share of people more than 30 minutes from a clinic</option><option value=''>The number of clinics in each county</option><option value=''>The total area of each county</option></select>
+3.  How many tiles cover the world at zoom level 5? <input class='webex-solveme nospaces' size='6' data-answer='["1024","1,024"]'/>
 
-4.  Which classification puts the same number of areas in each class? <select class='webex-select'><option value='blank'></option><option value=''>Equal interval</option><option value='answer'>Quantile</option><option value=''>Natural breaks</option><option value=''>Meaningful breaks</option></select>
+4.  You fix an attribute error in ArcGIS Pro after sharing a hosted feature layer. The web layer: <select class='webex-select'><option value='blank'></option><option value=''>Updates at once</option><option value='answer'>Keeps the old value until you overwrite it, because it is a copy</option><option value=''>Is deleted</option><option value=''>Becomes a referenced layer</option></select>
 
-5.  A change from last year, positive or negative, is best shown with a: <select class='webex-select'><option value='blank'></option><option value=''>Sequential color scheme</option><option value='answer'>Diverging color scheme</option><option value=''>Qualitative color scheme</option><option value=''>Single color</option></select>
+5.  Which of these uses ArcGIS Online credits? <select class='webex-select'><option value='blank'></option><option value=''>Building a StoryMap</option><option value=''>Viewing a public web map</option><option value='answer'>Storing a hosted feature layer</option><option value=''>Building an Instant App</option></select>
 
-6.  An ACS estimate is 25% with a margin of error of ±8.2 points. What is its coefficient of variation, in percent, to the nearest whole number? <input class='webex-solveme nospaces' data-tol='1' size='6' data-answer='["20"]'/>
+6.  Which app suits a custom web app with several pages, widgets that filter each other, and a separate phone layout? <select class='webex-select'><option value='blank'></option><option value=''>A StoryMap</option><option value=''>An Instant App</option><option value='answer'>Experience Builder</option><option value=''>A web map alone</option></select>
 
-7.  Under the common rule of thumb, an estimate with a CV of 45% has: <select class='webex-select'><option value='blank'></option><option value=''>High reliability</option><option value=''>Medium reliability</option><option value='answer'>Low reliability</option><option value=''>No margin of error</option></select>
+7.  A STAC catalog lets you: <select class='webex-select'><option value='blank'></option><option value='answer'>Search cloud imagery by place, date, and properties such as cloud cover</option><option value=''>Draw vector tiles</option><option value=''>Geocode addresses</option><option value=''>Train a deep learning model</option></select>
 
-8.  Which app suits explaining a result once, in order, with text and maps? <select class='webex-select'><option value='blank'></option><option value=''>Dashboard</option><option value='answer'>StoryMap</option><option value=''>Tile layer</option><option value=''>Pop-up</option></select>
+8.  Keeping only detections with a confidence score above 0.9 usually: <select class='webex-select'><option value='blank'></option><option value='answer'>Raises precision and lowers recall</option><option value=''>Raises recall and lowers precision</option><option value=''>Raises both</option><option value=''>Changes neither</option></select>
 
-<div class='webex-solution'><button>Show hint for question 6</button>
+<div class='webex-solution'><button>Show hint for question 3</button>
 
-Divide the margin of error by 1.645 to get the standard error, then divide by the estimate and multiply by 100.
+Zoom 0 has one tile, and each level splits every tile into four.
 
 </div>
 
@@ -145,47 +237,52 @@ The interactive self-check questions for this chapter are in the online version 
 
 ## Summary
 
-- **Web GIS** shares results as **web layers**, **web maps**, and **apps**. Publish what the map needs, and set the **sharing level** deliberately: public means public.
-- Configure **pop-ups** with a few plain fields, and use **Arcade** for computed values.
-- Map **rates** with choropleths and **counts** with symbols. **Classification** changes the picture: equal interval, quantile, and natural breaks each have uses, and **meaningful breaks** suit policy thresholds.
-- Choose **sequential**, **diverging**, or **qualitative** color by the data, and state classes, units, and sources.
-- ACS estimates come with **margins of error**. The **coefficient of variation** sorts them by reliability, and maps can show uncertainty side by side, combined, withheld, or in pop-ups.
-- **Dashboards** suit exploring around one question, and **StoryMaps** suit explaining. Test both with outsiders.
-- **Web accessibility** practices, such as not relying on color alone and writing alternative text, make maps usable by everyone.
+- **Web GIS** has **servers**, **services**, and **clients** that trade requests and responses. **Raster tiles** are pictures drawn ahead; **vector tiles** are styled in the browser and stay sharp.
+- **Hosted layers** are copies stored in ArcGIS Online; **referenced layers** leave the data where they are. Set the **sharing level** deliberately: public means public.
+- **Web maps** hold symbols and **pop-ups**, and **Arcade** computes values for them. Storing hosted layers, Map Viewer analysis, geocoding, routing, premium content, and some notebooks use **credits**; building and viewing maps and apps don't.
+- **StoryMaps** explain, **Dashboards** monitor around one question, **Instant Apps** are quick, and **Experience Builder** is flexible. **Web accessibility** practices make all of them usable by everyone.
+- **Living Atlas**, **image services**, and **STAC** catalogs of cloud imagery bring data to Pro and the web without downloads.
+- **Pretrained deep learning models** detect objects and classify pixels in ArcGIS Pro. Measure them with **IoU**, **precision**, **recall**, and **F1** against good reference data, and check where and for whom they fail. Treat **AI assistants** as drafts to check.
+- **Live feeds**, scheduled updates, and **refresh intervals** keep web maps current, and **digital twins** join them to 3D models.
 
-Go back to the council. What would your web map show for a rural tract whose estimate has low reliability, and how would a council member know?
+Go back to the council, the emergency office, and the planners. Which would you give a dashboard, which a StoryMap, and which a live feed, and what would you check before each one goes out?
 
 ## Exercises
 
-1.  **Four classifications.** Map one variable for North Carolina counties with equal interval, quantile, natural breaks, and breaks you choose. Which tells the most honest story, and why?
-2.  **Count or rate.** Map the number and the share of households without a car by tract. Write two sentences on how the maps differ.
-3.  **Reliability.** Download an ACS table with margins of error for your county's tracts, compute the CV, and count the tracts with low reliability. Are they in particular places?
-4.  **Pop-up.** Write an Arcade expression that turns a travel time and a population into a sentence for a pop-up.
-5.  **Dashboard design.** Sketch a dashboard for one question about your capstone project, with at most five elements, and say what each answers.
-6.  **Alternative text.** Write alternative text for @fig-classification in no more than 60 words.
+1.  **Tile names.** Find the zoom, column, and row of the tile that holds your hometown at zoom 10, with the formulas on the OpenStreetMap wiki's page on slippy map tile names or a short Python script. How many meters does a pixel cover there?
+2.  **Hosted or referenced.** For three layers you have used this semester, say whether you would share each as a hosted feature layer, a hosted tile layer, or a reference to someone else's service, and why.
+3.  **A credit budget.** Your project stores a 40 MB hosted feature layer for a semester, geocodes 2,000 addresses once, and runs one Map Viewer analysis. Use Esri's current credit rates to estimate the credits. Which costs the most?
+4.  **Pick the app.** For your capstone project, sketch a dashboard with at most five elements around one question, and say whether a StoryMap, an Instant App, or Experience Builder would serve your audience better.
+5.  **Run a model.** Run a pretrained tree or building model from Living Atlas on a small area of NAIP or county imagery in Pro. Describe two kinds of error you see.
+6.  **Alternative text.** Write alternative text for @fig-web-tiles in no more than 60 words.
 
 ::: {.callout-note appearance="simple"}
 ## For graduate students
 
-1.  Read about value-by-alpha and bivariate maps of uncertainty, and design a user test that compares how accurately people read estimates from two uncertainty maps.
-2.  Compare tract and block group estimates of the same ACS variable for one county. At which scale would you report it to a council, and how would you explain the trade-off between detail and reliability?
+1.  Evaluate a GeoAI output critically. Run a pretrained model from Living Atlas on imagery from two settings in North Carolina, such as a Triangle suburb and a rural county in the east, and digitize a random reference sample in each. Compare precision, recall, and F1 by setting and by kind of feature, check whether the differences are larger than sampling error, and write a page on how reliable the output is for one stated use, with the evidence a reviewer would ask for.
+2.  Build an Experience Builder app that serves your research data: a map, a filter or selector, a chart or table connected to the map, a page that explains the data and methods with citations, and a phone layout. Share it with the course group, watch one person outside your field use it, and revise it.
 :::
 
 ## Further reading and online resources
 
 ### Books and papers
 
-- George Jenks on classifying data for statistical maps [-@jenks1967].
-- Cynthia Brewer and colleagues on color schemes for maps [-@brewer2003].
-- Alan MacEachren and colleagues on visualizing uncertainty [-@maceachren2005].
-- The Census Bureau's handbook on using ACS data and margins of error [-@census2020acs].
+- Robert Roth on what we know about interactive maps [-@roth2013].
+- Yann LeCun, Yoshua Bengio, and Geoffrey Hinton on deep learning [-@lecun2015].
+- Xiao Xiang Zhu and colleagues on deep learning in remote sensing [-@zhu2017].
+- Krzysztof Janowicz and colleagues on GeoAI [-@janowicz2020].
+- Kaiming He and colleagues on Mask R-CNN [-@he2017].
+- Mark Everingham and colleagues on the PASCAL Visual Object Classes challenge, the source of the IoU threshold of 0.5 [-@everingham2010].
+- Michael Goodchild on citizens as sensors [-@goodchild2007].
 
 ### Online resources
 
-- ColorBrewer, for choosing and testing color schemes.
-- The Census Bureau's ACS handbooks, which include formulas for comparing estimates.
-- The Web Content Accessibility Guidelines (WCAG), which set contrast and alternative text standards.
+- The Web Content Accessibility Guidelines (WCAG) from the World Wide Web Consortium [-@wcag22], which set contrast and alternative text standards.
+- The STAC specification's website, which lists public catalogs of cloud imagery.
+- The OpenStreetMap wiki's page on slippy map tile names, which gives the tile formulas.
+- Esri's Learn ArcGIS lessons on dashboards, StoryMaps, Experience Builder, and pretrained deep learning models.
 
-### ArcGIS Pro help
+### ArcGIS Pro and ArcGIS Online help
 
-- "Share a web map", "Share a web layer", "Introduction to ArcGIS Dashboards", "What is ArcGIS StoryMaps?", "Data classification methods", and "Get started with Arcade" in the ArcGIS Pro and ArcGIS Online help.
+- "Share a web layer", "Share a web map", "Introduction to deep learning", "Detect Objects Using Deep Learning", "Classify Pixels Using Deep Learning", "Compute Accuracy For Object Detection", "Regularize Building Footprint", and "STAC connections" in the ArcGIS Pro help.
+- "Understand credits", "Configure pop-ups", "Get started with Arcade", "What is ArcGIS Dashboards?", "What is ArcGIS StoryMaps?", "ArcGIS Instant Apps", "ArcGIS Experience Builder", and "Live feeds" in the ArcGIS Online help, and the pretrained models in ArcGIS Living Atlas.

@@ -32,33 +32,33 @@ book:
         - chapters/giscience-foundations.qmd
         - chapters/geodesy-datums-projections.qmd
         - chapters/data-models-topology.qmd
-        - chapters/data-quality-metadata.qmd
     - part: units/unit-2.qmd
-      chapters:
-        - chapters/reproducible-workflows.qmd
-        - chapters/python-arcpy.qmd
-    - part: units/unit-3.qmd
       chapters:
         - chapters/geodatabases-sql.qmd
         - chapters/data-acquisition.qmd
+    - part: units/unit-3.qmd
+      chapters:
+        - chapters/vector-analysis.qmd
+        - chapters/raster-analysis.qmd
+        - chapters/cost-distance.qmd
     - part: units/unit-4.qmd
       chapters:
-        - chapters/spatial-autocorrelation.qmd
-        - chapters/hot-spot-analysis.qmd
-        - chapters/point-patterns.qmd
+        - chapters/terrain-analysis.qmd
+        - chapters/modeling-3d.qmd
         - chapters/interpolation.qmd
-        - chapters/spatial-regression.qmd
     - part: units/unit-5.qmd
       chapters:
-        - chapters/rasters-terrain.qmd
-        - chapters/hydrology.qmd
-        - chapters/remote-sensing.qmd
+        - chapters/spatial-statistics.qmd
+        - chapters/network-analysis.qmd
     - part: units/unit-6.qmd
       chapters:
-        - chapters/network-analysis.qmd
-        - chapters/suitability.qmd
+        - chapters/spatial-diffusion.qmd
+        - chapters/agent-based-modeling.qmd
+        - chapters/remote-sensing.qmd
     - part: units/unit-7.qmd
       chapters:
+        - chapters/automation-reproducibility.qmd
+        - chapters/cartography.qmd
         - chapters/web-gis.qmd
         - chapters/ethics-geoai.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but

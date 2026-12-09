@@ -46,71 +46,80 @@ book:
         - chapters/data-models-topology.qmd
         - chapters/data-models-topology-exercise.qmd
         - chapters/data-models-topology-quiz.qmd
-        - chapters/data-quality-metadata.qmd
-        - chapters/data-quality-metadata-exercise.qmd
-        - chapters/data-quality-metadata-quiz.qmd
         - units/unit-1-quiz.qmd
     - part: units/unit-2.qmd
-      chapters:
-        - chapters/reproducible-workflows.qmd
-        - chapters/reproducible-workflows-exercise.qmd
-        - chapters/reproducible-workflows-quiz.qmd
-        - chapters/python-arcpy.qmd
-        - chapters/python-arcpy-exercise.qmd
-        - chapters/python-arcpy-quiz.qmd
-        - units/unit-2-quiz.qmd
-    - part: units/unit-3.qmd
       chapters:
         - chapters/geodatabases-sql.qmd
         - chapters/geodatabases-sql-exercise.qmd
         - chapters/geodatabases-sql-quiz.qmd
         - chapters/data-acquisition.qmd
         - chapters/data-acquisition-exercise.qmd
+        - chapters/data-acquisition-extra-data-inventory.qmd
+        - chapters/data-acquisition-extra-osm-accuracy.qmd
         - chapters/data-acquisition-quiz.qmd
+        - units/unit-2-quiz.qmd
+    - part: units/unit-3.qmd
+      chapters:
+        - chapters/vector-analysis.qmd
+        - chapters/vector-analysis-exercise.qmd
+        - chapters/vector-analysis-quiz.qmd
+        - chapters/raster-analysis.qmd
+        - chapters/raster-analysis-exercise.qmd
+        - chapters/raster-analysis-quiz.qmd
+        - chapters/cost-distance.qmd
+        - chapters/cost-distance-exercise.qmd
+        - chapters/cost-distance-quiz.qmd
         - units/unit-3-quiz.qmd
     - part: units/unit-4.qmd
       chapters:
-        - chapters/spatial-autocorrelation.qmd
-        - chapters/spatial-autocorrelation-exercise.qmd
-        - chapters/spatial-autocorrelation-quiz.qmd
-        - chapters/hot-spot-analysis.qmd
-        - chapters/hot-spot-analysis-exercise.qmd
-        - chapters/hot-spot-analysis-quiz.qmd
-        - chapters/point-patterns.qmd
-        - chapters/point-patterns-exercise.qmd
-        - chapters/point-patterns-quiz.qmd
+        - chapters/terrain-analysis.qmd
+        - chapters/terrain-analysis-exercise.qmd
+        - chapters/terrain-analysis-extra-viewshed.qmd
+        - chapters/terrain-analysis-quiz.qmd
+        - chapters/modeling-3d.qmd
+        - chapters/modeling-3d-exercise.qmd
+        - chapters/modeling-3d-quiz.qmd
         - chapters/interpolation.qmd
         - chapters/interpolation-exercise.qmd
         - chapters/interpolation-quiz.qmd
-        - chapters/spatial-regression.qmd
-        - chapters/spatial-regression-exercise.qmd
-        - chapters/spatial-regression-quiz.qmd
         - units/unit-4-quiz.qmd
     - part: units/unit-5.qmd
       chapters:
-        - chapters/rasters-terrain.qmd
-        - chapters/rasters-terrain-exercise.qmd
-        - chapters/rasters-terrain-quiz.qmd
-        - chapters/hydrology.qmd
-        - chapters/hydrology-exercise.qmd
-        - chapters/hydrology-quiz.qmd
-        - chapters/remote-sensing.qmd
-        - chapters/remote-sensing-exercise.qmd
-        - chapters/remote-sensing-quiz.qmd
-        - units/unit-5-quiz.qmd
-    - part: units/unit-6.qmd
-      chapters:
+        - chapters/spatial-statistics.qmd
+        - chapters/spatial-statistics-exercise.qmd
+        - chapters/spatial-statistics-extra-maup.qmd
+        - chapters/spatial-statistics-extra-morans-i.qmd
+        - chapters/spatial-statistics-extra-point-patterns.qmd
+        - chapters/spatial-statistics-extra-regression.qmd
+        - chapters/spatial-statistics-quiz.qmd
         - chapters/network-analysis.qmd
         - chapters/network-analysis-exercise.qmd
         - chapters/network-analysis-quiz.qmd
-        - chapters/suitability.qmd
-        - chapters/suitability-exercise.qmd
-        - chapters/suitability-quiz.qmd
+        - units/unit-5-quiz.qmd
+    - part: units/unit-6.qmd
+      chapters:
+        - chapters/spatial-diffusion.qmd
+        - chapters/spatial-diffusion-exercise.qmd
+        - chapters/spatial-diffusion-quiz.qmd
+        - chapters/agent-based-modeling.qmd
+        - chapters/agent-based-modeling-exercise.qmd
+        - chapters/agent-based-modeling-quiz.qmd
+        - chapters/remote-sensing.qmd
+        - chapters/remote-sensing-exercise.qmd
+        - chapters/remote-sensing-quiz.qmd
         - units/unit-6-quiz.qmd
     - part: units/unit-7.qmd
       chapters:
+        - chapters/automation-reproducibility.qmd
+        - chapters/automation-reproducibility-exercise.qmd
+        - chapters/automation-reproducibility-extra-modelbuilder.qmd
+        - chapters/automation-reproducibility-quiz.qmd
+        - chapters/cartography.qmd
+        - chapters/cartography-exercise.qmd
+        - chapters/cartography-quiz.qmd
         - chapters/web-gis.qmd
         - chapters/web-gis-exercise.qmd
+        - chapters/web-gis-extra-building-model.qmd
         - chapters/web-gis-quiz.qmd
         - chapters/ethics-geoai.qmd
         - chapters/ethics-geoai-exercise.qmd

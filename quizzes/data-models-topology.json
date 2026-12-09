@@ -1,6 +1,6 @@
 {
   "id": "data-models-topology",
-  "title": "Data Models, Topology, and Geometry",
+  "title": "Data Models and Data Structures",
   "perSession": 10,
   "questions": [
     {
@@ -532,7 +532,82 @@
         "Raster mosaic"
       ],
       "answer": 0,
-      "explain": "Network datasets support routing and service areas (Chapter 17)."
+      "explain": "Network datasets support routing and service areas (Chapter 13)."
+    },
+    {
+      "id": "dm-nodata",
+      "type": "choice",
+      "prompt": "In an elevation raster of Dare County, cells over the ocean beyond the study area should hold:",
+      "choices": [
+        "NoData",
+        "0",
+        "-9999 stored as an ordinary elevation",
+        "The average elevation"
+      ],
+      "answer": 0,
+      "explain": "NoData means no value. Zero is a real elevation (sea level), and most tools skip NoData cells rather than averaging them in."
+    },
+    {
+      "id": "dm-bitdepth",
+      "type": "fill",
+      "prompt": "How many different values can a cell in an 8-bit unsigned raster hold?",
+      "answers": [
+        "256"
+      ],
+      "explain": "2 to the 8th power is 256, the values 0 to 255.",
+      "numeric": true
+    },
+    {
+      "id": "dm-lattice",
+      "type": "choice",
+      "prompt": "How does a lattice differ from a raster as a model of a surface?",
+      "choices": [
+        "A lattice stores values at regularly spaced points; a raster stores a value for each cell",
+        "A lattice uses triangles of different sizes",
+        "A lattice stores only contour lines",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "A lattice is a grid of point samples; values between points are interpolated. A raster's value describes a whole cell."
+    },
+    {
+      "id": "dm-filter-refine",
+      "type": "choice",
+      "prompt": "A spatial index answers a query in two steps. What happens in the first (filter) step?",
+      "choices": [
+        "Bounding boxes are used to find candidate features near the query area",
+        "Every feature's exact geometry is tested",
+        "Attributes are sorted alphabetically",
+        "Features are reprojected"
+      ],
+      "answer": 0,
+      "explain": "The filter step is cheap and approximate. The exact geometry test (refine) then runs only on the candidates."
+    },
+    {
+      "id": "dm-cog",
+      "type": "choice",
+      "prompt": "What makes a Cloud-Optimized GeoTIFF suited to cloud storage?",
+      "choices": [
+        "Internal tiles and overviews let software read just the part it needs over the web",
+        "It stores vector features in tiles",
+        "It is always lossy-compressed",
+        "It can only be read by ArcGIS Online"
+      ],
+      "answer": 0,
+      "explain": "Software can request only the tiles and the overview level it needs, instead of downloading the whole file."
+    },
+    {
+      "id": "dm-vector-tile",
+      "type": "choice",
+      "prompt": "A statewide parcel layer is shown in a public web map that nobody edits or queries. Which ArcGIS Online layer type is fastest and cheapest to store?",
+      "choices": [
+        "Hosted vector tile layer",
+        "Hosted feature layer",
+        "Shapefile in a public folder",
+        "Hosted table"
+      ],
+      "answer": 0,
+      "explain": "Vector tiles draw fast at every zoom and tile storage uses fewer credits per megabyte than feature storage, but they can't be queried or edited."
     }
   ]
 }

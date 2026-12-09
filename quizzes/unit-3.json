@@ -1,9 +1,10 @@
 {
   "id": "unit-3",
-  "title": "Unit 3 quiz: Geodatabases and data acquisition",
+  "title": "Unit 3 quiz: Vector, raster, and cost distance analysis",
   "perSession": 20,
   "chapters": [
-    "geodatabases-sql",
-    "data-acquisition"
+    "vector-analysis",
+    "raster-analysis",
+    "cost-distance"
   ]
 }

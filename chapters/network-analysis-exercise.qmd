@@ -1,11 +1,11 @@
 # Lab exercise: Who Lives Far from a Clinic in Person, Caswell, and Orange? {.unnumbered}
 
-This lab goes with [Chapter 17, Network Analysis and Accessibility](network-analysis.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+This lab goes with [Chapter 13, Network Analysis and Accessibility](network-analysis.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
 
-- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch17_Rural_Clinic_Access_ArcGIS_Pro.docx)
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch13_Rural_Clinic_Access_ArcGIS_Pro.docx)
 - **Data:** use the starter geodatabase on Canvas, which has a road network dataset with a Driving Time travel mode, primary care clinics with an estimated number of providers, and candidate sites for a new clinic. You will add census block group centers of population yourself in Part 1. Solving on ArcGIS Online's routing services instead uses your organization's credits, so ask your instructor first.
 :::
 
@@ -17,15 +17,15 @@ Person, Caswell, and Orange counties cover a mix of towns and farmland along the
 
 ## Purpose
 
-Chapter 17 explains network datasets, service areas, origin-destination cost matrices, 2SFCA, and location-allocation, and the assumptions behind them. This lab runs all of them on one real question, and asks you to judge how much the answer depends on choices you make, such as the catchment, the supply numbers, and the goal of the location-allocation.
+Chapter 13 explains network datasets, service areas, origin-destination cost matrices, 2SFCA, and location-allocation, and the assumptions behind them. This lab runs all of them on one real question, and asks you to judge how much the answer depends on choices you make, such as the catchment, the supply numbers, and the goal of the location-allocation.
 
 **Knowledge you will use and build**
 
-- Network datasets, costs, and travel modes (Chapter 17, Networks as graphs).
+- Graphs, connectivity, network datasets, costs, and travel modes, and the credits used by online routing services (Chapter 13, Networks as graphs).
 - Service areas compared with buffers (Service areas and buffers).
-- OD cost matrices, centers of population, and population-weighted travel time (Travel time to the nearest facility).
+- Closest facility, OD cost matrices, centers of population, and population-weighted travel time (Travel time to the nearest facility).
 - 2SFCA (Accessibility: supply and demand).
-- Location-allocation problem types (Location-allocation), with joins and summary tables from Chapter 7.
+- Location-allocation problem types (Location-allocation), with joins and summary tables from Chapter 4.
 
 ## Criteria for success
 
@@ -33,7 +33,8 @@ A complete, successful submission:
 
 - Answers every question on the answer sheet, with the numbers asked for and their units.
 - Includes the service area and buffer map, the travel time map, and the 2SFCA map.
-- Explains the "why" questions in one to three sentences, using terms from Chapter 17 (network dataset, impedance, service area, OD cost matrix, center of population, 2SFCA, catchment, location-allocation, coverage).
+- Explains the "why" questions in one to three sentences, using terms from Chapter 13 (network dataset, impedance, service area, OD cost matrix, center of population, 2SFCA, catchment, location-allocation, coverage).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
 
 | Question | What it checks | Points |
@@ -86,10 +87,10 @@ You need ArcGIS Pro 3.x with the Network Analyst extension.
 
 #### Part 1. Data and the network (10 minutes)
 
-1. Create a project `clinic_access` with a file geodatabase `access.gdb`, and copy in the starter layers. Set the map's coordinate system to NAD 1983 StatePlane North Carolina (meters), WKID 32119.
+1. Create a project `clinic_access` with a file geodatabase `access.gdb`, and copy in the starter layers. Set the map's coordinate system to NAD 1983 (2011) StatePlane North Carolina (meters), WKID 6542.
 2. Add the block group centers of population file with **XY Table To Point**, using `LONGITUDE` and `LATITUDE` and the GCS NAD 1983 coordinate system. Select the block groups whose county code (`COUNTYFP`) is 033 (Caswell), 135 (Orange), or 145 (Person), and export them as `bg_pts`. Build a `GEOID` field from the state, county, tract, and block group codes.
 3. Record the number of block groups and their total population.
-4. On the **Analysis** tab, open **Network Analysis > Network Data Source** and choose `nc_roads_nd` (or ArcGIS Online). Check that the **Driving Time** travel mode is listed.
+4. On the **Analysis** tab, open **Network Analysis > Network Data Source** and choose `nc_roads_nd` (or ArcGIS Online). Check that the **Driving Time** travel mode is listed. If you use ArcGIS Online, every solve in this lab uses credits, so solve each analysis once and don't rerun it to experiment.
 
 #### Part 2. Service areas and buffers (10 minutes)
 

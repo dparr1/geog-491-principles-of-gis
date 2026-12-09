@@ -1,0 +1,180 @@
+# Lab exercise: A Least-Cost Greenway Corridor in the Triangle {.unnumbered}
+
+This lab goes with [Chapter 8, Cost Distance Modeling](cost-distance.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch8_Triangle_Greenway_Corridor_ArcGIS_Pro.docx)
+- **Data:** [GEOG491_Ch8_greenway_corridor.zip](../exercises/data/GEOG491_Ch8_greenway_corridor.zip), a **simulated** landscape of 12 km by 9 km with 30 m cells: land cover with National Land Cover Database (NLCD) codes, elevation, roads (including an interstate and its underpasses), a creek, and two trailheads. The data are made up. They are placed between Chapel Hill and Durham in NC State Plane meters (WKID 6542) so that they have real coordinates, but they don't match the basemap or any real place.
+:::
+
+Suppose the parks departments of two Triangle towns want a greenway that links the Cedar Fork Park trailhead in the west to the Pine Hollow Preserve trailhead in the east (both made up). Between them lie forests, farms, two growing subdivisions, a creek with a wooded floodplain, a reservoir, and an interstate that a trail can cross only at an underpass. The planners ask where the greenway should go, how much room they have to choose, and how much the answer depends on what they value most: easy land to build on, gentle grades, or a route along the creek. In this lab you will build a cost surface from land cover, slope, distance to the creek, and barriers, find the least-cost path and corridor, and test how the route changes when the weights change. Then you will advise the planners. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking a Raster Calculator expression, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 8 explains cost surfaces, accumulated cost, back direction, least-cost paths, and corridors, and why every cost is a judgment. This lab builds each of them on one planning question, and asks you to measure how much the route depends on the weights you chose, which is the honest answer to "where should the greenway go?".
+
+**Knowledge you will use and build**
+
+- Euclidean distance and cost distance (Chapter 8, Euclidean distance and cost distance).
+- Cost surfaces from land cover, slope, and barriers (Building a cost surface), with Reclassify and Weighted Sum from Chapter 7.
+- Accumulated cost, back direction, and Distance Accumulation (Accumulated cost and back direction).
+- Least-cost paths and the detour index (Least-cost paths).
+- Least-cost corridors and pinch points (Least-cost corridors).
+- Sensitivity analysis of weights (Limits and good practice, and Chapter 7).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the cost surface map, the least-cost path map, the corridor map, and the map of the three paths.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 8 (cost surface, barrier, accumulated cost, back direction, least-cost path, detour index, corridor, pinch point, sensitivity).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Build a cost surface with barriers | 1 |
+| Q2 | Compare the least-cost path with the straight line | 2 |
+| Q3 | Explain where the path goes and why | 2 |
+| Q4 | Map and measure a least-cost corridor | 3 |
+| Q5 | Test the sensitivity of the route to the weights | 2 |
+| Q6 | Judge the assumptions behind the costs (evaluate) | 2 |
+| Q7 | Advise the planners (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Convert ASCII grids to rasters and set the processing environments.
+- Reclassify land cover, slope, and distance into costs, and combine them with Weighted Sum.
+- Make barriers with Set Null in Raster Calculator.
+- Compute accumulated cost and back direction with Distance Accumulation, and a least-cost path with Optimal Path As Line.
+- Map a corridor with the Corridor tool and Raster Calculator.
+- Compare routes with Pairwise Buffer and Pairwise Clip.
+
+#### Task
+
+Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**. You need ArcGIS Pro 3.x with the Spatial Analyst extension.
+
+#### What you need
+
+| Data | What it is | What you use from it |
+|---|---|---|
+| `landcover.asc` | Simulated land cover with NLCD codes: 11 open water, 21 developed open space (parks), 22 to 24 low to high-intensity development, 41 and 42 forest, 71 grassland, 81 pasture, 82 cropland, 90 woody wetlands (the creek's floodplain) | Land cover costs |
+| `elevation.asc` | Simulated elevation in meters | Slope |
+| `roads.asc` | 1 = interstate, 2 = underpass under the interstate, 3 = local road; NoData elsewhere | The interstate as a barrier |
+| `streams.asc` | 1 on creek cells; NoData elsewhere | Distance to the creek |
+| `trailheads.csv` | The two trailheads, with X and Y in WKID 6542 meters | Start and end of the greenway |
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Data |
+| 8 to 22 | Part 2. The cost surface |
+| 22 to 32 | Part 3. Accumulated cost and the least-cost path |
+| 32 to 42 | Part 4. The corridor |
+| 42 to 54 | Part 5. Sensitivity to the weights |
+| 54 to 60 | Part 6. The assumptions, and the advice |
+
+#### Part 1. Data (8 minutes)
+
+1. Create a project `greenway_corridor` with a file geodatabase `greenway.gdb`. Download [GEOG491_Ch8_greenway_corridor.zip](../exercises/data/GEOG491_Ch8_greenway_corridor.zip) into the project folder and unzip it.
+2. Set the map's coordinate system to NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542. Turn off the basemap: the data are simulated and won't line up with it.
+3. Run **ASCII To Raster** four times, saving into `greenway.gdb`: `landcover.asc` as `landcover` (Integer), `elevation.asc` as `elevation` (Float), `roads.asc` as `roads` (Integer), and `streams.asc` as `streams` (Integer). Open each raster's **Properties > Source** and check that its spatial reference is WKID 6542 and its cell size is 30. If the spatial reference is Unknown, run **Define Projection** with WKID 6542.
+4. Run **XY Table To Point** on `trailheads.csv`, with `X` and `Y` as the fields and WKID 6542 as the coordinate system, as `trailheads`. Use **Export Features** with a query on `NAME` to save the Cedar Fork Park trailhead as `th_west` and the Pine Hollow Preserve trailhead as `th_east`.
+5. On the **Analysis** tab, open **Environments** and set **Cell Size**, **Snap Raster**, and **Extent** to `landcover`, so that every raster you make lines up with it.
+6. Compute the straight-line distance between the trailheads from their X and Y, or with the **Measure** tool. **(Q2)**
+
+#### Part 2. The cost surface (14 minutes)
+
+You will build costs on a scale from 1 (easy to build and pleasant to use) to 10 (hard), then weight them as in Chapter 7.
+
+1. Run **Reclassify** on `landcover` (Reclass field `Value`) as `lc_cost`, with these new values. Set 11 (open water) to NODATA so that the reservoir and pond become barriers.
+
+    | Land cover | Codes | Cost |
+    |---|---|---|
+    | Open water | 11 | NODATA |
+    | Developed open space (parks) | 21 | 2 |
+    | Development: low, medium, high intensity | 22, 23, 24 | 5, 8, 10 |
+    | Forest | 41, 42 | 3 |
+    | Grassland | 71 | 2 |
+    | Pasture, cropland | 81, 82 | 3, 4 |
+    | Woody wetlands (floodplain) | 90 | 6 |
+
+2. Run **Slope** on `elevation`, with **Output measurement** set to Percent rise, as `slope_pct`. Then **Reclassify** it as `slope_cost` with ranges: 0 to 5 → 1, 5 to 8 → 3, 8 to 12 → 6, 12 to 20 → 9, and 20 to 100 → 10. Many greenways aim for grades under 5%, so steeper land costs more.
+3. Run **Distance Accumulation** with `streams` as the source and no cost raster, as `creek_dist`. This is straight-line distance to the creek in meters. **Reclassify** it as `creek_cost`: 0 to 100 → 1, 100 to 300 → 4, 300 to 600 → 7, and 600 to 20000 → 10. Low costs near the creek say that the planners would like the trail to follow it, as many Triangle greenways do.
+4. Run **Weighted Sum** with `lc_cost` (weight 0.5), `slope_cost` (0.3), and `creek_cost` (0.2), as `cost_nobar`.
+5. Make the interstate a barrier. The `roads` raster is NoData off the roads, so a plain `SetNull("roads" == 1, ...)` would erase everything off the roads too. In **Raster Calculator**, enter `SetNull(Con(IsNull("roads"), 0, "roads") == 1, "cost_nobar")` and save the result as `cost_base`. Underpass cells (2) and local roads (3) keep their costs.
+6. Open `cost_base`'s **Properties > Source > Statistics** (or run **Get Raster Properties**) and record its minimum, maximum, and mean. Map it with `roads` and `streams` on top. **(Q1)**
+
+#### Part 3. Accumulated cost and the least-cost path (10 minutes)
+
+1. Run **Distance Accumulation** with `th_west` as the source and `cost_base` as the **Input cost raster**, as `acc_west`. Under **Output back direction raster**, save `back_west`. Leave the other settings at their defaults.
+2. Use **Extract Values to Points** (or the **Explore** tool) to read `acc_west` at `th_east`. Record it. **(Q2)**
+3. Run **Optimal Path As Line** with `th_east` as the destination, `acc_west` as the distance accumulation raster, and `back_west` as the back direction raster, with **Path type** set to Best single, as `path_base`. Record its `Shape_Length`, and compute the detour index: the path's length divided by the straight-line distance. **(Q2)**
+4. Map `path_base` over `landcover`, with `roads` and `streams`. Note which underpass it uses, which land it crosses, and where it follows or leaves the creek. **(Q3)**
+
+#### Part 4. The corridor (10 minutes)
+
+1. Run **Distance Accumulation** again, with `th_east` as the source and `cost_base` as the cost raster, as `acc_east`.
+2. Run **Corridor** with `acc_west` and `acc_east` as the two inputs, as `corr_base`. Record its minimum value, and check that it is close to the accumulated cost you read at `th_east` in Part 3.
+3. In **Raster Calculator**, mark the cells within 2% and within 5% of the minimum with `Con("corr_base" <= MIN * 1.02, 2, Con("corr_base" <= MIN * 1.05, 5))`, putting your minimum in place of `MIN`. Save it as `corr_band`. Open its attribute table (use **Build Raster Attribute Table** if there isn't one) and convert the cell counts to hectares: each 30 m cell is 0.09 ha. The 5% corridor is both classes together. **(Q4)**
+4. Map `corr_band` with `path_base`, `roads`, and `streams`. Find where the corridor is narrowest, and say why. **(Q4)**
+
+#### Part 5. Sensitivity to the weights (12 minutes)
+
+1. Make two more cost surfaces with **Weighted Sum** and the same Raster Calculator barrier expression as in Part 2:
+    - `cost_terrain`: land cover 0.3, slope 0.6, creek 0.1 (grades matter most).
+    - `cost_equal`: land cover 0.333, slope 0.333, creek 0.334 (equal weights).
+2. For each, run **Distance Accumulation** from `th_west` (with a back direction raster) and **Optimal Path As Line** to `th_east`, as `path_terrain` and `path_equal`. Record each path's length and its accumulated cost at `th_east`. **(Q5)**
+3. Run **Pairwise Buffer** on `path_base` with 100 meters, as `buf_base`. Run **Pairwise Clip** on `path_terrain` and on `path_equal` with `buf_base` as the clip features. For each, divide the clipped length by the path's full length: the share of the new path within 100 m of the base path. **(Q5)**
+4. Make a map of the three paths over `landcover`. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** accumulated costs from different weight sets are on different scales, because the weights change the costs themselves. Compare where the paths go, and their lengths, rather than their total costs.
+:::
+
+#### Part 6. The assumptions, and the advice (6 minutes)
+
+1. List the choices behind your route: the land cover costs, the slope classes, the preference for the creek, the weights, the 30 m cells, and the barriers. **(Q6)**
+2. Write your advice to the planners. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the minimum, maximum, and mean of `cost_base`, and paste the cost surface map. Which land is most expensive for the greenway, and which places can't be crossed at all? *(1 pt)*
+
+**Q2.** Complete the table. In one or two sentences, explain why the least-cost path is longer than the straight line, and what its accumulated cost means. *(2 pts)*
+
+| Measure | Value |
+|---|---|
+| Straight-line distance between the trailheads (m) |   |
+| Least-cost path length (m) |   |
+| Detour index |   |
+| Accumulated cost at the Pine Hollow Preserve trailhead |   |
+
+**Q3.** Paste the map of the least-cost path. Which underpass does it use? Describe in three to five sentences where it goes and why, using the costs you built: what it follows, what it avoids, and where it leaves the creek. *(2 pts)*
+
+**Q4.** Give the area of the 2% and 5% corridors in hectares, and paste the corridor map. Where is the corridor narrowest, and why? Explain why a corridor is more useful to the planners than the single path. *(3 pts)*
+
+**Q5.** Complete the table and paste the map of the three paths. Which weight changed the route the most, and why? Would you call the route sensitive to the weights? *(2 pts)*
+
+| Weight set | Path length (m) | Accumulated cost | Share within 100 m of the base path |
+|---|---|---|---|
+| Base (0.5, 0.3, 0.2) |   |   | 100% |
+| Terrain first (0.3, 0.6, 0.1) |   |   |   |
+| Equal (1/3 each) |   |   |   |
+
+**Q6.** Choose the two choices in your cost surface that you think could change the route the most, other than the weights you already tested. For each, say how the route might change and what information (from residents, trail users, engineers, or data) you would want to set it better. *(2 pts)*
+
+**Q7.** Write five to eight sentences of advice to the two parks departments. Say where the greenway could go, which parts of the route are fixed by the landscape and which are open to choice, how the answer depends on what the towns value, and what they should check on the ground before they negotiate for land. *(3 pts)*

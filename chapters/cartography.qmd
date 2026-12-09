@@ -1,0 +1,277 @@
+---
+title: "Cartography and Geovisualization: Beyond the Basics"
+---
+
+*Estimated reading time: about 28 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain how equal interval, quantile, natural breaks (Jenks), and other classification methods in ArcGIS Pro place their breaks, and predict how each will change the story a choropleth map tells.
+2.  Decide when a value must be normalized before it is mapped, and choose between a choropleth, proportional symbol, dot density, or cartogram map for a given variable.
+3.  Choose sequential, diverging, or qualitative color schemes, using ColorBrewer, and check that a map still works for readers with color-vision deficiencies.
+4.  Build a clear visual hierarchy in an ArcGIS Pro layout with type, contrast, and placement, so that the map's main message is the first thing a reader sees.
+5.  Recognize the common ways maps mislead, and show the uncertainty of survey estimates, such as American Community Survey margins of error, on the map itself.
+:::
+
+Suppose the share of households without a broadband internet subscription in each North Carolina county comes up at a General Assembly committee hearing. A reporter's map, made from one American Community Survey table, shows most of the coastal plain in dark red, a crisis from Halifax County to the Outer Banks. A map in an advocacy group's handout, made from the very same table, shows a pale state with a handful of dark counties scattered from the mountains to the coast. Committee members ask which map is right.
+
+Both are. The two cartographers chose different class breaks, different colors, and different numbers of classes, and each choice changed what the map seemed to say. This chapter goes beyond the basic map making of an intro course. It treats every symbology setting in ArcGIS Pro as a decision with consequences: how classification shapes the message, how color and type build a visual hierarchy, which thematic map type fits which kind of number, how maps lie, and how to show readers how much to trust what they see.
+
+## Maps are arguments {#sec-carto-arguments}
+
+Every map is a model. To make one, a cartographer selects what to show, simplifies it, groups values into classes, and encodes them with symbols. The map that results makes a claim about the world, and a reader usually accepts it at a glance. That is why map design is part of analysis rather than decoration: the last step of a careful analysis can undo all the care before it.
+
+Jacques Bertin described the building blocks of graphics as **visual variables** [@bertin1983]: the position of a mark, and its size, shape, color value (lightness), color hue, orientation, and texture. Later cartographers added others, such as saturation, transparency, and crispness [@slocum2009]. Each variable suits some kinds of data better than others:
+
+- **Size** and **color value** have an order, so they suit numbers. Readers see a big circle as more and a dark area as more.
+- **Hue** and **shape** have no natural order, so they suit categories such as land cover or party.
+- **Transparency** and **crispness** read as "less certain", which makes them useful for showing uncertainty, as you will see at the end of the chapter.
+
+Breaking this match, with rainbow hues for an ordered number or sizes for categories, makes readers decode the legend item by item instead of seeing the pattern.
+
+## Counts, rates, and normalization {#sec-carto-normalization}
+
+A **choropleth map** shades areas by a value. Large areas draw the eye whatever their value, and large areas with many people often have large counts of anything. Shading counties by the *number* of households without broadband mostly shows where the most households are. To compare places, divide the count by something that measures the size of the place. This is **normalization**: households without broadband divided by all households gives a rate, and the same count divided by land area gives a density.
+
+@fig-carto-normalize shows the difference on a made-up state. The five counties with the most households without broadband have some of the lowest rates in the state, ranking between 67th and 97th of 100. The count choropleth points the reader to the cities. The rate choropleth points to the rural east and far west. Counts are still worth mapping, because a broadband program needs to know where the most households are, but with symbols whose size shows the count rather than with shaded areas.
+
+![The same made-up data for 100 counties mapped three ways. Left: the count of households without broadband as a choropleth, which mostly shows where the big counties are. Center: the rate, households without broadband as a percentage of all households. Right: the count as proportional circles, whose areas are proportional to the counts, over plain county outlines.](../images/cartography/normalization.png){#fig-carto-normalize fig-alt="Three maps of a made-up state with 100 counties. In the left map, shaded by count, almost every county is pale cream, and only five scattered counties in the middle of the state are orange or dark red. In the center map, shaded by percent of households, the eastern end and the far western tip of the state are mostly orange and dark red, the middle is mixed, and the counties that were dark in the count map are pale. In the right map, gray counties carry red circles; a few very large circles sit in the middle and west, and many small and medium circles are spread across the state. Legends under each map give the classes and the number of counties in each, or circle sizes for 2,000, 10,000, and 30,000 households."}
+
+In ArcGIS Pro, the **Graduated Colors** symbology has a **Normalization** setting that divides the field by another field as it draws. Computing the rate as its own field with **Calculate Field** is often better: you can check it, label it, and give it a clear name for the legend.
+
+Rates bring their own problem. A county with 1,500 households can swing from 15% to 25% with a few dozen responses, while a county with 400,000 households barely moves. The most extreme rates on a map are often in the smallest places, because small denominators are unstable. Chapter 12 shows how the size and shape of the areas themselves (the modifiable areal unit problem) change rates and patterns. In this chapter, the answer to small denominators is to show uncertainty, which @sec-carto-uncertainty takes up.
+
+## Classification {#sec-carto-classification}
+
+Most choropleth maps group values into a few **classes**, each with one color. Readers can tell only about five to seven shades of one hue apart, and a legend with five classes is easier to read than a continuous ramp. Waldo Tobler argued that classes are no longer necessary once computers can draw any shade [@tobler1973], and ArcGIS Pro's **Unclassed Colors** symbology does just that. Unclassed maps show more detail but make it hard for a reader to say which areas are "high". Classed maps make that easy, and the breaks decide the answer.
+
+ArcGIS Pro's Graduated Colors symbology offers several **classification methods** (@tbl-carto-methods).
+
+| Method | How it sets the breaks | Good for | Watch out for |
+|---|---|---|---|
+| Equal interval | Divides the range from minimum to maximum into equal steps | Familiar ranges, such as percentages; data spread evenly | With skewed data, most areas fall in one or two classes |
+| Defined interval | Steps of a width you choose, such as 5 percentage points | Round, readable class limits | The number of classes depends on the range |
+| Quantile | Puts the same number of areas in each class | Ranking; comparing maps of different variables | Nearly equal values can be split, and very different ones grouped |
+| Natural breaks (Jenks) | Minimizes the variation within classes for these data | Showing clusters and gaps in one data set | Breaks change whenever the data change, so maps can't be compared |
+| Geometric interval | Class widths grow (or shrink) by a constant factor | Strongly skewed data | Unfamiliar class limits |
+| Standard deviation | Breaks at fractions of a standard deviation from the mean | Showing distance above and below the average | Assumes a roughly symmetric distribution; needs a diverging scheme |
+| Manual interval | Breaks you type | Meaningful thresholds, such as a policy target | You must explain why you chose them |
+
+: Classification methods in ArcGIS Pro's Graduated Colors symbology. {#tbl-carto-methods}
+
+**Natural breaks** deserve a closer look, because the method is often chosen as the default without a thought. George Jenks proposed it as an optimization [@jenks1967], building on Walter Fisher's solution to the problem of grouping numbers [@fisher1958]. Sort the values. For any set of breaks, add up the squared differences between each value and the mean of its class. This is the **sum of squared deviations from class means** (SDCM). Natural breaks finds the breaks that make the SDCM as small as possible. Fisher showed that the best breaks can be found exactly, without trying every combination, by building up the best answer for the first few values and then extending it one value at a time (dynamic programming). A summary of how well the classes fit is the **goodness of variance fit** (GVF), which compares the SDCM with the squared deviations of all values from the overall mean (SDAM):
+
+$$
+GVF = 1 - \frac{SDCM}{SDAM}
+$$
+
+A GVF of 1 means the values in each class are identical. Natural breaks gives the highest GVF possible for a given number of classes, which is what "natural" means here. It doesn't mean the breaks are meaningful to readers.
+
+@fig-carto-classify maps one made-up variable for 100 counties three ways, with the breaks computed by the script for this chapter. The values are skewed to the right: most counties have between 10% and 18% of households without broadband, and a few rural counties have much more. With **equal intervals**, almost half the counties fall in the second class, and only 4 counties are in the darkest class and 12 in the top two. With **quantiles**, 20 counties are in the darkest class by design and 40 in the top two, so the map looks alarming, and counties at 17% share the darkest class with the county at 28%. **Natural breaks** puts 7 counties in the darkest class and 29 in the top two, and has the highest GVF (0.93, against 0.91 for equal intervals and 0.85 for quantiles).
+
+![One made-up variable, the percentage of households without broadband in 100 counties, mapped with three classification methods into five classes. Under each map, a histogram of the same values is shaded by class, with the breaks as red lines. The number in parentheses in each legend is the number of counties in the class.](../images/cartography/classification.png){#fig-carto-classify fig-alt="Three maps of the same made-up state, each with five classes from pale yellow to dark blue, and a histogram under each. The histograms are identical: a peak of counties between 11 and 15 percent, with a long tail to the right reaching 28 percent. Equal interval breaks fall at 9.7, 14.4, 19.1, and 23.8 percent; its map is mostly pale green and light blue with only four dark blue counties. Quantile breaks are bunched at 11.4, 12.8, 14.4, and 17.0 percent, inside the peak; its map has 20 dark blue counties, many of them in the eastern end of the state. Natural breaks fall at 10.2, 13.1, 15.7, and 20.6 percent; its map has seven dark blue counties and 22 medium blue ones, mostly in the east and the far west."}
+
+None of the three is wrong. Each answers a different question. Equal intervals answer "how high is it, on a scale everyone understands?". Quantiles answer "where does each county rank?". Natural breaks answer "which counties group together?". When a threshold matters, such as a state goal for broadband access, **manual** breaks at that value answer the question the reader actually has. Before you choose, look at the histogram on the **Histogram** tab of the Symbology pane, where you can see each method's breaks on the data and drag them.
+
+Two more rules hold whatever the method. First, maps that will be compared, such as two years or two variables side by side, need the **same breaks** on every map, or the colors mean different things. Cynthia Brewer and Linda Pickle tested classification methods with readers of series of health maps and found that quantile classification served them well [@brewer2002]. Second, **round** the breaks a reader will see, and make the legend say exactly what each class holds.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The reporter and the advocacy group in the opening used the same data. Which classification method do you think each one used, and what question was each map really answering?
+:::
+
+## Color {#sec-carto-color}
+
+Color has three dimensions. **Hue** is the name of the color (red, green, blue). **Value**, or lightness, is how light or dark it is. **Saturation**, or chroma, is how intense it is compared with a gray of the same lightness. Readers see value as order, so a choropleth of a number should change mostly in value: light for low, dark for high, on a white or light background.
+
+ColorBrewer [@harrower2003; @brewer2003] sorts color schemes for maps into three kinds:
+
+- **Sequential** schemes run from light to dark in one hue or a few neighboring hues, such as yellow to green to blue. Use them for values that run from low to high.
+- **Diverging** schemes run from one dark hue through a light middle to a different dark hue. Use them when a midpoint matters, such as zero change or the state rate, and when values on both sides of it matter equally.
+- **Qualitative** schemes use different hues of similar lightness. Use them for categories with no order.
+
+Choose the scheme for the data, not for its looks. The **rainbow** (red, orange, yellow, green, blue) is a common default that fails in several ways: its lightness goes up and then down, so yellow in the middle stands out as if it were the highest value, and its hue changes create edges in the data that aren't there.
+
+A diverging scheme needs a meaningful middle. In this chapter's made-up state, the rate for all households together is 11.6%, but the average of the county rates is 14.2%, because the cities, with low rates, are few but large. Center a diverging scheme on the state rate and most counties look worse than average, which is true of counties but not of households. Say which one you used.
+
+**Color-vision deficiency** affects about 8% of men and about 0.5% of women of northern European ancestry, most often as difficulty telling red from green. Judy Olson and Cynthia Brewer tested color schemes with readers who have these deficiencies and showed that maps can be designed to work for them [@olson1997]. A red-to-green diverging scheme, still common on maps of "good" and "bad", collapses into a few similar olive and tan shades for these readers (@fig-carto-color). Sequential schemes that change strongly in value, and diverging schemes such as orange to purple, survive. ColorBrewer marks schemes that are safe for color-blind readers, and ArcGIS Pro includes the ColorBrewer schemes as a system style that you can add to a project. You can check a finished map with a simulator of color-vision deficiency, and by viewing it in grayscale, which shows whether value alone carries the order.
+
+![Four five-class color schemes, as they appear with typical color vision, with deuteranopia (a red-green color-vision deficiency) simulated with the method of Machado and colleagues [-@machado2009], and as lightness alone. The rainbow and the red-green diverging scheme lose their order, while the sequential scheme and the orange-purple diverging scheme keep it.](../images/cartography/color-schemes.png){#fig-carto-color fig-alt="A grid of color swatches in four rows and three column groups. Rows are Rainbow, Sequential YlGnBu, Diverging red-green RdYlGn, and Diverging PuOr. Under typical color vision the rainbow runs red, orange, yellow, green, blue; under simulated deuteranopia it becomes olive, mustard, yellow, olive, and blue, with the first and fourth swatches nearly the same; in lightness only it goes medium gray, light gray, white, medium gray, medium gray, out of order. The sequential scheme runs from pale yellow to dark blue and stays in order in all three views. The red-green scheme becomes olive, tan, cream, tan, olive under deuteranopia, so both ends look alike. The orange-purple scheme becomes mustard, yellow, near white, light blue, and dark blue under deuteranopia, still distinct, and its lightness rises and falls symmetrically around the white middle."}
+
+Color also has meaning. Red reads as danger or loss in much of the world, green as safe, and blue as water or cold. A map of broadband gaps in dark red is more alarming than the same map in dark blue. That can be a fair choice, but it is a choice.
+
+## Visual hierarchy, type, and layout {#sec-carto-layout}
+
+A reader looks at a map in an order: first what stands out most, then what is around it, then the details. **Visual hierarchy** is the design of that order so that it matches the importance of each element. The subject of the map, here the counties with high rates, should be at the top of the hierarchy: the darkest, most saturated, highest-contrast marks. Reference information, such as county lines, roads, and a basemap, should sit below it: thin, light, gray. The title, legend, and source follow, in that order.
+
+**Figure-ground** contrast is the main tool. The area of interest should stand out as a figure against a ground, for example North Carolina in color against neighboring states in pale gray, with water in a light blue that recedes. Thick black county outlines, a busy imagery basemap, and a north arrow as large as the legend all compete with the data and push it down the hierarchy.
+
+**Type** carries hierarchy too. Use one or two type families (a sans serif such as Arial or Tahoma is easy to read on screens), and show importance with size and weight rather than with new fonts. Map conventions help readers: water features in italic and blue, larger places in larger type, and point labels placed above and to the right of their point when there is room. ArcGIS Pro's **Maplex Label Engine** places labels by such rules and lets you set priorities, so that labels of large cities win over labels of small towns.
+
+In an ArcGIS Pro **layout**, each element earns its place:
+
+- **Title:** state the message or the question, such as "Broadband gaps are widest in the northeast", not "Map 1" or the layer's name.
+- **Map frame:** use a projected coordinate system suited to the area, such as NAD 1983 (2011) StatePlane North Carolina (meters) for a state map (Chapter 2), not geographic coordinates, which stretch the state east to west.
+- **Legend:** rename the layer and field to words, give units, and round class limits. Remove what the reader doesn't need, such as the basemap's entries.
+- **Source and date:** the data source, its year, and that values are estimates. **Dynamic text** in Pro can fill in the date or the coordinate system.
+- **Scale bar and north arrow:** include a scale bar when distances matter. A north arrow is optional when north is up and the place is familiar.
+
+Pro's **guides** and alignment tools line elements up, and white space keeps the hierarchy clear. For many similar maps, such as one per county, a **map series** makes one page per area from a single layout.
+
+## Thematic map types {#sec-carto-types}
+
+A choropleth is only one way to map numbers, and often not the best one (@tbl-carto-types).
+
+| Map type | What it encodes | Best for | ArcGIS Pro |
+|---|---|---|---|
+| Choropleth | Areas shaded by value | Rates, densities, and other normalized values | Graduated Colors, Unclassed Colors |
+| Proportional symbol | A symbol whose size is proportional to the value | Counts and totals | Proportional Symbols |
+| Graduated symbol | Symbols in a few size classes | Counts, when classes help reading | Graduated Symbols |
+| Dot density | Dots, each standing for a fixed number | Counts and how they are spread | Dot Density |
+| Cartogram | Areas resized by a value other than land area | Counts such as population or votes | Not a standard symbology; made with scripts or other tools |
+| Bivariate choropleth | Two variables combined in one color grid | Relationships between two rates | Bivariate Colors |
+
+: Thematic map types and where to find them in ArcGIS Pro. {#tbl-carto-types}
+
+On a **proportional symbol** map, the area of each symbol, not its radius, should be proportional to the value: a county with four times as many households gets a circle twice as wide. Readers tend to underestimate the size of large circles, and James Flannery proposed scaling circles a little more than their areas to compensate [@flannery1971]. Pro lets you choose the symbol's minimum and maximum size and whether to apply such an appearance compensation. Overlapping circles should be drawn with the largest underneath, with a thin light outline.
+
+A **dot density** map places dots at random inside each area, one dot for a fixed number of households, people, or acres. It shows both the amount and how it is spread across a region. Choose the **dot value** so that the densest areas are dark but not solid, and remember that a dot is not a real location: within a county, dots fall in lakes and forests unless you mask them out.
+
+A **cartogram** gives each area a size proportional to a value, usually population, instead of its land area. Contiguous cartograms keep areas joined and stretch their shapes [@dougenik1985; @gastner2004]. A **Dorling cartogram** replaces each area with a circle of the right size, placed near its true location [@dorling1996]. Cartograms correct the bias of large, empty areas on a choropleth, at the cost of shapes that readers may not recognize. ArcGIS Pro has no cartogram symbology, so cartograms are usually made with a Python script or another program and brought in as features.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Mark Monmonier's book *How to Lie with Maps*, first published in 1991, borrows its title from Darrell Huff's *How to Lie with Statistics*, from 1954. Both books say the same thing: they teach the tricks so that readers can spot them, and so that honest authors don't use them by accident.
+:::
+
+## How to lie with maps {#sec-carto-lie}
+
+Monmonier's argument is that a map must lie a little to be useful, because it must simplify, and that the same simplifications can be used to mislead [@monmonier2018]. Most misleading maps are not made by liars but by defaults. The common ways are:
+
+- **Counts on a choropleth:** large or populous areas look worst, as in @fig-carto-normalize.
+- **Convenient breaks:** moving one break can put a county in the darkest class or take it out. Quantiles make a fifth of the areas look severe whatever the values.
+- **Alarming or soothing color:** red against blue, saturated against muted, or a diverging scheme with an unexplained midpoint.
+- **Area bias:** large rural areas dominate the eye, whatever share of people they hold. In the made-up state, the counties in the top two rate classes cover 27% of the land but hold only 15% of the households.
+- **Aggregation:** the same data in counties, tracts, or a grid can show different patterns, the modifiable areal unit problem of Chapter 12.
+- **Projection and extent:** a projection that inflates some areas (Chapter 2), or a frame that cuts off the neighbors that would give context.
+- **Missing uncertainty:** estimates drawn as if they were exact, so differences smaller than their margins of error look real.
+
+The defense is to reverse each one: normalize, look at the histogram and test a second classification before you publish, state the middle of a diverging scheme, show people as well as area, and show the uncertainty.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You are asked to make a map that shows a broadband program has "closed the gap". Which of the choices above could make the map say that even if the gap had barely changed? Which would you refuse to make, and how would you explain your refusal?
+:::
+
+## Communicating uncertainty {#sec-carto-uncertainty}
+
+The **American Community Survey** (ACS) is a sample, so every estimate comes with a **margin of error** (MOE), which at the Census Bureau's 90% confidence level marks a range that is likely to hold the true value [@census2020acs]. The **coefficient of variation** (CV), the standard error as a percentage of the estimate, summarizes reliability, where the standard error is the MOE divided by 1.645. A common rule of thumb calls a CV under 12% highly reliable, 12% to 40% medium, and over 40% low.
+
+Uncertainty interacts with classification. A county whose estimate is 20.0% with an MOE of 3 points could truly be anywhere from 17% to 23%. If a class break sits at 20.6%, the county could belong to either class, but the map gives it one confident color. In @fig-carto-uncertainty, the made-up estimates have margins of error of about 2 points for a typical county. With five natural-breaks classes, the 90% range of 81 of the 100 counties reaches into a neighboring class. With three classes, 60 do. The ranking is just as fragile: the highest estimate is 5.0 points above the fifth highest, but the MOE of that difference, $\sqrt{MOE_1^2 + MOE_5^2}$, is 5.2 points, so the two can't be told apart at the 90% level.
+
+![Uncertainty in made-up ACS-style estimates. Left: the 15 highest county estimates with their 90% margins of error, over the five natural-breaks classes. Center and right: the counties whose 90% range crosses a class break are hatched, with five classes and with three.](../images/cartography/uncertainty.png){#fig-carto-uncertainty fig-alt="On the left, a dot plot lists ranks 1 to 15 from top to bottom. Each estimate is a navy dot with a horizontal bar for its margin of error, drawn over background bands in four shades of orange for the classes. Rank 1 is at 28.4 percent with a bar from about 24 to 33; ranks 2 to 5 are between 23 and 26 percent with bars that overlap rank 1's bar. Most bars cross at least one class boundary. In the center, a five-class orange map of the made-up state has diagonal hatching over most counties; only 19 are solid. On the right, a three-class map has fewer hatched counties, 60 of 100, and solid counties are mostly in the lowest class in the middle of the state and the highest class in the east."}
+
+Cartographers have tested several ways to show uncertainty [@maceachren2005; @kinkeldey2014]:
+
+- **Side by side:** a map of the estimates beside a map of their CV or reliability class. It is simple, but readers must compare two maps.
+- **Overlay:** the estimate as color, with reliability as hatching, a dot pattern, or an outline, as in @fig-carto-uncertainty. In ArcGIS Pro, a copy of the layer with a definition query such as `CV > 12` and a hatch fill does this.
+- **Transparency or saturation:** less reliable estimates are paler or more transparent, so they literally fade. Pro's **Vary symbology by attribute** can set transparency from a field.
+- **Withholding:** estimates that are too unreliable are left out and marked "not shown".
+- **Charts beside the map:** a dot plot with error bars, like the left of @fig-carto-uncertainty, shows which differences are real better than any map can.
+- **Classification that respects error:** choose fewer classes, or breaks where few estimates' ranges cross them. Min Sun and David Wong proposed ways to bring the reliability of ACS estimates into the map itself [@sun2010].
+
+Whatever you choose, say in the legend or the caption that the values are estimates and how reliable they are. A reader who sees a confident color has no other way to know.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A county commissioner sees that their county moved from the second-darkest class to the darkest between two years of ACS estimates. What would you check before agreeing that broadband access got worse there?
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Why should a count, such as the number of households without broadband, usually not be shown as a choropleth? <select class='webex-select'><option value='blank'></option><option value='answer'>Large or populous areas look highest whatever their rate</option><option value=''>Counts can't be classified</option><option value=''>Choropleths only work with percentages above 50</option><option value=''>Counts have no margin of error</option></select>
+
+2.  Which classification method puts the same number of areas in each class? <select class='webex-select'><option value='blank'></option><option value=''>Equal interval</option><option value='answer'>Quantile</option><option value=''>Natural breaks (Jenks)</option><option value=''>Standard deviation</option></select>
+
+3.  Natural breaks (Jenks) chooses breaks that: <select class='webex-select'><option value='blank'></option><option value=''>Divide the range into equal steps</option><option value='answer'>Minimize the sum of squared deviations within classes</option><option value=''>Fall at round numbers</option><option value=''>Match a policy threshold</option></select>
+
+4.  Two maps of the same variable for 2019 and 2023 will be shown side by side. The breaks should be: <select class='webex-select'><option value='blank'></option><option value=''>Natural breaks computed for each year</option><option value='answer'>The same on both maps</option><option value=''>Quantiles computed for each year</option><option value=''>Left to ArcGIS Pro's default</option></select>
+
+5.  Which kind of color scheme fits the change in a rate, where zero change is the meaningful middle? <select class='webex-select'><option value='blank'></option><option value=''>Sequential</option><option value='answer'>Diverging</option><option value=''>Qualitative</option><option value=''>Rainbow</option></select>
+
+6.  An ACS estimate has a margin of error of 329 at the 90% level. What is its standard error? <input class='webex-solveme nospaces' data-tol='0.5' size='6' data-answer='["200"]'/>
+
+7.  On a proportional symbol map, a county with four times the households of another should have a circle with: <select class='webex-select'><option value='blank'></option><option value=''>Four times the radius</option><option value='answer'>Four times the area</option><option value=''>The same size but a darker color</option><option value=''>Sixteen times the area</option></select>
+
+8.  In a map layout, which element belongs at the top of the visual hierarchy? <select class='webex-select'><option value='blank'></option><option value='answer'>The data that carry the map's message</option><option value=''>The north arrow</option><option value=''>The basemap</option><option value=''>The county outlines</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+At the 90% confidence level, the margin of error is 1.645 times the standard error, so divide the margin of error by 1.645.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Maps are arguments built from **visual variables**. Size and value suit numbers, and hue and shape suit categories.
+- **Normalize** counts into rates or densities before shading areas, and show counts with **proportional symbols** or **dot density**.
+- **Equal interval**, **quantile**, and **natural breaks (Jenks)** answer different questions. Natural breaks minimizes the variation within classes and gives the highest **goodness of variance fit**, but its breaks change with the data. Look at the histogram, use the same breaks for maps that will be compared, and use manual breaks for meaningful thresholds.
+- Use **sequential**, **diverging**, or **qualitative** schemes to match the data, avoid the rainbow, and check for **color-vision deficiency** and in grayscale. ColorBrewer's schemes are built for this.
+- **Visual hierarchy** puts the message first: strong contrast for the data, light reference layers, a title that states the point, and a legend in words with units and a source.
+- **Cartograms** and **value-by-alpha** maps correct the area bias of choropleths.
+- Maps mislead through counts, convenient breaks, color, area bias, aggregation, projection, and missing **uncertainty**. Show margins of error with patterns, transparency, withheld values, or charts.
+
+Go back to the committee hearing. What would you tell the members about the two maps, and what would a third map, one you would stand behind, look like?
+
+## Exercises
+
+1.  **Break the map.** For one NC variable, find two classifications that tell opposite stories about the same county. Write the caption each map's author might write.
+2.  **Jenks by hand.** Split the values 2, 3, 4, 10, 11, and 20 into two classes with natural breaks. Try every break and compute the SDCM for each. Which break wins, and what is its GVF?
+3.  **Count to rate.** Map the number of people over 65 in each NC county as a choropleth, then as a rate and as proportional symbols. Which counties change the most between the maps?
+4.  **Color check.** Take a published map that uses a red-to-green scheme and view it with a color-vision deficiency simulator and in grayscale. Redesign its color scheme with ColorBrewer.
+5.  **Hierarchy audit.** List every element in a published map layout in the order your eye meets it. Then list the order it should be, and the changes that would fix it.
+6.  **Margins on the map.** For one ACS variable at the tract level in Durham County, compute each tract's CV, and make one map that shows both the estimate and its reliability.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Bivariate and value-by-alpha maps.** Make a **bivariate choropleth** in ArcGIS Pro with the **Bivariate Colors** symbology, for example the rate of households without broadband against median household income, using a three-by-three grid [@trumbo1981]. Then make a **value-by-alpha map** [@roth2010]: Graduated Colors for the rate, with **Vary symbology by attribute** setting transparency from the number of households, so that counties with few households fade and the map reads like a cartogram without distorting shapes. Show a reader both maps, and report which relationship each one made easier or harder to see.
+2.  **How people read maps.** Read Daniel Montello's review of cognitive research on map design [@montello2002], the review of user studies of uncertainty maps by Kinkeldey and colleagues [-@kinkeldey2014], and the eye-tracking study by Fabrikant and colleagues on how visual salience guides inference from weather maps [@fabrikant2010]. Design a small experiment that tests whether readers judge two counties' difference better from a hatched uncertainty map or a dot plot with error bars, and say what you would measure and what could confound it.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Mark Monmonier's *How to Lie with Maps* [-@monmonier2018], short, funny, and the best first book on the subject.
+- Terry Slocum and colleagues' *Thematic Cartography and Geovisualization* [-@slocum2009], a full textbook on classification, symbolization, and map types.
+- John Krygier and Denis Wood's *Making Maps* [-@krygier2016], a visual guide to map design for GIS users.
+- George Jenks on statistical mapping [-@jenks1967], and Cynthia Brewer and Linda Pickle on classifying data for map series [-@brewer2002].
+- Mark Harrower and Cynthia Brewer on ColorBrewer [-@harrower2003], and Judy Olson and Cynthia Brewer on color for readers with color-vision deficiencies [-@olson1997].
+- Alan MacEachren and colleagues on visualizing uncertainty [-@maceachren2005], and Min Sun and David Wong on mapping ACS reliability [-@sun2010].
+
+### Online resources
+
+- ColorBrewer, the online tool for choosing color schemes for maps, with filters for schemes safe for color-blind readers, for print, and for photocopying.
+- The Census Bureau's handbooks on using ACS data, which give the formulas for margins of error of rates and differences.
+- Free color-vision deficiency simulators, which show how a map image looks with protanopia, deuteranopia, and tritanopia.
+
+### ArcGIS Pro help
+
+- "Data classification methods", "Graduated colors", "Unclassed colors", "Proportional symbology", "Dot density symbology", "Bivariate colors", "Vary symbology by attribute", "Color schemes", "Layouts in ArcGIS Pro", "Legends", "Dynamic text", "Map series", and "Get started with the Maplex Label Engine" in the ArcGIS Pro help.
+- "Share a web map" in the ArcGIS Pro help and "Change style" in the ArcGIS Online Map Viewer help, for the optional last step of the lab.

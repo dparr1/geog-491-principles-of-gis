@@ -1,0 +1,564 @@
+{
+  "id": "modeling-3d",
+  "title": "3D Modeling and Visualization",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "two-five-d",
+      "type": "choice",
+      "prompt": "A lidar DEM that stores one elevation for each cell is:",
+      "choices": [
+        "A 2.5D surface",
+        "A true 3D multipatch",
+        "A voxel model",
+        "A building scene layer"
+      ],
+      "answer": 0,
+      "explain": "One z for each x, y is 2.5D."
+    },
+    {
+      "id": "bridge",
+      "type": "choice",
+      "prompt": "Which can represent a pedestrian bridge with a street beneath it?",
+      "choices": [
+        "A multipatch",
+        "A DEM",
+        "A TIN",
+        "A hillshade"
+      ],
+      "answer": 0,
+      "explain": "A multipatch can have several z values at one x, y."
+    },
+    {
+      "id": "multipatch-def",
+      "type": "choice",
+      "prompt": "In ArcGIS, a multipatch is:",
+      "choices": [
+        "A 3D feature built from flat faces that can enclose a volume",
+        "A raster with several bands",
+        "A line with z values at its vertices",
+        "A set of points in a LAS file"
+      ],
+      "answer": 0,
+      "explain": "Faces can carry colors or photo textures."
+    },
+    {
+      "id": "voxel-def",
+      "type": "choice",
+      "prompt": "A voxel is:",
+      "choices": [
+        "A small box in a 3D grid that holds a value",
+        "A pixel in a satellite image",
+        "A face of a multipatch",
+        "A lidar return"
+      ],
+      "answer": 0,
+      "explain": "Voxel is short for volume element."
+    },
+    {
+      "id": "surface-cave",
+      "type": "truefalse",
+      "prompt": "A 2.5D surface can show a cave beneath a hillside.",
+      "answer": false,
+      "explain": "A surface has only one height at each location."
+    },
+    {
+      "id": "qL2",
+      "type": "choice",
+      "prompt": "North Carolina's statewide lidar meets at least USGS quality level 2, which means about:",
+      "choices": [
+        "Two or more pulses per square meter",
+        "One pulse per hectare",
+        "Two hundred pulses per square meter",
+        "One pulse per 30 m cell"
+      ],
+      "answer": 0,
+      "explain": "Enough for roof heights, not chimneys."
+    },
+    {
+      "id": "sfm",
+      "type": "choice",
+      "prompt": "Structure from motion builds a 3D model from:",
+      "choices": [
+        "Many overlapping photographs taken from different positions",
+        "Laser pulses timed from an aircraft",
+        "Building permits",
+        "A single satellite image"
+      ],
+      "answer": 0,
+      "explain": "It matches features across photos and solves for the cameras."
+    },
+    {
+      "id": "parallax",
+      "type": "choice",
+      "prompt": "Photogrammetry measures distance from:",
+      "choices": [
+        "The shift of a point between two photos taken from different places",
+        "The time a laser pulse takes to return",
+        "The color of each pixel",
+        "The GPS in each building"
+      ],
+      "answer": 0,
+      "explain": "That shift is parallax."
+    },
+    {
+      "id": "canopy",
+      "type": "choice",
+      "prompt": "Under a dense tree canopy, a drone photogrammetry model mostly shows:",
+      "choices": [
+        "The top of the canopy",
+        "The bare ground",
+        "The tree trunks",
+        "The roots"
+      ],
+      "answer": 0,
+      "explain": "The camera only sees what is visible from above. Lidar pulses can reach the ground through gaps."
+    },
+    {
+      "id": "gcp",
+      "type": "choice",
+      "prompt": "A photogrammetric model is tied to real coordinates and heights mainly by:",
+      "choices": [
+        "Ground control points surveyed on the site",
+        "The number of photos",
+        "The camera's color settings",
+        "The drone's battery"
+      ],
+      "answer": 0,
+      "explain": "Without ground control a model can be detailed and still meters off."
+    },
+    {
+      "id": "bim-coords",
+      "type": "choice",
+      "prompt": "The most common trouble in bringing a BIM model into GIS is:",
+      "choices": [
+        "It is drawn in a local coordinate system and must be georeferenced",
+        "It has no 3D geometry",
+        "It can't hold materials",
+        "It is always a raster"
+      ],
+      "answer": 0,
+      "explain": "It must be moved, rotated, and scaled to the right place."
+    },
+    {
+      "id": "ndsm",
+      "type": "choice",
+      "prompt": "A normalized DSM (nDSM) is:",
+      "choices": [
+        "The DSM minus the DEM, the height of things above the ground",
+        "The DEM minus the slope",
+        "A DSM made from ground points",
+        "A hillshade of the DSM"
+      ],
+      "answer": 0,
+      "explain": "Its values are heights of buildings and trees."
+    },
+    {
+      "id": "extrude",
+      "type": "choice",
+      "prompt": "Extruding building footprints means:",
+      "choices": [
+        "Raising each polygon by a height stored in an attribute",
+        "Buffering each building",
+        "Draping footprints on a DEM",
+        "Converting footprints to points"
+      ],
+      "answer": 0,
+      "explain": "Extrusion gives an LOD1 block model."
+    },
+    {
+      "id": "p90",
+      "type": "choice",
+      "prompt": "Why use the 90th percentile of the nDSM within a footprint rather than the maximum?",
+      "choices": [
+        "It ignores small spikes such as antennas",
+        "It is always the lowest value",
+        "It removes the need for a DEM",
+        "It works for buildings built after the lidar"
+      ],
+      "answer": 0,
+      "explain": "The maximum catches antennas and rooftop equipment."
+    },
+    {
+      "id": "tree-over-roof",
+      "type": "choice",
+      "prompt": "A large tree covers half of a small roof. Which statistic of the nDSM is most likely to give the roof's height?",
+      "choices": [
+        "The median",
+        "The maximum",
+        "The 90th percentile",
+        "The range"
+      ],
+      "answer": 0,
+      "explain": "With half the cells in the tree, only the middle value lands on the roof."
+    },
+    {
+      "id": "new-building",
+      "type": "choice",
+      "prompt": "A building built after the lidar was flown gets a height from the nDSM of about:",
+      "choices": [
+        "Zero",
+        "Its true height",
+        "The height of the tallest neighbor",
+        "The mean of the study area"
+      ],
+      "answer": 0,
+      "explain": "The lidar saw the empty lot."
+    },
+    {
+      "id": "las-building",
+      "type": "choice",
+      "prompt": "Which ArcGIS Pro tool builds building multipatches with sloped roofs from classified lidar points?",
+      "choices": [
+        "LAS Building Multipatch",
+        "Minus",
+        "Zonal Statistics As Table",
+        "Hillshade"
+      ],
+      "answer": 0,
+      "explain": "It fits roof planes to the building points within each footprint."
+    },
+    {
+      "id": "citygml",
+      "type": "choice",
+      "prompt": "CityGML is:",
+      "choices": [
+        "An open OGC data model for exchanging semantic 3D city models",
+        "Esri's format for scene layers",
+        "A lidar file format",
+        "A web map app"
+      ],
+      "answer": 0,
+      "explain": "Walls, roofs, doors, and rooms are named objects."
+    },
+    {
+      "id": "lod1",
+      "type": "choice",
+      "prompt": "A block model with flat roofs, such as extruded footprints, is CityGML:",
+      "choices": [
+        "LOD1",
+        "LOD0",
+        "LOD2",
+        "LOD4"
+      ],
+      "answer": 0,
+      "explain": "LOD2 adds roof shapes."
+    },
+    {
+      "id": "lod3",
+      "type": "choice",
+      "prompt": "Which level of detail adds windows and doors to the facades?",
+      "choices": [
+        "LOD3",
+        "LOD1",
+        "LOD2",
+        "LOD0"
+      ],
+      "answer": 0,
+      "explain": "LOD4 adds interiors."
+    },
+    {
+      "id": "lod4",
+      "type": "choice",
+      "prompt": "In CityGML 2.0, interiors such as rooms and stairs belong to:",
+      "choices": [
+        "LOD4",
+        "LOD0",
+        "LOD1",
+        "LOD2"
+      ],
+      "answer": 0,
+      "explain": "CityGML 3.0 lets interiors be modeled at other levels too."
+    },
+    {
+      "id": "line-of-sight",
+      "type": "choice",
+      "prompt": "Which tool tests whether each sight line from an observer to a target is blocked by a surface or buildings?",
+      "choices": [
+        "Line Of Sight",
+        "Skyline Graph",
+        "Cut Fill",
+        "Area Solar Radiation"
+      ],
+      "answer": 0,
+      "explain": "Construct Sight Lines draws the lines first."
+    },
+    {
+      "id": "shadow-formula",
+      "type": "choice",
+      "prompt": "On flat ground, a building of height h casts a shadow of length:",
+      "choices": [
+        "h / tan(sun altitude)",
+        "h × tan(sun altitude)",
+        "h × sun altitude",
+        "h / sun azimuth"
+      ],
+      "answer": 0,
+      "explain": "A low sun makes a long shadow."
+    },
+    {
+      "id": "shadow-45",
+      "type": "fill",
+      "prompt": "A 20 m building stands on flat ground when the sun is 45 degrees above the horizon. How long is its shadow, in meters?",
+      "answers": [
+        "20"
+      ],
+      "explain": "tan(45°) = 1, so L = 20 / 1 = 20 m.",
+      "numeric": true,
+      "tolerance": 0.1
+    },
+    {
+      "id": "shadow-winter",
+      "type": "fill",
+      "prompt": "At solar noon on the winter solstice in Chapel Hill the sun is about 30.7 degrees high. To the nearest meter, how long is the shadow of a 27 m building?",
+      "answers": [
+        "46",
+        "45.6"
+      ],
+      "explain": "27 / tan(30.7°) = 45.6 m.",
+      "numeric": true,
+      "tolerance": 1
+    },
+    {
+      "id": "summer-shadow",
+      "type": "truefalse",
+      "prompt": "In Chapel Hill, a building's noon shadow is longest near the winter solstice.",
+      "answer": true,
+      "explain": "The sun is lowest at noon in late December."
+    },
+    {
+      "id": "solar-units",
+      "type": "choice",
+      "prompt": "Area Solar Radiation reports sunlight received over a period in:",
+      "choices": [
+        "Watt hours per square meter",
+        "Degrees",
+        "Meters",
+        "Lux per pixel"
+      ],
+      "answer": 0,
+      "explain": "Divide by 1,000 for kilowatt hours."
+    },
+    {
+      "id": "solar-dsm",
+      "type": "choice",
+      "prompt": "Why run a rooftop solar analysis on a DSM rather than a DEM?",
+      "choices": [
+        "The DSM includes the roofs and the trees and buildings that shade them",
+        "The DEM has no elevations",
+        "The DSM is always finer",
+        "Solar tools need first returns"
+      ],
+      "answer": 0,
+      "explain": "A DEM has no roofs."
+    },
+    {
+      "id": "leaf-off",
+      "type": "choice",
+      "prompt": "A solar map made from lidar flown with the leaves off will tend to:",
+      "choices": [
+        "Overestimate summer sunlight on roofs under deciduous trees",
+        "Underestimate winter sunlight",
+        "Show no trees at all",
+        "Be the same as one flown in summer"
+      ],
+      "answer": 0,
+      "explain": "Bare branches block less light than summer leaves."
+    },
+    {
+      "id": "skyline",
+      "type": "choice",
+      "prompt": "Which tool builds a surface that new buildings must stay under to protect a view?",
+      "choices": [
+        "Skyline Barrier",
+        "Sun Shadow Volume",
+        "Surface Volume",
+        "Line Of Sight"
+      ],
+      "answer": 0,
+      "explain": "Skyline traces the line, and Skyline Graph reports visible sky."
+    },
+    {
+      "id": "cut-fill",
+      "type": "choice",
+      "prompt": "Cut Fill compares:",
+      "choices": [
+        "Two surfaces of the same area from different dates",
+        "A DEM and a hillshade",
+        "Two building footprints",
+        "Two scene layers"
+      ],
+      "answer": 0,
+      "explain": "It maps where material was removed and added."
+    },
+    {
+      "id": "stockpile",
+      "type": "choice",
+      "prompt": "A county wants the volume of a mulch pile from a drone DSM. A fitting tool is:",
+      "choices": [
+        "Stockpile Volume",
+        "Skyline",
+        "Line Of Sight",
+        "Minus"
+      ],
+      "answer": 0,
+      "explain": "Surface Volume can also work with a reference height."
+    },
+    {
+      "id": "voxel-format",
+      "type": "choice",
+      "prompt": "ArcGIS Pro draws a voxel layer from data stored as:",
+      "choices": [
+        "A netCDF file with a regular 3D grid",
+        "A shapefile",
+        "A CSV of addresses",
+        "A PNG image"
+      ],
+      "answer": 0,
+      "explain": "Voxels can be sliced, filtered, and drawn as isosurfaces."
+    },
+    {
+      "id": "ebk3d",
+      "type": "choice",
+      "prompt": "Which tool interpolates point samples taken at different depths into a 3D model?",
+      "choices": [
+        "Empirical Bayesian Kriging 3D",
+        "Inverse Distance Weighted",
+        "Slope",
+        "Kernel Density"
+      ],
+      "answer": 0,
+      "explain": "Its result can be exported to netCDF for a voxel layer."
+    },
+    {
+      "id": "exaggeration",
+      "type": "truefalse",
+      "prompt": "Vertical exaggeration makes slopes look steeper than they are.",
+      "answer": true,
+      "explain": "Say when it is on."
+    },
+    {
+      "id": "local-scene",
+      "type": "choice",
+      "prompt": "A local scene, rather than a global scene, is the usual choice for:",
+      "choices": [
+        "A subsurface model beneath one site",
+        "Satellite orbits",
+        "Hurricane tracks across the Atlantic",
+        "A map of every country"
+      ],
+      "answer": 0,
+      "explain": "Local scenes show a flat, projected area."
+    },
+    {
+      "id": "relative-ground",
+      "type": "choice",
+      "prompt": "A weather balloon 50 m above the land should have its elevation set to:",
+      "choices": [
+        "Relative to the ground",
+        "On the ground",
+        "At an absolute height of 50 m",
+        "No elevation"
+      ],
+      "answer": 0,
+      "explain": "Relative heights follow the terrain."
+    },
+    {
+      "id": "layer3d-fc",
+      "type": "choice",
+      "prompt": "Which tool saves an extruded layer as multipatch features?",
+      "choices": [
+        "Layer 3D To Feature Class",
+        "Feature To Point",
+        "Minus",
+        "Export Table"
+      ],
+      "answer": 0,
+      "explain": "The multipatches can then be used by 3D tools and shared as scene layers."
+    },
+    {
+      "id": "scene-layer",
+      "type": "choice",
+      "prompt": "Scene layers stream 3D content to a browser by:",
+      "choices": [
+        "Storing it in a cache of tiles at several levels of detail",
+        "Sending the whole dataset at once",
+        "Converting it to a 2D map",
+        "Printing it"
+      ],
+      "answer": 0,
+      "explain": "They follow the I3S specification."
+    },
+    {
+      "id": "integrated-mesh",
+      "type": "choice",
+      "prompt": "A textured photogrammetric model of a whole city is shared as which type of scene layer?",
+      "choices": [
+        "Integrated mesh",
+        "Point",
+        "Voxel",
+        "Building"
+      ],
+      "answer": 0,
+      "explain": "It is one continuous surface of everything."
+    },
+    {
+      "id": "storage",
+      "type": "choice",
+      "prompt": "Publishing hosted scene layers to ArcGIS Online:",
+      "choices": [
+        "Uses your organization's storage, which costs credits",
+        "Is free and unlimited",
+        "Needs no internet connection",
+        "Can only be done from a global scene"
+      ],
+      "answer": 0,
+      "explain": "Clip to the area you need and drop intermediate layers."
+    },
+    {
+      "id": "digital-twin",
+      "type": "choice",
+      "prompt": "What makes a 3D city model a digital twin?",
+      "choices": [
+        "It is kept up to date with data from the real place and used to test decisions",
+        "It has photo textures",
+        "It is LOD4",
+        "It is shared as a web scene"
+      ],
+      "answer": 0,
+      "explain": "Ask what is updated, how often, and by whom."
+    },
+    {
+      "id": "floor-aware",
+      "type": "choice",
+      "prompt": "A floor-aware map lets you:",
+      "choices": [
+        "Show one floor of a building at a time",
+        "Measure roof heights",
+        "Compute shadows",
+        "Interpolate groundwater"
+      ],
+      "answer": 0,
+      "explain": "Indoor maps model floors, rooms, and doors with a level."
+    },
+    {
+      "id": "detail-accuracy",
+      "type": "truefalse",
+      "prompt": "A highly detailed, photo-textured model is always more accurate than a simple block model.",
+      "answer": false,
+      "explain": "Detail is not accuracy; a mesh can be meters off if its ground control was poor."
+    },
+    {
+      "id": "order-heights",
+      "type": "order",
+      "prompt": "Put the steps of building an LOD1 model from footprints and lidar in order.",
+      "answer": [
+        "Make a DEM from ground points and a DSM from first returns",
+        "Subtract the DEM from the DSM to get the nDSM",
+        "Summarize the nDSM within each footprint",
+        "Extrude the footprints by the height and save them as multipatches"
+      ],
+      "explain": "Heights come from the nDSM, then extrusion makes the model."
+    }
+  ]
+}

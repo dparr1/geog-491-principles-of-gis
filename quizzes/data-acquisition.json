@@ -1,101 +1,36 @@
 {
   "id": "data-acquisition",
-  "title": "Finding and Acquiring Data",
+  "title": "Data Acquisition and Creation",
   "perSession": 10,
   "questions": [
     {
       "id": "start",
       "type": "choice",
-      "prompt": "Where should a data search start?",
+      "prompt": "Where should a search for data start?",
       "choices": [
-        "With the question, and what each dataset must measure, where, when, and how well",
         "With the largest open data portal",
         "With whatever data is already in the project",
+        "With the question, and what each dataset must measure, where, when, and how well",
         "With a web search for the topic"
       ],
-      "answer": 0,
+      "answer": 2,
       "explain": "The requirements come from the analysis, not the search box."
-    },
-    {
-      "id": "fitness",
-      "type": "choice",
-      "prompt": "Judging whether a dataset is good enough for a particular use is called:",
-      "choices": [
-        "Fitness for use",
-        "Normalization",
-        "Georeferencing",
-        "Generalization"
-      ],
-      "answer": 0,
-      "explain": "Fitness for use (Chapter 4) is tested before you download, not only after."
-    },
-    {
-      "id": "vintage",
-      "type": "choice",
-      "prompt": "A 2016 land cover layer is used to study a subdivision built in 2024. Which requirement does it fail?",
-      "choices": [
-        "When the data describe",
-        "Coordinate system",
-        "License",
-        "File format"
-      ],
-      "answer": 0,
-      "explain": "The data must describe the time your question is about."
-    },
-    {
-      "id": "two-sources",
-      "type": "choice",
-      "prompt": "Two building footprint sources disagree in one neighborhood. What does the difference tell you?",
-      "choices": [
-        "How uncertain the layer is there",
-        "That both are wrong and must be discarded",
-        "Nothing useful",
-        "That the newer one is correct"
-      ],
-      "answer": 0,
-      "explain": "Comparing sources is a cheap test of uncertainty."
     },
     {
       "id": "la-premium",
       "type": "choice",
-      "prompt": "In the ArcGIS Living Atlas, which content uses credits?",
+      "prompt": "Which ArcGIS Living Atlas content uses ArcGIS Online credits?",
       "choices": [
-        "Premium content",
         "Subscriber content",
-        "All public content",
-        "Basemaps"
+        "All of it",
+        "Premium content",
+        "None of it"
       ],
-      "answer": 0,
-      "explain": "Subscriber content needs an organizational account but uses no credits."
+      "answer": 2,
+      "explain": "Subscriber content needs an organizational account but no credits; premium content uses credits."
     },
     {
-      "id": "la-subscriber",
-      "type": "choice",
-      "prompt": "Living Atlas subscriber content:",
-      "choices": [
-        "Needs an organizational account but uses no credits",
-        "Is free to anyone without signing in",
-        "Always uses credits",
-        "Can't be added to ArcGIS Pro"
-      ],
-      "answer": 0,
-      "explain": "Premium content is the kind that uses credits."
-    },
-    {
-      "id": "credits",
-      "type": "choice",
-      "prompt": "Credits in ArcGIS Online are:",
-      "choices": [
-        "Units in which ArcGIS Online charges for services and storage",
-        "Citations for data providers",
-        "A kind of license",
-        "Points earned for sharing data"
-      ],
-      "answer": 0,
-      "explain": "Check an item page before running anything that uses credits."
-    },
-    {
-      "id": "pd",
+      "id": "public-domain",
       "type": "choice",
       "prompt": "Works of the U.S. federal government, such as TIGER/Line files, are generally:",
       "choices": [
@@ -105,59 +40,7 @@
         "Premium content"
       ],
       "answer": 0,
-      "explain": "You may use them for anything, but should still cite them."
-    },
-    {
-      "id": "ccby",
-      "type": "choice",
-      "prompt": "A dataset under CC BY lets you:",
-      "choices": [
-        "Do anything with it as long as you credit the source",
-        "Use it only for non-commercial work",
-        "Use it only if you share derived work under the same license",
-        "Use it without credit"
-      ],
-      "answer": 0,
-      "explain": "BY means attribution. NC and SA add other conditions."
-    },
-    {
-      "id": "cc0",
-      "type": "choice",
-      "prompt": "Which Creative Commons option gives up all rights?",
-      "choices": [
-        "CC0",
-        "CC BY",
-        "CC BY-SA",
-        "CC BY-NC"
-      ],
-      "answer": 0,
-      "explain": "CC0 places the work as close to the public domain as the law allows."
-    },
-    {
-      "id": "nc",
-      "type": "choice",
-      "prompt": "The NC in a Creative Commons license means:",
-      "choices": [
-        "No commercial use",
-        "North Carolina",
-        "No changes",
-        "Not copyrighted"
-      ],
-      "answer": 0,
-      "explain": "NC limits use to non-commercial purposes."
-    },
-    {
-      "id": "sa",
-      "type": "choice",
-      "prompt": "The SA in CC BY-SA means:",
-      "choices": [
-        "Share derived work under the same license",
-        "Single author",
-        "Spatial analysis only",
-        "Shared access to the source"
-      ],
-      "answer": 0,
-      "explain": "SA is share-alike."
+      "explain": "Use them freely, and still cite them."
     },
     {
       "id": "osm-credit",
@@ -170,287 +53,447 @@
       "ignoreCase": true
     },
     {
-      "id": "odbl",
+      "id": "odbl-share",
       "type": "choice",
-      "prompt": "Under the ODbL, if you share a database derived from OpenStreetMap, you must:",
+      "prompt": "Under the ODbL, what must you do if you share a database you derived from OpenStreetMap?",
       "choices": [
-        "Share it under the ODbL too, with credit",
-        "Pay a fee",
-        "Remove all OSM features first",
-        "Ask each mapper for permission"
+        "Nothing; any use is allowed",
+        "Pay a license fee",
+        "Delete the original tags",
+        "Share it under the ODbL too, with credit"
       ],
-      "answer": 0,
-      "explain": "The ODbL's share-alike applies to derived databases. A map image can be shared under your own terms with credit."
+      "answer": 3,
+      "explain": "The ODbL is share-alike for derived databases. A map image can be shared under your own terms, with credit."
     },
     {
-      "id": "no-license",
+      "id": "control-point",
       "type": "choice",
-      "prompt": "A dataset on a web page states no license. The safest course is to:",
+      "prompt": "In georeferencing, a control point is:",
       "choices": [
-        "Ask the provider, or avoid redistributing it",
-        "Assume it is public domain",
-        "Assume it is CC BY",
-        "Post it on your project site"
+        "A pixel with no data",
+        "A place matched in the image and on the map",
+        "A survey benchmark on every map",
+        "The center of the image"
       ],
-      "answer": 0,
-      "explain": "No license stated does not mean free to share."
+      "answer": 1,
+      "explain": "Each control point pairs a source location in pixels with a target location in map coordinates."
     },
     {
-      "id": "tou",
+      "id": "good-gcp",
       "type": "choice",
-      "prompt": "A provider's terms forbid redistribution. What can you usually still share?",
+      "prompt": "Which is the best control point for a scanned 1920s town map?",
       "choices": [
-        "Results of an analysis that don't reproduce the data",
-        "The original file renamed",
-        "The data in a new format",
-        "The data clipped to a smaller area"
+        "A street intersection that still exists today",
+        "The middle of a farm field",
+        "A bend in a creek that has since moved",
+        "The map's title block"
       ],
       "answer": 0,
-      "explain": "Reformatting or clipping is still redistribution."
+      "explain": "Good control points are sharp in both the image and the reference, and have not moved."
     },
     {
-      "id": "download-pro",
-      "type": "choice",
-      "prompt": "The main advantage of downloading a file is that:",
-      "choices": [
-        "Your copy won't change, so the analysis can be rerun on the same data",
-        "It is always the newest version",
-        "It uses no disk space",
-        "It needs no data record"
+      "id": "affine-min",
+      "type": "fill",
+      "prompt": "What is the minimum number of control points for a first order (affine) transformation?",
+      "answers": [
+        "3"
       ],
-      "answer": 0,
-      "explain": "The cost is size, and the risk of going out of date."
+      "explain": "Three points give six equations for the six coefficients.",
+      "numeric": true
     },
     {
-      "id": "mapimage",
+      "id": "affine-does",
       "type": "choice",
-      "prompt": "A service that sends a picture of the data for the current view, but not the features, is a:",
+      "prompt": "A first order polynomial (affine) transformation can:",
       "choices": [
-        "Map image service",
-        "Feature service",
-        "Cloud Optimized GeoTIFF",
-        "STAC catalog"
+        "Bend the image to fit curved distortion",
+        "Shift, rotate, scale, and skew the image while keeping lines straight",
+        "Pass exactly through every control point",
+        "Correct for terrain relief"
       ],
-      "answer": 0,
-      "explain": "Map image services are fast to draw but can't be analyzed."
+      "answer": 1,
+      "explain": "Higher-order polynomials and splines bend the image; orthorectification corrects for terrain."
     },
     {
-      "id": "featureservice",
+      "id": "residual",
       "type": "choice",
-      "prompt": "A service that sends the features themselves, which you can query and use in tools, is a:",
+      "prompt": "In georeferencing, a control point's residual is:",
       "choices": [
-        "Feature service",
-        "Map image service",
-        "Tile service",
-        "Basemap"
+        "The distance between its target location and where the transformation puts it",
+        "The number of pixels in the scan",
+        "The error of the reference layer",
+        "The difference between two transformations"
       ],
       "answer": 0,
-      "explain": "Many state and county open data sites publish feature services."
+      "explain": "Residuals measure how well the transformation fits each control point."
+    },
+    {
+      "id": "rms-calc",
+      "type": "fill",
+      "prompt": "Two control points have residuals of 3 m and 4 m. What is the total RMS error, in meters, to one decimal place?",
+      "answers": [
+        "3.5",
+        "3.54"
+      ],
+      "explain": "√((9 + 16) / 2) = √12.5 ≈ 3.5 m.",
+      "numeric": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "overfit",
+      "type": "choice",
+      "prompt": "A third order transformation has a lower RMS than a first order one but larger errors at independent checkpoints. What happened?",
+      "choices": [
+        "It is the more accurate result",
+        "The checkpoints must be wrong",
+        "It bent the image to fit errors in its own control points",
+        "RMS always equals checkpoint error"
+      ],
+      "answer": 2,
+      "explain": "RMS measures fit to the control points; checkpoints measure accuracy elsewhere."
+    },
+    {
+      "id": "rms-zero",
+      "type": "truefalse",
+      "prompt": "With exactly the minimum number of control points, every residual is zero, which proves the georeferencing is accurate.",
+      "answer": false,
+      "explain": "A perfect fit with the minimum points gives no information about accuracy. Use more points and checkpoints."
+    },
+    {
+      "id": "save-as-new",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro's Georeference tab, Save as New:",
+      "choices": [
+        "Stores only the transformation beside the original image",
+        "Deletes the control points",
+        "Publishes the image to ArcGIS Online",
+        "Writes a new, rectified raster by resampling the pixels"
+      ],
+      "answer": 3,
+      "explain": "Save keeps the original pixels and stores the transformation; Save as New rectifies."
+    },
+    {
+      "id": "locator",
+      "type": "choice",
+      "prompt": "The reference data and matching rules that a GIS uses to geocode addresses are called:",
+      "choices": [
+        "A network dataset",
+        "An address locator",
+        "A domain",
+        "A STAC catalog"
+      ],
+      "answer": 1,
+      "explain": "In ArcGIS Pro it is simply called a locator."
+    },
+    {
+      "id": "interp",
+      "type": "choice",
+      "prompt": "A street address locator places 150 Maple St on a segment with the range 100 to 198 by:",
+      "choices": [
+        "Placing it on the parcel's building",
+        "Using the ZIP code's center",
+        "Asking the user to click the map",
+        "Interpolating about halfway along the segment"
+      ],
+      "answer": 3,
+      "explain": "Street locators interpolate along the address range and offset to the correct side."
+    },
+    {
+      "id": "status-t",
+      "type": "choice",
+      "prompt": "In geocoding output, a Status of T means:",
+      "choices": [
+        "Two or more candidates tied for the best score",
+        "The address was typed by hand",
+        "The match was to a ZIP code",
+        "The address matched perfectly"
+      ],
+      "answer": 0,
+      "explain": "Status is M (matched), T (tied), or U (unmatched)."
+    },
+    {
+      "id": "min-score",
+      "type": "choice",
+      "prompt": "Lowering a locator's minimum match score will usually:",
+      "choices": [
+        "Lower the match rate",
+        "Raise the match rate but add wrong matches",
+        "Make every match more accurate",
+        "Remove tied matches"
+      ],
+      "answer": 1,
+      "explain": "Check a sample of low-scoring matches by eye."
+    },
+    {
+      "id": "match-rate",
+      "type": "fill",
+      "prompt": "You geocode 400 addresses and 340 match. What is the match rate, in percent?",
+      "answers": [
+        "85"
+      ],
+      "explain": "340 / 400 = 85%.",
+      "numeric": true
+    },
+    {
+      "id": "credits-geocode",
+      "type": "choice",
+      "prompt": "Geocoding a table of 5,000 addresses with the ArcGIS World Geocoding Service:",
+      "choices": [
+        "Uses ArcGIS Online credits for every address",
+        "Is free for organizational accounts",
+        "Uses credits only for unmatched addresses",
+        "Needs no internet connection"
+      ],
+      "answer": 0,
+      "explain": "Batch geocoding with stored results uses credits. A local locator built with Create Locator does not."
+    },
+    {
+      "id": "unmatched-bias",
+      "type": "choice",
+      "prompt": "Why can a low match rate bias an analysis?",
+      "choices": [
+        "Unmatched addresses are always random",
+        "Unmatched addresses are often concentrated in rural, new, or informal places",
+        "The locator moves them to the city center",
+        "Credits are refunded for them"
+      ],
+      "answer": 1,
+      "explain": "The missing points are rarely a random sample."
+    },
+    {
+      "id": "geocode-error-rural",
+      "type": "choice",
+      "prompt": "Street-interpolated geocodes usually have their largest positional errors:",
+      "choices": [
+        "In dense downtown blocks",
+        "At point address matches",
+        "Where the match score is 100",
+        "On long rural roads with few houses"
+      ],
+      "answer": 3,
+      "explain": "Long segments and uneven numbering spread the points far from the houses."
+    },
+    {
+      "id": "geocode-downstream",
+      "type": "truefalse",
+      "prompt": "A geocoded point placed 30 m from the true home can change which census block group it falls in.",
+      "answer": true,
+      "explain": "Near a boundary, a small error moves a point into the wrong zone, which changes counts and rates."
+    },
+    {
+      "id": "gnss-def",
+      "type": "choice",
+      "prompt": "GNSS is:",
+      "choices": [
+        "Esri's field data app",
+        "A datum used in North Carolina",
+        "The general name for satellite positioning systems, including GPS, GLONASS, Galileo, and BeiDou",
+        "A kind of address locator"
+      ],
+      "answer": 2,
+      "explain": "GPS is one GNSS; most receivers use several systems."
+    },
+    {
+      "id": "four-sats",
+      "type": "choice",
+      "prompt": "Why does a GNSS receiver need at least four satellites?",
+      "choices": [
+        "Because one is always blocked",
+        "To solve for three coordinates and its own clock error",
+        "Because each gives one coordinate",
+        "To compute the PDOP"
+      ],
+      "answer": 1,
+      "explain": "The receiver's clock is not exact, so its clock offset is a fourth unknown."
+    },
+    {
+      "id": "multipath",
+      "type": "choice",
+      "prompt": "Signals that bounce off buildings before reaching the receiver cause:",
+      "choices": [
+        "Selective Availability",
+        "Datum shift",
+        "Rectification",
+        "Multipath error"
+      ],
+      "answer": 3,
+      "explain": "Multipath is the main reason phones do poorly between tall buildings."
+    },
+    {
+      "id": "pdop",
+      "type": "choice",
+      "prompt": "A high PDOP means:",
+      "choices": [
+        "The receiver is very accurate",
+        "The satellites are poorly spread across the sky, so the position is weaker",
+        "Many satellites are in view",
+        "Differential correction is on"
+      ],
+      "answer": 1,
+      "explain": "Lower dilution of precision is better."
+    },
+    {
+      "id": "diff-corr",
+      "type": "choice",
+      "prompt": "Differential correction works because:",
+      "choices": [
+        "A base station at a known location sees nearly the same errors as a nearby rover",
+        "Satellites send corrections only to survey receivers",
+        "Multipath cancels out",
+        "Phones average their fixes"
+      ],
+      "answer": 0,
+      "explain": "The base station's known position lets it measure the error, which the rover subtracts."
+    },
+    {
+      "id": "rtk-acc",
+      "type": "choice",
+      "prompt": "Which method typically gives horizontal accuracy of a centimeter or two?",
+      "choices": [
+        "A smartphone under open sky",
+        "RTK with a survey-grade receiver",
+        "A mapping receiver with SBAS",
+        "Geocoding to point addresses"
+      ],
+      "answer": 1,
+      "explain": "RTK uses a nearby base station and the phase of the signals."
+    },
+    {
+      "id": "phone-acc",
+      "type": "choice",
+      "prompt": "GPS.gov says GPS-enabled smartphones under open sky are typically accurate to within about:",
+      "choices": [
+        "5 cm",
+        "50 m",
+        "500 m",
+        "5 m"
+      ],
+      "answer": 3,
+      "explain": "About 4.9 m under open sky, and worse under trees or between buildings."
+    },
+    {
+      "id": "vertical",
+      "type": "truefalse",
+      "prompt": "GNSS vertical error is usually larger than horizontal error.",
+      "answer": true,
+      "explain": "All the satellites are above the receiver, which weakens the vertical solution."
+    },
+    {
+      "id": "field-target",
+      "type": "choice",
+      "prompt": "ArcGIS Field Maps and Survey123 both write collected data to:",
+      "choices": [
+        "A shapefile on the phone only",
+        "A hosted feature layer in ArcGIS Online",
+        "A WMS",
+        "A local locator"
+      ],
+      "answer": 1,
+      "explain": "The hosted feature layer is what appears in web maps and ArcGIS Pro."
+    },
+    {
+      "id": "offline",
+      "type": "choice",
+      "prompt": "For crews to collect with Field Maps where there is no cell signal, you need:",
+      "choices": [
+        "A WFS connection",
+        "A layer with sync enabled and offline map areas downloaded in advance",
+        "Batch geocoding",
+        "A third order transformation"
+      ],
+      "answer": 1,
+      "explain": "Edits sync back when the device is online again."
+    },
+    {
+      "id": "field-analysis",
+      "type": "choice",
+      "prompt": "Before you analyze a hosted feature layer that crews are still editing, you should:",
+      "choices": [
+        "Export a dated copy to a file geodatabase",
+        "Delete its attachments",
+        "Convert it to a map image",
+        "Lower its match score"
+      ],
+      "answer": 0,
+      "explain": "A live layer changes; a dated copy makes the analysis repeatable."
+    },
+    {
+      "id": "vgi",
+      "type": "choice",
+      "prompt": "Geographic data made by members of the public, such as OpenStreetMap, is called:",
+      "choices": [
+        "Volunteered geographic information",
+        "Authoritative data",
+        "Premium content",
+        "Metadata"
+      ],
+      "answer": 0,
+      "explain": "Goodchild called it citizens as sensors."
+    },
+    {
+      "id": "osm-quality",
+      "type": "choice",
+      "prompt": "The quality of OpenStreetMap is most likely to vary:",
+      "choices": [
+        "Not at all",
+        "From place to place, with who has mapped there",
+        "Only with the season",
+        "Only in its license"
+      ],
+      "answer": 1,
+      "explain": "Completeness and detail follow contributors' interests and locations."
+    },
+    {
+      "id": "haklay",
+      "type": "choice",
+      "prompt": "Haklay's 2010 comparison of OpenStreetMap with Ordnance Survey data in England found:",
+      "choices": [
+        "That OSM was useless",
+        "Good positional accuracy but less complete coverage in poorer areas",
+        "That OSM was more complete everywhere",
+        "No difference between places"
+      ],
+      "answer": 1,
+      "explain": "Roads averaged about 6 m from the reference in London; completeness was uneven."
     },
     {
       "id": "wms",
       "type": "choice",
-      "prompt": "Which open standard serves map images?",
+      "prompt": "A WMS sends:",
       "choices": [
-        "WMS",
-        "WFS",
-        "GeoParquet",
-        "STAC"
-      ],
-      "answer": 0,
-      "explain": "WMS is the Web Map Service. WFS and OGC API Features serve features."
-    },
-    {
-      "id": "wfs",
-      "type": "choice",
-      "prompt": "Which OGC standards serve features rather than pictures?",
-      "choices": [
-        "WFS and OGC API Features",
-        "WMS and WMTS",
-        "COG and Zarr",
-        "JSON and CSV"
-      ],
-      "answer": 0,
-      "explain": "Features can be queried and analyzed."
-    },
-    {
-      "id": "live-risk",
-      "type": "choice",
-      "prompt": "For an analysis you must reproduce exactly, data from a live feature service should be:",
-      "choices": [
-        "Exported and kept with the date you used it",
-        "Used live every time",
-        "Avoided entirely",
-        "Converted to a map image"
-      ],
-      "answer": 0,
-      "explain": "If the provider edits the layer, live results change."
-    },
-    {
-      "id": "api",
-      "type": "choice",
-      "prompt": "A way for programs to request data from a service is called:",
-      "choices": [
-        "An API",
-        "A domain",
-        "A basemap",
-        "A shapefile"
-      ],
-      "answer": 0,
-      "explain": "API stands for application programming interface."
-    },
-    {
-      "id": "json",
-      "type": "choice",
-      "prompt": "Web APIs usually return their answers as:",
-      "choices": [
-        "JSON, plain text of names and values",
-        "Shapefiles",
+        "Features you can select and analyze",
         "Map images",
-        "Excel workbooks"
+        "Satellite orbits",
+        "Address candidates"
       ],
-      "answer": 0,
-      "explain": "JSON is easy for programs to read."
+      "answer": 1,
+      "explain": "Use WFS or OGC API Features for the features themselves."
     },
     {
-      "id": "param",
+      "id": "feature-service",
       "type": "choice",
-      "prompt": "In api.census.gov/data/2023/acs/acs5?get=NAME,B19013_001E&for=tract:*, the part for=tract:* means:",
+      "prompt": "Which ArcGIS REST service returns features you can query, select, and edit?",
       "choices": [
-        "Return every tract",
-        "Return tract number 1",
-        "Return tracts with a star",
-        "Return only the first page"
+        "ImageServer",
+        "FeatureServer",
+        "A tile layer",
+        "A basemap"
       ],
-      "answer": 0,
-      "explain": "The star is a wildcard for all tracts within the in= limits."
+      "answer": 1,
+      "explain": "A query with f=geojson returns the matching features as GeoJSON."
     },
     {
-      "id": "ecode",
+      "id": "ogcapi",
       "type": "choice",
-      "prompt": "In the Census variable B25044_003E, the E stands for:",
+      "prompt": "OGC API Features differs from older OGC services mainly in that it:",
       "choices": [
-        "Estimate",
-        "Error",
-        "Extent",
-        "Entire county"
+        "Sends only map images",
+        "Works only in ArcGIS",
+        "Uses plain web addresses that return JSON or GeoJSON",
+        "Needs a GNSS receiver"
       ],
-      "answer": 0,
-      "explain": "The matching M variable is the margin of error."
-    },
-    {
-      "id": "mcode",
-      "type": "choice",
-      "prompt": "Which Census API variable holds the margin of error for B19013_001E?",
-      "choices": [
-        "B19013_001M",
-        "B19013_001E",
-        "B19013_001MOE",
-        "B19013_002E"
-      ],
-      "answer": 0,
-      "explain": "E is the estimate; M is its margin of error."
-    },
-    {
-      "id": "state-fips",
-      "type": "fill",
-      "prompt": "What is North Carolina's state FIPS code in a Census API request (two digits)?",
-      "answers": [
-        "37"
-      ],
-      "explain": "North Carolina is state 37.",
-      "ignoreCase": true
-    },
-    {
-      "id": "geoid",
-      "type": "choice",
-      "prompt": "How do you build an 11-digit tract GEOID from a Census API answer?",
-      "choices": [
-        "Put state, county, and tract together, in that order",
-        "Add the three numbers",
-        "Use NAME",
-        "Use the row number"
-      ],
-      "answer": 0,
-      "explain": "2 + 3 + 6 digits make the 11-digit GEOID."
-    },
-    {
-      "id": "sentinel",
-      "type": "choice",
-      "prompt": "A Census API answer shows -666666666 for a tract's median income. This means:",
-      "choices": [
-        "The estimate could not be computed",
-        "The tract has negative income",
-        "The tract is missing from TIGER",
-        "The request was wrong"
-      ],
-      "answer": 0,
-      "explain": "Treat such codes as missing, or they distort maps and averages."
-    },
-    {
-      "id": "geoid-type",
-      "type": "choice",
-      "prompt": "After importing a CSV, GEOID is a number field while the tract boundaries store GEOID as text. The join fails. Why?",
-      "choices": [
-        "Key fields must have the same type for values to match",
-        "Census tracts can't be joined",
-        "CSV files have no fields",
-        "The projection is wrong"
-      ],
-      "answer": 0,
-      "explain": "Make a text version of the key, as in Chapter 7."
-    },
-    {
-      "id": "api-key",
-      "type": "choice",
-      "prompt": "Where should an API key be kept?",
-      "choices": [
-        "Out of scripts and files you share",
-        "In the first line of every shared script",
-        "In the data inventory",
-        "In the map's title"
-      ],
-      "answer": 0,
-      "explain": "A key identifies you and can be misused."
-    },
-    {
-      "id": "ratelimit",
-      "type": "choice",
-      "prompt": "An API that allows only so many requests a day is using a:",
-      "choices": [
-        "Rate limit",
-        "Domain",
-        "Spatial index",
-        "License"
-      ],
-      "answer": 0,
-      "explain": "Most APIs also return large answers in pages."
-    },
-    {
-      "id": "paging",
-      "type": "choice",
-      "prompt": "An API returns 2,000 records at a time from a layer of 9,500. You must:",
-      "choices": [
-        "Request the remaining pages one after another",
-        "Accept the first 2,000",
-        "Switch to a map image service",
-        "Buffer the features"
-      ],
-      "answer": 0,
-      "explain": "Large answers come in pages."
-    },
-    {
-      "id": "rest-count",
-      "type": "choice",
-      "prompt": "Which ArcGIS REST query returns only the number of features in a layer?",
-      "choices": [
-        "query?where=1%3D1&returnCountOnly=true&f=json",
-        "query?count=all",
-        "export?f=image",
-        "info?f=pjson"
-      ],
-      "answer": 0,
-      "explain": "where=1=1 matches every feature; returnCountOnly returns the count."
+      "answer": 2,
+      "explain": "For example, .../collections/{name}/items returns features."
     },
     {
       "id": "api-record",
@@ -460,144 +503,30 @@
       "explain": "Copy the full request into your data inventory."
     },
     {
-      "id": "cog",
+      "id": "inventory-create",
       "type": "choice",
-      "prompt": "A Cloud Optimized GeoTIFF lets software:",
+      "prompt": "For a georeferenced map in your data inventory, the most useful accuracy record is:",
       "choices": [
-        "Read only the tiles it needs over the web",
-        "Edit the file in the cloud",
-        "Store vector features by column",
-        "Search a catalog of scenes"
+        "The file size",
+        "The color of the scan",
+        "The transformation, number of control points, RMS, and checkpoint error",
+        "The date you made the map layout"
       ],
-      "answer": 0,
-      "explain": "Tiles, overviews, and an index at the front make that possible."
+      "answer": 2,
+      "explain": "Record how you made each layer and how good it is."
     },
     {
-      "id": "cog-order",
-      "type": "choice",
-      "prompt": "What does software read first from a COG?",
-      "choices": [
-        "The header and index",
-        "The full-resolution tiles",
-        "The overviews",
-        "The last byte"
-      ],
-      "answer": 0,
-      "explain": "The index says where each tile is."
-    },
-    {
-      "id": "overview",
-      "type": "choice",
-      "prompt": "The lower-resolution copies built into a COG are called:",
-      "choices": [
-        "Overviews",
-        "Pages",
-        "Rate limits",
-        "Domains"
-      ],
-      "answer": 0,
-      "explain": "They let a zoomed-out view load quickly."
-    },
-    {
-      "id": "geoparquet",
-      "type": "choice",
-      "prompt": "Which cloud-native format stores large vector tables by column?",
-      "choices": [
-        "GeoParquet",
-        "COG",
-        "Zarr",
-        "WMS"
-      ],
-      "answer": 0,
-      "explain": "Software can read only the fields it needs."
-    },
-    {
-      "id": "zarr",
-      "type": "choice",
-      "prompt": "Which format is built for multidimensional arrays, such as climate model output by time and depth?",
-      "choices": [
-        "Zarr",
-        "GeoParquet",
-        "Shapefile",
-        "PMTiles"
-      ],
-      "answer": 0,
-      "explain": "Zarr stores chunked arrays."
-    },
-    {
-      "id": "stac",
-      "type": "fill",
-      "prompt": "A standard way to describe and search images and files in a cloud archive by place and time is called ___.",
-      "answers": [
-        "STAC",
-        "SpatioTemporal Asset Catalog"
-      ],
-      "explain": "STAC stands for SpatioTemporal Asset Catalog.",
-      "ignoreCase": true
-    },
-    {
-      "id": "vgi",
-      "type": "choice",
-      "prompt": "Michael Goodchild described volunteered geographic information as:",
-      "choices": [
-        "Citizens as sensors",
-        "Ground truth",
-        "Official data",
-        "Remote sensing"
-      ],
-      "answer": 0,
-      "explain": "OpenStreetMap is the best-known example."
-    },
-    {
-      "id": "osm-quality",
-      "type": "choice",
-      "prompt": "Early studies of OpenStreetMap quality found that:",
-      "choices": [
-        "It was often accurate but less complete in poorer areas",
-        "It was always more accurate than official data",
-        "It had no errors",
-        "It covered every area equally"
-      ],
-      "answer": 0,
-      "explain": "Its quality varies with who has mapped a place."
-    },
-    {
-      "id": "inventory",
-      "type": "choice",
-      "prompt": "A table with one row per dataset, recording provider, access, dates, license, and processing, is a:",
-      "choices": [
-        "Data inventory",
-        "Domain",
-        "Relationship class",
-        "Metadata standard"
-      ],
-      "answer": 0,
-      "explain": "It is the lineage of the project."
-    },
-    {
-      "id": "vintage-vs-accessed",
-      "type": "choice",
-      "prompt": "In a data inventory, what is the difference between the accessed date and the vintage?",
-      "choices": [
-        "Accessed is when you got it; vintage is the time the data describe",
-        "They are the same",
-        "Vintage is the file's size",
-        "Accessed is when the provider made it"
-      ],
-      "answer": 0,
-      "explain": "A 2019 to 2023 ACS table accessed in 2027 has both dates."
-    },
-    {
-      "id": "workflow",
+      "id": "georef-order",
       "type": "order",
-      "prompt": "Put these steps in order for adding a dataset to a project.",
+      "prompt": "Put these georeferencing steps in order in ArcGIS Pro.",
       "answer": [
-        "Write down what the dataset must be",
-        "Search two or three kinds of sources",
-        "Check the license and fitness for use",
-        "Get the data and record it in the inventory"
+        "Set the map's coordinate system and add a reference layer",
+        "Add the scan and open the Georeference tab",
+        "Add control points spread across the image",
+        "Choose a transformation and check residuals and RMS",
+        "Save, or Save as New to rectify"
       ],
-      "explain": "Requirements first, then search, check, and record."
+      "explain": "Coordinate system and reference first, then points, then fit, then save."
     }
   ]
 }

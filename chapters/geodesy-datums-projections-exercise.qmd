@@ -1,15 +1,15 @@
 # Lab exercise: A Datum and Projection Audit of North Carolina {.unnumbered}
 
-This lab goes with [Chapter 2, Geodesy, Datums, and Projections in Depth](geodesy-datums-projections.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in. It is the first part of Exercise 1, the projection audit.
+This lab goes with [Chapter 2, Coordinate Systems, Projections, and Geodesy](geodesy-datums-projections.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in. It is the first part of Exercise 1, the projection audit.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
 
 - **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch2_Datums_and_Projections_ArcGIS_Pro.docx)
-- **Data:** [nc_reference_points.csv](../exercises/data/nc_reference_points.csv), six reference points across North Carolina.
+- **Data:** [nc_reference_points.csv](../exercises/data/nc_reference_points.csv), six reference points across North Carolina, and [GEOG491_Ch2_find_the_bug.zip](../exercises/data/GEOG491_Ch2_find_the_bug.zip), a small simulated hydrant layer with a coordinate system problem for you to find.
 :::
 
-Six places you may know, from the Cherokee County Courthouse in Murphy to the Cape Hatteras Lighthouse, are your test points. You will move them between datums and see how far they jump, make the most common datum mistake on purpose and measure the damage, compare geodesic and planar distances in five coordinate systems, convert a mountain survey from grid to ground, and write a short projection audit. Fill in the answer sheet at the end as you go.
+Six places you may know, from the Cherokee County Courthouse in Murphy to the Cape Hatteras Lighthouse, are your test points. You will move them between datums and see how far they jump, make the most common datum mistake on purpose and measure the damage, compare geodesic and planar distances in five coordinate systems, track down the coordinate system bug in a hydrant layer a vendor sent to Durham, and write a short projection audit. Fill in the answer sheet at the end as you go.
 
 ::: {.callout-important appearance="simple"}
 **AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help you understand an error message or a concept, but the measurements, the calculations, and the written answers must be your own work.
@@ -26,6 +26,7 @@ Datum and projection mistakes are quiet. Nothing turns red; the layers just sit 
 - Datums, reference frames, realizations, and epochs (Chapter 2, From a model of the Earth to a coordinate; Datums are realized, and realizations change).
 - Geographic transformations, mislabeled data, and the null transformation (Moving between datums: transformations).
 - Scale factors and how they vary across North Carolina (Distortion you can measure).
+- State Plane codes and units, and how a wrong label shows itself (State Plane and UTM in North Carolina; How a mismatch silently corrupts analysis).
 - Geodesic, grid, and ground distance, and planar versus geodesic measurement in ArcGIS Pro (Grid, ground, and geodesic distances).
 - Matching a CRS to an analysis, and the projection audit (Choosing a CRS for analysis).
 
@@ -36,6 +37,7 @@ A complete, successful submission:
 - Answers every question on the answer sheet, with units (m, km, ppm) and coordinate system names or WKIDs where asked.
 - Reports shifts to 0.1 m, distances to 0.01 km, and scale factors to six decimal places.
 - Explains the "why" questions in one to three sentences, using terms from Chapter 2 (realization, transformation, define, project, scale factor, geodesic, grid, ground).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
 
 | Question | What it checks | Points |
@@ -45,7 +47,7 @@ A complete, successful submission:
 | Q3 | Measure the cost of mislabeled data | 3 |
 | Q4 | Planar and geodesic distance in five CRSs | 2 |
 | Q5 | Estimate and explain scale factors | 2 |
-| Q6 | Grid to ground on Mount Mitchell | 2 |
+| Q6 | Find and fix a wrong coordinate system | 2 |
 | Q7 | Write a projection audit (create/evaluate) | 3 |
 |   | **Total** | **15** |
 
@@ -58,7 +60,7 @@ A complete, successful submission:
 - Reproduce, and measure, the two most common datum errors.
 - Measure planar and geodesic distances with Generate Near Table.
 - Estimate a projection's scale factor from your own measurements.
-- Convert a grid distance to a ground distance.
+- Diagnose a layer with the wrong coordinate system, and fix it with Define Projection.
 - Write a projection audit.
 
 #### Task
@@ -70,13 +72,14 @@ You will turn a table of six reference points into a layer in NAD83(2011), proje
 | File | What it is |
 |---|---|
 | nc_reference_points.csv | Six reference points across North Carolina, with names and latitude and longitude in decimal degrees. Treat them as NAD83(2011) coordinates. They are rounded to four decimal places (about 10 m), which does not matter here: every measurement compares a point with itself or uses all six together. |
+| GEOG491_Ch2_find_the_bug.zip | `durham_hydrants.shp`, 30 fire hydrant points around downtown Durham, with fields HYD_ID and INSTALL_YR, and `vendor_note.txt`, the note that came with it. The data are simulated: the hydrants are made up, and the coordinate system problem was put there on purpose. |
 
 You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis > Tools**); type a tool's name in the search box to find it.
 
 #### Get the data
 
 1. Make a new folder for this lab, such as `GEOG491_Ch2`.
-2. Download [nc_reference_points.csv](../exercises/data/nc_reference_points.csv) into it.
+2. Download [nc_reference_points.csv](../exercises/data/nc_reference_points.csv) and [GEOG491_Ch2_find_the_bug.zip](../exercises/data/GEOG491_Ch2_find_the_bug.zip) into it, and unzip the zip file.
 3. Create a new ArcGIS Pro project (**Map** template) in the folder.
 
 #### Plan for the hour
@@ -84,9 +87,9 @@ You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis
 | Minutes | Part |
 |---|---|
 | 0 to 8 | Part 1. Make the points and read their coordinate system |
-| 8 to 25 | Part 2. Move between datums, and make two mistakes on purpose |
-| 25 to 42 | Part 3. One distance, five answers |
-| 42 to 50 | Part 4. Grid to ground on Mount Mitchell |
+| 8 to 24 | Part 2. Move between datums, and make two mistakes on purpose |
+| 24 to 40 | Part 3. One distance, five answers |
+| 40 to 50 | Part 4. Find the bug |
 | 50 to 58 | Part 5. Write a projection audit |
 | 58 to 60 | Finish and submit the answer sheet |
 
@@ -100,7 +103,7 @@ You need ArcGIS Pro 3.x. Every tool is in the **Geoprocessing** pane (**Analysis
 2. Right-click `ref_nad83_2011` > **Properties > Source**, and expand **Spatial Reference**. Record the geographic coordinate system's name, its WKID, its datum, and its ellipsoid (spheroid). **(Q1)**
 3. Note the difference between this coordinate system and **GCS North American 1983** (WKID 4269). Search for `4269` in the coordinate system picker and compare the datum names. **(Q1)**
 
-#### Part 2. Move between datums, and make two mistakes on purpose (17 minutes)
+#### Part 2. Move between datums, and make two mistakes on purpose (16 minutes)
 
 First you will move the points *correctly* into NAD27, then pretend you received that file with the wrong label.
 
@@ -123,7 +126,7 @@ First you will move the points *correctly* into NAD27, then pretend you received
 **Remember:** Define Projection never changes a coordinate. It only changes the label that tells ArcGIS Pro what the numbers mean. That is why a wrong label moves your data by the full difference between the two datums.
 :::
 
-#### Part 3. One distance, five answers (17 minutes)
+#### Part 3. One distance, five answers (16 minutes)
 
 1. Run **Project** four times on `ref_nad83_2011`. Find each coordinate system by typing its WKID in the picker's search box (the names can differ a little between versions of Pro), and accept Pro's suggested transformation each time:
     - **3857**, WGS 1984 Web Mercator (auxiliary sphere), as `ref_3857`
@@ -139,12 +142,20 @@ First you will move the points *correctly* into NAD27, then pretend you received
 5. From each table, record three distances in kilometers in the Q4 table: Old Well to State Capitol, Cherokee County Courthouse to Dare County Courthouse (Murphy to Manteo), and Mount Mitchell to the Cape Hatteras Lighthouse. **(Q4)**
 6. For each projection, divide the planar Murphy to Manteo distance by the geodesic one. This is the average scale factor along the line. **(Q5)**
 
-#### Part 4. Grid to ground on Mount Mitchell (8 minutes)
+#### Part 4. Find the bug (10 minutes)
 
-A surveyor sets out a line exactly 1,000.000 m long *on the ground* on the summit of Mount Mitchell, at 2,037 m above sea level. Use this information and the formulas in Chapter 2, Grid to ground. You do not need to run any more tools.
+The City of Durham's water department has received a layer of 30 fire hydrants from a contractor. When a technician adds it to a map, the hydrants aren't in Durham. Your job is to find out why, fix it, and prove the fix worked.
 
-1. The State Plane grid scale factor at the summit is 0.999913. Use the elevation as an approximation of the ellipsoid height (the difference changes the answer by about 5 mm per kilometer) and *R* = 6,371,000 m.
-2. Calculate the elevation factor, the combined factor, and the grid length of the 1,000.000 m ground line. How many centimeters shorter is it on the grid? **(Q6)**
+1. Add `durham_hydrants.shp` to your map. Right-click it > **Zoom To Layer**. Where do the hydrants appear? Switch to the **Imagery** basemap if it helps. **(Q6)**
+2. Open `vendor_note.txt` in a text editor and read what coordinate system the contractor says the data are in. Then right-click `durham_hydrants` > **Properties > Source > Spatial Reference**, and record what coordinate system the file *claims* to be in, with its WKID and linear unit. **(Q6)**
+3. Run **Add XY Coordinates** on `durham_hydrants`. Open its attribute table and look at `POINT_X` and `POINT_Y`. Compare them with the range of North Carolina State Plane coordinates in meters given in Chapter 2. Then divide the `POINT_X` of hydrant H01 by 618,416, its true x coordinate in State Plane meters. What number do you get, and what unit conversion is it? **(Q6)**
+4. Run **Generate Near Table** with `durham_hydrants` as the Input Features, `ref_nad83_2011` as the Near Features, output `near_bug_before`, **Find only closest feature** checked, and Method **Geodesic**. Record which reference point is nearest and the shortest and longest `NEAR_DIST`, in kilometers. **(Q6)**
+5. Fix the label. Run **Define Projection** on `durham_hydrants` and set its coordinate system to the one the vendor note describes: search for `6543`, **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (US Feet)**. Zoom to the layer again; the hydrants should now sit on Durham streets.
+6. Run **Generate Near Table** again, as `near_bug_after`, with the same settings, and record the nearest reference point and the shortest and longest distances. **(Q6)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** Use Define Projection when the *label* is wrong and the numbers are right. Use Project when the label is right and you want the numbers in another system. Running Project on a mislabeled layer would carry the error into every new coordinate.
+:::
 
 #### Part 5. Write a projection audit (8 minutes)
 
@@ -184,7 +195,16 @@ Do the shifts fall in the ranges given in Chapter 2? Does the NAD27 shift change
 
 **Q5.** Give the average scale factor along the Murphy to Manteo line for each projection (six decimal places). Which projection is closest to 1, and why? Why does Conus Albers, an equal-area projection, give a shorter distance than the geodesic? *(2 pts)*
 
-**Q6.** Give the elevation factor, the combined factor, the grid length of the 1,000.000 m ground line, and the difference in centimeters. Why does a surveyor in the mountains need to state whether a distance is grid or ground? *(2 pts)*
+**Q6.** Find the bug. *(2 pts)*
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Coordinate system (name and WKID) |   |   |
+| Where the hydrants appear |   |   |
+| Nearest reference point |   |   |
+| Shortest and longest distance to it (km) |   |   |
+
+What was wrong with the layer? Give two pieces of evidence that told you the true coordinate system, including the ratio you calculated in step 3. Why was Define Projection the right fix, and what would have happened if you had used Project instead? Would a mislabeled *datum* (say NAD27 labeled as NAD83(2011)) have been as easy to spot? Why or why not?
 
 **Q7.** Complete the audit table and write your paragraph. *(3 pts)*
 

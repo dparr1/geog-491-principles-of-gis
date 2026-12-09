@@ -1,0 +1,189 @@
+# Extra lab: How Good Is a Pretrained Building Model? {.unnumbered}
+
+This optional extra lab goes with [Chapter 19, Web GIS, Cloud, and Emerging Technologies](web-gis.qmd). It isn't required, and it takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch19_Extra_Building_Model_ArcGIS_Pro.docx)
+- **Data:** the starter geodatabase `ch19_building_model.gdb` on Canvas, with an aerial image tile, building footprints digitized by hand from it, and a saved copy of the model's output.
+- **Software:** the deep learning tools need the **Image Analyst** extension and Esri's **deep learning frameworks** for ArcGIS Pro, a separate installer. These may not be installed on the lab computers or your own. If they aren't, use the saved output `detected_bldg` for Parts 3 to 6 and say so on the answer sheet; you can do everything except Part 2. Running the model uses no ArcGIS Online credits.
+:::
+
+Suppose Orange County's planning office asks whether a free AI model could update its building footprints from new aerial photos, since the last update was years ago. Before anyone relies on the model, someone has to measure how good it is, and for which buildings. In this lab you will practice the accuracy measures by hand, run a pretrained building model from ArcGIS Living Atlas on an aerial photo, compare its buildings with footprints drawn by hand, see how the answer changes with the IoU threshold and the model's confidence scores, and find which kinds of buildings it misses. Then you will write the planning office a note. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking your arithmetic in Part 1, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 19 explains deep learning tasks, pretrained models, domain shift, and how to measure a model's output with intersection over union (IoU), precision, recall, and F1. This lab asks you to run a model the way a GIS office would, and to judge its buildings before anyone uses them, including where and for whom it fails.
+
+**Knowledge you will use and build**
+
+- Object detection, instance segmentation, pretrained models, and fine-tuning (Chapter 19, GeoAI: pretrained models).
+- Domain shift, and why a model's errors are not random (GeoAI: pretrained models).
+- IoU, true and false positives, false negatives, precision, recall, F1, and confidence scores (Is the model right?), with user's and producer's accuracy from Chapter 16 and definition queries from Chapter 4.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for.
+- Includes a screenshot of the model's buildings over the reference footprints and the image.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 19 (pretrained model, domain shift, IoU, true positive, false positive, false negative, precision, recall, F1, confidence score).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Compute IoU, precision, recall, and F1 by hand | 2 |
+| Q2 | Run a pretrained model and regularize its output | 1 |
+| Q3 | Measure the model's accuracy | 2 |
+| Q4 | See how the IoU threshold changes the answer | 2 |
+| Q5 | Trade precision for recall with the confidence score | 2 |
+| Q6 | Judge which buildings the model misses, and why it matters (evaluate) | 3 |
+| Q7 | Write a note to the planning office (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Compute IoU, precision, recall, and F1 from counts and areas.
+- Find and download a pretrained model from ArcGIS Living Atlas.
+- Run Detect Objects Using Deep Learning and Regularize Building Footprint.
+- Measure accuracy with Compute Accuracy For Object Detection at different thresholds.
+- Filter features with a definition query and compare results by kind of building.
+
+#### Task
+
+You will work with one tile of aerial imagery in Orange County, North Carolina. Work through Parts 1 to 7 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `ortho_tile` | About 1 km² of NC OneMap orthoimagery at 6 inches (15 cm), in the starter geodatabase | The image for the model |
+| `ref_bldg` | Building footprints digitized by hand from the same tile by the course staff | The reference; `bldg_type` (house, mobile home, outbuilding, other) and `under_trees` (Yes or No) |
+| `detected_bldg` | The model's output for the tile, run with a confidence threshold of 0.5 and regularized | A backup if the model can't run on your computer |
+| Building Footprint Extraction – USA | A pretrained model (`.dlpk`) in ArcGIS Living Atlas, also on Canvas | The model you run in Part 2 |
+
+You need ArcGIS Pro 3.x with the Image Analyst extension and the deep learning frameworks installed, signed in to your UNC ArcGIS Online account. All layers are in NAD83(2011) North Carolina State Plane meters (WKID 6542).
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Accuracy by hand |
+| 8 to 22 | Part 2. Run the model |
+| 22 to 30 | Part 3. Measure the model |
+| 30 to 36 | Part 4. Change the IoU threshold |
+| 36 to 44 | Part 5. Use the confidence score |
+| 44 to 54 | Part 6. Who does the model miss? |
+| 54 to 60 | Part 7. The note |
+
+Start the model run in Part 2 first if your computer is slow: it can run while you do Part 1 by hand.
+
+#### Part 1. Accuracy by hand (8 minutes)
+
+On a small practice area, a model made 8 detections and there are 9 reference buildings. Six detections overlap a reference building, with these areas in square meters. The other two detections (a shed and a carport) overlap nothing, and three reference buildings have no detection at all.
+
+| Pair | Reference area | Detection area | Overlap |
+|---|---|---|---|
+| A | 150 | 140 | 128 |
+| B | 210 | 180 | 95 |
+| C | 96 | 110 | 80 |
+| D | 300 | 120 | 118 |
+| E | 64 | 70 | 40 |
+| F | 180 | 175 | 160 |
+
+1. For each pair, compute the union (reference + detection − overlap) and the IoU (overlap ÷ union). **(Q1)**
+2. With a threshold of 0.5, count the true positives, false positives, and false negatives, and compute precision, recall, and F1. **(Q1)**
+3. Repeat step 2 with a threshold of 0.3. **(Q1)**
+
+#### Part 2. Run the model (14 minutes)
+
+1. Create a project `building_model`, and add `ortho_tile`, `ref_bldg`, and `detected_bldg` from `ch19_building_model.gdb`. Turn off `detected_bldg`.
+2. In the **Catalog** pane, open **Portal > Living Atlas**, search for "Building Footprint Extraction – USA", and download the `.dlpk`, or use the copy on Canvas. Read its item page: what imagery does the model expect, and how was it trained? **(Q2)**
+3. Run **Detect Objects Using Deep Learning** with `ortho_tile` as the input raster and the `.dlpk` as the model definition, as `model_bldg`. In the model's arguments, set `threshold` to 0.5, so detections with a confidence of 0.5 or more are kept, and leave the others at their defaults. In **Environments**, set **Processor Type** to GPU if your computer has one. Record how long it ran. **(Q2)**
+4. Run **Regularize Building Footprint** on `model_bldg` with the **Right Angles** method, as `model_reg`. Record the number of buildings. **(Q2)**
+
+If the model hasn't finished, or won't run, use `detected_bldg` in place of `model_reg` from here on, and say so on the answer sheet.
+
+#### Part 3. Measure the model (8 minutes)
+
+1. Run **Compute Accuracy For Object Detection** with `model_reg` as the detected features, `ref_bldg` as the ground truth, and a minimum IoU of 0.5. Open the output table.
+2. Record the true positives, false positives, false negatives, precision, recall, and F1. **(Q3)**
+3. Display `model_reg` with a hollow, bright outline over `ref_bldg` and the image, and take a screenshot. **(Q3)**
+
+#### Part 4. Change the IoU threshold (6 minutes)
+
+1. Run Compute Accuracy For Object Detection again with a minimum IoU of 0.3, and again with 0.75. Record precision, recall, and F1 for each. **(Q4)**
+2. Look at a few buildings that match at 0.3 but not at 0.5. What is wrong with their outlines? **(Q4)**
+
+#### Part 5. Use the confidence score (8 minutes)
+
+1. Open the attribute table of `model_reg` (or `detected_bldg`) and find the field that holds each detection's confidence. Check whether it runs from 0 to 1 or from 0 to 100.
+2. Add a **definition query** that keeps only detections with a confidence of at least 0.7 (or 70), and run Compute Accuracy For Object Detection at a minimum IoU of 0.5. Repeat with 0.9 (or 90). The tool uses only the features the definition query keeps. **(Q5)**
+3. Record precision, recall, and F1 for confidence cutoffs of 0.5 (your Part 3 result), 0.7, and 0.9, then remove the definition query. **(Q5)**
+
+#### Part 6. Who does the model miss? (10 minutes)
+
+1. Add a definition query to `ref_bldg` that keeps one kind of building, such as `bldg_type = 'mobile home'`, and run Compute Accuracy For Object Detection with `model_reg` at a minimum IoU of 0.5. Use only the **recall** from this run: detections of other kinds of buildings now count as false positives, so its precision means nothing. **(Q6)**
+2. Repeat for houses, for outbuildings, and for buildings with `under_trees = 'Yes'`. Record the number of reference buildings and the recall for each. **(Q6)**
+3. Remove the definition query. Find at least three missed buildings and three false positives on the map, and say what each is, for example a house under trees, a mobile home, a shed, a carport, a deck, a trailer, or a new house the reference missed. **(Q6)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** the reference footprints are a sample drawn by people, from one tile, on one date. A "false positive" can be a real building the digitizer missed, so look before you count it against the model.
+:::
+
+#### Part 7. The note (6 minutes)
+
+1. Write the note to the planning office. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table. Then give the true positives, false positives, false negatives, precision, recall, and F1 at a threshold of 0.5 and at 0.3. Why does the threshold change the answer so much on this practice area? *(2 pts)*
+
+| Pair | Union (m²) | IoU | A match at 0.5? | A match at 0.3? |
+|---|---|---|---|---|
+| A |   |   |   |   |
+| B |   |   |   |   |
+| C |   |   |   |   |
+| D |   |   |   |   |
+| E |   |   |   |   |
+| F |   |   |   |   |
+
+**Q2.** What imagery does the model expect, and how does `ortho_tile` compare? How long did the model run, on a CPU or a GPU, and how many buildings did it find after regularizing? If you used `detected_bldg`, say why. *(1 pt)*
+
+**Q3.** Give the true positives, false positives, false negatives, precision, recall, and F1 at an IoU of 0.5, and paste your screenshot. Explain precision and recall in one sentence each, in words a planner would understand. *(2 pts)*
+
+**Q4.** Complete the table. Describe the buildings that match at 0.3 but not at 0.5, and say which threshold you would use for the planning office, and why. *(2 pts)*
+
+| Minimum IoU | Precision | Recall | F1 |
+|---|---|---|---|
+| 0.3 |   |   |   |
+| 0.5 |   |   |   |
+| 0.75 |   |   |   |
+
+**Q5.** Complete the table. Which cutoff would you choose for a tax assessment map, and which for counting homes in an emergency plan? Explain. *(2 pts)*
+
+| Lowest confidence kept | Precision | Recall | F1 |
+|---|---|---|---|
+| 0.5 |   |   |   |
+| 0.7 |   |   |   |
+| 0.9 |   |   |   |
+
+**Q6.** Complete the table, and list the kinds of buildings the model missed and the things it found that aren't buildings. Which errors would matter most if the county used these footprints to estimate how many people live in a floodplain, and who would be undercounted? What does this suggest about domain shift? *(3 pts)*
+
+| Kind of reference building | Number | Recall at IoU 0.5 |
+|---|---|---|
+| Houses |   |   |
+| Mobile homes |   |   |
+| Outbuildings |   |   |
+| Under trees |   |   |
+
+**Q7.** Write a note of five to eight sentences to the planning office. Say how accurate the model was on this tile and how you measured it, what kinds of buildings it misses, which uses of the footprints this matters for, and what you would do before using the model across the county, such as testing more tiles or fine-tuning it with local examples. *(3 pts)*

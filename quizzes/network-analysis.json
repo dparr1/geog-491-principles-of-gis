@@ -17,17 +17,17 @@
       "explain": "Edges are road segments between junctions."
     },
     {
-      "id": "junction",
+      "id": "net-degree",
       "type": "choice",
-      "prompt": "In a network, an intersection or dead end is a:",
+      "prompt": "The number of edges that meet at a node is the node's:",
       "choices": [
-        "Junction",
-        "Edge",
-        "Turn",
-        "Barrier"
+        "Degree",
+        "Impedance",
+        "Cutoff",
+        "Measure"
       ],
       "answer": 0,
-      "explain": "Edges join junctions."
+      "explain": "A dead end has degree 1; most intersections have degree 3 or 4."
     },
     {
       "id": "impedance",
@@ -54,6 +54,19 @@
       ],
       "answer": 0,
       "explain": "Crossing lines are not automatically connected."
+    },
+    {
+      "id": "net-component",
+      "type": "choice",
+      "prompt": "A new subdivision's streets were digitized without the link to the main road. In a network analysis, its addresses will be:",
+      "choices": [
+        "Unreachable, because they are in a separate piece of the graph",
+        "Reached by a straight line",
+        "Assigned the nearest facility's time",
+        "Unaffected"
+      ],
+      "answer": 0,
+      "explain": "A graph that isn't connected leaves some nodes unreachable from others."
     },
     {
       "id": "travel-mode",
@@ -93,6 +106,19 @@
       ],
       "answer": 0,
       "explain": "Ask before running large analyses."
+    },
+    {
+      "id": "net-credit-size",
+      "type": "choice",
+      "prompt": "Which is the best practice for a large OD cost matrix when the only network you have is ArcGIS Online's routing service?",
+      "choices": [
+        "Estimate the credits first and test with a few locations",
+        "Rerun it several times to check it",
+        "Split it into many one-pair requests to avoid credits",
+        "Ignore credits, since Pro pays for them"
+      ],
+      "answer": 0,
+      "explain": "Every online solve uses credits that grow with the number of locations."
     },
     {
       "id": "dijkstra",
@@ -167,19 +193,6 @@
       "explain": "You can set several at once."
     },
     {
-      "id": "disks",
-      "type": "choice",
-      "prompt": "Service area polygons as disks rather than rings means:",
-      "choices": [
-        "Each polygon includes the areas of smaller cutoffs",
-        "Each polygon covers only the band between cutoffs",
-        "The polygons are circles",
-        "The polygons have holes"
-      ],
-      "answer": 0,
-      "explain": "Rings cover only the band between cutoffs."
-    },
-    {
       "id": "od",
       "type": "choice",
       "prompt": "Which analysis layer gives travel time from every origin to every destination?",
@@ -217,19 +230,6 @@
       ],
       "answer": 0,
       "explain": "Such as meal delivery."
-    },
-    {
-      "id": "route",
-      "type": "choice",
-      "prompt": "Which analysis layer finds the best path through a nurse's visits for the day?",
-      "choices": [
-        "Route",
-        "Location-Allocation",
-        "OD Cost Matrix",
-        "Service Area"
-      ],
-      "answer": 0,
-      "explain": "It can also reorder the stops."
     },
     {
       "id": "cenpop",
@@ -502,19 +502,6 @@
       "explain": "Then the analysis places only the new ones."
     },
     {
-      "id": "competitor",
-      "type": "choice",
-      "prompt": "A clinic run by a rival health system can enter as a:",
-      "choices": [
-        "Competitor",
-        "Candidate",
-        "Required facility",
-        "Demand point"
-      ],
-      "answer": 0,
-      "explain": "Used in market share problems."
-    },
-    {
       "id": "loc-why",
       "type": "choice",
       "prompt": "Which statement about a location-allocation answer is true?",
@@ -561,19 +548,6 @@
       "explain": "Create Routes builds the routes."
     },
     {
-      "id": "lrs-reverse",
-      "type": "choice",
-      "prompt": "Which tool finds the route and measure of crash points?",
-      "choices": [
-        "Locate Features Along Routes",
-        "Make Route Event Layer",
-        "Create Routes",
-        "Snap Pour Point"
-      ],
-      "answer": 0,
-      "explain": "It goes the other way."
-    },
-    {
       "id": "car",
       "type": "choice",
       "prompt": "A driving-time network says nothing about:",
@@ -611,6 +585,32 @@
       ],
       "answer": 0,
       "explain": "Check routes near the worst scores."
+    },
+    {
+      "id": "net-nax",
+      "type": "choice",
+      "prompt": "Which ArcPy module runs Network Analyst analyses such as an OD cost matrix in a script?",
+      "choices": [
+        "arcpy.nax",
+        "arcpy.mp",
+        "arcpy.da",
+        "arcpy.sa"
+      ],
+      "answer": 0,
+      "explain": "arcpy.nax creates an analysis object, loads inputs, solves, and exports results."
+    },
+    {
+      "id": "net-gtfs",
+      "type": "choice",
+      "prompt": "Why does transit accessibility built from GTFS depend on the time you leave?",
+      "choices": [
+        "Travel follows the schedule, so waits for the next bus change with departure time",
+        "GTFS stores road speeds",
+        "Transit networks have no stops",
+        "Walking speed changes during the day"
+      ],
+      "answer": 0,
+      "explain": "A trip that just misses a bus can take much longer than one that catches it."
     },
     {
       "id": "order-2sfca",

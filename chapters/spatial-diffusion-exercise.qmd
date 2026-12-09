@@ -1,0 +1,348 @@
+# Lab exercise: How Would Word of Mouth Spread Rooftop Solar? {.unnumbered}
+
+This lab goes with [Chapter 14, Spatial Diffusion and Spread Modeling](spatial-diffusion.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch14_Monte_Carlo_Diffusion_ArcGIS_Pro.docx)
+- **Data:** none to download. The notebook makes a **simulated** landscape of 900 one-kilometer cells with a fixed random seed, so everyone starts with the same households, town, river, and lake. The households are made up, and the town, river, and lake are not real features. Only the coordinates are real (NC State Plane meters in northern Orange County), so that your layers line up with a basemap for scale. Publishing to ArcGIS Online in Part 6 uses a small amount of your organization's storage credits.
+:::
+
+Suppose a neighborhood solar group in Orange County wants rooftop solar to spread by word of mouth, the way Hägerstrand's farmers heard about pasture subsidies from their neighbors. It has money to put solar panels on 10 demonstration homes, and it asks two questions: how fast would adoption spread from them, and should all 10 be in the town, or should some go across the river, where few people from town ever visit? In this lab you will write a Hägerstrand-style Monte Carlo diffusion model on a raster grid in an ArcGIS Pro notebook, vary its mean information field, write the results out as rasters and a time-enabled feature class, animate the spread in Pro, and share it as a web map in ArcGIS Online. Then you will answer the solar group. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as explaining a Python error message, record it in your AI-use log with how you checked the answer.
+:::
+
+## Purpose
+
+Chapter 14 explains kinds of diffusion, Hägerstrand's Monte Carlo model, the mean information field (MIF), barriers, the S-shaped adoption curve, the diffusion front, and why random models must be run many times. This lab has you build the model yourself, so that you can see how each of those ideas becomes a line of code, and asks you to judge how much its answers depend on choices you make, such as the MIF and where the first adopters live.
+
+**Knowledge you will use and build**
+
+- Kinds of diffusion and barriers (Chapter 14, Kinds of diffusion; Hägerstrand's Monte Carlo model).
+- The mean information field and distance decay (Hägerstrand's Monte Carlo model).
+- The S-curve, the diffusion front, and random seeds (The S-curve and the moving front).
+- Calibration, validation, and sensitivity (Calibrating and validating against observed spread).
+- Rasters as arrays and map algebra (Chapter 7). The lab is also a first look at Python notebooks, time-enabled layers, and hosted web layers, which Chapters 17 and 19 cover in depth.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for.
+- Includes the adoption curve, the map of the diffusion front, a screenshot of the time-enabled layer in Pro, and the link to your web map.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 14 (Monte Carlo simulation, mean information field, distance decay, absorbing and permeable barriers, S-curve, diffusion front, random seed, calibration, validation).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Build and check the simulated landscape | 1 |
+| Q2 | Run the model and read the S-curve | 2 |
+| Q3 | Map the diffusion front and the barriers | 2 |
+| Q4 | Compare three MIFs over many runs | 3 |
+| Q5 | Animate the spread and share it as a web map | 2 |
+| Q6 | Judge the model's assumptions (evaluate) | 2 |
+| Q7 | Answer the solar group (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Write and run a Python notebook in ArcGIS Pro with numpy, pandas, and ArcPy.
+- Turn numpy arrays into rasters with `NumPyArrayToRaster` and write features with an insert cursor.
+- Run a Monte Carlo simulation many times with fixed random seeds and summarize the runs.
+- Enable time on a layer, use the time slider, and make an animation.
+- Publish a time-enabled hosted feature layer and view it in Map Viewer.
+
+#### Task
+
+You will type the notebook cells below into a new notebook, one cell at a time, run each one, and record what it prints. Copy the code exactly (watch the indents, which matter in Python). Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Item | Where it comes from | What you use it for |
+|---|---|---|
+| ArcGIS Pro 3.x with Spatial Analyst | Your lab computer or your own | The notebook, rasters, Contour, time, animation |
+| Pro's default Python environment (`arcgispro-py3`) | Installed with Pro | `arcpy`, `numpy`, `pandas`, and `matplotlib`; nothing to install |
+| ArcGIS Online account | UNC's organization | Publishing and the web map |
+| The simulated landscape | Made by the notebook (Part 1) | 30 × 30 cells of 1 km with households, a town, a river, and a lake |
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. The project, the notebook, and the landscape |
+| 8 to 20 | Part 2. The model and the adoption curve |
+| 20 to 28 | Part 3. The diffusion front |
+| 28 to 40 | Part 4. Many runs and three MIFs |
+| 40 to 52 | Part 5. A time-enabled layer and an animation |
+| 52 to 60 | Part 6. Share it, judge it, and answer the solar group |
+
+#### Part 1. The project, the notebook, and the landscape (8 minutes)
+
+1. Create a project `diffusion` from the **Map** template. Pro makes a geodatabase `diffusion.gdb` in the project folder. Set the map's coordinate system to NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542.
+2. On the **Insert** tab, choose **New Notebook**. In the first cell, import the libraries and set the constants. Run it with **Shift+Enter**.
+
+    ```python
+    import os, datetime
+    import numpy as np
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    import arcpy
+
+    aprx = arcpy.mp.ArcGISProject("CURRENT")
+    gdb = os.path.join(aprx.homeFolder, "diffusion.gdb")
+    arcpy.env.workspace = gdb
+    arcpy.env.overwriteOutput = True
+    sr = arcpy.SpatialReference(6542)        # NAD83(2011) NC State Plane, meters
+
+    NROWS, NCOLS, CELL = 30, 30, 1000        # 30 x 30 cells of 1 km
+    X0, Y0 = 585000, 235000                  # lower-left corner, State Plane meters
+    RIVER_COL = 18                           # river between columns 17 and 18
+    ```
+
+3. Make the simulated landscape. Each cell gets a random number of households around 25, a town adds up to 150 more near row 10, column 12, and a lake has none. Row 0 is the north edge of the grid.
+
+    ```python
+    rng = np.random.default_rng(491)
+    rows, cols = np.indices((NROWS, NCOLS))
+    town = 150 * np.exp(-((rows - 10) ** 2 + (cols - 12) ** 2) / (2 * 2.0 ** 2))
+    households = rng.poisson(25 + town).astype(np.int32)
+    lake = ((rows - 22) / 3.0) ** 2 + ((cols - 6) / 4.0) ** 2 <= 1
+    households[lake] = 0
+    print("cells:", households.size, " households:", households.sum(),
+          " lake cells:", lake.sum(), " max per cell:", households.max())
+    ```
+
+4. Save the households as a raster and draw the river as a line, so that you can map them. The function `save_grid` turns any array into a raster in the geodatabase; you will use it again.
+
+    ```python
+    def save_grid(array, name, nodata=None):
+        ras = arcpy.NumPyArrayToRaster(array, arcpy.Point(X0, Y0), CELL, CELL, nodata)
+        ras.save(os.path.join(gdb, name))
+        arcpy.management.DefineProjection(name, sr)
+
+    save_grid(households, "households")
+    x = X0 + RIVER_COL * CELL
+    arcpy.management.CreateFeatureclass(gdb, "river", "POLYLINE", spatial_reference=sr)
+    with arcpy.da.InsertCursor("river", ["SHAPE@"]) as cur:
+        line = arcpy.Array([arcpy.Point(x, Y0), arcpy.Point(x, Y0 + NROWS * CELL)])
+        cur.insertRow([arcpy.Polyline(line, sr)])
+    ```
+
+5. Add `households` and `river` to the map. Record the number of cells, the total households, the lake cells, and the most households in one cell. Check that the town shows up in the upper part of the grid, a little west of center, and the lake in the southwest. **(Q1)**
+
+#### Part 2. The model and the adoption curve (12 minutes)
+
+1. Enter Hägerstrand's MIF, and a function that makes other MIFs whose weights fall off with distance $d$ (in cells) as $1/(1+d)^b$. A larger $b$ means stronger distance decay; $b = 0$ gives every cell in the 5 × 5 window the same weight.
+
+    ```python
+    HAGERSTRAND = np.array([
+        [0.0096, 0.0140, 0.0168, 0.0140, 0.0096],
+        [0.0140, 0.0301, 0.0547, 0.0301, 0.0140],
+        [0.0168, 0.0547, 0.4432, 0.0547, 0.0168],
+        [0.0140, 0.0301, 0.0547, 0.0301, 0.0140],
+        [0.0096, 0.0140, 0.0168, 0.0140, 0.0096]])
+
+    def make_mif(b):
+        """A 5 x 5 MIF whose weights fall off as 1 / (1 + d)**b, d in cells."""
+        dr, dc = np.indices((5, 5)) - 2
+        w = 1.0 / (1.0 + np.hypot(dr, dc)) ** b
+        return w / w.sum()
+
+    print(make_mif(3).round(4))
+    ```
+
+    Compare `make_mif(3)` with Hägerstrand's MIF, especially the center cell. **(Q4)**
+
+2. Write the model. Read the three numbered comments: they are the three rules from Chapter 14. The lake is an **absorbing barrier** (a message that lands there finds nobody and is lost), and the river is a **permeable barrier** (a message that crosses it gets through with probability `p_cross`, 0.25 unless you change it). Messages that would land off the grid are lost too. The first adopters, `start`, are given as (row, column, number) and default to 5 in the town center.
+
+    ```python
+    def simulate(households, mif, gens=30, start=((10, 12, 5),),
+                 river_col=RIVER_COL, p_cross=0.25, seed=1):
+        """Hagerstrand-style Monte Carlo diffusion. Returns adopters[gen, row, col]."""
+        rng = np.random.default_rng(seed)
+        nr, nc = households.shape
+        adopters = np.zeros(households.shape, dtype=np.int32)
+        for r, c, n in start:
+            adopters[r, c] = n
+        history = [adopters.copy()]
+        dr, dc = np.indices((5, 5)) - 2
+        dr, dc, p = dr.ravel(), dc.ravel(), mif.ravel() / mif.sum()
+        for g in range(gens):
+            # 1. Every adopter tells one person. The MIF picks the cell.
+            src_r, src_c = np.nonzero(adopters)
+            n_tell = adopters[src_r, src_c]
+            src_r, src_c = np.repeat(src_r, n_tell), np.repeat(src_c, n_tell)
+            k = rng.choice(25, size=src_r.size, p=p)
+            tr, tc = src_r + dr[k], src_c + dc[k]
+            # 2. Messages that leave the grid are lost; few get across the river.
+            keep = (tr >= 0) & (tr < nr) & (tc >= 0) & (tc < nc)
+            crosses = (src_c < river_col) != (tc < river_col)
+            keep &= ~crosses | (rng.random(src_r.size) < p_cross)
+            tr, tc = tr[keep], tc[keep]
+            # 3. A random household in the cell hears it. Non-adopters adopt.
+            new = adopters.copy()
+            cells, counts = np.unique(tr * nc + tc, return_counts=True)
+            for cell, m in zip(cells, counts):
+                r, c = divmod(int(cell), nc)
+                h = households[r, c]
+                if h == 0:                       # the lake: nobody to tell
+                    continue
+                hit = rng.integers(0, h, size=m)
+                new[r, c] += np.unique(hit[hit >= adopters[r, c]]).size
+            adopters = new
+            history.append(adopters.copy())
+        return np.array(history)
+    ```
+
+    In rule 3, the households in a cell are numbered 0 to h − 1, and the first `adopters[r, c]` of them are the ones that have adopted. A message that hits a higher number reaches a household that hasn't, and `np.unique` makes sure that two messages to the same household count once.
+
+3. Run the model once with Hägerstrand's MIF and seed 1, and make the adoption curve.
+
+    ```python
+    hist = simulate(households, HAGERSTRAND, seed=1)
+    total = households.sum()
+    curve = pd.DataFrame({"gen": range(len(hist)),
+                          "adopters": hist.sum(axis=(1, 2))})
+    curve["new"] = curve["adopters"].diff().fillna(curve["adopters"]).astype(int)
+    curve["share"] = (curve["adopters"] / total).round(3)
+    print(curve.to_string(index=False))
+    curve.plot(x="gen", y="share", legend=False, ylabel="Share of households adopted")
+    plt.show()
+    ```
+
+4. Record the share adopted at generations 5, 10, 15, 20, 25, and 30, the first generation with at least half adopted, and the generation with the most new adopters. Save the plot (right-click it, or take a screenshot). **(Q2)**
+
+#### Part 3. The diffusion front (8 minutes)
+
+1. For each cell, find the first generation in which it had an adopter, and save it as a raster. Cells never reached get NoData.
+
+    ```python
+    first = np.where(hist[-1] > 0, (hist > 0).argmax(axis=0), -1)
+    save_grid(first.astype(np.int32), "first_gen", -1)
+    west, east = cols < RIVER_COL, cols >= RIVER_COL
+    print("cells reached:", (first >= 0).sum(), "of", (households > 0).sum())
+    print("mean first gen, west of river:", first[(first >= 0) & west].mean().round(2),
+          " east of river:", first[(first >= 0) & east].mean().round(2))
+    print("first gen at row 10, cols 14 to 21:", first[10, 14:22])
+    ```
+
+2. Add `first_gen` to the map with a **Stretch** or **Classify** symbology that runs from dark (early) to light (late). Run **Contour** (Spatial Analyst) on `first_gen` with a contour interval of 5, and draw the contours and `river` on top. This is a map of the **diffusion front**.
+3. Record the cells reached, the mean first generation west and east of the river, and the row 10 values. Describe how the contours behave at the river and around the lake. Save the map. **(Q3)**
+
+#### Part 4. Many runs and three MIFs (12 minutes)
+
+1. One run is one possible history. Run the model 20 times, with seeds 1 to 20, for each of three MIFs: Hägerstrand's, a flat MIF ($b = 0$), and a steep MIF ($b = 4$). For each run, `summarize` records the first generation with half adopted, the share adopted at generation 15, the cells reached by generation 10, and the share of households east of the river that have adopted by generation 20. This cell takes a minute or so.
+
+    ```python
+    def summarize(hist, households):
+        share = hist.sum(axis=(1, 2)) / households.sum()
+        half = int(np.argmax(share >= 0.5)) if share[-1] >= 0.5 else np.nan
+        return {"gen_to_50pct": half,
+                "share_gen15": share[15],
+                "cells_gen10": int((hist[10] > 0).sum()),
+                "share_east_gen20": hist[20][:, RIVER_COL:].sum()
+                                    / households[:, RIVER_COL:].sum()}
+
+    mifs = {"Hagerstrand": HAGERSTRAND, "flat (b=0)": make_mif(0),
+            "steep (b=4)": make_mif(4)}
+    rows_out = []
+    for name, mif in mifs.items():
+        for seed in range(1, 21):
+            out = summarize(simulate(households, mif, seed=seed), households)
+            out.update(mif=name, seed=seed)
+            rows_out.append(out)
+    runs = pd.DataFrame(rows_out)
+    print(runs.groupby("mif")[["gen_to_50pct", "share_gen15", "cells_gen10",
+                               "share_east_gen20"]].agg(["mean", "min", "max"]).round(3).T)
+    ```
+
+2. Record the mean, minimum, and maximum of each measure for each MIF. **(Q4)**
+3. Now compare two plans for the solar group's 10 demonstration homes, with Hägerstrand's MIF and 20 runs each: plan A puts all 10 in the town center, and plan B puts 5 in the town center and 5 in a village east of the river (row 16, column 24).
+
+    ```python
+    plans = {"A: 10 in the town": ((10, 12, 10),),
+             "B: 5 in the town, 5 east of the river": ((10, 12, 5), (16, 24, 5))}
+    rows_out = []
+    for name, start in plans.items():
+        for seed in range(1, 21):
+            out = summarize(simulate(households, HAGERSTRAND, start=start, seed=seed),
+                            households)
+            out.update(plan=name, seed=seed)
+            rows_out.append(out)
+    plan_runs = pd.DataFrame(rows_out)
+    print(plan_runs.groupby("plan")[["gen_to_50pct", "share_gen15",
+                                     "share_east_gen20"]].agg(["mean", "min", "max"]).round(3).T)
+    ```
+
+4. Record the results for Q7.
+
+#### Part 5. A time-enabled layer and an animation (12 minutes)
+
+1. Write the run from Part 2 (`hist`, seed 1) as a feature class with one square polygon for each cell in each generation that has adopters. Each row gets the generation, a date (one generation is shown as one month, starting January 2027), the adopters, and the share of the cell's households that have adopted.
+
+    ```python
+    fc = "adoption_by_gen"
+    arcpy.management.CreateFeatureclass(gdb, fc, "POLYGON", spatial_reference=sr)
+    arcpy.management.AddFields(fc, [["GEN", "SHORT"], ["DATE", "DATE"],
+                                    ["ADOPTERS", "LONG"], ["SHARE", "DOUBLE"]])
+    fields = ["SHAPE@", "GEN", "DATE", "ADOPTERS", "SHARE"]
+    with arcpy.da.InsertCursor(fc, fields) as cur:
+        for g, grid in enumerate(hist):
+            date = datetime.datetime(2027 + g // 12, g % 12 + 1, 1)
+            for r, c in zip(*np.nonzero(grid)):
+                x, y = X0 + c * CELL, Y0 + (NROWS - 1 - r) * CELL
+                ring = arcpy.Array([arcpy.Point(x, y), arcpy.Point(x, y + CELL),
+                                    arcpy.Point(x + CELL, y + CELL),
+                                    arcpy.Point(x + CELL, y), arcpy.Point(x, y)])
+                cur.insertRow([arcpy.Polygon(ring, sr), g, date,
+                               int(grid[r, c]), float(grid[r, c] / households[r, c])])
+    print(arcpy.management.GetCount(fc)[0], "rows")
+    ```
+
+    Record the number of rows. **(Q5)**
+
+2. Add `adoption_by_gen` to the map. Symbolize `SHARE` with **Graduated Colors**, five classes with breaks at 0.2, 0.4, 0.6, 0.8, and 1.0, from light to dark.
+3. Open the layer's **Properties > Time**. Choose to filter layer content by attribute values, with each feature having a single time field, and choose `DATE`. Click **OK**. A **Time** tab and a time slider appear.
+4. On the **Time** tab, set the **Span** to 1 month and the step interval to 1 month, so that the map shows one generation at a time. Play the time slider and watch the front move. Take a screenshot at about generation 20. **(Q5)**
+5. Make an animation: on the **View** tab, choose **Add** in the Animation group, then on the **Animation** tab import the time slider steps as keyframes. Play it, then export a short movie (MP4 or GIF) with **Export > Movie** if you want to keep it. This is optional for grading.
+
+#### Part 6. Share it, judge it, and answer the solar group (8 minutes)
+
+1. Sign in to ArcGIS Online in Pro. Right-click `adoption_by_gen` and choose **Sharing > Share As Web Layer**. Name it `adoption_by_gen_<your onyen>`, choose **Feature** as the layer type, put it in a folder for this course, and share it with UNC's organization. Click **Analyze**, fix any errors, then **Publish**. The hosted feature layer keeps its time settings. Storing it uses a small amount of your organization's credits; delete it at the end of the semester.
+2. Open the layer in **Map Viewer** in ArcGIS Online. Check that the time slider appears, set it to one month at a time, add the same symbology as in Pro, and save the web map as `Solar diffusion <your onyen>`. Share it with UNC's organization and copy its link. **(Q5)**
+3. List the assumptions the model makes about how people hear about and decide on rooftop solar. **(Q6)**
+4. Write the answer to the solar group. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the number of cells, the total households, the number of lake cells, and the most households in one cell. *(1 pt)*
+
+**Q2.** Complete the table from your seed 1 run and paste the adoption curve. Give the first generation with at least half adopted and the generation with the most new adopters. Describe the three phases of the curve and explain what causes each, in terms of the model's rules. *(2 pts)*
+
+| Generation | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|
+| Share adopted |   |   |   |   |   |   |
+
+**Q3.** Paste the map of the diffusion front. Give the cells reached, the mean first generation west and east of the river, and the row 10 values from column 14 to 21. Where in row 10 does the front slow down, and why? How does the lake change the contours, and what kind of barrier is it? *(2 pts)*
+
+**Q4.** Complete the table with the mean (and minimum to maximum) over 20 runs. Then explain why the flat MIF spreads fastest and the steep MIF slowest, using distance decay and what adopters' neighbors already know. Why did you need 20 runs and fixed seeds rather than one run? How does the center weight of `make_mif(3)` compare with Hägerstrand's? *(3 pts)*
+
+| MIF | Generation to 50% | Share at generation 15 | Cells reached by generation 10 | Share east of the river at generation 20 |
+|---|---|---|---|---|
+| Hägerstrand |   |   |   |   |
+| Flat (b = 0) |   |   |   |   |
+| Steep (b = 4) |   |   |   |   |
+
+**Q5.** Give the number of rows in `adoption_by_gen`, paste the screenshot of the time-enabled layer, and give the link to your web map. What does the animation show that the adoption curve in Q2 does not, and what does the curve show that the animation makes hard to see? *(2 pts)*
+
+**Q6.** Choose the two assumptions of this model that you think are least realistic for rooftop solar (for example: everyone tells one person per generation, one hearing is enough to adopt, the MIF is the same everywhere, nobody hears about solar from advertising or the news). For each, say how it would change the spread and in which direction. Then say what observed data you would use to calibrate the model and what you would hold back to validate it. *(2 pts)*
+
+**Q7.** Write an answer of five to eight sentences to the solar group. Compare plans A and B with numbers from Part 4 (the generation to reach half of all households, and the share east of the river by generation 20), recommend one, and say how sure you are given the spread across runs. Say what kind of diffusion the river makes plan B's second group stand in for, and what the group should watch in its first year to check the model. *(3 pts)*

@@ -1,0 +1,285 @@
+---
+title: "Terrain and Surface Analysis"
+---
+
+*Estimated reading time: about 27 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain how lidar becomes a point cloud, what its classification codes mean, and how a DEM differs from a DSM, and name the main sources of elevation data for North Carolina.
+2.  Use a LAS dataset in ArcGIS Pro to filter points by class and build a DEM from ground returns with LAS Dataset To Raster, and compare it with a USGS 3DEP DEM.
+3.  Compute and interpret slope, aspect, curvature, and hillshade, and explain how cell size changes them.
+4.  Run a viewshed with observer and target heights, and explain how trees and buildings change the answer.
+5.  Describe the hydrologic workflow that turns a DEM into flow direction, flow accumulation, streams, and watersheds, and name the ArcGIS Pro tool for each step.
+6.  Explain what height above the nearest drainage (HAND) can and can't say about flood exposure compared with FEMA flood maps.
+:::
+
+Suppose the Town of Chapel Hill plans to extend the Bolin Creek greenway and add a small overlook on a ridge above the creek, and its stormwater staff have just received the newest lidar for Orange County. Before anyone draws a design, the staff have questions. How steep are the slopes the trail would cross? What could people see from the overlook, and who would see the overlook from their back yards? How much land drains to the creek at the culvert where the trail would cross it, and which buildings nearby sit only a meter or two above the water?
+
+Every one of those questions starts from the same thing: a model of the land's surface. This chapter follows that surface from the laser pulses that measure it, through the point clouds and LAS datasets that store it in ArcGIS Pro, to the elevation rasters built from it and the measures computed from them: slope and aspect, visibility, and the flow of water over the land. Chapter 7 covered map algebra and resampling, which these tools rest on, and Chapter 10 takes the same lidar into full 3D models of buildings and cities.
+
+## Elevation surfaces {#sec-ter-surfaces}
+
+A **digital elevation model** (**DEM**) is a raster in which each cell holds the elevation of the ground, with trees and buildings removed. It is the bare-earth surface most terrain tools expect. A **digital surface model** (**DSM**) holds the elevation of whatever is highest at each place: treetops, roofs, towers. Some agencies say **digital terrain model** for a bare-earth model, and some use it for a DEM with added breaklines, so check what a dataset means by it. A **triangulated irregular network** (**TIN**) models a surface with triangles whose corners are measured points (Chapter 3). TINs follow sharp breaks such as a ridge or the edge of a road cut and are common in engineering, but most analysis in this chapter uses raster DEMs.
+
+Every elevation is measured from a **vertical datum**, a reference surface. In North Carolina it is usually NAVD 88, while tide gauges report water levels relative to tidal datums such as mean higher high water (Chapter 2). Mixing them up on the coast can move a shoreline by tens of meters.
+
+Where do DEMs come from? For the United States, the **USGS 3D Elevation Program** (**3DEP**) coordinates a national lidar collection and publishes seamless DEMs at 1/3 arc-second (about 10 m) and 1 arc-second (about 30 m) cells, and 1 m DEMs where lidar of good enough quality exists, through The National Map. Its lidar specification sets **quality levels**: quality level 2 (QL2), the usual national standard, asks for at least 2 points per square meter and a vertical accuracy (root mean square error) of 10 cm or better on open ground.
+
+North Carolina was early. After Hurricane Floyd flooded eastern North Carolina in 1999, the state set up the **North Carolina Floodplain Mapping Program**, which collected one of the first statewide lidar datasets in the country to redraw its flood maps, and has since flown the state again at higher density. The state's lidar point clouds and DEMs are distributed through NC Emergency Management's spatial data download site and are part of 3DEP, so the 3DEP DEM for Durham or Chapel Hill is often built from the state's own points. The metadata say which collection a DEM came from, when it was flown, and its tested accuracy (Chapter 4).
+
+Lidar DEMs are usually **hydro-flattened**: lakes and wide rivers are set to one flat elevation, and double-line streams to a smooth downhill surface, so that water doesn't show the random bumps of a few scattered returns. Hydro-flattened is not the same as **hydro-enforced**, which also cuts through road crossings so water can flow under them (@sec-sinks).
+
+## Lidar and point clouds {#sec-lidar}
+
+**Lidar** (light detection and ranging) measures elevation by timing laser pulses sent from an aircraft to the ground and back. With the aircraft's position from GNSS and its orientation from an inertial measurement unit, each echo becomes a point with x, y, and z. A single pulse can return several times: the **first return** from the top of a tree, intermediate returns from branches, and the **last return**, often from the ground beneath. The result is a **point cloud** of millions of points, stored in the LAS format of the American Society for Photogrammetry and Remote Sensing (ASPRS) or in compressed LAZ files. Each point also carries its return number, the **intensity** of the echo, the scan angle, the time, and a **classification code** that says what it hit (@tbl-ter-las-classes).
+
+| Code | Class | Typical use |
+|---|---|---|
+| 1 | Unclassified | Points the producer did not sort |
+| 2 | Ground | Bare-earth DEMs |
+| 3, 4, 5 | Low, medium, and high vegetation | Canopy height, fuel, habitat |
+| 6 | Building | Footprints and roofs (Chapter 10) |
+| 7 | Low point (noise) | Remove before any surface |
+| 9 | Water | Shorelines, hydro-flattening |
+| 17 | Bridge deck | Remove from DEMs so streams pass under |
+| 18 | High noise | Birds, clouds, and other stray points |
+
+: Common ASPRS classification codes in LAS files. Producers may leave classes 3 to 6 empty, and codes above 18 can be defined by the producer. {#tbl-ter-las-classes}
+
+@fig-ter-lidar-profile shows a slice through a made-up point cloud. Ground returns are dense in the open, sparse under the trees, and missing under the roof and on the water. A DEM built from the ground points alone has to bridge those gaps, and a DSM built from the highest point in each cell rides over the treetops and the roof. The difference between them, a **normalized DSM** (nDSM), is the height of whatever stands on the ground, a quick way to map tree heights or buildings with one local operation (Chapter 7).
+
+![A cross-section through a simulated lidar point cloud 240 m long, with points colored by class. The DEM (dark line) follows the ground returns and crosses the building and the stream as straight or flat lines where there are no ground points; the DSM (purple line) follows the highest return in each 1 m cell. The two noise points are excluded from both.](../images/terrain-analysis/lidar-profile.png){#fig-ter-lidar-profile fig-alt="A side view of gently rolling ground about 112 to 119 meters high. Gray ground points line the surface. On the left four tree crowns and on the right three tree crowns of dark green high-vegetation points rise 15 to 22 meters above the ground, with a few medium green points under them. In the middle a building with a flat roof of orange points stands about 7 meters high, with light green shrub points on each side, and to its right a small stream channel holds a few blue water points. A dark navy DEM line follows the ground, runs straight under the building, and is flat across the stream. A purple DSM line jumps up over each tree crown and the roof and follows the ground between them. A red X marks a low noise point below the ground and a purple X a high noise point in the air. A legend lists classes 2 ground, 3, 4, and 5 vegetation, 6 building, 7 low noise, 9 water, and 18 high noise."}
+
+Classification is done mostly by software and checked by people. Ground filters look for the lowest points that form a plausible smooth surface, and then building and vegetation classes are found from shape and height above that ground. Errors are most common on steep slopes, under dense evergreen canopy, and at the edges of buildings, which is one reason North Carolina's lidar is flown in winter, when the leaves are off and more pulses reach the ground.
+
+## LAS datasets in ArcGIS Pro {#sec-ter-las}
+
+ArcGIS Pro works with point clouds through a **LAS dataset** (a `.lasd` file), made with **Create LAS Dataset**. It doesn't copy the points. It references a set of LAS, LAZ, or zLAS files, along with optional surface constraints such as breaklines along shorelines, and stores statistics about them. Add one to a map and you can:
+
+- Symbolize the points by elevation, class, return number, or intensity, and view them in a 3D scene or in a profile along a line.
+- Filter which points draw and which feed tools, for example ground only, or first returns only, on the layer's LAS Filters properties.
+- Check the statistics (the **LAS Dataset Statistics** tool or the dataset's properties) to see which classes exist and how many points each has. Many older deliveries classify only ground, water, and noise.
+- Fix or add classes with tools such as **Classify LAS Ground**, **Classify LAS Building**, **Classify LAS By Height**, **Classify LAS Noise**, and **Change LAS Class Codes**, or with a pretrained deep learning model and **Classify Point Cloud Using Trained Model**.
+
+To make a raster, **LAS Dataset To Raster** turns the filtered points into cells. The choices decide the surface:
+
+- **Which points.** For a DEM, filter to ground (class 2), and often water (9) with the shoreline breaklines. For a DSM, use first returns or all non-noise points.
+- **How points become cells.** **Binning** assigns each cell a value from the points inside it, such as the average, minimum, or maximum, and fills empty cells from their neighbors. The maximum of all returns makes a good DSM. **Triangulation** builds a TIN from the points and samples it, with linear or natural neighbor interpolation, which bridges gaps under trees and buildings smoothly and is the usual choice for a DEM from ground points. Chapter 11 explains these interpolators.
+- **Cell size.** Choose a cell no smaller than the typical spacing of the points you kept. QL2 lidar averages about 0.7 m between points, but ground points under a forest are much sparser, so 1 m is a common choice.
+
+A DEM you build yourself will rarely match the published 3DEP DEM exactly, even from the same points. Subtract one from the other with Raster Calculator and look at the difference: small differences everywhere come from the interpolation, and large ones mark breaklines, bridges and culverts, buildings misclassified as ground, or a different collection date.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A lidar tile was flown in February over a pine plantation and a hardwood forest side by side. Where would you expect fewer ground returns, and what would that do to a DEM built from them?
+:::
+
+## Terrain derivatives {#sec-terrain}
+
+From a DEM, focal operations (Chapter 7) compute measures of the land's shape [@wilson2000]:
+
+- **Slope** is the steepness at each cell, the largest rate of change of elevation, in degrees or percent rise. A 45° slope is a 100% slope. ArcGIS Pro's tools estimate it from the cell and its eight neighbors, using a method by Horn [@horn1981].
+- **Aspect** is the direction a slope faces, in degrees clockwise from north, with flat cells marked −1. Aspect is circular: 359° and 1° both face north. Don't average aspect values directly, and don't treat them as an ordinary number in a regression.
+- **Curvature** is how the slope changes. **Profile curvature**, along the slope, says whether water speeds up or slows down as it flows. **Plan curvature**, across the slope, says whether flow converges, as in a hollow, or diverges, as on a ridge.
+- **Hillshade** shows the terrain as if lit from one direction, by default from the northwest (azimuth 315°) at 45° above the horizon. It is for display, under other layers, and the lighting direction changes what you see. A **multidirectional** hillshade lights the terrain from several directions at once.
+
+The **Surface Parameters** tool computes slope, aspect, and several kinds of curvature in one tool, and lets you fit the surface over a larger neighborhood than 3 × 3, which smooths out noise in a fine lidar DEM. When a DEM's horizontal units are degrees and its vertical units are meters, the older tools need a **z-factor** to convert between them, or the slopes are wildly wrong. Projecting the DEM first is safer. Slope from these tools also feeds cost surfaces in Chapter 8.
+
+Cell size changes every terrain derivative. A coarse DEM averages away small steep features, so slopes are gentler (@fig-slope-resolution). The steepest slopes, which matter for erosion and landslide risk, shrink the most. Compare slopes only between DEMs with the same cell size, and choose a cell size that fits the features you care about.
+
+![Slope from the same simulated terrain with 5 m cells (left) and 30 m cells (middle). The coarser DEM smooths small features away, so its slopes are gentler: the mean falls from 13.8° to 11.2°, and the steepest cells, in the tail of the histogram (right), lose the most.](../images/terrain-analysis/slope-resolution.png){#fig-slope-resolution fig-alt="Two square slope maps shaded from white for flat through orange to purple for steep, with a horizontal color bar from 0 to 30 degrees under them. The left map, 5 m cells, has fine detail with many small steep patches. The right map, 30 m cells, is blocky and paler, with steep cells mainly along one diagonal band. A histogram at right shows the share of cells by slope: the orange outline for 30 m cells, mean 11.2 degrees, peaks near 10 degrees and falls off sooner, while the green outline for 5 m cells, mean 13.8 degrees, is lower in the middle and extends further to the right, past 30 degrees."}
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A county's steep slope ordinance limits building on slopes over 25%. Its map was made from a 30 m DEM, and a developer now has a 1 m lidar DEM of the same site. Which map will show more land over 25%, and why might both sides argue about it?
+:::
+
+## Visibility {#sec-viewshed}
+
+A **viewshed** is the set of cells that can be seen from one or more observer points. For each target cell, the tool traces a line of sight from the observer and checks whether any terrain along the way rises above it. The settings that matter most are heights:
+
+- The **observer offset** is the height of the observer above the ground, such as the height of a tower or of a person's eyes on an overlook.
+- The **target offset** (or surface offset) is the height above the ground of what must be seen, such as 1.5 m for a person, or the top of a building.
+- **Earth curvature and refraction** corrections matter over distances of several kilometers.
+
+@fig-viewshed shows how much the observer height matters. From a 10 m tower on a hilltop, the hidden areas are the valleys and the far sides of nearby hills. Raising the tower to 40 m makes most of them visible.
+
+![The viewshed of a tower on a hilltop in simulated terrain, over a hillshade, with a 10 m tower (left) and a 40 m tower (right). Areas shaded dark blue can't see the tower from 1.5 m above the ground. The taller tower is visible from 86% of the area, compared with 61% for the shorter one.](../images/terrain-analysis/viewshed.png){#fig-viewshed fig-alt="Two copies of a gray hillshade of hilly terrain, each with a red triangle marking the tower near the center right. In the left map, titled 10 m tower, 61% of the area sees it, large dark blue areas cover a valley to the west of the tower, the lower right, and the upper right. In the right map, titled 40 m tower, 86% of the area sees it, only a few smaller blue patches remain, mostly one west of the tower and some at the edges."}
+
+A viewshed on a bare-earth DEM assumes there is nothing on the ground. Trees and buildings block views, so a viewshed on a DSM can be very different, especially in wooded North Carolina, and leaf-off and leaf-on seasons differ too. Neither is simply right: a DEM viewshed shows what could be seen if the trees were cut, and a DSM viewshed shows what can be seen from the tops of things, not from the ground under the trees. Many analysts run both and report the range.
+
+In ArcGIS Pro, the **Viewshed** tool (Spatial Analyst) is the classic one, and the **Geodesic Viewshed** tool (also called Viewshed 2) adds observer and target offsets as parameters, horizontal and vertical viewing angles, a maximum distance, and an option to count how many observers see each cell. **Line of Sight** and the 3D **Visibility** tools work with lines and 3D scenes (Chapter 10).
+
+## Hydrologic modeling: the workflow {#sec-hydro-workflow}
+
+The idea behind hydrologic modeling is simple: water runs downhill. If every cell sends its water to the lowest of its neighbors, you can follow the water from any cell to a stream and then to an outlet, and count how much land drains through each cell. The methods go back to the 1980s [@ocallaghan1984; @jenson1988], and ArcGIS Pro's **Hydrology** toolset in Spatial Analyst follows the same steps (@tbl-hydro-tools).
+
+| Step | ArcGIS Pro tool | What it produces |
+|---|---|---|
+| 1. Condition the DEM | Fill (and burning or breaching, @sec-sinks) | A DEM where every cell can drain to an edge |
+| 2. Flow direction | Flow Direction | The neighbor each cell drains to |
+| 3. Flow accumulation | Flow Accumulation | How many cells drain through each cell |
+| 4. Streams | Con, then Stream Link, Stream Order, and Stream to Feature | Stream cells, segments, order, and lines |
+| 5. Outlets | Snap Pour Point | Outlets moved onto the cell of highest accumulation nearby |
+| 6. Watersheds | Watershed or Basin | The area draining to each outlet |
+| 7. Distance and height to streams | Flow Length and Flow Distance | Distance along the flow path, and height above the stream |
+
+: The standard hydrology workflow in ArcGIS Pro's Spatial Analyst. {#tbl-hydro-tools}
+
+Each step depends on the one before it, so an error early on, such as a road embankment that blocks a stream in the DEM, carries through to the watershed at the end. Check each output on the map before you go on, and once the chain works, save it as a model in ModelBuilder so you can rerun it (Chapter 17).
+
+## Sinks, and roads that act as dams {#sec-sinks}
+
+A **sink** is a cell or group of cells lower than all their neighbors, with nowhere for water to go. Some sinks are real, such as quarries, karst depressions, or the low point of a parking lot. Most in a DEM are not. They come from small errors in the elevations, from cells that average a stream channel with its banks, and above all from **road crossings**: a lidar DEM shows the top of a road embankment, not the culvert under it, so the stream seems to be dammed.
+
+The **Fill** tool raises every sink to the level of its lowest outlet, so water can always flow on. It has a **z-limit**: sinks deeper than the limit are left alone, which keeps real depressions. Filling works well for small errors, but a filled road crossing becomes a flat pond behind the embankment, and the flow paths across that flat are arbitrary. Two better fixes are common. **Stream burning** lowers the DEM along a mapped stream network, such as the National Hydrography Dataset, so the modeled streams follow the real ones; it works only where the mapped streams line up with the DEM. **Breaching** cuts a narrow channel through the embankment at each culvert or bridge, which is how hydro-enforced DEMs are made.
+
+Whatever you do, compare the DEM before and after filling (in Raster Calculator, the filled DEM minus the original). Large, deep fills mark the places where the model has had to guess.
+
+## Flow direction and accumulation {#sec-flow}
+
+The classic **D8** method sends all of a cell's water to the one of its eight neighbors with the steepest drop, measured as the elevation difference divided by the distance (1 cell to a side neighbor, about 1.41 cells to a diagonal one). **Flow accumulation** then counts, for each cell, how many cells drain through it (@fig-d8). Cells on ridges have an accumulation of 0, and the count grows down each valley.
+
+![D8 on a small DEM. Left: each cell's elevation and the neighbor it drains to, the one with the steepest drop. Right: flow accumulation, the number of cells upstream of each cell. With a threshold of 4 cells, the shaded cells become the stream, which leaves through the corner cell with all 24 other cells upstream.](../images/terrain-analysis/d8.png){#fig-d8 fig-alt="Two 5 by 5 grids. The left grid shows elevations from 78 meters in the upper left down to 16 meters in the lower right, each with an arrow pointing to the neighbor water flows to; most arrows point down or to the lower right, and the lower right cell is marked out. The right grid shows flow accumulation: zeros along the top row and left column, values rising to 8 and 5 in the middle row, 19 in the fourth row, and 24 in the lower right corner. The cells with 8, 5, 19, and 24 are shaded blue as the stream."}
+
+D8 is simple and fast, but sending all the water one way makes flow lines that follow the eight compass directions and can't spread out on a broad slope. The **Flow Direction** tool also offers **D-infinity**, which splits flow between the two cells nearest the steepest direction [@tarboton1997], and **multiple flow direction** (MFD), which divides flow among all lower neighbors. They give more realistic accumulation on hillslopes. For stream networks and watersheds, D8 is still the usual choice, and the Stream Link, Stream Order, and Watershed tools expect it.
+
+Accumulation counts cells, so multiply by the cell area to get the **contributing area**: with 3 m cells, an accumulation of 10,000 cells is 0.09 km².
+
+## Defining streams {#sec-streams}
+
+There is no single accumulation at which a stream begins. You choose a **threshold**, and every cell with more accumulation than that becomes a stream cell, for example with `Con("flowacc" > 5000, 1)`. A small threshold produces many small channels, some of which are only hollows that carry water in a storm; a large one keeps only the main stems (@fig-stream-thresholds).
+
+![Streams from the same simulated DEM at three thresholds of flow accumulation, inside the watershed outlined in dark blue (outside it is shaded). With 10 m cells, 200 cells is a contributing area of 0.02 km², and the stream network is about seven times as long as at 5,000 cells (0.5 km²).](../images/terrain-analysis/stream-thresholds.png){#fig-stream-thresholds fig-alt="Three copies of a gray hillshade of hilly terrain, each with one watershed outlined in dark blue and the area outside it shaded darker. Blue stream lines, thicker downstream, drain toward an outlet at the bottom edge. With a threshold of 200 cells, 0.02 square kilometers, a dense branching network has 16.2 km of stream. With 1,000 cells, 0.1 square kilometers, a few main branches remain, 7.2 km. With 5,000 cells, 0.5 square kilometers, only the main stem remains, 2.3 km."}
+
+Pick the threshold by comparing the result with something real: the National Hydrography Dataset's high-resolution flowlines (NHD HR), a local stream inventory, or the blue lines on a topographic map. In the North Carolina Piedmont, perennial streams often begin where a few hectares drain to a point, but that varies with soils, slope, season, and pavement. Once you have stream cells, **Stream Link** gives each segment between junctions its own number, **Stream Order** ranks them (by the Strahler method, two first-order streams make a second-order stream), and **Stream to Feature** turns them into lines.
+
+## Watersheds {#sec-watersheds}
+
+A **watershed** (or catchment, or drainage basin) is all the land that drains to an outlet, called a **pour point**. The **Watershed** tool traces every cell's flow path and keeps the cells that reach the pour point. Two details matter:
+
+- The pour point must sit on a cell of high flow accumulation, or the watershed will be tiny. **Snap Pour Point** moves it to the highest-accumulation cell within a distance you set. Set the distance to a few cells; too large, and the point can jump to a different stream.
+- The DEM must cover the whole watershed, or the part outside it is lost. Buffer the area you think drains to the outlet generously, or start from a published boundary.
+
+Check a delineated watershed against published areas. The USGS **Watershed Boundary Dataset** gives nested hydrologic units (HUC 8, 10, and 12), and USGS stream gauges, such as those on Morgan Creek near Chapel Hill and on Ellerbe Creek in Durham, list the drainage area above each gauge. StreamStats, a USGS web application, delineates the watershed above any point and estimates flood flows for it. ArcGIS Online's ready-to-use **Watershed** service does it too, and uses credits.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A watershed you delineate for an urban creek comes out 15% larger than the drainage area the USGS lists for a gauge at the same place. Before you decide which is right, what would you check? Think about storm drains and pipes that cross ridges, filled road crossings, and the DEM's edge.
+:::
+
+## Height above the nearest drainage and flood maps {#sec-hand}
+
+Once you have streams and flow directions, you can ask how far above its stream each cell sits. **Height above the nearest drainage** (**HAND**) follows each cell's flow path down to the first stream cell and records the difference in elevation [@nobre2011]. A cell in the channel has a HAND of 0, a cell on a low terrace beside it might have 2 m, and a cell on a ridge might have 30 m. In ArcGIS Pro, the **Flow Distance** tool with the **Vertical** distance type computes it from the DEM, the stream raster, and the flow direction raster.
+
+HAND is useful because it is relative. Two buildings 100 m apart in elevation can both be 1 m above their nearest streams, and both are exposed. Mapping where HAND is below a water height gives a quick picture of what a flood of that height would cover, and the National Water Model's flood inundation maps use HAND this way across the United States. But HAND is not a flood model. It knows nothing about how much water comes, how fast, or how high a given storm would push it, and it ignores bridges and culverts that back water up, levees, and storm drains.
+
+The official map of flood risk is FEMA's **flood insurance rate map**, distributed as the **National Flood Hazard Layer** (NFHL), which North Carolina's floodplain mapping program produces for the state from its lidar and engineering models. Its **1% annual chance** floodplain (zones A and AE), often called the 100-year floodplain, has a 1% chance of flooding in any year, not once a century; the **0.2% annual chance** floodplain (shaded zone X) is the "500-year" floodplain. A HAND map can complement the NFHL, for example by flagging buildings with low HAND along small streams FEMA didn't study in detail, but can't replace it. And much urban flooding isn't from streams at all: heavy rain that overwhelms storm drains, called **pluvial flooding**, floods low streets and basements far from any mapped floodplain. The sinks you filled are a start on where water would pond, but the pipes are not in the DEM.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+A "100-year" flood is not rare over a lifetime. A house in the 1% annual chance floodplain has about a 26% chance of flooding at least once during a 30-year mortgage, since 1 − 0.99³⁰ ≈ 0.26.
+:::
+
+## Checking a terrain analysis {#sec-ter-checks}
+
+Terrain results look exact because every cell has a number. Before you hand one to a planning board or a stormwater engineer, check the choices behind it:
+
+- **The surface.** Bare earth or tops of things? A viewshed, a canopy map, and a flood map each need a different one, and the answer can change completely between them.
+- **Accuracy against the question.** A DEM with a vertical accuracy of 10 cm is excellent for slopes, but a 30 cm rise in water level is only three times that error. Say how big the effect you report is compared with the DEM's error.
+- **The date.** Lidar is a snapshot. New subdivisions, graded sites, quarries, and beaches reshaped by a hurricane may look nothing like the DEM, so check the collection date against recent imagery (Chapter 16).
+- **Cell size.** Slopes, viewsheds, streams, and watersheds all shift with cell size. Use one that fits the smallest feature that matters, and keep it the same when you compare places.
+- **Units, datum, and conditioning.** Feet or meters, NAVD 88 or a tidal datum, filled or breached: write each down, because the next person can't see them in the raster.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A raster made from lidar first returns, showing treetops and roofs, is a: <select class='webex-select'><option value='blank'></option><option value=''>DEM</option><option value='answer'>DSM</option><option value=''>TIN</option><option value=''>Hillshade</option></select>
+
+2.  To build a bare-earth DEM with LAS Dataset To Raster, you filter the LAS dataset to: <select class='webex-select'><option value='blank'></option><option value='answer'>Ground points, class 2</option><option value=''>First returns of every class</option><option value=''>High vegetation, class 5</option><option value=''>Noise points, classes 7 and 18</option></select>
+
+3.  It is fine to average aspect values like any other number. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+4.  Compared with a 5 m DEM, slopes from a 30 m DEM of the same land are usually: <select class='webex-select'><option value='blank'></option><option value='answer'>Gentler</option><option value=''>Steeper</option><option value=''>The same</option><option value=''>Undefined</option></select>
+
+5.  In a viewshed of a proposed tower, the observer offset should be: <select class='webex-select'><option value='blank'></option><option value='answer'>The height of the tower</option><option value=''>1.5 m, a person's eye height</option><option value=''>The DEM's cell size</option><option value=''>Zero</option></select>
+
+6.  Why must a DEM be filled or breached before computing flow direction? <select class='webex-select'><option value='blank'></option><option value='answer'>So water can't get trapped in sinks and can always drain to an edge</option><option value=''>To convert its units to meters</option><option value=''>To remove trees and buildings</option><option value=''>To smooth its slopes</option></select>
+
+7.  With 1 m cells, a flow accumulation of 250,000 cells is a contributing area of how many square kilometers? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["0.25"]'/>
+
+8.  A cell with a HAND of 1.5 m is: <select class='webex-select'><option value='blank'></option><option value=''>1.5 m above sea level</option><option value='answer'>1.5 m above the stream it drains to</option><option value=''>1.5 m from the stream horizontally</option><option value=''>Inside the FEMA floodplain</option></select>
+
+<div class='webex-solution'><button>Show hint for question 7</button>
+
+Each 1 m cell covers 1 m². Multiply by the number of cells, then divide by 1,000,000 to get square kilometers.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A **DEM** shows bare earth and a **DSM** the tops of things. Elevations sit on a **vertical datum** such as NAVD 88. **USGS 3DEP** and the **North Carolina Floodplain Mapping Program** provide lidar and DEMs for the state, usually **hydro-flattened**.
+- **Lidar** gives a **point cloud** with several returns per pulse, each point carrying a **classification code** such as 2 for ground, 6 for building, and 9 for water.
+- A **LAS dataset** references point files in ArcGIS Pro. Filter it by class and return, and use **LAS Dataset To Raster** to build a DEM from ground returns (triangulation) or a DSM from the highest returns (binning). Compare your DEM with 3DEP by subtracting.
+- **Slope**, **aspect** (circular), **curvature**, and **hillshade** are focal measures of terrain. A coarser DEM gives gentler slopes, so compare only like with like.
+- A **viewshed** depends on the observer and target offsets, and on whether the surface includes trees and buildings. Run DEM and DSM viewsheds and say which you used.
+- The **hydrology workflow** conditions the DEM, computes **D8 flow direction** and **flow accumulation**, defines streams with a **threshold**, and delineates **watersheds** from snapped **pour points**. Road crossings act as dams unless the DEM is breached or burned.
+- **HAND** measures each cell's height above its stream, a quick relative measure of flood exposure. It is not a flood model, and FEMA's **NFHL** is the official map. **Pluvial flooding** lies outside both.
+
+Go back to the Chapel Hill stormwater staff. Which surface would you use for each of their four questions (the trail's slopes, the overlook's view, the land draining to the culvert, and the low buildings), and what would you tell them about the trees and the culvert?
+
+## Exercises
+
+1.  **Lidar surfaces.** Make a DEM and a DSM for a small wooded area from one lidar tile, subtract them, and describe what the normalized DSM shows. Which classes did you use for each?
+2.  **Two DEMs.** Build a 1 m DEM from the ground points of a lidar tile and subtract the 3DEP 1 m DEM for the same area. Where are the differences largest, and why?
+3.  **Slope units.** Convert slopes of 5°, 15°, and 30° to percent rise, and a 25% slope to degrees.
+4.  **Viewshed choices.** Run a viewshed from one observer with three observer offsets, and on both a DEM and a DSM. Which choice changed the visible area most?
+5.  **D8 by hand.** A cell at 50 m has these neighbors: north 52, northeast 47, east 49, southeast 50, south 48, southwest 46, west 51, and northwest 53 m. Which way does D8 send its water? Remember that diagonal neighbors are about 1.41 cells away.
+6.  **Thresholds and snap distance.** Delineate the watershed above the USGS gauge on Morgan Creek near Chapel Hill (or a point you choose on Bolin Creek) with snap distances of 0, 10, and 100 m, and make streams at three thresholds. Which threshold matches the NHD HR flowlines best, and what happens to the watershed as the snap distance grows?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **DEM resolution and derived hydrologic networks.** Resample a lidar DEM of a Piedmont watershed to 1, 3, 10, and 30 m, rerun the hydrology workflow at the same contributing-area threshold, and compare stream length, drainage density, watershed area, and the distribution of slopes and HAND. Read Zhang and Montgomery [-@zhang1994] on grid size and hydrologic simulation, and say what cell size you would defend for a question about headwater streams, and why.
+2.  **Sea-level rise and storm surge on the North Carolina coast.** Build an inundation model for a coastal town, such as Manteo or Beaufort, for several water levels. Convert the water levels from a tidal datum (mean higher high water) to the DEM's vertical datum, keep only flooded cells connected to the sea rather than every low cell (the simple "bathtub" model), and carry the DEM's vertical error into a map of the likelihood that each cell floods [@gesch2009]. Compare your result with NOAA's sea level rise viewer and with storm surge maps from NOAA's SLOSH model, and explain why surge needs a dynamic model that a static water level can't replace.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- John Wilson and John Gallant, editors, *Terrain Analysis* [-@wilson2000].
+- Berthold Horn on hill shading and estimating slope from a grid [-@horn1981].
+- John O'Callaghan and David Mark on extracting drainage networks from DEMs [-@ocallaghan1984], and Susan Jenson and Julia Domingue on topographic structure and filling sinks [-@jenson1988], the basis of ArcGIS's hydrology tools.
+- David Tarboton on the D-infinity flow direction method [-@tarboton1997].
+- Antonio Nobre and colleagues on height above the nearest drainage [-@nobre2011].
+- Weihua Zhang and David Montgomery on DEM grid size and hydrologic simulation [-@zhang1994], and Dean Gesch on lidar and mapping land vulnerable to sea-level rise [-@gesch2009].
+
+### Online resources
+
+- The USGS 3D Elevation Program and The National Map, for lidar point clouds and DEMs, and the USGS lidar base specification, which defines the quality levels.
+- North Carolina's lidar and elevation data from NC Emergency Management's spatial data download site, and the state's Flood Risk Information System, which shows its flood maps.
+- The ASPRS LAS specification, which lists the classification codes.
+- The USGS National Hydrography Dataset (NHD HR), the Watershed Boundary Dataset, and StreamStats; FEMA's National Flood Hazard Layer; and NOAA's sea level rise viewer.
+
+### ArcGIS Pro help
+
+- "What is a LAS dataset?", "Create LAS Dataset", "LAS Dataset To Raster", and "Classify LAS Ground" in the ArcGIS Pro help.
+- "An overview of the Surface toolset", "How Slope works", "How Surface Parameters works", and "Using viewsheds and observer points for visibility analysis".
+- "An overview of the Hydrology toolset", "How Fill works", "How Flow Direction works", "How Flow Accumulation works", "How Watershed works", and "How Flow Distance works".
+- In ArcGIS Online help, the "Watershed" task among the ready-to-use hydrology services, which uses credits.

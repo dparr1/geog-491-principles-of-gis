@@ -1,0 +1,730 @@
+{
+  "id": "spatial-statistics",
+  "title": "Spatial Statistics and Pattern Analysis",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "sa-def",
+      "type": "choice",
+      "prompt": "Spatial autocorrelation measures:",
+      "choices": [
+        "How alike values at nearby places are",
+        "How far apart features are",
+        "How accurate a layer is",
+        "How many features a layer has"
+      ],
+      "answer": 0,
+      "explain": "It is Tobler's First Law, measured for one variable."
+    },
+    {
+      "id": "sa-pos",
+      "type": "choice",
+      "prompt": "Neighbors with similar values show:",
+      "choices": [
+        "Positive spatial autocorrelation",
+        "Negative spatial autocorrelation",
+        "No spatial autocorrelation",
+        "A spatial outlier"
+      ],
+      "answer": 0,
+      "explain": "Clustering is positive autocorrelation."
+    },
+    {
+      "id": "sa-neg",
+      "type": "choice",
+      "prompt": "A checkerboard pattern of high and low values shows:",
+      "choices": [
+        "Negative spatial autocorrelation",
+        "Positive spatial autocorrelation",
+        "Complete spatial randomness",
+        "A hot spot"
+      ],
+      "answer": 0,
+      "explain": "Neighbors unlike each other give negative autocorrelation."
+    },
+    {
+      "id": "sa-swm",
+      "type": "choice",
+      "prompt": "A table that says how much each feature counts as a neighbor of each other feature is a:",
+      "choices": [
+        "Spatial weights matrix",
+        "Attribute table",
+        "Confusion matrix",
+        "Domain"
+      ],
+      "answer": 0,
+      "explain": "w_ij is the weight of feature j as a neighbor of i."
+    },
+    {
+      "id": "sa-queen-n",
+      "type": "fill",
+      "prompt": "With queen contiguity, how many neighbors does a cell in the middle of a square grid have?",
+      "answers": [
+        "8"
+      ],
+      "explain": "Four edges and four corners.",
+      "numeric": true
+    },
+    {
+      "id": "sa-island",
+      "type": "choice",
+      "prompt": "With contiguity weights, a polygon that touches no other polygon:",
+      "choices": [
+        "Has no neighbors and must be handled",
+        "Gets every polygon as a neighbor",
+        "Gets its nearest polygon automatically",
+        "Is always dropped silently"
+      ],
+      "answer": 0,
+      "explain": "Islands make tools warn or fail."
+    },
+    {
+      "id": "sa-knn",
+      "type": "choice",
+      "prompt": "Which weights give every feature the same number of neighbors?",
+      "choices": [
+        "K nearest neighbors",
+        "Fixed distance band",
+        "Inverse distance",
+        "Queen contiguity"
+      ],
+      "answer": 0,
+      "explain": "Each feature gets its k closest."
+    },
+    {
+      "id": "sa-rowstd",
+      "type": "choice",
+      "prompt": "Row standardization:",
+      "choices": [
+        "Divides each feature's weights so they sum to 1",
+        "Sorts the rows of the attribute table",
+        "Projects the data",
+        "Removes features without neighbors"
+      ],
+      "answer": 0,
+      "explain": "Then the weighted neighbors are an average."
+    },
+    {
+      "id": "sa-lag",
+      "type": "choice",
+      "prompt": "The average of a feature's neighbors' values, using row-standardized weights, is its:",
+      "choices": [
+        "Spatial lag",
+        "Expected value",
+        "z-score",
+        "Bandwidth"
+      ],
+      "answer": 0,
+      "explain": "The spatial lag is the y-axis of a Moran scatterplot."
+    },
+    {
+      "id": "sa-expected",
+      "type": "choice",
+      "prompt": "The expected value of Moran's I under no spatial pattern is:",
+      "choices": [
+        "−1/(n − 1)",
+        "0 exactly",
+        "1",
+        "n/S0"
+      ],
+      "answer": 0,
+      "explain": "It is close to 0 for large n."
+    },
+    {
+      "id": "sa-sig-strength",
+      "type": "truefalse",
+      "prompt": "With thousands of tracts, a very large z-score shows that clustering is strong.",
+      "answer": false,
+      "explain": "Large n makes small effects significant. The value of I shows strength; report both."
+    },
+    {
+      "id": "sa-slope",
+      "type": "truefalse",
+      "prompt": "With row-standardized weights, the slope of the line in a Moran scatterplot equals Moran's I.",
+      "answer": true,
+      "explain": "That is why the plot shows what lies behind the number."
+    },
+    {
+      "id": "sa-gearyc",
+      "type": "choice",
+      "prompt": "Geary's C is built on:",
+      "choices": [
+        "Differences between neighbors",
+        "Products of deviations from the mean",
+        "Counts of points",
+        "Network distances"
+      ],
+      "answer": 0,
+      "explain": "It is more sensitive to local differences."
+    },
+    {
+      "id": "sa-generalg",
+      "type": "choice",
+      "prompt": "Which global statistic tells clusters of high values apart from clusters of low values?",
+      "choices": [
+        "Getis-Ord General G",
+        "Moran's I",
+        "Geary's C",
+        "Expected I"
+      ],
+      "answer": 0,
+      "explain": "In ArcGIS Pro it is the High/Low Clustering tool."
+    },
+    {
+      "id": "sa-incremental",
+      "type": "choice",
+      "prompt": "Incremental Spatial Autocorrelation helps you:",
+      "choices": [
+        "Choose a distance band by running Moran's I at many distances",
+        "Choose a classification for a map",
+        "Remove features without neighbors",
+        "Make a hot spot map"
+      ],
+      "answer": 0,
+      "explain": "A peak in z-score marks a distance where clustering is most pronounced."
+    },
+    {
+      "id": "hs-lisa",
+      "type": "choice",
+      "prompt": "LISA stands for:",
+      "choices": [
+        "Local indicators of spatial association",
+        "Linear interpolation of spatial attributes",
+        "Layered index of spatial accuracy",
+        "Local inverse spatial average"
+      ],
+      "answer": 0,
+      "explain": "Luc Anselin introduced LISA in 1995."
+    },
+    {
+      "id": "hs-lh",
+      "type": "choice",
+      "prompt": "A low value surrounded by high values is classified as:",
+      "choices": [
+        "Low-High",
+        "Low-Low",
+        "High-Low",
+        "High-High"
+      ],
+      "answer": 0,
+      "explain": "Low-High is a spatial outlier."
+    },
+    {
+      "id": "hs-star",
+      "type": "choice",
+      "prompt": "The star in Gi* means:",
+      "choices": [
+        "The feature itself is included in its neighborhood",
+        "The result is significant",
+        "The weights are row-standardized",
+        "The FDR correction was used"
+      ],
+      "answer": 0,
+      "explain": "Gi without the star leaves the feature out."
+    },
+    {
+      "id": "hs-bin2",
+      "type": "choice",
+      "prompt": "A Gi_Bin of 2 means:",
+      "choices": [
+        "Hot spot with 95% confidence",
+        "Cold spot with 95% confidence",
+        "Hot spot with 99% confidence",
+        "Not significant"
+      ],
+      "answer": 0,
+      "explain": "±3 is 99%, ±2 is 95%, ±1 is 90%."
+    },
+    {
+      "id": "hs-gi-outlier",
+      "type": "choice",
+      "prompt": "A low value sits inside a strong cluster of high values. Gi* will most likely mark it as:",
+      "choices": [
+        "Part of the hot spot",
+        "A cold spot",
+        "A Low-High outlier",
+        "Not significant"
+      ],
+      "answer": 0,
+      "explain": "Gi* sums the neighborhood, so it smooths outliers away."
+    },
+    {
+      "id": "hs-false-n",
+      "type": "fill",
+      "prompt": "With 2,000 tests at p < 0.05 on random data, about how many will be falsely significant?",
+      "answers": [
+        "100"
+      ],
+      "explain": "5% of 2,000 is 100.",
+      "numeric": true
+    },
+    {
+      "id": "hs-bonf",
+      "type": "choice",
+      "prompt": "The Bonferroni correction:",
+      "choices": [
+        "Divides the significance level by the number of tests",
+        "Controls the share of false discoveries",
+        "Adds neighbors",
+        "Smooths rates"
+      ],
+      "answer": 0,
+      "explain": "It nearly eliminates false positives but hides most real clusters."
+    },
+    {
+      "id": "hs-fdr",
+      "type": "choice",
+      "prompt": "The false discovery rate correction controls:",
+      "choices": [
+        "The share of significant results expected to be false",
+        "The chance of any false positive",
+        "The number of neighbors",
+        "The size of the hot spots"
+      ],
+      "answer": 0,
+      "explain": "At 5% FDR, about 5% of significant features are expected to be false."
+    },
+    {
+      "id": "hs-highest",
+      "type": "truefalse",
+      "prompt": "A hot spot is where the highest individual values are.",
+      "answer": false,
+      "explain": "It is where high values cluster more than chance would give."
+    },
+    {
+      "id": "hs-places",
+      "type": "choice",
+      "prompt": "CDC PLACES tract estimates of diabetes are:",
+      "choices": [
+        "Model-based estimates from surveys and population characteristics",
+        "Counts of diagnosed cases from hospitals",
+        "Census counts",
+        "Insurance claims"
+      ],
+      "answer": 0,
+      "explain": "A model predicts each tract's rate."
+    },
+    {
+      "id": "hs-steps",
+      "type": "order",
+      "prompt": "Put these steps of a careful hot spot analysis in order.",
+      "answer": [
+        "Check the data and its denominators",
+        "Choose and state the spatial weights",
+        "Run the tool with the FDR correction",
+        "Check outliers, edges, and uncertainty before reporting"
+      ],
+      "explain": "Data, weights, test, then check."
+    },
+    {
+      "id": "pp-intensity",
+      "type": "choice",
+      "prompt": "The expected number of events per unit area is the pattern's:",
+      "choices": [
+        "Intensity",
+        "Interaction",
+        "Bandwidth",
+        "Envelope"
+      ],
+      "answer": 0,
+      "explain": "Intensity is a first-order property."
+    },
+    {
+      "id": "pp-csr",
+      "type": "choice",
+      "prompt": "Complete spatial randomness means:",
+      "choices": [
+        "Every location is equally likely and events don't affect each other",
+        "Events are evenly spaced",
+        "Events are clustered at one scale",
+        "Events lie on a network"
+      ],
+      "answer": 0,
+      "explain": "CSR is the baseline for comparison."
+    },
+    {
+      "id": "pp-nn-clustered",
+      "type": "choice",
+      "prompt": "A nearest neighbor ratio R of 0.4 means the points are:",
+      "choices": [
+        "Clustered",
+        "Random",
+        "Dispersed",
+        "On a lattice"
+      ],
+      "answer": 0,
+      "explain": "Neighbors are closer than CSR would put them."
+    },
+    {
+      "id": "pp-nn-exp",
+      "type": "fill",
+      "prompt": "100 points lie in a 1 km² study area. Under CSR, what is the expected mean nearest neighbor distance, in meters? (0.5 / √(n/A))",
+      "answers": [
+        "50"
+      ],
+      "explain": "n/A = 100 / 1,000,000 m² = 0.0001; √0.0001 = 0.01; 0.5 / 0.01 = 50 m.",
+      "numeric": true
+    },
+    {
+      "id": "pp-nn-area",
+      "type": "choice",
+      "prompt": "With the same points, making the study area larger makes the nearest neighbor ratio:",
+      "choices": [
+        "Smaller, so the points look more clustered",
+        "Larger, so the points look more dispersed",
+        "Unchanged",
+        "Exactly 1"
+      ],
+      "answer": 0,
+      "explain": "A larger area lowers the density, which raises the expected distance."
+    },
+    {
+      "id": "pp-l-csr",
+      "type": "choice",
+      "prompt": "Under CSR, the L function equals:",
+      "choices": [
+        "d",
+        "0",
+        "1",
+        "πd²"
+      ],
+      "answer": 0,
+      "explain": "L(d) = √(K(d)/π), which is d under CSR."
+    },
+    {
+      "id": "pp-envelope",
+      "type": "choice",
+      "prompt": "The confidence envelope in Ripley's K comes from:",
+      "choices": [
+        "Many simulated random patterns in the same study area",
+        "The standard deviation of the points' values",
+        "The kernel bandwidth",
+        "The FDR correction"
+      ],
+      "answer": 0,
+      "explain": "Its edges are the highest and lowest L(d) at each distance."
+    },
+    {
+      "id": "pp-bw-large",
+      "type": "choice",
+      "prompt": "A larger search radius makes a kernel density surface:",
+      "choices": [
+        "Smoother, with nearby clusters merged",
+        "Spikier, with a peak at every small group",
+        "Significant",
+        "Identical"
+      ],
+      "answer": 0,
+      "explain": "A large bandwidth shows regional patterns but blurs clusters together."
+    },
+    {
+      "id": "pp-kde-test",
+      "type": "truefalse",
+      "prompt": "A kernel density surface shows whether a density is more than chance.",
+      "answer": false,
+      "explain": "KDE describes; it doesn't test."
+    },
+    {
+      "id": "pp-network-csr",
+      "type": "choice",
+      "prompt": "A test against CSR will almost always find pedestrian crashes clustered because:",
+      "choices": [
+        "Crashes can only happen on roads, and traffic varies",
+        "Drivers are careless",
+        "The FDR correction is off",
+        "Kernel density is biased"
+      ],
+      "answer": 0,
+      "explain": "CSR assumes an event could happen anywhere in the study area."
+    },
+    {
+      "id": "sr-coef",
+      "type": "choice",
+      "prompt": "A coefficient says:",
+      "choices": [
+        "How much y changes for a one-unit change in that x, holding the others constant",
+        "The share of y explained",
+        "Whether residuals cluster",
+        "The number of neighbors"
+      ],
+      "answer": 0,
+      "explain": "Its units are units of y per unit of x."
+    },
+    {
+      "id": "sr-vif",
+      "type": "choice",
+      "prompt": "A high variance inflation factor (VIF) means:",
+      "choices": [
+        "Explanatory variables measure nearly the same thing",
+        "Residuals are normal",
+        "The model fits well",
+        "Relationships vary by place"
+      ],
+      "answer": 0,
+      "explain": "Values above about 7.5 are a warning."
+    },
+    {
+      "id": "sr-cluster-p",
+      "type": "choice",
+      "prompt": "Clustered residuals make OLS p-values:",
+      "choices": [
+        "Too small, so variables look more significant than they are",
+        "Too large",
+        "Exactly right",
+        "Undefined"
+      ],
+      "answer": 0,
+      "explain": "There are fewer independent observations than features."
+    },
+    {
+      "id": "sr-lag",
+      "type": "choice",
+      "prompt": "The spatial lag model adds:",
+      "choices": [
+        "The neighbors' values of y as an explanatory variable",
+        "Autocorrelated errors",
+        "A separate bandwidth for each variable",
+        "A trend surface"
+      ],
+      "answer": 0,
+      "explain": "It fits outcomes that spill over."
+    },
+    {
+      "id": "sr-err",
+      "type": "choice",
+      "prompt": "The spatial error model:",
+      "choices": [
+        "Lets the errors be autocorrelated",
+        "Adds the neighbors' y",
+        "Fits a local model at each feature",
+        "Removes all spatial pattern"
+      ],
+      "answer": 0,
+      "explain": "It fits unmeasured influences shared by neighbors."
+    },
+    {
+      "id": "sr-nonstat",
+      "type": "choice",
+      "prompt": "A relationship that changes from place to place is called:",
+      "choices": [
+        "Nonstationarity",
+        "Multicollinearity",
+        "Heteroscedasticity only",
+        "The ecological fallacy"
+      ],
+      "answer": 0,
+      "explain": "GWR is built for it."
+    },
+    {
+      "id": "sr-gwr",
+      "type": "choice",
+      "prompt": "Geographically weighted regression:",
+      "choices": [
+        "Fits a separate regression at each feature using its distance-weighted neighbors",
+        "Fits one regression for the whole area",
+        "Adds a spatial lag",
+        "Interpolates a surface"
+      ],
+      "answer": 0,
+      "explain": "Each feature gets its own coefficients."
+    },
+    {
+      "id": "sr-mgwr",
+      "type": "choice",
+      "prompt": "Multiscale GWR adds:",
+      "choices": [
+        "A separate bandwidth for each variable",
+        "A spatial lag of y",
+        "A semivariogram",
+        "A hexagon grid"
+      ],
+      "answer": 0,
+      "explain": "Each relationship can work at its own scale."
+    },
+    {
+      "id": "sr-cause",
+      "type": "choice",
+      "prompt": "A significant negative coefficient on tree canopy in a model of asthma shows:",
+      "choices": [
+        "That canopy and asthma go together after accounting for the other variables in the model",
+        "That trees prevent asthma",
+        "That every person near trees has less asthma",
+        "That poverty doesn't matter"
+      ],
+      "answer": 0,
+      "explain": "Association, not cause."
+    },
+    {
+      "id": "geary-expected",
+      "type": "choice",
+      "prompt": "With no spatial pattern, the expected value of Geary's C is:",
+      "choices": [
+        "1",
+        "0",
+        "−1/(n − 1)",
+        "−1"
+      ],
+      "answer": 0,
+      "explain": "Geary's C is centered on 1, unlike Moran's I."
+    },
+    {
+      "id": "geary-low",
+      "type": "choice",
+      "prompt": "A Geary's C well below 1 means:",
+      "choices": [
+        "Neighbors are alike (positive autocorrelation)",
+        "Neighbors are unlike (negative autocorrelation)",
+        "No spatial pattern",
+        "Too few features to test"
+      ],
+      "answer": 0,
+      "explain": "Small squared differences between neighbors give a small C."
+    },
+    {
+      "id": "geary-high",
+      "type": "choice",
+      "prompt": "A checkerboard of high and low values gives a Geary's C that is:",
+      "choices": [
+        "Above 1",
+        "Close to 0",
+        "Exactly 1",
+        "Negative"
+      ],
+      "answer": 0,
+      "explain": "Neighbors differ a lot, so C rises above 1 (1.72 for the checkerboard in the chapter)."
+    },
+    {
+      "id": "quadrat-vmr",
+      "type": "choice",
+      "prompt": "In quadrat analysis, a variance-to-mean ratio of about 1 suggests the points are:",
+      "choices": [
+        "Random",
+        "Clustered",
+        "Dispersed",
+        "On a network"
+      ],
+      "answer": 0,
+      "explain": "Poisson counts, as under CSR, have a variance equal to their mean."
+    },
+    {
+      "id": "quadrat-size",
+      "type": "choice",
+      "prompt": "What is the main weakness of quadrat analysis?",
+      "choices": [
+        "The answer depends on the size of the cells",
+        "It needs a network dataset",
+        "It can't be done in ArcGIS Pro",
+        "It only works on rasters"
+      ],
+      "answer": 0,
+      "explain": "Cells much smaller or larger than the clusters hide them."
+    },
+    {
+      "id": "vmr-calc",
+      "type": "fill",
+      "prompt": "Quadrat counts have a mean of 4 and a variance of 10. What is the variance-to-mean ratio?",
+      "answers": [
+        "2.5"
+      ],
+      "explain": "10 / 4 = 2.5, well above 1, so the points look clustered.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "scale-effect",
+      "type": "choice",
+      "prompt": "A correlation between two rates gets stronger when the same households are counted into larger zones. This is the:",
+      "choices": [
+        "Scale effect",
+        "Zoning effect",
+        "Edge effect",
+        "Ecological fallacy"
+      ],
+      "answer": 0,
+      "explain": "Larger zones average away variation between households."
+    },
+    {
+      "id": "zoning-effect",
+      "type": "choice",
+      "prompt": "Zones of the same size, with boundaries shifted, give a different R². This is the:",
+      "choices": [
+        "Zoning effect",
+        "Scale effect",
+        "Multiple testing problem",
+        "Exposure problem"
+      ],
+      "answer": 0,
+      "explain": "Same data, same size of zone, different boundaries."
+    },
+    {
+      "id": "maup-whose",
+      "type": "truefalse",
+      "prompt": "An R² computed among zones is a property of the people in them alone, whatever zones you use.",
+      "answer": false,
+      "explain": "It is a property of the people and the zones together."
+    },
+    {
+      "id": "maup-report",
+      "type": "choice",
+      "prompt": "Which habit best protects a report from the MAUP?",
+      "choices": [
+        "State the units and check the result with a second zoning",
+        "Always use the largest zones",
+        "Always use the smallest zones",
+        "Report R² without the units"
+      ],
+      "answer": 0,
+      "explain": "If the result holds under another zoning, you can trust it more."
+    },
+    {
+      "id": "eco-def",
+      "type": "choice",
+      "prompt": "The ecological fallacy is:",
+      "choices": [
+        "Concluding something about individuals from a relationship among areas",
+        "Ignoring environmental variables",
+        "Using too few zones",
+        "Testing many features at once"
+      ],
+      "answer": 0,
+      "explain": "Relationships among areas can differ from, or even reverse, those among people."
+    },
+    {
+      "id": "eco-example",
+      "type": "choice",
+      "prompt": "Tracts with more car-free households have more poverty. Which statement avoids the ecological fallacy?",
+      "choices": [
+        "Tracts with more car-free households tend to have higher poverty rates",
+        "Poor households are the ones without cars",
+        "Giving poor households bus passes reaches everyone without a car",
+        "Car-free people are poor"
+      ],
+      "answer": 0,
+      "explain": "Keep the claim about tracts, the units of the analysis."
+    },
+    {
+      "id": "eco-robinson",
+      "type": "choice",
+      "prompt": "William Robinson's 1950 study of the census showed that:",
+      "choices": [
+        "A correlation among states can point the opposite way from the one among individuals",
+        "Moran's I is always positive",
+        "Hexagons are better than squares",
+        "Rates from small counts are stable"
+      ],
+      "answer": 0,
+      "explain": "His example compared immigrants and literacy across states and among people."
+    },
+    {
+      "id": "pooled",
+      "type": "fill",
+      "prompt": "Zone A has 10 poor households out of 100; zone B has 90 out of 300. What is the pooled poverty rate for both zones, in percent?",
+      "answers": [
+        "25"
+      ],
+      "explain": "(10 + 90) / (100 + 300) = 25%. The mean of the two rates (10% and 30%) is 20%, which gives the small zone too much weight.",
+      "numeric": true,
+      "tolerance": 0.01
+    }
+  ]
+}

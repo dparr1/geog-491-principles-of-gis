@@ -1,23 +1,31 @@
 ---
-title: "Unit 3: Geodatabases and data acquisition"
+title: "Unit 3: Vector, raster, and cost distance analysis"
 ---
 
-Every analysis starts with data, and most of the time spent on a real project goes into finding it, getting it, and putting it in a shape you can trust. This unit treats GIS data the way a database professional would. It looks at the geodatabase formats in ArcGIS Pro and the rules you can build into them, at SQL, the language behind every query, and at how to count people inside an area that census units don't line up with. It then turns to where data come from: catalogs, the Living Atlas, web services and APIs, and new cloud formats, and to the records that let someone else trace every layer back to its source.
+With data in hand, the work turns to analysis. This unit covers the core operations of GIS and treats each one as a model with assumptions rather than a button. It starts with vector analysis: overlay, spatial joins, moving counts between zones that don't line up, proximity, and simplification. It then works cell by cell with map algebra, puts rasters from different sources on one grid, and combines criteria into a suitability model whose weights people have to agree on. It ends with cost distance, which measures how hard it is to cross the land rather than how far, to find least-cost paths and corridors. Each chapter asks how much the answer depends on the choices you made along the way.
 
-## Chapter 7: [Geodatabases and Spatial SQL](../chapters/geodatabases-sql.qmd)
+## Chapter 6: [Vector Analysis](../chapters/vector-analysis.qmd)
 
-What share of Durham households without a car can walk to a bus that comes every 15 minutes? This chapter shows that the answer is hidden in a set of linked tables, a GTFS transit feed, and that getting it out takes keys, joins, where clauses, and summaries. It compares shapefiles with file, mobile, and enterprise geodatabases, builds data rules with domains, subtypes, relationship classes, and attribute rules, and matches each part of an SQL query to a tool in ArcGIS Pro. It introduces spatial SQL and ends with areal weighting, the standard way to estimate a population for a zone that cuts across census units.
+How many households live in each small watershed that drains to the Eno River, when the census counts them in tracts whose lines follow roads, not ridges? This chapter treats Intersect, Union, Identity, Erase, and Clip as set operations, and predicts which pieces and attributes each one keeps. It shows how separately digitized boundaries and XY tolerance create sliver polygons, transfers attributes with spatial joins, and estimates counts for misaligned zones by areal weighting, telling extensive from intensive variables and pointing ahead to dasymetric mapping. It answers proximity questions with buffers, Thiessen polygons, and near tables, and ends with Douglas-Peucker simplification and what it does to length, area, and shared boundaries.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 7 lab exercise](../chapters/geodatabases-sql-exercise.qmd) · [Chapter 7 quiz](../chapters/geodatabases-sql-quiz.qmd)
+[Chapter 6 lab exercise](../chapters/vector-analysis-exercise.qmd) · [Chapter 6 quiz](../chapters/vector-analysis-quiz.qmd)
 :::
 
-## Chapter 8: [Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats](../chapters/data-acquisition.qmd)
+## Chapter 7: [Raster Analysis and Map Algebra](../chapters/raster-analysis.qmd)
 
-A capstone on summer heat needs canopy, temperature, buildings, income, and cooling centers, and each comes from a different place in a different form. This chapter starts a data search from the question and the tests of fitness for use, then tours the main kinds of sources, from federal agencies and local open data sites to the Living Atlas and OpenStreetMap. It explains licenses from public domain to Creative Commons and the ODbL, compares downloading files, using web services, querying APIs such as the Census Data API, and reading cloud-native formats such as Cloud Optimized GeoTIFFs, and ends with the data inventory that records the lineage of every layer in a project.
+Where in Person County would a solar farm fit best, and how much does the answer depend on what the planning board cares about most? This chapter sorts raster operations into local, focal, zonal, and global map algebra, and sets the cell size, snap raster, extent, and mask environments so that rasters from different sources line up. It compares resampling methods and what each does to categories and to continuous surfaces. It then builds a multi-criteria suitability model: constraints that rule land out, factors standardized onto a common scale, and weights derived with the analytic hierarchy process, combined in ArcGIS Pro's Suitability Modeler. It ends by testing how stable the best sites are when the weights change.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 8 lab exercise](../chapters/data-acquisition-exercise.qmd) · [Chapter 8 quiz](../chapters/data-acquisition-quiz.qmd)
+[Chapter 7 lab exercise](../chapters/raster-analysis-exercise.qmd) · [Chapter 7 quiz](../chapters/raster-analysis-quiz.qmd)
+:::
+
+## Chapter 8: [Cost Distance Modeling](../chapters/cost-distance.qmd)
+
+Where should a greenway linking two Triangle trailheads run, and how much room do the planners have to choose? This chapter explains why straight-line distance rarely describes movement, and builds cost surfaces from land cover, slope, roads, and barriers. It shows how Distance Accumulation computes accumulated cost and back direction, how Optimal Path As Line traces a least-cost path, and why a corridor, a band of good options, is often more useful than one best path. It models anisotropic cost, such as Tobler's hiking function on hills, assigns places to their cheapest source with Distance Allocation, and applies cost distance to wildlife corridors, routing, and travel time, testing how much a route depends on the costs chosen.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 8 lab exercise](../chapters/cost-distance-exercise.qmd) · [Chapter 8 quiz](../chapters/cost-distance-quiz.qmd)
 :::
 
 ::: {.content-hidden when-profile="textbook"}

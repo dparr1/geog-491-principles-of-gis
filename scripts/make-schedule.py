@@ -78,7 +78,7 @@ def clock(t):
 chapter_files = []
 for line in (ROOT / "_quarto-site.yml").read_text().splitlines():
     m = re.match(r"\s*- (chapters/[\w-]+\.qmd)\s*$", line)
-    if m and not re.search(r"-(quiz|exercise)\.qmd$", m.group(1)):
+    if m and not re.search(r"-(quiz|exercise)\.qmd$|-extra-", m.group(1)):
         chapter_files.append(m.group(1))
 CHAPTER = {i: f for i, f in enumerate(chapter_files, 1)}
 HAS_EXERCISE = {i for i, f in CHAPTER.items()
@@ -227,8 +227,8 @@ else:
 w("## Recitations and exercises {#sec-recitations}\n")
 w("You are in **one** recitation section, and both sections do the same lab each week. "
   "You do one lab exercise in recitation with the TA, and some weeks a second exercise on your "
-  "own. Every exercise is in ArcGIS Pro, which is installed on the recitation computers. "
-  "Exercises are due at **5 pm** on the Monday after your recitation week (when that Monday "
+  "own. Every exercise is in ArcGIS Pro, which is installed on the recitation computers, "
+  "except the Chapter 19 lab, which is in ArcGIS Online. Exercises are due at **5 pm** on the Monday after your recitation week (when that Monday "
   "is a holiday, the next class day), and each has a free, no-penalty **4-day extension**. "
   "There is no recitation in Week 1, in spring break, or in the last week. Section 601 has no "
   "recitation on Martin Luther King Jr. Day (Week 3) or the February Well-Being Day (Week 6), "

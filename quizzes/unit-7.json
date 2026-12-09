@@ -1,8 +1,10 @@
 {
   "id": "unit-7",
-  "title": "Unit 7 quiz: Communication, ethics, and GeoAI",
+  "title": "Unit 7 quiz: Automation, communication, and ethics",
   "perSession": 20,
   "chapters": [
+    "automation-reproducibility",
+    "cartography",
     "web-gis",
     "ethics-geoai"
   ]

@@ -1,15 +1,15 @@
 # Lab exercise: How Hot Did the Triangle Get? {.unnumbered}
 
-This lab goes with [Chapter 12, Spatial Interpolation and Geostatistics](interpolation.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+This lab goes with [Chapter 11, Spatial Interpolation and Geostatistics](interpolation.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
 
-- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch12_Triangle_Heat_Interpolation_ArcGIS_Pro.docx)
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch11_Triangle_Heat_Interpolation_ArcGIS_Pro.docx)
 - **Data:** you will download daily weather station records in Part 1 and record their source and date. If a starter geodatabase is posted on Canvas, you may use it instead, but record its source and date.
 :::
 
-A county emergency manager is planning cooling centers and asks how hot it got across the Triangle on last summer's hottest day. In this lab you will make temperature surfaces from weather stations with inverse distance weighting and Empirical Bayesian Kriging, compare them with cross-validation, map where the kriging surface is least certain, and check whether elevation explains part of the pattern. Then you will recommend which surface to give her, and what to put beside it. Fill in the answer sheet at the end as you go.
+A county emergency manager is planning cooling centers and asks how hot it got across the Triangle on last summer's hottest day. In this lab you will make temperature surfaces from weather stations with inverse distance weighting and Empirical Bayesian Kriging, compare them with cross-validation, map where the kriging surface is least certain, and check whether elevation explains part of the pattern. Then you will recommend which surface to give them, and what to put beside it. Fill in the answer sheet at the end as you go.
 
 ::: {.callout-important appearance="simple"}
 **AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding a tool's warning, record it in your AI-use log with how you checked it.
@@ -17,14 +17,14 @@ A county emergency manager is planning cooling centers and asks how hot it got a
 
 ## Purpose
 
-Chapter 12 introduces spatial interpolation: inverse distance weighting, the semivariogram, kriging and its standard error, and cross-validation. This lab applies them to a real planning question, and asks you to judge a surface by more than how it looks: by its cross-validation errors, by where the stations are, and by what else might control temperature.
+Chapter 11 introduces spatial interpolation: inverse distance weighting, splines and natural neighbor, the semivariogram, kriging and its prediction standard error, and cross-validation. This lab applies them to a real planning question, and asks you to judge a surface by more than how it looks: by its cross-validation errors, by where the stations are, and by what else might control temperature.
 
 **Knowledge you will use and build**
 
-- Continuous surfaces and when to interpolate (Chapter 12, Filling in the gaps).
+- Continuous surfaces and when to interpolate (Chapter 11, Filling in the gaps).
 - IDW, its power, and its limits (Inverse distance weighting).
 - The semivariogram, nugget, sill, and range (The semivariogram).
-- Kriging, standard errors, and Empirical Bayesian Kriging (Kriging).
+- Kriging, prediction standard error surfaces, and Empirical Bayesian Kriging (Kriging).
 - Cross-validation statistics (Cross-validation), and cautions about networks and covariates (Using interpolated surfaces with care).
 
 ## Criteria for success
@@ -33,7 +33,8 @@ A complete, successful submission:
 
 - Answers every question on the answer sheet, with the numbers asked for and their units.
 - Includes the IDW and EBK prediction maps, the standard error map, and the difference map, each with the stations shown.
-- Explains the "why" questions in one to three sentences, using terms from Chapter 12 (power, semivariogram, nugget, range, standard error, cross-validation, RMSE, covariate).
+- Explains the "why" questions in one to three sentences, using terms from Chapter 11 (power, semivariogram, nugget, range, standard error, cross-validation, RMSE, covariate).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
 
 | Question | What it checks | Points |
@@ -86,8 +87,8 @@ Choose one day from last June, July, or August with a high maximum temperature a
 
 #### Part 1. Get and check the stations (10 minutes)
 
-1. Create a project `triangle_heat` with a file geodatabase `heat.gdb`. Download the daily summaries for your day as a CSV into `data/raw`, and write a data record for it (Chapter 5).
-2. Run **XY Table To Point** with the longitude and latitude fields as X and Y and WGS 1984 as the coordinate system. **Project** the result to WKID 32119 (NAD 1983 North Carolina State Plane, meters), as `stations`.
+1. Create a project `triangle_heat` with a file geodatabase `heat.gdb`. Download the daily summaries for your day as a CSV into `data/raw`, and write a data record for it (Chapter 17).
+2. Run **XY Table To Point** with the longitude and latitude fields as X and Y and WGS 1984 as the coordinate system. **Project** the result to WKID 6542 (NAD 1983 (2011) North Carolina State Plane, meters), as `stations`.
 3. Select stations with no `TMAX` value and delete them. Record the number of stations left, and the lowest and highest `TMAX` with their station names. Look at the station names, and say roughly how many are at airports. **(Q1)**
 4. Map `stations` with graduated symbols on `TMAX` over the counties. Look for any value that seems wrong for its neighbors, and check that station's record before you go on. **(Q1)**
 
@@ -126,6 +127,7 @@ Choose one day from last June, July, or August with a high maximum temperature a
 1. Run **Extract Values to Points** to add elevation from the DEM to `stations`. Make a scatter plot of `TMAX` against elevation with **Create Chart**, and record the trend line's slope and R² from the chart's statistics. **(Q6)**
 2. Turn on the **Imagery** basemap and look at five stations: three in the city and two in rural areas. Note whether each sits on grass, pavement, a roof, or a field. **(Q6)**
 3. Choose the surface you would give the emergency manager, and write the memo. **(Q7)**
+4. *Optional:* share the surface you chose, its standard error, and `stations` to ArcGIS Online as a web map shared with the course group, so the emergency manager could open them together. Sharing a hosted layer uses a small amount of storage credits; analysis tools in ArcGIS Online, such as Interpolate Points, use more, so make the surfaces in ArcGIS Pro.
 
 #### Questions
 
@@ -146,6 +148,6 @@ Answer these on the answer sheet at the end of the handout.
 
 **Q5.** Paste the difference map. Give the largest positive and negative differences and where they are. Explain why the two methods disagree there. *(2 pts)*
 
-**Q6.** Give the slope and R² of temperature against elevation. Does elevation explain much of the pattern on your day? Describe the settings of the five stations you looked at, and explain how siting could bias the surface, for example for an urban heat island. Which method from Chapter 12 would you try next, and with what covariate? *(2 pts)*
+**Q6.** Give the slope and R² of temperature against elevation. Does elevation explain much of the pattern on your day? Describe the settings of the five stations you looked at, and explain how siting could bias the surface, for example for an urban heat island. Which method from Chapter 11 would you try next, and with what covariate? *(2 pts)*
 
 **Q7.** Write a memo of five to eight sentences to the emergency manager recommending a temperature surface for planning cooling centers. Say what the surface shows, which method you used and why, how sure you are and where, and at least two cautions about what it does not show. *(3 pts)*

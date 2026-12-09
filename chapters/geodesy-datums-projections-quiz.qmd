@@ -1,6 +1,6 @@
-# Chapter quiz: Geodesy, Datums, and Projections in Depth {.unnumbered}
+# Chapter quiz: Coordinate Systems, Projections, and Geodesy {.unnumbered}
 
-Practice what you learned in [Geodesy, Datums, and Projections in Depth](geodesy-datums-projections.qmd). Questions come one at a time. Any you miss come back at the end until you've got them all right. Every quiz is a new random set from a bank of questions, so take it as many times as you like.
+Practice what you learned in [Coordinate Systems, Projections, and Geodesy](geodesy-datums-projections.qmd). Questions come one at a time. Any you miss come back at the end until you've got them all right. Every quiz is a new random set from a bank of questions, so take it as many times as you like.
 
 ```{=html}
 <link rel="stylesheet" href="../assets/quiz/quiz.css">

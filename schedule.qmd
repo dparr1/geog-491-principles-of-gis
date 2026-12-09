@@ -75,30 +75,30 @@ There are no in-class exams. Each unit ends with an online unit quiz, and all un
 
 ## Recitations and exercises {#sec-recitations}
 
-You are in **one** recitation section, and both sections do the same lab each week. You do one lab exercise in recitation with the TA, and some weeks a second exercise on your own. Every exercise is in ArcGIS Pro, which is installed on the recitation computers. Exercises are due at **5 pm** on the Monday after your recitation week (when that Monday is a holiday, the next class day), and each has a free, no-penalty **4-day extension**. There is no recitation in Week 1, in spring break, or in the last week. Section 601 has no recitation on Martin Luther King Jr. Day (Week 3) or the February Well-Being Day (Week 6), and Section 602 has none on the March Well-Being Day (Week 11): those weeks, do the lab on your own.
+You are in **one** recitation section, and both sections do the same lab each week. You do one lab exercise in recitation with the TA, and some weeks a second exercise on your own. Every exercise is in ArcGIS Pro, which is installed on the recitation computers, except the Chapter 19 lab, which is in ArcGIS Online. Exercises are due at **5 pm** on the Monday after your recitation week (when that Monday is a holiday, the next class day), and each has a free, no-penalty **4-day extension**. There is no recitation in Week 1, in spring break, or in the last week. Section 601 has no recitation on Martin Luther King Jr. Day (Week 3) or the February Well-Being Day (Week 6), and Section 602 has none on the March Well-Being Day (Week 11): those weeks, do the lab on your own.
 
 | Week | Mon (601) | Thu (602) | In recitation | On your own | Due (5 pm) |
 |:-:|:--|:--|:--|:--|:--|
-| 2 | Mon Jan 11 | Thu Jan 14 | [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2) | [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) (Ch 1) | Wed Jan 20 |
-| 3 | none | Thu Jan 21 | [Parcel Topology](chapters/data-models-topology-exercise.qmd) (Ch 3) | [OpenStreetMap Accuracy](chapters/data-quality-metadata-exercise.qmd) (Ch 4) | Mon Jan 25 |
-| 4 | Mon Jan 25 | Thu Jan 28 | [A Reproducible Food Access Model](chapters/reproducible-workflows-exercise.qmd) (Ch 5) |  | Mon Feb 1 |
-| 5 | Mon Feb 1 | Thu Feb 4 | [Food Access with ArcPy](chapters/python-arcpy-exercise.qmd) (Ch 6) |  | Wed Feb 10 |
-| 6 | none | Thu Feb 11 | [Transit Access with SQL](chapters/geodatabases-sql-exercise.qmd) (Ch 7) |  | Mon Feb 15 |
-| 7 | Mon Feb 15 | Thu Feb 18 | [Capstone Data Inventory](chapters/data-acquisition-exercise.qmd) (Ch 8) |  | Mon Feb 22 |
-| 8 | Mon Feb 22 | Thu Feb 25 | [Income Clustering](chapters/spatial-autocorrelation-exercise.qmd) (Ch 9) | [Diabetes Hot Spots](chapters/hot-spot-analysis-exercise.qmd) (Ch 10) | Mon Mar 1 |
-| 9 | Mon Mar 1 | Thu Mar 4 | [Pedestrian Crash Patterns](chapters/point-patterns-exercise.qmd) (Ch 11) | [Triangle Heat Surfaces](chapters/interpolation-exercise.qmd) (Ch 12) | Mon Mar 15 |
-| 10 | Mon Mar 15 | Thu Mar 18 | [Trees and Asthma](chapters/spatial-regression-exercise.qmd) (Ch 13) |  | Mon Mar 22 |
-| 11 | Mon Mar 22 | none | [Tower Viewshed](chapters/rasters-terrain-exercise.qmd) (Ch 14) |  | Mon Mar 29 |
-| 12 | Mon Mar 29 | Thu Apr 1 | [Ellerbe Creek Flood Exposure](chapters/hydrology-exercise.qmd) (Ch 15) |  | Mon Apr 5 |
-| 13 | Mon Apr 5 | Thu Apr 8 | [New Hope Creek Imperviousness](chapters/remote-sensing-exercise.qmd) (Ch 16) |  | Mon Apr 12 |
-| 14 | Mon Apr 12 | Thu Apr 15 | [Rural Clinic Access](chapters/network-analysis-exercise.qmd) (Ch 17) | [Person County Solar Siting](chapters/suitability-exercise.qmd) (Ch 18) | Mon Apr 19 |
-| 15 | Mon Apr 19 | Thu Apr 22 | [Clinic Access Web Map](chapters/web-gis-exercise.qmd) (Ch 19) | [Masking and Building Detection](chapters/ethics-geoai-exercise.qmd) (Ch 20) | Mon Apr 26 |
+| 2 | Mon Jan 11 | Thu Jan 14 | [Recap and Representation](chapters/giscience-foundations-exercise.qmd) (Ch 1) | [A Datum and Projection Audit of North Carolina](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2) | Wed Jan 20 |
+| 3 | none | Thu Jan 21 | [Fixing a Broken Parcel Layer](chapters/data-models-topology-exercise.qmd) (Ch 3) | [Who Can Walk to Frequent Transit in Durham?](chapters/geodatabases-sql-exercise.qmd) (Ch 4) | Mon Jan 25 |
+| 4 | Mon Jan 25 | Thu Jan 28 | [Old Chapel Hill on Today's Map](chapters/data-acquisition-exercise.qmd) (Ch 5) |  | Mon Feb 1 |
+| 5 | Mon Feb 1 | Thu Feb 4 | [Households by Watershed and a Rain Garden Site](chapters/vector-analysis-exercise.qmd) (Ch 6) |  | Wed Feb 10 |
+| 6 | none | Thu Feb 11 | [Where Could Solar Farms Go in Person County?](chapters/raster-analysis-exercise.qmd) (Ch 7) |  | Mon Feb 15 |
+| 7 | Mon Feb 15 | Thu Feb 18 | [A Least-Cost Greenway Corridor in the Triangle](chapters/cost-distance-exercise.qmd) (Ch 8) |  | Mon Feb 22 |
+| 8 | Mon Feb 22 | Thu Feb 25 | [Which Buildings Along Ellerbe Creek Sit Low Enough to Flood?](chapters/terrain-analysis-exercise.qmd) (Ch 9) | [A 3D Model of Downtown Chapel Hill](chapters/modeling-3d-exercise.qmd) (Ch 10) | Mon Mar 1 |
+| 9 | Mon Mar 1 | Thu Mar 4 | [How Hot Did the Triangle Get?](chapters/interpolation-exercise.qmd) (Ch 11) | [Where Are the Diabetes Hot Spots in the Triangle?](chapters/spatial-statistics-exercise.qmd) (Ch 12) | Mon Mar 15 |
+| 10 | Mon Mar 15 | Thu Mar 18 | [Who Lives Far from a Clinic in Person, Caswell, and Orange?](chapters/network-analysis-exercise.qmd) (Ch 13) |  | Mon Mar 22 |
+| 11 | Mon Mar 22 | none | [How Would Word of Mouth Spread Rooftop Solar?](chapters/spatial-diffusion-exercise.qmd) (Ch 14) |  | Mon Mar 29 |
+| 12 | Mon Mar 29 | Thu Apr 1 | [Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro](chapters/agent-based-modeling-exercise.qmd) (Ch 15) |  | Mon Apr 5 |
+| 13 | Mon Apr 5 | Thu Apr 8 | [How Much of the New Hope Creek Watershed Has Been Paved?](chapters/remote-sensing-exercise.qmd) (Ch 16) |  | Mon Apr 12 |
+| 14 | Mon Apr 12 | Thu Apr 15 | [Automating Food Access Across the Triangle](chapters/automation-reproducibility-exercise.qmd) (Ch 17) | [Mapping Broadband Gaps and Redesigning a Poor Map](chapters/cartography-exercise.qmd) (Ch 18) | Mon Apr 19 |
+| 15 | Mon Apr 19 | Thu Apr 22 | [A Clinic Access Dashboard for the Health Council](chapters/web-gis-exercise.qmd) (Ch 19) | [Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map](chapters/ethics-geoai-exercise.qmd) (Ch 20) | Mon Apr 26 |
 
 ## Day by day {#sec-days}
 
 Capstone presentation sessions are highlighted.
 
-### Week 1 · Jan 4 to 8 · Unit 1: Foundations
+### Week 1 · Jan 4 to 8 · Unit 1: Foundations, coordinates, and data models
 
 ::: {.sds-class}
 [Wednesday, January 6]{.sds-class-day} [Class 1]{.sds-class-n}
@@ -110,9 +110,9 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, January 8]{.sds-class-day} [Class 2]{.sds-class-n}
 
-**In class:** Datum detective: the same Chapel Hill landmark in NAD27, NAD83, and WGS 84. Planar vs. geodesic distance from Murphy to Manteo, worked in pairs.
+**In class:** Fields or objects? Sort a stack of everyday layers, then measure the same coastline at three resolutions and watch its length change.
 
-**Read before class:** [Ch 2 Geodesy, Datums, and Projections in Depth](chapters/geodesy-datums-projections.qmd)
+**Read before class:** [Ch 1 Foundations: Geographic Information Science](chapters/giscience-foundations.qmd)
 
 :::
 
@@ -121,49 +121,49 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Monday, January 11]{.sds-class-day} [Class 3]{.sds-class-n}
 
-**In class:** Sketch and fix: slivers, gaps, overshoots, and self-intersections on printed parcel maps; write the topology rule that would catch each one.
+**In class:** Datum detective: the same Chapel Hill landmark in NAD27, NAD83, and WGS 84. Which transformation would you pick, and how far off is the wrong one?
 
-**Read before class:** [Ch 3 Data Models, Topology, and Geometry](chapters/data-models-topology.qmd)
+**Read before class:** [Ch 2 Coordinate Systems, Projections, and Geodesy](chapters/geodesy-datums-projections.qmd) (first half)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, January 13]{.sds-class-day} [Class 4]{.sds-class-n}
 
-**In class:** Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support.
+**In class:** Planar vs. geodesic distance from Murphy to Manteo, worked in pairs. Then choose a coordinate system for three North Carolina analyses and defend each choice.
 
-**Read before class:** [Ch 4 Data Quality, Uncertainty, and Metadata](chapters/data-quality-metadata.qmd)
+**Read before class:** [Ch 2 Coordinate Systems, Projections, and Geodesy](chapters/geodesy-datums-projections.qmd) (second half)
 
 :::
 
 ::: {.sds-class}
 [Friday, January 15]{.sds-class-day} [Class 5]{.sds-class-n}
 
-**In class:** The same poverty data at block group, tract, and county: predict, then see how the map and the numbers change. Unit 1 wrap-up.
+**In class:** Sketch and fix: slivers, gaps, overshoots, and self-intersections on printed parcel maps; write the topology rule that would catch each one. Unit 1 wrap-up.
 
-**Read before class:** [Ch 1 Foundations of Geographic Information Science](chapters/giscience-foundations.qmd) (finish it before today)
+**Read before class:** [Ch 3 Data Models and Data Structures](chapters/data-models-topology.qmd)
 
 :::
 
-### Week 3 · Jan 18 to 22 · Unit 2: Reproducible workflows and AI
+### Week 3 · Jan 18 to 22 · Unit 2: Spatial databases and data acquisition
 
 ::: {.sds-class}
 [Wednesday, January 20]{.sds-class-day} [Class 6]{.sds-class-n}
 
-**In class:** Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing?
+**In class:** Write SQL by hand: selections, joins, and domains on a transit table. Predict each result first.
 
-**Read before class:** [Ch 5 Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) (first half)
+**Read before class:** [Ch 4 Spatial Databases and Data Management](chapters/geodatabases-sql.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2); Exercise: [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) (Ch 1)
+**Due by 5 pm:** Exercise: [Recap and Representation](chapters/giscience-foundations-exercise.qmd) (Ch 1); Exercise: [A Datum and Projection Audit of North Carolina](chapters/geodesy-datums-projections-exercise.qmd) (Ch 2)
 
 :::
 
 ::: {.sds-class}
 [Friday, January 22]{.sds-class-day} [Class 7]{.sds-class-n}
 
-**In class:** Ask an AI assistant for a GIS workflow, then check every step against the documentation. Start an AI-use log.
+**In class:** Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support.
 
-**Read before class:** [Ch 5 Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) (second half)
+**Read before class:** [Ch 4 Spatial Databases and Data Management](chapters/geodatabases-sql.qmd) (second half)
 
 :::
 
@@ -172,58 +172,58 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Monday, January 25]{.sds-class-day} [Class 8]{.sds-class-n}
 
-**In class:** Build a food access model in ModelBuilder together: variables, parameters, and iterators.
+**In class:** Data scavenger hunt: Living Atlas, the Census API, NC OneMap, and a county open data site. Read each license, then pick control points to georeference a scanned map of old Chapel Hill.
 
-**Read before class:** [Ch 5 Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) (review the ModelBuilder sections)
+**Read before class:** [Ch 5 Data Acquisition and Creation](chapters/data-acquisition.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Parcel Topology](chapters/data-models-topology-exercise.qmd) (Ch 3); Exercise: [OpenStreetMap Accuracy](chapters/data-quality-metadata-exercise.qmd) (Ch 4)
+**Due by 5 pm:** Exercise: [Fixing a Broken Parcel Layer](chapters/data-models-topology-exercise.qmd) (Ch 3); Exercise: [Who Can Walk to Frequent Transit in Durham?](chapters/geodatabases-sql-exercise.qmd) (Ch 4)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, January 27]{.sds-class-day} [Class 9]{.sds-class-n}
 
-**In class:** Set up the capstone project folder and README, and package a project so someone else can open it.
+**In class:** Geocode a short list of addresses and study the ones that miss. Compare an OpenStreetMap layer with the county's: which would you trust, and for what?
+
+**Read before class:** [Ch 5 Data Acquisition and Creation](chapters/data-acquisition.qmd) (second half)
 
 :::
 
 ::: {.sds-class}
 [Friday, January 29]{.sds-class-day} [Class 10]{.sds-class-n}
 
-**In class:** Read a Python script line by line, then export the food access model to Python and compare.
-
-**Read before class:** [Ch 6 Automating GIS with Python and ArcPy](chapters/python-arcpy.qmd) (first half)
+**In class:** Build a lineage table for your capstone data, and sharpen your project idea into a question the data can answer. Unit 2 wrap-up.
 
 :::
 
-### Week 5 · Feb 1 to 5 · Unit 3: Geodatabases and data acquisition
+### Week 5 · Feb 1 to 5 · Unit 3: Vector, raster, and cost distance analysis
 
 ::: {.sds-class}
 [Monday, February 1]{.sds-class-day} [Class 11]{.sds-class-n}
 
-**In class:** Cursors, loops, and arcpy.mp: plan a script that runs one model for every Triangle county. Capstone idea pitches in small groups.
+**In class:** Union, intersect, and erase on transparencies. Then estimate households by watershed with areal weighting on paper and check it against the tool. Capstone idea pitches in small groups.
 
-**Read before class:** [Ch 6 Automating GIS with Python and ArcPy](chapters/python-arcpy.qmd) (second half)
+**Read before class:** [Ch 6 Vector Analysis](chapters/vector-analysis.qmd)
 
-**Due by 5 pm:** [Capstone Milestone 1](capstone.qmd#sec-capstone-m1): Project idea; Exercise: [A Reproducible Food Access Model](chapters/reproducible-workflows-exercise.qmd) (Ch 5)
+**Due by 5 pm:** [Capstone Milestone 1](capstone.qmd#sec-capstone-m1): Project idea; Exercise: [Old Chapel Hill on Today's Map](chapters/data-acquisition-exercise.qmd) (Ch 5)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, February 3]{.sds-class-day} [Class 12]{.sds-class-n}
 
-**In class:** Write SQL by hand: selections, joins, and domains on a transit table. Predict each result first.
+**In class:** Local, focal, zonal, and global operations on small grids by hand, and how cell size, snapping, and resampling change the answer.
 
-**Read before class:** [Ch 7 Geodatabases and Spatial SQL](chapters/geodatabases-sql.qmd) (first half)
+**Read before class:** [Ch 7 Raster Analysis and Map Algebra](chapters/raster-analysis.qmd) (first half)
 
 :::
 
 ::: {.sds-class}
 [Friday, February 5]{.sds-class-day} [Class 13]{.sds-class-n}
 
-**In class:** Who lives near frequent transit? Areal weighting on paper, then check it against the tool.
+**In class:** Pairwise comparisons for solar siting: build AHP weights as a class, then test them with a ±20% change.
 
-**Read before class:** [Ch 7 Geodatabases and Spatial SQL](chapters/geodatabases-sql.qmd) (second half)
+**Read before class:** [Ch 7 Raster Analysis and Map Algebra](chapters/raster-analysis.qmd) (second half)
 
 :::
 
@@ -232,53 +232,51 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Wednesday, February 10]{.sds-class-day} [Class 14]{.sds-class-n}
 
-**In class:** Data scavenger hunt: Living Atlas, the Census API, NC OneMap, and a cloud raster. Read each license.
+**In class:** Build a cost surface for a greenway on a printed grid, then trace accumulated cost and the least-cost path by hand.
 
-**Read before class:** [Ch 8 Finding and Acquiring Data](chapters/data-acquisition.qmd) (first half)
+**Read before class:** [Ch 8 Cost Distance Modeling](chapters/cost-distance.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Food Access with ArcPy](chapters/python-arcpy-exercise.qmd) (Ch 6)
+**Due by 5 pm:** Exercise: [Households by Watershed and a Rain Garden Site](chapters/vector-analysis-exercise.qmd) (Ch 6)
 
 :::
 
 ::: {.sds-class}
 [Friday, February 12]{.sds-class-day} [Class 15]{.sds-class-n}
 
-**In class:** Build a lineage table for your capstone data. Proposal workshop in pairs.
+**In class:** Compare a least-cost path with a least-cost corridor, and decide whose values the cost surface encodes. Unit 3 wrap-up.
 
-**Read before class:** [Ch 8 Finding and Acquiring Data](chapters/data-acquisition.qmd) (second half)
+**Read before class:** [Ch 8 Cost Distance Modeling](chapters/cost-distance.qmd) (second half)
 
 **Due by 5 pm:** [Capstone Milestone 2](capstone.qmd#sec-capstone-m2): Proposal and data inventory
 
 :::
 
-### Week 7 · Feb 15 to 19 · Unit 4: Spatial statistics
+### Week 7 · Feb 15 to 19 · Unit 4: Surfaces: terrain, 3D, and interpolation
 
 ::: {.sds-class}
 [Monday, February 15]{.sds-class-day} [Class 16]{.sds-class-n}
 
-**In class:** Draw contiguity, distance, and k-nearest neighbor weights for a few tracts by hand.
+**In class:** Read a DEM, a DSM, and a hillshade; slope, aspect, and curvature on a contour map by hand. Plan a viewshed: observer height, target height, and earth curvature.
 
-**Read before class:** [Ch 9 Spatial Weights and Global Autocorrelation](chapters/spatial-autocorrelation.qmd) (first half)
+**Read before class:** [Ch 9 Terrain and Surface Analysis](chapters/terrain-analysis.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Transit Access with SQL](chapters/geodatabases-sql-exercise.qmd) (Ch 7)
+**Due by 5 pm:** Exercise: [Where Could Solar Farms Go in Person County?](chapters/raster-analysis-exercise.qmd) (Ch 7)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, February 17]{.sds-class-day} [Class 17]{.sds-class-n}
 
-**In class:** Global Moran's I by hand on a tiny grid; how changing the weights changes the answer.
+**In class:** Trace D8 flow directions on a printed grid; find sinks and decide which to fill.
 
-**Read before class:** [Ch 9 Spatial Weights and Global Autocorrelation](chapters/spatial-autocorrelation.qmd) (second half)
+**Read before class:** [Ch 9 Terrain and Surface Analysis](chapters/terrain-analysis.qmd) (second half)
 
 :::
 
 ::: {.sds-class}
 [Friday, February 19]{.sds-class-day} [Class 18]{.sds-class-n}
 
-**In class:** Local Moran's I and Gi*: read the four cluster types on printed maps.
-
-**Read before class:** [Ch 10 Local Statistics and Hot Spots](chapters/hot-spot-analysis.qmd) (first half)
+**In class:** Pick a stream threshold, delineate a watershed, and compare HAND with the FEMA floodplain.
 
 :::
 
@@ -287,51 +285,51 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Monday, February 22]{.sds-class-day} [Class 19]{.sds-class-n}
 
-**In class:** Multiple testing and the false discovery rate: a coin-flip simulation in class.
+**In class:** Sort a list of city questions into 2D, 2.5D, and true 3D, and sketch the data each one would need.
 
-**Read before class:** [Ch 10 Local Statistics and Hot Spots](chapters/hot-spot-analysis.qmd) (second half)
+**Read before class:** [Ch 10 3D Modeling and Visualization](chapters/modeling-3d.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Capstone Data Inventory](chapters/data-acquisition-exercise.qmd) (Ch 8)
+**Due by 5 pm:** Exercise: [A Least-Cost Greenway Corridor in the Triangle](chapters/cost-distance-exercise.qmd) (Ch 8)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, February 24]{.sds-class-day} [Class 20]{.sds-class-n}
 
-**In class:** Nearest neighbor and Ripley's K with a scatter of points on the floor; kernel density at two bandwidths.
+**In class:** Plan a 3D scene of downtown Chapel Hill for a public meeting: what to show, at what level of detail, and what the view might hide.
 
-**Read before class:** [Ch 11 Point Pattern Analysis](chapters/point-patterns.qmd)
+**Read before class:** [Ch 10 3D Modeling and Visualization](chapters/modeling-3d.qmd) (second half)
 
 :::
 
 ::: {.sds-class}
 [Friday, February 26]{.sds-class-day} [Class 21]{.sds-class-n}
 
-**In class:** Guess temperatures between stations, then compare IDW and kriging. What does a standard error map show?
+**In class:** Guess temperatures between stations, then compare IDW and kriging. What does a standard error map show? Unit 4 wrap-up.
 
-**Read before class:** [Ch 12 Spatial Interpolation and Geostatistics](chapters/interpolation.qmd)
+**Read before class:** [Ch 11 Spatial Interpolation and Geostatistics](chapters/interpolation.qmd)
 
 :::
 
-### Week 9 · Mar 1 to 5 · Unit 5: Surfaces, water, and imagery
+### Week 9 · Mar 1 to 5 · Unit 5: Spatial statistics and networks
 
 ::: {.sds-class}
 [Monday, March 1]{.sds-class-day} [Class 22]{.sds-class-n}
 
-**In class:** Fit an OLS model together and map its residuals. Do they cluster?
+**In class:** Nearest neighbor and Ripley's K with a scatter of points on the floor. Then draw contiguity, distance, and k-nearest neighbor weights for a few tracts by hand.
 
-**Read before class:** [Ch 13 Spatial Regression and GWR](chapters/spatial-regression.qmd) (first half)
+**Read before class:** [Ch 12 Spatial Statistics and Pattern Analysis](chapters/spatial-statistics.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Income Clustering](chapters/spatial-autocorrelation-exercise.qmd) (Ch 9); Exercise: [Diabetes Hot Spots](chapters/hot-spot-analysis-exercise.qmd) (Ch 10)
+**Due by 5 pm:** Exercise: [Which Buildings Along Ellerbe Creek Sit Low Enough to Flood?](chapters/terrain-analysis-exercise.qmd) (Ch 9); Exercise: [A 3D Model of Downtown Chapel Hill](chapters/modeling-3d-exercise.qmd) (Ch 10)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, March 3]{.sds-class-day} [Class 23]{.sds-class-n}
 
-**In class:** GWR and MGWR: read local coefficient maps, and decide what a local estimate can and can't say.
+**In class:** Global Moran's I by hand on a tiny grid, then Local Moran's I and Gi*: read the four cluster types on printed maps.
 
-**Read before class:** [Ch 13 Spatial Regression and GWR](chapters/spatial-regression.qmd) (second half)
+**Read before class:** [Ch 12 Spatial Statistics and Pattern Analysis](chapters/spatial-statistics.qmd) (second half)
 
 **Due by 5 pm:** [Capstone Milestone 3](capstone.qmd#sec-capstone-m3): First analysis
 
@@ -340,9 +338,7 @@ Capstone presentation sessions are highlighted.
 ::: {.sds-class}
 [Friday, March 5]{.sds-class-day} [Class 24]{.sds-class-n}
 
-**In class:** Read a DEM, a DSM, and a hillshade; slope, aspect, and curvature on a contour map by hand.
-
-**Read before class:** [Ch 14 Rasters and Terrain](chapters/rasters-terrain.qmd) (first half)
+**In class:** Multiple testing and the false discovery rate: a coin-flip simulation in class. Then fit an OLS model together and map its residuals. Do they cluster?
 
 :::
 
@@ -350,32 +346,34 @@ Capstone presentation sessions are highlighted.
 
 No class and nothing due.
 
-### Week 10 · Mar 15 to 19
+### Week 10 · Mar 15 to 19 · Unit 6: Modeling processes and remote sensing
 
 ::: {.sds-class}
 [Monday, March 15]{.sds-class-day} [Class 25]{.sds-class-n}
 
-**In class:** Plan a viewshed: observer height, target height, and earth curvature for a proposed tower.
+**In class:** Shortest paths on a paper network; impedance, turns, and one-way streets.
 
-**Read before class:** [Ch 14 Rasters and Terrain](chapters/rasters-terrain.qmd) (second half)
+**Read before class:** [Ch 13 Network Analysis and Accessibility](chapters/network-analysis.qmd) (first half)
 
-**Due by 5 pm:** Exercise: [Pedestrian Crash Patterns](chapters/point-patterns-exercise.qmd) (Ch 11); Exercise: [Triangle Heat Surfaces](chapters/interpolation-exercise.qmd) (Ch 12)
+**Due by 5 pm:** Exercise: [How Hot Did the Triangle Get?](chapters/interpolation-exercise.qmd) (Ch 11); Exercise: [Where Are the Diabetes Hot Spots in the Triangle?](chapters/spatial-statistics-exercise.qmd) (Ch 12)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, March 17]{.sds-class-day} [Class 26]{.sds-class-n}
 
-**In class:** Summarize terrain by zones and choose the right statistic for each question.
+**In class:** Service areas and the two-step floating catchment area, worked on a small example. Where should the next clinic go? Unit 5 wrap-up.
+
+**Read before class:** [Ch 13 Network Analysis and Accessibility](chapters/network-analysis.qmd) (second half)
 
 :::
 
 ::: {.sds-class}
 [Friday, March 19]{.sds-class-day} [Class 27]{.sds-class-n}
 
-**In class:** Trace D8 flow directions on a printed grid; find sinks and decide which to fill.
+**In class:** Play Hägerstrand's diffusion game on a printed grid with dice: who adopts rooftop solar next, and why do neighbors matter?
 
-**Read before class:** [Ch 15 Hydrologic Modeling](chapters/hydrology.qmd) (first half)
+**Read before class:** [Ch 14 Spatial Diffusion and Spread Modeling](chapters/spatial-diffusion.qmd) (first half)
 
 :::
 
@@ -384,71 +382,73 @@ No class and nothing due.
 ::: {.sds-class}
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
 
-**In class:** Pick a stream threshold, delineate a watershed, and compare HAND with the FEMA floodplain.
+**In class:** Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.
 
-**Read before class:** [Ch 15 Hydrologic Modeling](chapters/hydrology.qmd) (second half)
+**Read before class:** [Ch 14 Spatial Diffusion and Spread Modeling](chapters/spatial-diffusion.qmd) (second half)
 
-**Due by 5 pm:** Exercise: [Trees and Asthma](chapters/spatial-regression-exercise.qmd) (Ch 13)
+**Due by 5 pm:** Exercise: [Who Lives Far from a Clinic in Person, Caswell, and Orange?](chapters/network-analysis-exercise.qmd) (Ch 13)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, March 24]{.sds-class-day} [Class 29]{.sds-class-n}
 
-**In class:** Spectral signatures and band combinations: classify printed Sentinel-2 chips by eye.
+**In class:** Run Schelling's model by hand with coins on a checkerboard: how mild can preferences be and still sort the board?
 
-**Read before class:** [Ch 16 Remote Sensing and Change Detection](chapters/remote-sensing.qmd) (first half)
+**Read before class:** [Ch 15 Agent-Based Modeling](chapters/agent-based-modeling.qmd) (first half)
 
 :::
 
-### Week 12 · Mar 29 to Apr 2 · Unit 6: Networks and decisions
+### Week 12 · Mar 29 to Apr 2
 
 ::: {.sds-class}
 [Monday, March 29]{.sds-class-day} [Class 30]{.sds-class-n}
 
-**In class:** Build a confusion matrix from a stack of checked points; overall, user's, and producer's accuracy.
+**In class:** Write an ODD description of the class model, then decide how many runs you need and how you would check it against real data.
 
-**Read before class:** [Ch 16 Remote Sensing and Change Detection](chapters/remote-sensing.qmd) (second half)
+**Read before class:** [Ch 15 Agent-Based Modeling](chapters/agent-based-modeling.qmd) (second half)
 
-**Due by 5 pm:** [Capstone Milestone 4](capstone.qmd#sec-capstone-m4): Draft results; Exercise: [Tower Viewshed](chapters/rasters-terrain-exercise.qmd) (Ch 14)
+**Due by 5 pm:** [Capstone Milestone 4](capstone.qmd#sec-capstone-m4): Draft results; Exercise: [How Would Word of Mouth Spread Rooftop Solar?](chapters/spatial-diffusion-exercise.qmd) (Ch 14)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, March 31]{.sds-class-day} [Class 31]{.sds-class-n}
 
-**In class:** Shortest paths on a paper network; impedance, turns, and one-way streets.
+**In class:** Spectral signatures and band combinations: classify printed Sentinel-2 chips by eye.
 
-**Read before class:** [Ch 17 Network Analysis and Accessibility](chapters/network-analysis.qmd) (first half)
+**Read before class:** [Ch 16 Remote Sensing Integration](chapters/remote-sensing.qmd) (first half)
 
 :::
 
 ::: {.sds-class}
 [Friday, April 2]{.sds-class-day} [Class 32]{.sds-class-n}
 
-**In class:** Service areas and the two-step floating catchment area, worked on a small example.
+**In class:** Build a confusion matrix from a stack of checked points; overall, user's, and producer's accuracy. Unit 6 wrap-up.
 
-**Read before class:** [Ch 17 Network Analysis and Accessibility](chapters/network-analysis.qmd) (second half)
+**Read before class:** [Ch 16 Remote Sensing Integration](chapters/remote-sensing.qmd) (second half)
 
 :::
 
-### Week 13 · Apr 5 to 9
+### Week 13 · Apr 5 to 9 · Unit 7: Automation, communication, and ethics
 
 ::: {.sds-class}
 [Monday, April 5]{.sds-class-day} [Class 33]{.sds-class-n}
 
-**In class:** Location-allocation as a group decision: compare minimize impedance and maximize coverage.
+**In class:** Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.
 
-**Due by 5 pm:** Exercise: [Ellerbe Creek Flood Exposure](chapters/hydrology-exercise.qmd) (Ch 15)
+**Read before class:** [Ch 17 Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) (first half)
+
+**Due by 5 pm:** Exercise: [Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro](chapters/agent-based-modeling-exercise.qmd) (Ch 15)
 
 :::
 
 ::: {.sds-class}
 [Wednesday, April 7]{.sds-class-day} [Class 34]{.sds-class-n}
 
-**In class:** Pairwise comparisons for solar siting: build AHP weights as a class, then test them with a ±20% change.
+**In class:** Read a Python script line by line, then export the food access model to Python and compare. Plan a script that runs it for every Triangle county.
 
-**Read before class:** [Ch 18 Suitability and Multi-Criteria Decisions](chapters/suitability.qmd)
+**Read before class:** [Ch 17 Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) (second half)
 
 :::
 
@@ -461,16 +461,16 @@ No class and nothing due.
 
 :::
 
-### Week 14 · Apr 12 to 16 · Unit 7: Communication, ethics, and GeoAI
+### Week 14 · Apr 12 to 16
 
 ::: {.sds-class}
 [Monday, April 12]{.sds-class-day} [Class 36]{.sds-class-n}
 
 **In class:** Redesign a bad map: classification, color, and showing uncertainty.
 
-**Read before class:** [Ch 19 Cartography and Web GIS for Analysis](chapters/web-gis.qmd) (first half)
+**Read before class:** [Ch 18 Cartography and Geovisualization: Beyond the Basics](chapters/cartography.qmd)
 
-**Due by 5 pm:** [Capstone Milestone 5](capstone.qmd#sec-capstone-m5): Peer reviews of two classmates' drafts; Exercise: [New Hope Creek Imperviousness](chapters/remote-sensing-exercise.qmd) (Ch 16)
+**Due by 5 pm:** [Capstone Milestone 5](capstone.qmd#sec-capstone-m5): Peer reviews of two classmates' drafts; Exercise: [How Much of the New Hope Creek Watershed Has Been Paved?](chapters/remote-sensing-exercise.qmd) (Ch 16)
 
 :::
 
@@ -479,16 +479,16 @@ No class and nothing due.
 
 **In class:** Plan a web map and dashboard for a non-GIS reader, and decide what to leave out.
 
-**Read before class:** [Ch 19 Cartography and Web GIS for Analysis](chapters/web-gis.qmd) (second half)
+**Read before class:** [Ch 19 Web GIS, Cloud, and Emerging Technologies](chapters/web-gis.qmd) (first half)
 
 :::
 
 ::: {.sds-class}
 [Friday, April 16]{.sds-class-day} [Class 38]{.sds-class-n}
 
-**In class:** Could you find the person? A re-identification exercise with geomasked points.
+**In class:** Score a building detection model by hand: true and false positives, precision, recall, and IoU.
 
-**Read before class:** [Ch 20 Ethics, Privacy, and GeoAI](chapters/ethics-geoai.qmd) (first half)
+**Read before class:** [Ch 19 Web GIS, Cloud, and Emerging Technologies](chapters/web-gis.qmd) (second half)
 
 :::
 
@@ -497,11 +497,11 @@ No class and nothing due.
 ::: {.sds-class}
 [Monday, April 19]{.sds-class-day} [Class 39]{.sds-class-n}
 
-**In class:** Score a building detection model by hand: true and false positives, precision, recall, and IoU.
+**In class:** Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
 
-**Read before class:** [Ch 20 Ethics, Privacy, and GeoAI](chapters/ethics-geoai.qmd) (second half)
+**Read before class:** [Ch 20 Ethics, Privacy, and Critical GIS](chapters/ethics-geoai.qmd)
 
-**Due by 5 pm:** Exercise: [Rural Clinic Access](chapters/network-analysis-exercise.qmd) (Ch 17); Exercise: [Person County Solar Siting](chapters/suitability-exercise.qmd) (Ch 18)
+**Due by 5 pm:** Exercise: [Automating Food Access Across the Triangle](chapters/automation-reproducibility-exercise.qmd) (Ch 17); Exercise: [Mapping Broadband Gaps and Redesigning a Poor Map](chapters/cartography-exercise.qmd) (Ch 18)
 
 :::
 
@@ -526,7 +526,7 @@ No class and nothing due.
 
 **In class:** **PRESENTATION SESSION 3**: capstone talks. Last day of classes.
 
-**Due by 5 pm:** Exercise: [Clinic Access Web Map](chapters/web-gis-exercise.qmd) (Ch 19); Exercise: [Masking and Building Detection](chapters/ethics-geoai-exercise.qmd) (Ch 20)
+**Due by 5 pm:** Exercise: [A Clinic Access Dashboard for the Health Council](chapters/web-gis-exercise.qmd) (Ch 19); Exercise: [Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map](chapters/ethics-geoai-exercise.qmd) (Ch 20)
 
 :::
 
@@ -547,23 +547,23 @@ Each exercise takes about an hour and is due at **5 pm** on the date below. Ever
 
 | # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |
 |:-:|:--|:--|:--|:--|:--|
-| 1 | [Datums and Projections](chapters/geodesy-datums-projections-exercise.qmd) | Ch 2 | Recitation | Wed Jan 20 | Mon Jan 25 |
-| 2 | [Scale and the MAUP](chapters/giscience-foundations-exercise.qmd) | Ch 1 | On your own | Wed Jan 20 | Mon Jan 25 |
-| 3 | [Parcel Topology](chapters/data-models-topology-exercise.qmd) | Ch 3 | Recitation | Mon Jan 25 | Fri Jan 29 |
-| 4 | [OpenStreetMap Accuracy](chapters/data-quality-metadata-exercise.qmd) | Ch 4 | On your own | Mon Jan 25 | Fri Jan 29 |
-| 5 | [A Reproducible Food Access Model](chapters/reproducible-workflows-exercise.qmd) | Ch 5 | Recitation | Mon Feb 1 | Fri Feb 5 |
-| 6 | [Food Access with ArcPy](chapters/python-arcpy-exercise.qmd) | Ch 6 | Recitation | Wed Feb 10 | Mon Feb 15 |
-| 7 | [Transit Access with SQL](chapters/geodatabases-sql-exercise.qmd) | Ch 7 | Recitation | Mon Feb 15 | Fri Feb 19 |
-| 8 | [Capstone Data Inventory](chapters/data-acquisition-exercise.qmd) | Ch 8 | Recitation | Mon Feb 22 | Fri Feb 26 |
-| 9 | [Income Clustering](chapters/spatial-autocorrelation-exercise.qmd) | Ch 9 | Recitation | Mon Mar 1 | Fri Mar 5 |
-| 10 | [Diabetes Hot Spots](chapters/hot-spot-analysis-exercise.qmd) | Ch 10 | On your own | Mon Mar 1 | Fri Mar 5 |
-| 11 | [Pedestrian Crash Patterns](chapters/point-patterns-exercise.qmd) | Ch 11 | Recitation | Mon Mar 15 | Fri Mar 19 |
-| 12 | [Triangle Heat Surfaces](chapters/interpolation-exercise.qmd) | Ch 12 | On your own | Mon Mar 15 | Fri Mar 19 |
-| 13 | [Trees and Asthma](chapters/spatial-regression-exercise.qmd) | Ch 13 | Recitation | Mon Mar 22 | Mon Mar 29 |
-| 14 | [Tower Viewshed](chapters/rasters-terrain-exercise.qmd) | Ch 14 | Recitation | Mon Mar 29 | Fri Apr 2 |
-| 15 | [Ellerbe Creek Flood Exposure](chapters/hydrology-exercise.qmd) | Ch 15 | Recitation | Mon Apr 5 | Fri Apr 9 |
-| 16 | [New Hope Creek Imperviousness](chapters/remote-sensing-exercise.qmd) | Ch 16 | Recitation | Mon Apr 12 | Fri Apr 16 |
-| 17 | [Rural Clinic Access](chapters/network-analysis-exercise.qmd) | Ch 17 | Recitation | Mon Apr 19 | Fri Apr 23 |
-| 18 | [Person County Solar Siting](chapters/suitability-exercise.qmd) | Ch 18 | On your own | Mon Apr 19 | Fri Apr 23 |
-| 19 | [Clinic Access Web Map](chapters/web-gis-exercise.qmd) | Ch 19 | Recitation | Mon Apr 26 | Fri Apr 30 |
-| 20 | [Masking and Building Detection](chapters/ethics-geoai-exercise.qmd) | Ch 20 | On your own | Mon Apr 26 | Fri Apr 30 |
+| 1 | [Recap and Representation](chapters/giscience-foundations-exercise.qmd) | Ch 1 | Recitation | Wed Jan 20 | Mon Jan 25 |
+| 2 | [A Datum and Projection Audit of North Carolina](chapters/geodesy-datums-projections-exercise.qmd) | Ch 2 | On your own | Wed Jan 20 | Mon Jan 25 |
+| 3 | [Fixing a Broken Parcel Layer](chapters/data-models-topology-exercise.qmd) | Ch 3 | Recitation | Mon Jan 25 | Fri Jan 29 |
+| 4 | [Who Can Walk to Frequent Transit in Durham?](chapters/geodatabases-sql-exercise.qmd) | Ch 4 | On your own | Mon Jan 25 | Fri Jan 29 |
+| 5 | [Old Chapel Hill on Today's Map](chapters/data-acquisition-exercise.qmd) | Ch 5 | Recitation | Mon Feb 1 | Fri Feb 5 |
+| 6 | [Households by Watershed and a Rain Garden Site](chapters/vector-analysis-exercise.qmd) | Ch 6 | Recitation | Wed Feb 10 | Mon Feb 15 |
+| 7 | [Where Could Solar Farms Go in Person County?](chapters/raster-analysis-exercise.qmd) | Ch 7 | Recitation | Mon Feb 15 | Fri Feb 19 |
+| 8 | [A Least-Cost Greenway Corridor in the Triangle](chapters/cost-distance-exercise.qmd) | Ch 8 | Recitation | Mon Feb 22 | Fri Feb 26 |
+| 9 | [Which Buildings Along Ellerbe Creek Sit Low Enough to Flood?](chapters/terrain-analysis-exercise.qmd) | Ch 9 | Recitation | Mon Mar 1 | Fri Mar 5 |
+| 10 | [A 3D Model of Downtown Chapel Hill](chapters/modeling-3d-exercise.qmd) | Ch 10 | On your own | Mon Mar 1 | Fri Mar 5 |
+| 11 | [How Hot Did the Triangle Get?](chapters/interpolation-exercise.qmd) | Ch 11 | Recitation | Mon Mar 15 | Fri Mar 19 |
+| 12 | [Where Are the Diabetes Hot Spots in the Triangle?](chapters/spatial-statistics-exercise.qmd) | Ch 12 | On your own | Mon Mar 15 | Fri Mar 19 |
+| 13 | [Who Lives Far from a Clinic in Person, Caswell, and Orange?](chapters/network-analysis-exercise.qmd) | Ch 13 | Recitation | Mon Mar 22 | Mon Mar 29 |
+| 14 | [How Would Word of Mouth Spread Rooftop Solar?](chapters/spatial-diffusion-exercise.qmd) | Ch 14 | Recitation | Mon Mar 29 | Fri Apr 2 |
+| 15 | [Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro](chapters/agent-based-modeling-exercise.qmd) | Ch 15 | Recitation | Mon Apr 5 | Fri Apr 9 |
+| 16 | [How Much of the New Hope Creek Watershed Has Been Paved?](chapters/remote-sensing-exercise.qmd) | Ch 16 | Recitation | Mon Apr 12 | Fri Apr 16 |
+| 17 | [Automating Food Access Across the Triangle](chapters/automation-reproducibility-exercise.qmd) | Ch 17 | Recitation | Mon Apr 19 | Fri Apr 23 |
+| 18 | [Mapping Broadband Gaps and Redesigning a Poor Map](chapters/cartography-exercise.qmd) | Ch 18 | On your own | Mon Apr 19 | Fri Apr 23 |
+| 19 | [A Clinic Access Dashboard for the Health Council](chapters/web-gis-exercise.qmd) | Ch 19 | Recitation | Mon Apr 26 | Fri Apr 30 |
+| 20 | [Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map](chapters/ethics-geoai-exercise.qmd) | Ch 20 | On your own | Mon Apr 26 | Fri Apr 30 |

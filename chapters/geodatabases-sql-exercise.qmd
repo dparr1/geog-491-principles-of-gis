@@ -1,15 +1,16 @@
 # Lab exercise: Who Can Walk to Frequent Transit in Durham? {.unnumbered}
 
-This lab goes with [Chapter 7, Geodatabases and Spatial SQL](geodatabases-sql.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in. It is the first part of Exercise 3, on transit equity in the Triangle.
+This lab goes with [Chapter 4, Spatial Databases and Data Management](geodatabases-sql.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in. It is the first part of Exercise 3, on transit equity in the Triangle.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
 
-- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch7_Transit_Access_SQL_ArcGIS_Pro.docx)
-- **Data:** you will download a GTFS feed and an American Community Survey table in Part 1 and record where each came from. If a starter geodatabase is posted on Canvas, you may use it instead, but still fill in the data record from its README.
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch4_Transit_Access_SQL_ArcGIS_Pro.docx)
+- **Data:** you will download a GTFS feed, an American Community Survey table, and block group boundaries in Part 1 and record where each came from. If a starter geodatabase is posted on Canvas, you may use it instead, but still fill in the data record from its README.
+- **ArcGIS Online:** you need your UNC ArcGIS Online account, signed in to ArcGIS Pro. Publishing in Part 6 uses no credits, but storing the hosted layer uses a few each month, so delete it when your instructor says the lab has been graded.
 :::
 
-What share of Durham households without a car can walk to a bus that comes at least every 15 minutes on a weekday morning, and how does that compare with all households? In this lab you will turn GoDurham's published schedule into a count of morning trips at every stop, using where clauses, a join, and a summary, the SQL of Chapter 7 done with ArcGIS Pro tools. Then you will draw 400-meter walk zones around the frequent stops and estimate the households inside them with areal weighting. Fill in the answer sheet at the end as you go.
+What share of Durham households without a car can walk to a bus that comes at least every 15 minutes on a weekday morning, and how does that compare with all households? In this lab you will turn GoDurham's published schedule into a count of morning trips at every stop, using where clauses, a join, and a summary, the SQL of Chapter 4 done with ArcGIS Pro tools. Then you will draw 400-meter walk zones around the frequent stops, estimate the households inside them with areal weighting, protect a field with a domain, and publish the result to ArcGIS Online as a hosted feature layer with metadata a city planner could use. Fill in the answer sheet at the end as you go.
 
 ::: {.callout-important appearance="simple"}
 **AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding an error message, record it in your AI-use log with how you checked it.
@@ -17,34 +18,36 @@ What share of Durham households without a car can walk to a bus that comes at le
 
 ## Purpose
 
-Chapter 7 treats GIS data as a database: tables linked by keys, queried with SQL, and protected by rules. This lab uses a real relational dataset, a GTFS feed, in which the number you want (how often the bus comes) is not stored anywhere and has to be computed. It also shows that a population count for a walk zone is an estimate, with an assumption you need to state.
+Chapter 4 treats GIS data as a database: tables linked by keys, queried with SQL, protected by rules, stored in a geodatabase or in the cloud, and documented so others can judge it. This lab uses a real relational dataset, a GTFS feed, in which the number you want (how often the bus comes) is not stored anywhere and has to be computed. It shows that a population count for a walk zone is an estimate, with an assumption you need to state, and it ends by publishing your result with the metadata that says where it came from and what it is good for.
 
 **Knowledge you will use and build**
 
-- Primary and foreign keys, joins, and the GTFS tables (Chapter 7, Why a database?).
-- File geodatabases and domains (Geodatabase formats).
+- Primary and foreign keys, joins, and the GTFS tables (Chapter 4, Why a database?).
 - Where clauses, Summary Statistics as GROUP BY, and the GTFS time trap (SQL: the language of queries).
-- Areal weighting and its assumption (Areal weighting).
-- Projected coordinate systems for distances in meters (Chapter 2).
+- Select By Attributes and definition queries (SQL in ArcGIS Pro).
+- File geodatabases, domains, and hosted feature layers (Where the data live; Designing a geodatabase).
+- Lineage, credits, and use limitations (Data quality; Metadata and documentation).
+- Areal weighting and its assumption (Chapter 6 explains the method in full), and projected coordinate systems for distances in meters (Chapter 2).
 
 ## Criteria for success
 
 A complete, successful submission:
 
 - Answers every question on the answer sheet, with counts of stops and households where asked.
-- Includes a map of the frequent stops and their walk zones over the block groups.
-- Explains the "why" questions in one to three sentences, using terms from Chapter 7 (key, join, where clause, areal weighting, assumption).
+- Includes a map of the frequent stops and their walk zones over the block groups, and the item details you wrote for your hosted feature layer.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 4 (key, join, where clause, domain, hosted feature layer, lineage, areal weighting, assumption).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a count is off.
 
 | Question | What it checks | Points |
 |---|---|---|
 | Q1 | Set up the geodatabase and import the feed | 1 |
-| Q2 | Check keys and times, and count morning trips | 3 |
+| Q2 | Check keys and times, and count morning trips | 2 |
 | Q3 | Find and map the frequent stops | 2 |
-| Q4 | Build the walk zones | 1 |
-| Q5 | Estimate households with areal weighting | 3 |
-| Q6 | Judge the estimate's assumptions (evaluate) | 2 |
-| Q7 | Add a domain and write a short answer for the council member (create) | 3 |
+| Q4 | Build the walk zones and estimate households with areal weighting | 3 |
+| Q5 | Judge the estimate's assumptions (evaluate) | 2 |
+| Q6 | Add a domain and publish a hosted feature layer | 2 |
+| Q7 | Document the layer and answer the council member (create) | 3 |
 |   | **Total** | **15** |
 
 ## Instructions
@@ -55,13 +58,13 @@ A complete, successful submission:
 - Write where clauses with IN, ranges, and IS NULL.
 - Compute a value from text with Calculate Field.
 - Summarize rows by a key with Summary Statistics, and join the result one-to-one.
-- Buffer, dissolve, and intersect in a projected coordinate system.
-- Estimate a count for a zone with areal weighting.
+- Buffer, dissolve, and intersect in a projected coordinate system, and estimate a count for a zone with areal weighting.
 - Create a coded value domain and assign it to a field.
+- Share layers from ArcGIS Pro as a hosted feature layer and fill in its item details on ArcGIS Online.
 
 #### Task
 
-You will import GoDurham's GTFS feed, count weekday trips from 7:00 to 9:00 AM at every stop, and mark stops with four or more trips per hour as frequent. Then you will draw 400-meter walk zones around them and estimate how many households, and how many households without a vehicle, live inside. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+You will import GoDurham's GTFS feed, count weekday trips from 7:00 to 9:00 AM at every stop, and mark stops with four or more trips per hour as frequent. Then you will draw 400-meter walk zones around them, estimate how many households, and how many households without a vehicle, live inside, and publish the stops and walk zones to ArcGIS Online with documentation. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
 
 #### What you need
 
@@ -71,29 +74,29 @@ You will import GoDurham's GTFS feed, count weekday trips from 7:00 to 9:00 AM a
 | ACS 5-year table B25044, Tenure by Vehicles Available | data.census.gov, block groups in Durham County, North Carolina, latest 5-year release | Total households and households with no vehicle |
 | Block group boundaries | U.S. Census Bureau TIGER/Line, block groups for North Carolina, same year as the ACS | Boundaries and `GEOID` |
 
-Record the date of the feed (in `feed_info.txt` or `calendar.txt`) and the ACS release. You need ArcGIS Pro 3.x.
+Record the date of the feed (in `feed_info.txt` or `calendar.txt`) and the ACS release. You need ArcGIS Pro 3.x, signed in to your UNC ArcGIS Online account.
 
 #### Plan for the hour
 
 | Minutes | Part |
 |---|---|
-| 0 to 8 | Part 1. Set up and import |
-| 8 to 22 | Part 2. Count morning trips with where clauses and a summary |
-| 22 to 30 | Part 3. Find the frequent stops |
-| 30 to 36 | Part 4. Build the walk zones |
-| 36 to 52 | Part 5. Estimate households with areal weighting |
-| 52 to 60 | Part 6. Add a domain and answer the council member |
+| 0 to 7 | Part 1. Set up and import |
+| 7 to 19 | Part 2. Count morning trips with where clauses and a summary |
+| 19 to 25 | Part 3. Find the frequent stops |
+| 25 to 40 | Part 4. Build the walk zones and estimate households |
+| 40 to 45 | Part 5. Add a domain |
+| 45 to 60 | Part 6. Publish and document a hosted feature layer |
 
-#### Part 1. Set up and import (8 minutes)
+#### Part 1. Set up and import (7 minutes)
 
-1. In a new project, create a file geodatabase `transit.gdb`. Unzip the GTFS feed into `data/raw/godurham_gtfs`, keeping the date in a data record (Chapter 5).
-2. Run **GTFS Stops To Features** on `stops.txt` to make `stops` in `transit.gdb`. Then run **Project** to make `stops_nc` in **NAD 1983 StatePlane North Carolina FIPS 3200 (Meters)** (WKID 32119), and record the transformation that Pro picks (Chapter 2).
+1. In a new project, create a file geodatabase `transit.gdb`. Unzip the GTFS feed into `data/raw/godurham_gtfs`, and write a data record for it with its source and date (Chapter 17).
+2. Run **GTFS Stops To Features** on `stops.txt` to make `stops` in `transit.gdb`. Then run **Project** to make `stops_nc` in **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)** (WKID 6542), and record the transformation that Pro picks (Chapter 2).
 3. Run **Export Table** on `trips.txt`, `stop_times.txt`, and `calendar.txt` to bring each into `transit.gdb`. Record the number of rows in each table. **(Q1)**
 
-#### Part 2. Count morning trips with where clauses and a summary (14 minutes)
+#### Part 2. Count morning trips with where clauses and a summary (12 minutes)
 
 1. **Check the keys.** Open the field view of `stops_nc` and `stop_times`. Is `stop_id` the same field type in both? If one is a number and the other text, add a text field `stop_key` to both and calculate it from `stop_id` so that they match. Use the matching fields for every join below. **(Q2)**
-2. **Weekday service.** Open `calendar` and select the rows that run on weekdays with the where clause `monday = 1 AND friday = 1`. Write down the `service_id` values. If the feed has no `calendar.txt`, choose a weekday date within the feed's dates and use the `service_id` values in `calendar_dates.txt` with that date and `exception_type = 1`. **(Q2)**
+2. **Weekday service.** Open `calendar` and use **Select By Attributes** with the where clause `monday = 1 AND friday = 1`. Write down the `service_id` values. If the feed has no `calendar.txt`, choose a weekday date within the feed's dates and use the `service_id` values in `calendar_dates.txt` with that date and `exception_type = 1`. **(Q2)**
 3. **Bring service_id to stop_times.** Run **Join Field** to add `service_id` from `trips` to `stop_times`, matching `trip_id`. This join is many-to-one: each stop_times row has one trip, so it is safe.
 4. **Times as numbers.** Add a Long field `dep_sec` to `stop_times`, and calculate it with this Python code block and the expression `secs(!departure_time!)`:
 
@@ -109,39 +112,40 @@ Record the date of the feed (in `feed_info.txt` or `calendar.txt`) and the ACS r
 5. **The time trap.** Before you use `dep_sec`, try the text version: select `departure_time >= '07:00:00' AND departure_time < '09:00:00'` and record the count. Then select `dep_sec >= 25200 AND dep_sec < 32400` and record that count. **(Q2)**
 6. **Filter and summarize.** Select the morning weekday rows with `dep_sec >= 25200 AND dep_sec < 32400 AND service_id IN (...)`, filling in your weekday service IDs in quotes. With those rows selected, run **Summary Statistics** on `stop_times` with the statistic `trip_id` **Count** and the case field `stop_id` (or `stop_key`), to make `am_trips`. This is `GROUP BY stop_id` in SQL. **(Q2)**
 
-#### Part 3. Find the frequent stops (8 minutes)
+#### Part 3. Find the frequent stops (6 minutes)
 
 1. Run **Join Field** to add `FREQUENCY` from `am_trips` to `stops_nc`, matching the stop key. This join is one-to-one, because `am_trips` has one row per stop.
 2. Add a Double field `tph` (trips per hour) and calculate it as `!FREQUENCY! / 2`. Stops with no morning trips will have a null `FREQUENCY`; select them and set `tph` to 0.
 3. Select stops with `tph >= 4` and export them as `frequent_stops`. Record how many stops are frequent out of the total. **(Q3)**
 4. Map `stops_nc` symbolized by `tph` with graduated symbols, with `frequent_stops` highlighted. Take a screenshot. **(Q3)**
 
-#### Part 4. Build the walk zones (6 minutes)
+#### Part 4. Build the walk zones and estimate households (15 minutes)
 
-1. Run **Pairwise Buffer** on `frequent_stops` with a distance of 400 meters and **Dissolve type** set to dissolve all output features into one, to make `walk_frequent`.
-2. Do the same for all stops with any morning service (`tph > 0`), to make `walk_any`. Record the area of each in square kilometers (Calculate Geometry or the Shape_Area field divided by 1,000,000). **(Q4)**
+These steps do areal weighting with ordinary tools. Chapter 6 explains the method and its assumption in full.
 
-#### Part 5. Estimate households with areal weighting (16 minutes)
-
-1. **Prepare the block groups.** Export the Durham County block groups (`COUNTYFP = '063'`) from the TIGER file into `transit.gdb` and project them to WKID 32119 as `bg`.
-2. **Prepare the table.** Download B25044 for the same block groups as a CSV and bring it in with Export Table as `b25044`. Add a text field `GEOID` (12 characters) calculated from the last 12 characters of the census ID (for example, `!GEO_ID![-12:]`). Add fields and calculate `HH_TOTAL` from the total (`B25044_001E`) and `HH_NOVEH` as the sum of owner and renter households with no vehicle (`B25044_003E + B25044_010E`). Check these column names against the table's own labels before you calculate. **(Q5)**
-3. Run **Join Field** to add `HH_TOTAL` and `HH_NOVEH` to `bg`, matching `GEOID`. Then add a Double field `BG_AREA` and calculate it from the geometry (square meters). Saving the full area now is the step people forget.
-4. Run **Pairwise Intersect** with `bg` and `walk_frequent` to make `bg_in_frequent`. Each piece keeps its block group's `BG_AREA` and counts, and gets a new, smaller `Shape_Area`.
-5. Add Double fields and calculate:
-    - `share = !Shape_Area! / !BG_AREA!`
-    - `est_hh = !share! * !HH_TOTAL!`
-    - `est_noveh = !share! * !HH_NOVEH!`
-6. Run **Summary Statistics** on `bg_in_frequent` for the sums of `est_hh` and `est_noveh`. Do the same for all of `bg` (sums of `HH_TOTAL` and `HH_NOVEH`). Compute the share of all households and the share of no-vehicle households within a walk of frequent service. **(Q5)**
+1. Run **Pairwise Buffer** on `frequent_stops` with a distance of 400 meters and **Dissolve type** set to dissolve all output features into one, to make `walk_frequent`. Record its area in square kilometers (the `Shape_Area` field divided by 1,000,000). **(Q4)**
+2. **Prepare the block groups.** Export the Durham County block groups (`COUNTYFP = '063'`) from the TIGER file into `transit.gdb` and project them to WKID 6542 as `bg`.
+3. **Prepare the table.** Bring the B25044 CSV in with Export Table as `b25044`. Add a text field `GEOID` (12 characters) calculated from the last 12 characters of the census ID (for example, `!GEO_ID![-12:]`). Add fields and calculate `HH_TOTAL` from the total (`B25044_001E`) and `HH_NOVEH` as the sum of owner and renter households with no vehicle (`B25044_003E + B25044_010E`). Check these column names against the table's own labels before you calculate. Run **Join Field** to add `HH_TOTAL` and `HH_NOVEH` to `bg`, matching `GEOID`.
+4. Add a Double field `BG_AREA` to `bg` and calculate it from the geometry (square meters). Saving the full area now is the step people forget.
+5. Run **Pairwise Intersect** with `bg` and `walk_frequent` to make `bg_in_frequent`. Add Double fields and calculate `share = !Shape_Area! / !BG_AREA!`, `est_hh = !share! * !HH_TOTAL!`, and `est_noveh = !share! * !HH_NOVEH!`.
+6. Run **Summary Statistics** on `bg_in_frequent` for the sums of `est_hh` and `est_noveh`, and on `bg` for the sums of `HH_TOTAL` and `HH_NOVEH`. Compute the share of all households and the share of no-vehicle households within a walk of frequent service. **(Q4)**
 
 ::: {.callout-note appearance="simple"}
-**Remember:** If a share is greater than 1, `BG_AREA` was calculated after the intersect, or in different units from `Shape_Area`. Both must be square meters in WKID 32119.
+**Remember:** If a share is greater than 1, `BG_AREA` was calculated after the intersect, or in different units from `Shape_Area`. Both must be square meters in WKID 6542.
 :::
 
-#### Part 6. Add a domain and answer the council member (8 minutes)
+#### Part 5. Add a domain (5 minutes)
 
-1. In `transit.gdb`, create a coded value domain `ServiceLevel` (Short) with codes 2 = Frequent (4 or more trips per hour), 1 = Basic (more than 0), and 0 = None. **(Q7)**
-2. Add a Short field `svc_level` to `stops_nc`, assign the `ServiceLevel` domain to it, and calculate it from `tph` with the Python expression `2 if !tph! >= 4 else (1 if !tph! > 0 else 0)`. Open the table: what do you see in the field, and what happens if you try to type 5 in an edit session? **(Q7)**
-3. Write the short answer for the council member (Q7).
+1. In `transit.gdb`, create a coded value domain `ServiceLevel` (Short) with codes 2 = Frequent (4 or more trips per hour), 1 = Basic (more than 0), and 0 = None. **(Q6)**
+2. Add a Short field `svc_level` to `stops_nc`, assign the `ServiceLevel` domain to it, and calculate it from `tph` with the Python expression `2 if !tph! >= 4 else (1 if !tph! > 0 else 0)`. Open the table: what do you see in the field, and what happens if you try to type 5 in an edit session? **(Q6)**
+
+#### Part 6. Publish and document a hosted feature layer (15 minutes)
+
+1. **Make a map to share.** Insert a new map named `Transit Access`, and add `stops_nc` and `walk_frequent` to it. In the Fields view of `stops_nc`, turn off fields a reader doesn't need (keep at least `stop_id`, `stop_name`, `tph`, and `svc_level`). Symbolize the stops by `svc_level`.
+2. **Share.** In the Contents pane, select both layers, right-click, and choose **Sharing > Share As Web Layer**. Name it `Durham_Frequent_Transit_<your Onyen>`, write a one-sentence summary, and add tags such as Durham, transit, GTFS, and GEOG 491. Set the layer type to **Feature** (a hosted feature layer). Leave sharing at the owner only, unless your instructor asks you to share with the course group. Click **Analyze**, fix any errors (warnings can stay), and click **Publish**. **(Q6)**
+3. **Check the data.** On ArcGIS Online, open **Content** and the new item. Open its **Data** tab and look at `svc_level` for a few stops. Do you see the codes or their descriptions? **(Q6)**
+4. **Write the item details.** On the item's Overview page, use the **Edit** buttons to fill in: the **description**, with the sources and their dates and the main processing steps (the lineage); **credits** (the data producers and you); and **terms of use**, stating what the layer should not be used for. Copy what you wrote into the answer sheet. **(Q7)**
+5. Write the short answer for the council member. **(Q7)**
 
 #### Questions
 
@@ -149,13 +153,11 @@ Answer these on the answer sheet at the end of the handout.
 
 **Q1.** Record the feed's date range and the number of rows in `stops`, `trips`, `stop_times`, and `calendar`. Which table is largest, and why? *(1 pt)*
 
-**Q2.** Was `stop_id` the same type in `stops_nc` and `stop_times`? List your weekday service IDs and the number of rows with no departure time. Give the counts from the text-time selection and the `dep_sec` selection in Part 2, step 5. Do they match? Explain why, using how this feed writes its times. How many stops have at least one morning trip? *(3 pts)*
+**Q2.** Was `stop_id` the same type in `stops_nc` and `stop_times`? List your weekday service IDs and the number of rows with no departure time. Give the counts from the text-time selection and the `dep_sec` selection in Part 2, step 5. Do they match? Explain why, using how this feed writes its times. How many stops have at least one morning trip? *(2 pts)*
 
 **Q3.** How many stops are frequent (4 or more trips per hour) out of how many in total? Paste your map. Where in Durham are the frequent stops? *(2 pts)*
 
-**Q4.** Give the areas of `walk_frequent` and `walk_any` in square kilometers. Why must the buffers be made in a projected coordinate system in meters, or with the geodesic method? *(1 pt)*
-
-**Q5.** Fill in the table. *(3 pts)*
+**Q4.** Give the area of `walk_frequent` in square kilometers, and say why the buffers must be made in a projected coordinate system in meters (or with the geodesic method). Then fill in the table. *(3 pts)*
 
 | | All households | Households with no vehicle |
 |---|---|---|
@@ -163,6 +165,8 @@ Answer these on the answer sheet at the end of the handout.
 | Estimated within 400 m of frequent service |   |   |
 | Share within 400 m of frequent service (%) |   |   |
 
-**Q6.** Areal weighting assumes households are spread evenly across each block group. Pick one block group that the walk zone cuts, look at it over the imagery basemap, and say whether the estimate for it is probably too high or too low, and why. Name one other choice in this lab (the walk distance, the frequency threshold, or the time window) that could change the answer, and say which way. *(2 pts)*
+**Q5.** Areal weighting assumes households are spread evenly across each block group. Pick one block group that the walk zone cuts, look at it over the imagery basemap, and say whether the estimate for it is probably too high or too low, and why. Name one other choice in this lab (the walk distance, the frequency threshold, or the time window) that could change the answer, and say which way. *(2 pts)*
 
-**Q7.** Describe what the `ServiceLevel` domain did when you viewed and edited `svc_level`. Then write three to five sentences for the council member: the share of households without a vehicle that can walk to frequent morning service, how that compares with all households, and the two most important assumptions behind the numbers. *(3 pts)*
+**Q6.** Describe what the `ServiceLevel` domain did when you viewed and edited `svc_level` in ArcGIS Pro, and what you saw in `svc_level` on the item's Data tab in ArcGIS Online. Give your item's name and who it is shared with. Why is a hosted feature layer better than emailing `transit.gdb` to the planner, and what does keeping it on ArcGIS Online cost? *(2 pts)*
+
+**Q7.** Paste the description, credits, and terms of use you wrote for your item. Then write three to five sentences for the council member: the share of households without a vehicle that can walk to frequent morning service, how that compares with all households, and the two most important assumptions behind the numbers. *(3 pts)*

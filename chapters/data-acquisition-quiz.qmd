@@ -1,6 +1,6 @@
-# Chapter quiz: Finding and Acquiring Data {.unnumbered}
+# Chapter quiz: Data Acquisition and Creation {.unnumbered}
 
-Practice what you learned in [Finding and Acquiring Data](data-acquisition.qmd). Questions come one at a time. Any you miss come back at the end until you've got them all right. Every quiz is a new random set from a bank of questions, so take it as many times as you like.
+Practice what you learned in [Data Acquisition and Creation](data-acquisition.qmd). Questions come one at a time. Any you miss come back at the end until you've got them all right. Every quiz is a new random set from a bank of questions, so take it as many times as you like.
 
 ```{=html}
 <link rel="stylesheet" href="../assets/quiz/quiz.css">

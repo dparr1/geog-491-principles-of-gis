@@ -1,0 +1,416 @@
+---
+title: "Automation, Scripting, and Reproducible GIS"
+---
+
+*Estimated reading time: about 30 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Define reproducibility and replicability, explain why GIS work is often hard to repeat, and organize an ArcGIS Pro project so that someone else can rerun it.
+2.  Build a model in ModelBuilder with parameters, inline variable substitution, and an iterator, document it, and export it to Python.
+3.  Run geoprocessing tools from ArcPy, describe and list data, read and change attributes with cursors, and handle errors, including in a loop over a folder of datasets.
+4.  Use notebooks in ArcGIS Pro and ArcGIS Online, and use the ArcGIS API for Python to search, publish, and share ArcGIS Online content.
+5.  Schedule a notebook task in ArcGIS Online, and judge when a scheduled workflow is worth its credits and its risks.
+6.  Package a finished analysis, with its data, model or notebook, and documentation, so that it can be checked, shared, and archived.
+:::
+
+Suppose an analyst at the Durham County Department of Public Health has done two of the analyses from this book by hand: which census tracts are far from a supermarket (the proximity tools of Chapter 6) and how long people drive to a primary care clinic (Chapter 13). The director likes the maps and asks for more. Can they cover Orange, Wake, and Chatham Counties too? Can they be updated every quarter, when the state sends a new list of food retailers? And can the results go on the department's ArcGIS Online dashboard without someone exporting them by hand each time?
+
+Each request is easy to say and slow to do by clicking. Worse, the analyst can't quite remember which settings they used the first time, so a new run may not match the old one for reasons that have nothing to do with stores or clinics. This chapter is about turning work like that into a record that runs again: a model in ModelBuilder, a Python script with ArcPy, a notebook in ArcGIS Pro or ArcGIS Online, and finally a task that runs on a schedule. It is also where the book's thread on reproducibility comes together. Every lab so far has asked you to record your data and steps; here you will see why, and how to make that record do the work for you.
+
+## Reproducibility and replicability {#sec-reproducibility}
+
+Scientists use two words for repeating a study, and they mean different things. In the definitions of the U.S. National Academies [@nasem2019]:
+
+- A result is **reproducible** if someone using the *same data and the same methods* gets the same result.
+- A result is **replicable** if someone using *new data* and the same methods, to answer the same question, gets a consistent result.
+
+Reproducibility is the minimum: if your own steps on your own data can't produce your own answer twice, nothing else about the result can be trusted. Replicability is the scientific test: does the finding hold in another place or time? The Turing Way project adds two more cases, shown in @fig-repro-matrix: a result is **robust** if other reasonable methods on the same data agree, and **generalizable** if it holds with both new data and new methods [@turingway2022].
+
+![Four ways to repeat an analysis, by whether the data and the methods are the same as the original's. Adapted from The Turing Way.](../images/automation-reproducibility/repro-matrix.png){#fig-repro-matrix fig-alt="A two-by-two grid. Columns are labeled same data and different data; rows are labeled same methods and different methods. The four cells read: reproducible (same data, same methods), replicable (different data, same methods), robust (same data, different methods), and generalizable (different data, different methods). Each cell has a one-line food access example, such as rerunning a Durham analysis with its own files, or running it on Wake County."}
+
+Geography makes replication especially interesting. Because of spatial heterogeneity (Chapter 1), a relationship found in Durham may honestly not hold in Asheville, and a failure to replicate may be a finding rather than a mistake. Kedron and colleagues [-@kedron2021] argue that geographers should expect this, and should design and report studies so that others can tell a real difference between places from a difference in methods. That starts with reproducibility.
+
+### Why GIS work is hard to reproduce
+
+- **Clicks leave no trace.** A tool run from a dialog box, with three parameters changed from their defaults, is easy to forget.
+- **Defaults and environments matter.** The output coordinate system, the processing extent, the XY tolerance (Chapter 3), and the planar or geodesic method (Chapter 2) can all change a result, and they may be set in a place you don't see.
+- **Data change.** OpenStreetMap, a county's parcels, and a Living Atlas layer can all be edited after you use them. A link to a web service is not a copy of the data.
+- **Software changes.** Tools gain parameters and change defaults between versions of ArcGIS Pro, and the ArcGIS API for Python changes too.
+- **Paths break.** A project that points to `C:\Users\Jordan\Desktop\final_FINAL\data.gdb` works on one computer.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Think of the last lab in this book that you finished. If you had to rerun it from scratch today, which step would you have the most trouble repeating exactly? What would you have needed to write down at the time?
+:::
+
+## A reproducible ArcGIS Pro project {#sec-project}
+
+You don't need special software to make most of your work reproducible. You need habits, and @fig-auto-ladder shows where they lead: from clicks that leave only a history, through models and scripts, to notebooks that run in the cloud and tasks that run on a timetable. Each step up records more of the work and lets it run with less of you, and each asks a little more setup and checking.
+
+![From clicks to a scheduled task. Each step records more of the workflow and can run it with less effort, at the cost of more to set up and check. The two ArcGIS Online steps may use credits.](../images/automation-reproducibility/ladder.png){#fig-auto-ladder fig-alt="Five boxes in a row joined by arrows: Clicks, Model, Script or Pro notebook, ArcGIS Online notebook, and Scheduled task. Under each box, a line says where it lives (tool dialogs in Pro; ModelBuilder in a .atbx toolbox; ArcPy in a .py file or an .ipynb; a notebook item in ArcGIS Online; a notebook task on a timetable) and what it records (the History pane lists what you ran; a diagram with parameters; plain-text steps, loops, and checks; runs in the cloud and is shared like any item; reruns with no one at the keyboard). The last two boxes are marked may use credits. A long arrow underneath reads: more repeatable and easier to share, but more to set up, document, and check."}
+
+### Folders and paths
+
+Keep everything for a project in one folder, with a structure you use every time:
+
+```
+food_access/
+├── README.md             what this is, how to rerun it, who made it
+├── food_access.aprx      the ArcGIS Pro project
+├── data/
+│   ├── raw/              downloads, never edited
+│   └── processed/        outputs you can always remake
+├── food_access.gdb       the project geodatabase
+├── models/               toolboxes (.atbx) and scripts (.py)
+├── notebooks/            notebooks (.ipynb)
+├── docs/                 data records, decision log, AI-use log
+└── output/               maps, tables, and figures
+```
+
+Treat `data/raw` as read-only: if you need to change a downloaded file, write the changed version somewhere else. In ArcGIS Pro, check that the project stores **relative paths** to its data (a setting in Pro's options), so the project still finds its data when the whole folder moves to another computer.
+
+### Records
+
+Three short records make a project much easier to repeat. A **README** says what the project does, what software and version it used, and the order to run things in. A **data record** for every input gives its source, the address or catalog it came from, the date you downloaded it, the version or vintage (for example, "ACS 2019–2023 5-year estimates"), its coordinate system, and its license; this is the lineage from Chapter 4. A **log of decisions** lists the choices you made and why ("used 1 mile, following the USDA's urban definition").
+
+### The geoprocessing history
+
+ArcGIS Pro records every geoprocessing tool you run in the **History** pane (Analysis tab > History), with its parameters and environment settings. You can right-click an entry to open the tool again with the same settings, or to **copy the Python command** that would run it. Pro can also write each operation into the metadata of the dataset it creates, a setting in the geoprocessing options. The history is a good place to recover what you did, but it is a list of everything you tried, mistakes included. The next step is to turn the parts that worked into a model or a script.
+
+### Recording AI help {#sec-auto-ai}
+
+AI tools can explain an error message or draft ArcPy code, and they are also a source of steps that may not repeat: the same prompt can give different code on different days. Follow the course [AI policy](../ai-policy.qmd), check anything an AI tool gives you against the help pages and a case where you know the answer, and record it in an **AI-use log** in the `docs` folder (@tbl-ai-log). Chapter 20 looks at AI in GIS more broadly.
+
+| Date | Tool and version | What I asked | What I used | How I checked it |
+|:--|:--|:--|:--|:--|
+| Feb 3 | (chatbot name) | Why does Near return 0 for some points? | Its explanation that points inside a polygon get 0 | Checked the Near tool's help page; confirmed on two test points |
+
+: An example row from an AI-use log. {#tbl-ai-log}
+
+## ModelBuilder: a bridge to code {#sec-modelbuilder}
+
+**ModelBuilder** is ArcGIS Pro's visual programming tool. You drag tools and data into a diagram and connect them, and the model runs them in order. A saved model is a record of your workflow that can be rerun, changed, shared, and run on new data, and it is the easiest way to move from clicks toward code: you build with the same tool dialogs you already know, and the diagram shows the logic that a script will later spell out in text.
+
+![A food access model with an iterator, in ModelBuilder style. Blue ovals are input data, yellow boxes are tools, the orange box is an iterator, green ovals are derived data, and purple ovals are values. A P marks a model parameter. The iterator's Name value is put into the output's name by inline substitution, so each county gets its own output.](../images/automation-reproducibility/model-diagram.png){#fig-model fig-alt="A flow diagram drawn left to right. A blue oval, Tracts folder, marked P, flows into an orange box, Iterate Files with the wildcard tracts_*.csv, which has two outputs: a green oval, File, and a purple oval, Name. File flows into a yellow box, XY Table To Point, then a green oval, Tract points. Below, a blue oval, Stores, marked P, flows into a yellow box, Select, that keeps supermarkets, then a green oval, Supermarkets. Tract points and Supermarkets both flow into a yellow box, Near, whose output is Points with NEAR_DIST. That flows into a yellow box, Calculate Field, which sets DIST_MI and LOW_ACC, with two purple value ovals feeding it, urban_mi equals 1 and rural_mi equals 10, each marked P. Its output is a green oval, low_access_%Name%, marked P. A dashed line runs from Name to the output, labeled %Name% fills in the output name."}
+
+### The parts of a model
+
+- **Data variables** hold inputs, such as a feature class or a folder (blue ovals in @fig-model).
+- **Tools** do the work (yellow boxes). Each tool's output is **derived data** (green ovals), which the next tool can use.
+- **Value variables** hold numbers, strings, or other settings, such as a distance of 1 mile, that you want to see and change in the diagram.
+- **Parameters** (marked P) are the variables that appear in the model's dialog when someone runs it as a tool. Making the inputs, key settings, and final output into parameters turns a one-off diagram into a reusable tool. (A **precondition** makes one tool wait for another when no data flows between them.)
+
+### Inline variable substitution and iterators
+
+A model can put the value of one variable inside another by wrapping its name in percent signs, which is called **inline variable substitution**. If a variable called `Name` holds "durham", an output named `%scratchGDB%\low_access_%Name%` becomes `low_access_durham` in the scratch geodatabase. Values work the same way in expressions: a Calculate Field expression can use `%urban_mi%` so that the distance stays a parameter.
+
+**Iterators** run a model once for each item in a list: each file in a folder (Iterate Files), each feature class in a geodatabase (Iterate Feature Classes), each row of a table (Iterate Row Selection), each value of a field (Iterate Field Values), or each number in a range (For). Combined with inline substitution, an iterator lets one model process every county's file, each with its own output name, as in @fig-model. A model can hold only one iterator, so a common pattern is a small model with the iterator that calls a larger model as a tool.
+
+### Documenting a model
+
+A model is only a record if someone else can read it. Give every tool and variable a plain label ("Supermarkets only" rather than "Output Feature Class (2)"), use **groups** to box related steps, and add **labels** to the canvas that say why a step is there. In the model's properties, write a summary and a description of each parameter; they appear in the tool's dialog and help, and in the toolbox's metadata. **Validate** the model before you save it, so that it doesn't carry results from an old run.
+
+### From model to script
+
+Save a model in a toolbox (`.atbx`) in the project's `models` folder, and it behaves like any other geoprocessing tool: it has a dialog, it shows up in the History pane, and other models can use it. On the ModelBuilder tab, **Export** can also write the model as a Python script. The exported script is a good start on the code in the rest of this chapter, because it shows the ArcPy form of every tool with the values you chose. It is not always ready to run: it may have paths written out in full, it may not carry an iterator's logic over, and it has none of the checks a good script needs. Read it, fix its paths, and test it on a small dataset before you trust it.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Models and ArcGIS Pro projects are stored in binary files that version control systems such as Git can't compare line by line. Python scripts, the README, and your records are plain text, which Git handles well. That is one reason analysts move a finished workflow from a model into a script: every change to a script can be tracked, compared, and undone. Notebooks are text too, although their stored outputs make the differences harder to read.
+:::
+
+## Why script? {#sec-why-script}
+
+A model is a good record and a good tool, but a script does three things better.
+
+- **Scale.** A loop runs the same steps over four counties or four hundred, with no limit of one iterator per model.
+- **Logic.** Code can make decisions (skip a county with no stores, warn when a count looks wrong), compute values, and use Python's own modules, such as `os`, `glob`, and `csv`.
+- **Record.** A script is plain text that can be read on any computer and tracked with Git.
+
+A script is not always the right choice. For a one-off analysis that you will never repeat, clicking through the tools is faster. For a workflow that colleagues who don't code will run and change, a model with clear parameters may serve them better. Many analysts build a workflow as a model, check it, and then move it to Python once it is stable [@zandbergen2020].
+
+### Where Python runs
+
+ArcGIS Pro installs its own copy of Python 3, with ArcPy and a few hundred other packages, in a **conda** environment named `arcgispro-py3`. ArcGIS Online runs Python too, in notebooks hosted in the cloud (@tbl-where-python).
+
+| Where | What it is good for | How to open it |
+|:--|:--|:--|
+| Python window in Pro | Trying one tool or a few lines | Analysis tab > Python > Python Window |
+| Notebook in ArcGIS Pro | Building and documenting a workflow step by step, with notes, code, and output together | Insert tab > New Notebook (saved as `.ipynb`) |
+| Standalone script | Running a finished workflow outside Pro, on many files | A `.py` file run with Pro's Python |
+| Script tool | Sharing a script as a geoprocessing tool with a dialog | Right-click a toolbox > New > Script |
+| Notebook in ArcGIS Online | Working with web content, sharing a workflow, and running it on a schedule | Notebook in the ArcGIS Online app launcher or Content page |
+
+: Places to run Python with ArcGIS. {#tbl-where-python}
+
+The default environment in Pro is read-only. To install a package that is not in it, clone the environment in **Package Manager** (Project > Package Manager) and install into the clone. Record the clone's name and packages in your README, because a script that needs them won't run on a computer that lacks them.
+
+This chapter assumes you have seen Python variables, lists, dictionaries, loops, functions, and f-strings (`f"low_access_{name}"`), perhaps in an earlier course. Indentation is part of the language: the lines indented under `for` or `def` belong to it. In Windows paths, use a raw string (`r"C:\GIS\food_access"`) or, better, build paths with `os.path.join`, because a single backslash starts an escape code such as `\t`.
+
+## ArcPy basics {#sec-arcpy}
+
+Every geoprocessing tool is a function in **ArcPy**, named by its toolbox and its tool name without spaces: Select is `arcpy.analysis.Select`, Add Field is `arcpy.management.AddField`, and Near is `arcpy.analysis.Near`. Arguments come in the same order as the boxes in the tool's dialog, and you can name them to skip the optional ones. The easiest way to learn a tool's ArcPy form is to run it once from its dialog and copy its Python command from the History pane, or to read the model you exported.
+
+```python
+import arcpy
+arcpy.env.workspace = r"C:\GIS\food_access\food_access.gdb"
+arcpy.env.overwriteOutput = True
+
+arcpy.analysis.Select("stores", "supermarkets",
+                      "STORE_TYPE IN ('Supermarket', 'Super Store')")
+arcpy.analysis.Near("tract_points", "supermarkets")
+```
+
+**Environment settings** are the defaults that every tool reads. In ArcPy they are properties of `arcpy.env`: `workspace` sets where tools find inputs and write outputs given by name alone; `overwriteOutput = True` lets a tool replace an output that already exists, without which a script stops the second time you run it; `outputCoordinateSystem` projects every output on the fly, which should be a decision you can defend (Chapter 2); and `scratchGDB` gives a geodatabase for temporary outputs. The `memory` workspace keeps temporary outputs in RAM, which is faster but lost when Pro closes. A standalone script starts from the defaults, not from the settings in your Pro session, which is one more reason to set every environment you rely on at the top of the script.
+
+A tool returns a **Result** object. Its first item is usually the output's path, and `result.getMessages()` returns the messages you see in the tool's details in Pro. GetCount's first item is the count as text, so `int(arcpy.management.GetCount("tract_points")[0])` gives a number.
+
+## Describing, listing, and batch processing {#sec-describe}
+
+A script often has to ask questions about data before it acts on it. ArcPy's **Describe**, **List**, and **Exists** functions answer them.
+
+```python
+desc = arcpy.Describe("tract_points")
+print(desc.shapeType, desc.spatialReference.name, desc.spatialReference.factoryCode)
+
+if "URBAN" not in [f.name for f in arcpy.ListFields("tract_points")]:
+    print("tract_points has no URBAN field")
+if not arcpy.Exists("supermarkets"):
+    print("Run the Select step first")
+```
+
+These checks catch the silent problems from Chapter 2: two layers in different coordinate systems, a field that was never added, or an input that isn't there. A few lines that print the coordinate system and the feature count of each input at the start of a script are cheap insurance.
+
+### Batch processing a folder {#sec-auto-batch}
+
+**Batch processing** means running the same steps on many inputs. In ArcPy, `arcpy.ListFeatureClasses` and `arcpy.ListRasters` list datasets in the workspace, and `arcpy.ListFiles` lists files in a folder; Python's own `glob` module does the same for any folder. Suppose a state agency sends one CSV of tract population centers per county, named `tracts_durham.csv`, `tracts_orange.csv`, and so on. A loop turns each into points and runs the same function, `low_access`, on each one:
+
+```python
+import glob, os
+folder = os.path.join(home, "data", "raw", "tracts")
+for path in sorted(glob.glob(os.path.join(folder, "tracts_*.csv"))):
+    name = os.path.basename(path)[len("tracts_"):-len(".csv")]   # "durham"
+    out = low_access(path, f"low_access_{name}")
+    print(name, arcpy.management.GetCount(out)[0], "tracts")
+```
+
+Test the function on one input, and check it against the model or a case you can work out by hand, before you run it on all of them, and name every output after its input so that you can trace each result back to its file.
+
+## Cursors {#sec-cursors}
+
+Tools work on whole datasets. When you need to read or change values row by row, use a **cursor**, from the data access module `arcpy.da`. A cursor walks through a table one row at a time and hands you the values of the fields you asked for, in that order (@fig-cursor).
+
+![A cursor moves through a table one row at a time. A search cursor reads the fields you list; an update cursor can also change them; an insert cursor adds new rows at the end.](../images/automation-reproducibility/cursor.png){#fig-cursor fig-alt="A table of five tract rows with columns TRACT_ID, URBAN, DIST_MI, and LOW_ACC. An arrow labeled cursor points at the third row, which is highlighted. To the right, three labeled boxes: a search cursor reads (URBAN, DIST_MI) from the row as a tuple such as (1, 1.42); an update cursor reads the same row and writes LOW_ACC = 1 back with updateRow; an insert cursor adds a new row below the table with insertRow."}
+
+| Cursor | What it does | Key method |
+|:--|:--|:--|
+| `arcpy.da.SearchCursor` | Reads rows | iterate with `for` |
+| `arcpy.da.UpdateCursor` | Reads rows and changes or deletes them | `updateRow(row)`, `deleteRow()` |
+| `arcpy.da.InsertCursor` | Adds new rows | `insertRow(values)` |
+
+: The three data access cursors. {#tbl-cursors}
+
+@tbl-cursors lists the three kinds. Always open a cursor in a `with` block, which closes it and releases its lock on the data even if something goes wrong. Ask only for the fields you need, and let a where clause filter rows inside the database, which is faster than testing every row in Python.
+
+```python
+with arcpy.da.SearchCursor("low_access_durham", ["DIST_MI"], "URBAN = 1") as cur:
+    dists = [d for (d,) in cur]
+print(round(sum(dists) / len(dists), 2), "miles")      # mean distance, urban tracts
+with arcpy.da.UpdateCursor("low_access_durham", ["DIST_MI", "DIST_CLASS"]) as cur:
+    for row in cur:
+        row[1] = "under 1 mi" if row[0] < 1 else "1 to 10 mi" if row[0] <= 10 else "over 10 mi"
+        cur.updateRow(row)
+```
+
+Besides field names, cursors accept **tokens** that stand for parts of a feature: `OID@` for the object ID, `SHAPE@XY` for a point's coordinates, `SHAPE@AREA` and `SHAPE@LENGTH` for measures in the data's units, and `SHAPE@` for the whole geometry object. Field names in where clauses need different delimiters in different databases; `arcpy.AddFieldDelimiters(dataset, "URBAN")` adds the right ones, so a script still works when the data move.
+
+## When things go wrong {#sec-errors}
+
+Every script eventually meets an error. Read the last line of the message first: ArcPy errors carry a number and a description, such as **ERROR 000732: Dataset does not exist or is not supported** (a misspelled name, or the wrong workspace) or **ERROR 000725: Dataset already exists** (set `overwriteOutput`). The tool's help page and Esri's error reference explain each number.
+
+A script that runs many times, or unattended, should catch errors so that one bad file doesn't stop the rest, and so that the message says which input failed. Inside the batch loop above, the call becomes:
+
+```python
+    try:
+        low_access(path, f"low_access_{name}")
+    except arcpy.ExecuteError:                         # a geoprocessing tool failed
+        print(name, "failed:", arcpy.GetMessages(2))   # severity 2 means errors
+    except Exception as e:                             # anything else, such as a typo
+        print(name, "failed:", e)
+```
+
+The quietest errors raise nothing at all. Select with a where clause that matches nothing makes an empty output and succeeds, and every tool after it succeeds on nothing. Check counts after the steps that can come up empty, and raise your own error (`raise ValueError("No supermarkets selected")`) when a count is impossible. Then decide, for each workflow, whether a failure should stop the whole run, as it should when a later merge or report needs every input, or be reported while the loop goes on.
+
+## Making maps with arcpy.mp {#sec-arcpy-mp}
+
+Automating analysis is only half the job if someone still has to export a map for each county by hand. The **`arcpy.mp`** module (mp for mapping) opens an ArcGIS Pro project and changes its maps, layers, and layouts. It replaced the ArcMap module `arcpy.mapping`, which is why code that uses `arcpy.mapping` won't run in Pro. A script starts from the project, lists the map and layout it needs, and changes a layer's query, the map frame's extent, or a text element before exporting:
+
+```python
+aprx = arcpy.mp.ArcGISProject("CURRENT")       # the open project; use a path outside Pro
+m = aprx.listMaps("Food Access")[0]
+lyr = m.listLayers("triangle_low_access")[0]
+lyt = aprx.listLayouts("Food Access Layout")[0]
+mf = lyt.listElements("MAPFRAME_ELEMENT")[0]
+title = lyt.listElements("TEXT_ELEMENT", "Title")[0]
+
+for name in ["Chatham", "Durham", "Orange", "Wake"]:
+    lyr.definitionQuery = f"COUNTY = '{name}'"             # show one county
+    mf.camera.setExtent(mf.getLayerExtent(lyr))            # zoom to it
+    title.text = f"Low food access, {name} County"
+    lyt.exportToPDF(os.path.join(out_dir, f"low_access_{name}.pdf"))
+```
+
+The `list` functions take a name or a wildcard and return a list, which is why each line ends in `[0]`; if the element is named differently, `[0]` fails with an IndexError, so name your layout elements in the **Element** pane before you script them. `"CURRENT"` works only inside Pro, in the Python window or a notebook. For a set of maps that differ only in their extent, a **map series** may be simpler than a script; scripts earn their place when each page needs its own query, symbology, text, or file name.
+
+## Notebooks in ArcGIS Pro and ArcGIS Online {#sec-auto-notebooks}
+
+A **notebook** is a Jupyter document (`.ipynb`) that mixes text cells, written in Markdown, with code cells and their output. A good notebook reads like a lab report that can rerun itself: a title and purpose at the top, a cell that sets every path and environment, one step per cell with a sentence above it that says why, and a check after each step that prints a count or a value you can verify. Before you share one, restart it and run every cell in order, top to bottom. A notebook whose cells were run out of order can show results that its code, run fresh, would not produce.
+
+Notebooks in **ArcGIS Pro** run against the open project, with ArcPy and the project's maps at hand. Notebooks in **ArcGIS Online** are items in your account, like a web map or a hosted layer, that run in a container in Esri's cloud. They can be shared with a group or your organization, and others can open a copy and run it. ArcGIS Online offers more than one **runtime**, the set of packages a notebook runs with. The Standard runtime has the ArcGIS API for Python and many common packages, but not ArcPy. The Advanced runtime adds ArcPy, and it uses **credits** for every minute the notebook runs, as do the runtimes with a GPU. Your organization's administrator decides who may create notebooks and which runtimes they may use. That difference shapes the design of a cloud workflow. Analysis that needs ArcPy can run in Pro on your computer, or in an Advanced notebook if your organization pays for it. Work with web content, such as finding items, updating a hosted layer, or sharing results, needs only the ArcGIS API for Python, which runs in the Standard runtime.
+
+## Managing ArcGIS Online content with the ArcGIS API for Python {#sec-auto-api}
+
+The **ArcGIS API for Python**, imported as `arcgis`, works with web GIS. ArcPy works with data on your computer through ArcGIS Pro; the ArcGIS API for Python works with items in a portal such as ArcGIS Online: it can search for them, add and publish them, update hosted layers, and share them. It is installed in Pro's `arcgispro-py3` environment as well as in ArcGIS Online notebooks, so many workflows use both, with ArcPy for the analysis and the API for the sharing.
+
+Everything starts from a `GIS` object, which signs you in. In an ArcGIS Online notebook, `GIS("home")` uses the account that is running the notebook; in ArcGIS Pro, `GIS("pro")` uses the portal you are signed in to in Pro. Neither puts a password in your code, which matters, because a notebook is easy to share.
+
+```python
+from arcgis.gis import GIS
+gis = GIS("home")                     # GIS("pro") in an ArcGIS Pro notebook
+me = gis.users.me.username
+# Search: my feature layers about food access
+for item in gis.content.search(query=f"food access owner:{me}", item_type="Feature Layer"):
+    print(item.title, "|", item.type, "|", item.access, "|", item.id)
+# Add and publish: a zipped file geodatabase becomes a hosted feature layer
+folder = gis.content.folders.get()    # your root folder
+gdb_item = folder.add({"title": "Triangle food access", "type": "File Geodatabase",
+                       "tags": "GEOG 491, food access"}, file="triangle_food_access.gdb.zip").result()
+layer_item = gdb_item.publish()
+# Share: with a group, not with everyone
+group = gis.groups.search("title:GEOG 491")[0]
+layer_item.sharing.groups.add(group)
+```
+
+Three cautions go with that power. First, every item the API makes is real: publishing creates a hosted layer that uses storage **credits**, and a loop with a mistake can make a hundred of them, so test on one item and print what a loop is about to do before you let it act. Second, sharing is a decision about who can see data, and the same rules apply as in the ArcGIS Online interface: share with the smallest group that needs the item, and never share data about people more widely than their owner allows. Third, the API changes. Version 2.3, released in 2024, moved adding and sharing items to the folder and sharing objects used above, and many examples on the web still use the older `gis.content.add` and `item.share`. Print `arcgis.__version__` and record it in your README, along with your ArcGIS Pro version.
+
+## Scheduling notebook tasks {#sec-auto-schedule}
+
+The health department's last request was for results that update themselves. An ArcGIS Online notebook can do that with a **notebook task**: a schedule, set in the notebook's Tasks pane, that runs the notebook once, or every hour, day, week, or month, with no one at the keyboard. A typical task reads a new file or a web service, updates a hosted feature layer, and writes a line to a log, so that the department's dashboard always shows the latest store list.
+
+A scheduled notebook is the most automatic step in @fig-auto-ladder, and it needs the most care.
+
+- **Credits.** A task that runs on the Advanced runtime uses credits every time it runs, and any task uses credits for the services it calls and the storage it fills. A daily task runs 365 times a year, so estimate the cost before you schedule it, and choose the least frequent schedule that meets the need.
+- **Failure.** No one is watching at 2 a.m. The notebook should check its inputs and its outputs (did the new file arrive, are the counts plausible), raise an error rather than publish an empty layer, and write what it did to a log or a table that someone reads. Check the task's run history after the first few runs.
+- **Ownership.** A task runs as the notebook's owner. If that person leaves the organization, or their account loses a privilege, the task stops. Document who owns it, where it writes, and how to turn it off.
+- **Reproducibility.** A scheduled run uses whatever data are there that day. Keep a dated copy, or at least a dated summary, of each run's inputs and outputs if anyone may ask later why last March's map looked different.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The health department wants its food access layer refreshed every night, but the state sends a new store list four times a year. What schedule would you set, what would the notebook check before it overwrites the layer, and who should hear about it when a run fails?
+:::
+
+## Packaging and sharing a reproducible analysis {#sec-packaging}
+
+When a project is done, package it so it can be checked, shared, or picked up again a year later.
+
+- **Package Project** (Share tab > Package > Project, or the Package Project tool) bundles an ArcGIS Pro project with its maps, layouts, toolboxes, and local data into one `.ppkx` file. Include the toolboxes and, with the tool's option for additional files, the README, the data records, and the notebooks. Layers from web services are included as links, not copies, so keep your own copy of downloaded data in `data/raw`, with its data record. A **map package** (`.mpkx`) holds a single map and its data.
+- A documented model, with labels, parameter descriptions, and a summary, travels in its toolbox and can be run by someone who never opens ModelBuilder. Write the README last, after you have checked that its steps run, in that order, on the packaged copy.
+
+### Sharing a script {#sec-sharing}
+
+A script that only you can run is half shared. A **notebook** in the project, with notes between the code cells, is the easiest for a reader to follow. A **script tool** wraps a `.py` file in a geoprocessing dialog: in the script, `arcpy.GetParameterAsText(0)` reads the first box in the dialog, and `arcpy.AddMessage` writes to the tool's messages. A **Python toolbox** (`.pyt`) defines tools and their parameters entirely in Python, which makes the whole toolbox plain text. An ArcGIS Online notebook item shares a workflow with your organization. Whichever you choose, use relative paths (`aprx.homeFolder` gives the project's folder), say in the README which versions of Pro and the API it needs, and test it on a case you can check by hand. Good practice for scientific code is less about clever programming than about these small, steady habits [@wilson2017].
+
+The test of a reproducible project is simple: could a classmate, given only your folder or package, rerun your analysis and get your numbers? If they could, you have done the most important thing a GIS analyst can do to make their work trustworthy.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Getting the same result from the same data and the same methods is called: <select class='webex-select'><option value='blank'></option><option value='answer'>Reproducibility</option><option value=''>Replicability</option><option value=''>Robustness</option><option value=''>Generalizability</option></select>
+
+2.  Which ArcGIS Pro pane lets you copy the Python command for a tool you ran from its dialog? <select class='webex-select'><option value='blank'></option><option value='answer'>History</option><option value=''>Catalog</option><option value=''>Contents</option><option value=''>Element</option></select>
+
+3.  If a model variable `Name` holds "orange", the output name `low_access_%Name%` becomes: <select class='webex-select'><option value='blank'></option><option value=''>low_access_%Name%</option><option value='answer'>low_access_orange</option><option value=''>low_access_Name</option><option value=''>orange</option></select>
+
+4.  Near reports a distance of 3218.688 meters. How many miles is that? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["2"]'/>
+
+5.  To change a value in every row of a table, row by row, you would use: <select class='webex-select'><option value='blank'></option><option value=''>arcpy.da.SearchCursor</option><option value='answer'>arcpy.da.UpdateCursor</option><option value=''>arcpy.da.InsertCursor</option><option value=''>arcpy.Describe</option></select>
+
+6.  Which exception does a failed geoprocessing tool raise? <select class='webex-select'><option value='blank'></option><option value=''>IndexError</option><option value='answer'>arcpy.ExecuteError</option><option value=''>ValueError</option><option value=''>arcpy.ToolError</option></select>
+
+7.  In an ArcGIS Online notebook, which line signs in as the account running the notebook without a password in the code? <select class='webex-select'><option value='blank'></option><option value='answer'>gis = GIS("home")</option><option value=''>gis = arcpy.SignIn()</option><option value=''>gis = GIS("CURRENT")</option><option value=''>gis = GIS("anonymous")</option></select>
+
+8.  An ArcGIS Online notebook that needs ArcPy must use: <select class='webex-select'><option value='blank'></option><option value=''>The Standard runtime, which uses no credits</option><option value='answer'>The Advanced runtime, which uses credits while it runs</option><option value=''>Any runtime; all include ArcPy</option><option value=''>ArcGIS Pro only; ArcPy never runs in ArcGIS Online</option></select>
+
+<div class='webex-solution'><button>Show hint for question 4</button>
+
+A mile is 1,609.344 meters.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A result is **reproducible** if the same data and methods give the same answer, and **replicable** if new data and the same methods give a consistent one. In geography, a failure to replicate can be a real difference between places, but only if the original is reproducible.
+- A reproducible project has one folder with a standard structure, **relative paths**, untouched raw data, a **README**, a **data record** for each input, a decision log, an **AI-use log**, and the **History** pane as a backup.
+- **ModelBuilder** records a workflow as data, tools, derived data, and **parameters**. **Inline variable substitution** and **iterators** run one model over many inputs, and a documented model can be **exported to Python** as a start on a script.
+- In **ArcPy**, each tool is a function and `arcpy.env` holds the **environments**. **Describe**, the **List** functions, and **Exists** check inputs; a loop over a folder does **batch processing**; **cursors** read, change, and add rows; catching **arcpy.ExecuteError** reports which input failed; and **`arcpy.mp`** exports maps.
+- **Notebooks** in ArcGIS Pro and ArcGIS Online keep notes, code, and output together. In ArcGIS Online, ArcPy needs the **Advanced runtime**, which uses credits.
+- The **ArcGIS API for Python** searches, publishes, and shares ArcGIS Online items, starting from `GIS("home")` or `GIS("pro")`. Its changes are real, use credits, and decide who sees data.
+- A **notebook task** runs a notebook on a schedule. Plan for its credits, its failures, its owner, and a record of each run.
+- **Package Project** bundles a project, its toolboxes, and its documentation for sharing and archiving; keep your own copies of web data, and write the README last.
+
+Go back to the analyst in Durham. Which of the director's three requests would you meet with a model, which with a script, and which with a scheduled notebook, and what would you write down so that next quarter's map can be compared with this one?
+
+## Exercises
+
+1.  **Audit a project.** Open the project from an earlier lab in this book. List every input, where it came from, and whether you could download the same version today. Write the data record you wish you had kept.
+2.  **From history to model.** Run three tools by hand, then rebuild them as a model with the input, one setting, and the output as parameters. Run the model with two different settings, and compare its History entries with your original ones.
+3.  **Iterate.** Add Iterate Feature Classes or Iterate Files to the model from Exercise 2, and use inline substitution to give each output its input's name. Then export the model to Python. What did the export keep, and what would you have to add by hand?
+4.  **Describe everything.** Write a loop that prints the name, geometry type, coordinate system, and feature count of every feature class in a geodatabase from an earlier lab, and flags any that are not in NC State Plane.
+5.  **Find your content.** In an ArcGIS Online notebook, use the ArcGIS API for Python to list every item you own, with its type, its sharing level, and when it was last modified. Which items are shared more widely than they need to be?
+6.  **Plan a schedule.** Write a one-page plan for a notebook task that refreshes a hosted layer from Chapter 13's clinic access analysis: the schedule, the runtime, an estimate of the credits it would use from your organization's credit page, what it checks, where it logs, and who owns it.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Package a reproducible analysis from your own research, or from one of this book's labs, as an ArcGIS Pro project package. Include a notebook that runs the analysis from raw data to final numbers, a documented model or script tool, a README with software versions, and data records. Give the package to a classmate, ask them to reproduce your numbers without your help, and write up what they could and couldn't do.
+2.  Read Kedron and colleagues on reproducibility and replicability in geospatial research [-@kedron2021] and in geographical analysis [-@kedron2021ga], and Nüst and Pebesma on practical reproducibility [-@nust2021]. Choose a published GIS study in your field and assess whether you could reproduce it from what the paper and its supplements provide. Then say what a replication in another place would test, and how you would tell a real difference between places from a difference in methods.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- National Academies of Sciences, Engineering, and Medicine, *Reproducibility and Replicability in Science* [@nasem2019], the source of the definitions used here.
+- Peter Kedron and colleagues, "Reproducibility and replicability: opportunities and challenges for geospatial research" [@kedron2021], and "Reproducibility and replicability in geographical analysis" [@kedron2021ga].
+- Daniel Nüst and Edzer Pebesma, "Practical reproducibility in geography and geosciences" [@nust2021].
+- Paul Zandbergen, *Python Scripting for ArcGIS Pro* [@zandbergen2020], a full introduction to ArcPy, from tools and cursors to geometry and script tools.
+- Greg Wilson and colleagues, "Good enough practices in scientific computing" [@wilson2017], short, practical advice on data, code, and collaboration.
+
+### Online resources
+
+- *The Turing Way* [@turingway2022], a free, community-written handbook on reproducible research, with chapters on project structure, version control, and data management.
+- Esri's guide and reference for the ArcGIS API for Python, with sample notebooks for managing content, publishing layers, and administering an organization.
+
+### ArcGIS Pro help
+
+- "What is ModelBuilder?" and the ModelBuilder pages on model parameters, inline variable substitution, iterators, and exporting a model to Python.
+- "What is ArcPy?", "Accessing data using cursors", "Error handling with Python", the `arcpy.mp` introduction, "ArcGIS Notebooks in ArcGIS Pro", "Create a script tool", and "Package Project".
+
+### ArcGIS Online help
+
+- The ArcGIS Notebooks pages in the ArcGIS Online help, on creating and sharing notebooks, notebook runtimes and their credits, and scheduling notebook tasks.
+- The ArcGIS Online help on credits, on publishing hosted feature layers, and on sharing items with groups.

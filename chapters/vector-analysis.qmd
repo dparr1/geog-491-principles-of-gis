@@ -1,0 +1,271 @@
+---
+title: "Vector Analysis"
+---
+
+*Estimated reading time: about 24 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain Intersect, Union, Identity, Erase, and Clip as set operations, and predict which pieces and which attributes each one keeps.
+2.  Recognize sliver polygons, explain how separately digitized boundaries and XY tolerance create or remove them, and clean them up.
+3.  Transfer attributes from one layer to another with a spatial join, choosing the match option and the merge rule.
+4.  Estimate counts for zones that don't line up with census units by areal weighting, tell spatially extensive from intensive variables, and explain how dasymetric mapping relaxes the method's assumption.
+5.  Answer proximity questions with buffers, Thiessen polygons, and near tables.
+6.  Simplify lines and polygons with the Douglas-Peucker algorithm, and describe what simplification does to length, area, and shared boundaries.
+:::
+
+Suppose a watershed group in Orange and Durham counties is planning a stormwater campaign. It wants to knock on doors in each of the small watersheds that drain to the Eno River, so it needs the number of households in each one. It also wants to build a demonstration rain garden on public land: close to a stream, out of the floodplain, big enough to be worth the work, and near a school, so classes can visit. The census counts households in tracts and block groups, whose boundaries mostly follow roads. Watersheds follow ridges. The two sets of lines cut across each other everywhere.
+
+Both questions are **vector analysis**: combining layers of points, lines, and polygons to make new ones. This chapter covers the core operations behind them. **Overlay** combines polygons from two layers. A **spatial join** moves attributes between layers by location. **Areal interpolation** moves counts from one set of zones to another that doesn't line up with it. **Proximity** tools measure what is near what. And **generalization** decides how much detail a line needs to keep. You met most of the tools in GEOG 370. Here the questions are what each one assumes, and where its answer can quietly go wrong.
+
+## Overlay as set logic {#sec-va-overlay}
+
+An **overlay** combines the geometry of two layers to make a third. Every overlay tool cuts the inputs along each other's boundaries and then keeps some of the pieces. Which pieces it keeps is a question of set logic, the same AND, OR, and NOT you use in a where clause (Chapter 4). @fig-va-overlay shows the main tools on one pair of inputs, a layer A with two polygons and a layer B with one, and @tbl-va-overlay sums them up.
+
+![The main overlay tools applied to the same inputs: layer A with two polygons (A1 and A2) and layer B, a circle. Color shows whose attributes each output piece carries. Intersect keeps only the overlap, Union keeps everything, Identity keeps all of A, Erase removes B from A, and Clip keeps the overlap with A's attributes only.](../images/vector-analysis/overlay-logic.png){#fig-va-overlay fig-alt="Six small maps in two rows. The first shows the inputs: two blue rectangles side by side labeled A1 and A2, and a red circle B centered over their shared edge and sticking out above them. Intersect shows only the circle's part inside the rectangles, in green, split into A1 plus B and A2 plus B. Union shows both rectangles and the whole circle: the overlap in green labeled A1 plus B and A2 plus B, the rest of the rectangles in blue labeled A1 only and A2 only, and the part of the circle above the rectangles in yellow labeled B only. Identity shows the two rectangles with the overlap in green and the rest in blue, and the part of the circle outside them only as a dashed outline. Erase shows the two blue rectangles with a white circular hole where B was. Clip shows the overlap only, in blue, labeled A1 and A2, because it keeps A's attributes alone."}
+
+| Tool | Logic | Geometry kept | Attributes in the output |
+|---|---|---|---|
+| Intersect | A AND B | Only where both inputs overlap | Both layers' fields |
+| Union | A OR B | Everything in either input, cut where they overlap | Both layers' fields, blank where a layer is absent |
+| Identity | A, cut by B | All of A; B only where it overlaps A | Both layers' fields, B's blank outside B |
+| Erase | A NOT B | The parts of A outside B | A's fields only |
+| Clip | A, cut to B's outline | Only where both overlap | A's fields only |
+
+: The main overlay tools in ArcGIS Pro, with input A and overlay layer B. {#tbl-va-overlay}
+
+Two habits keep overlay results honest. First, **predict the output before you run the tool**: which pieces should exist, how many, and what attributes each should have. If Intersect returns more pieces than you expected, something in the inputs is off. Second, remember that **output attributes are copies, not measurements**. When Intersect cuts a tract in two, both pieces get the tract's full population. The tool doesn't divide anything; dividing counts is your job (@sec-va-areal-interpolation). Area and length fields in a geodatabase, `Shape_Area` and `Shape_Length`, are the exception: they are recomputed for every new piece.
+
+Clip and Intersect give the same shapes. Clip is for cutting data to a study area when you don't want the study area's fields; Intersect is for when the combination of attributes is the point ("which tract and which watershed is this piece in?"). Erase is the NOT, the natural tool for removing land that fails a rule, such as the floodplain from a set of candidate sites.
+
+ArcGIS Pro has two families of these tools: the classic ones in the Analysis toolbox's Overlay toolset, and faster **Pairwise** versions (**Pairwise Intersect**, **Pairwise Erase**, **Pairwise Clip**) that run in parallel. Their outputs can differ in small ways, so use one family throughout a workflow. Some tools and options need a higher license level; each tool's help page says which.
+
+Overlay is how vector **site screening** works. Each rule becomes a layer, and each layer is kept or removed: Intersect for "must be inside," Erase for "must be outside." The result is a **Boolean overlay**, in which land either passes every rule or fails. Chapter 7 does the same with rasters, and adds weights for rules that are better or worse rather than yes or no.
+
+## Slivers and tolerance {#sec-va-slivers}
+
+Overlay is exact about geometry, and that causes a familiar problem. Suppose a census tract boundary follows a ridge road, and a watershed divide follows the same ridge. The two lines were digitized by different agencies at different times, so they wobble around each other by a meter or two. Every place where they cross makes a long, thin piece in the overlay: a **sliver polygon**. A typical sliver is a few meters wide and hundreds of meters long, with almost no area.
+
+Slivers barely change totals, because their areas are tiny. They do damage elsewhere. They inflate feature counts, break joins that expect one row per zone, and pair zones that barely touch, such as a tract with a watershed it grazes. In a site screening, a sliver can pass every rule and appear as a "site" two meters wide.
+
+You can find slivers by their shape as well as their size. A useful measure is **thinness**, the ratio $4\pi A / P^2$ for area $A$ and perimeter $P$, which is 1 for a circle and close to 0 for a sliver. In practice, select pieces that are both small and thin, and look at them before you delete anything.
+
+Three ways to deal with slivers, from best to worst:
+
+1.  **Fix the source.** If two layers should share a boundary, make them share it: copy one layer's line into the other, or build a topology with a rule such as Must Not Have Gaps and validate it (Chapter 3).
+2.  **Snap during the overlay.** Chapter 3 explained the **XY tolerance**, the distance within which ArcGIS Pro treats two coordinates as the same. The default is 1 millimeter. Overlay tools such as Intersect and Union have an XY Tolerance parameter (and there is an environment setting of the same name), and a larger tolerance makes vertices that are close together coincide, so slivers narrower than the tolerance disappear. **Integrate** does the same to a layer before an overlay. The price is that every boundary in the data may move by up to the tolerance, so a tolerance large enough to remove a 2 m sliver can also shift real boundaries by 2 m.
+3.  **Clean up afterward.** **Eliminate** merges selected polygons, such as slivers, into the neighbor with which they share the longest border or that has the largest area. **Multipart To Singlepart** splits multipart pieces first, so that each sliver is its own feature.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A colleague sets the XY tolerance to 5 m to get rid of slivers between parcels and flood zones, then reports how many square meters of each parcel lie in the flood zone. Why should you be suspicious of the small numbers in that report?
+:::
+
+## Spatial joins and attribute transfer {#sec-va-spatial-join}
+
+An attribute join links two tables by a shared key, such as a GEOID. A **spatial join** links two layers by location: each feature in the **target** layer gets the attributes of the **join** features that meet a spatial condition. Spatial joins answer questions such as "which watershed is each school in?", "how many crashes fall in each block group?", and "what is the nearest fire station to each home, and how far is it?"
+
+The **Spatial Join** tool in ArcGIS Pro has three choices that decide the answer:
+
+- **Match option:** the spatial condition (@tbl-va-join).
+- **Join operation:** *one to one* writes one output row per target feature, and *one to many* writes one row for every matching pair. A school on a watershed boundary might match two watersheds. With one to one, it gets one of them, and with one to many, it appears twice.
+- **Merge rules:** with one to one, several join features can match one target, and each field's merge rule in the field map decides what the target receives: the first value, the sum, the mean, the minimum or maximum, a count, or the values joined into one text string. Summing the population of the points that fall in a polygon is a merge rule.
+
+| Match option | A target matches a join feature when... | Good for |
+|---|---|---|
+| Intersect | They touch or overlap at all | Lines or points that cross zones |
+| Within / Contains | One lies entirely inside the other | Points in polygons, small zones in large ones |
+| Have their center in | The target's center lies in the join feature | Assigning polygons to zones, roughly |
+| Largest overlap | The join feature covers the largest share of the target | Assigning a polygon that straddles zones to one of them |
+| Closest | The join feature is nearest, optionally within a search radius | Nearest facility, with a distance field |
+| Within a distance | They are within the search radius | Everything near something |
+
+: Common match options in ArcGIS Pro's Spatial Join tool. {#tbl-va-join}
+
+The most common mistake is to trust a one to one join for polygons that straddle zones. With the Intersect match option, a parcel that crosses a watershed divide matches both watersheds, and a one to one join quietly keeps one of them. Largest overlap, or a one to many join followed by a look at the duplicates, makes the choice visible. A second mistake is to forget **Keep All Target Features**: if it's off, targets with no match vanish from the output, and a count of "polygons with zero crashes" comes out as zero polygons.
+
+For counting points in polygons, **Summarize Within** is often simpler: it returns each polygon with a count and summary statistics of what falls inside it.
+
+## Areal interpolation and misaligned boundaries {#sec-va-areal-interpolation}
+
+The watershed group's first question is about counts in zones that the census doesn't use. This is the problem of **areal interpolation**: estimating values for one set of zones, the **target zones** (watersheds, school districts, flood zones, walk zones), from data published for another, the **source zones** (tracts, block groups, counties) [@goodchild1980]. It comes up whenever two agencies draw their own boundaries, which is nearly always. Chapter 4 introduced the simplest method, areal weighting, for one walk zone. This section treats it fully.
+
+### Extensive and intensive variables
+
+Before you move a variable from one set of zones to another, decide which kind it is (@tbl-va-variables).
+
+| Kind | What it is | Examples | How to move it to a target zone |
+|---|---|---|---|
+| Spatially extensive | A count or total that grows with the size of the zone | Population, households, children, housing units, acres of forest | Split it in proportion to area (or a better weight), then add the pieces |
+| Spatially intensive | A rate, ratio, average, or median that doesn't grow with the zone | Median income, percent in poverty, population density, average house value | Take a weighted mean of the source values, weighted by the estimated counts the rate refers to |
+
+: Extensive and intensive variables, and how each is interpolated. {#tbl-va-variables}
+
+Splitting a median income by area makes no sense: half of a tract doesn't have half the income. For an intensive variable, the target's value is a weighted mean. A watershed's median household income can be estimated as the mean of the tract medians, each weighted by the estimated households from that tract in the watershed. Strictly, a weighted mean of medians is not a median, so report it as an estimate. When you can, interpolate the counts behind a rate (people in poverty and people for whom poverty status is known) and compute the rate afterward.
+
+### Areal weighting
+
+**Areal weighting** splits each source zone's count in proportion to the share of its area in each target zone:
+
+$$\hat{y}_t = \sum_s y_s \frac{A_{st}}{A_s},$$
+
+where $y_s$ is the count in source zone $s$, $A_s$ is its area, and $A_{st}$ is the area of the piece of $s$ inside target zone $t$. In ArcGIS Pro, the steps are:
+
+1.  Save each source zone's area in a field, such as `SRC_AREA`, before the overlay. The overlay will recompute `Shape_Area` for the pieces, which is what you want for $A_{st}$, but the original area is lost unless you save it.
+2.  **Intersect** the source zones with the target zones.
+3.  Add a field for the weight, `Shape_Area / SRC_AREA`, and multiply each count by it.
+4.  **Summary Statistics** with the target zone's ID as the case field adds up the pieces.
+
+The **Apportion Polygon** tool does steps 2 to 4 in one run. It is worth using once you have done the steps by hand and know what it does.
+
+Areal weighting has a useful property: the pieces of each source zone add back up to its total, so no one is created or lost. Waldo Tobler called this the **pycnophylactic** (mass-preserving) property, and built a smooth interpolation method around it [@tobler1979]. Check it every time: the sum of the estimates over all targets should equal the total population of the source zones they cover. If it doesn't, some source zones were cut by the study area's edge, or slivers and gaps lost area.
+
+### The assumption, and dasymetric mapping
+
+Areal weighting assumes that each count is **spread evenly across each source zone**. People never are. They live in neighborhoods and towns, not in forests, farm fields, and reservoirs. @fig-va-areal shows what that does. The watershed takes a third of Tract 1's area but almost none of its homes, so areal weighting gives it about 400 of Tract 1's people, most of whom live outside it.
+
+![Areal and dasymetric weighting on simulated tracts. Left: each tract's population is split by the share of its area inside the watershed (green outline), giving 2,366 people. Right: each tract's population is split by the share of its residential land inside the watershed, giving 1,993. The simulated people (gray dots) show that 2,028 actually live inside.](../images/vector-analysis/areal-weighting.png){#fig-va-areal fig-alt="Two copies of the same map side by side. Three tall rectangles, Tracts 1 to 3, hold gray dots for simulated people, clustered in rectangular neighborhoods with a few scattered elsewhere. A green outline of a watershed with wavy sides covers the eastern third of Tract 1, all of Tract 2, and the western third of Tract 3. In the left map, the part of each tract inside the watershed is shaded green, and the labels read: Tract 1, 1,190 people, 35 percent of area inside, 416; Tract 2, 1,620 people, 100 percent, 1,620; Tract 3, 980 people, 34 percent, 331. The title gives an estimate of 2,366. In the right map, residential land is shaded light orange and the residential land inside the watershed darker orange. Tract 1's neighborhood lies almost entirely outside the watershed, so its label reads 3 percent of residential land inside, 39. Tract 2 is 100 percent, 1,620, and Tract 3 is 34 percent, 334. The title gives an estimate of 1,993. The legend says 2,028 simulated people actually live inside the watershed."}
+
+**Dasymetric mapping** fixes this by spreading each count only over the land where it can be, such as residential land cover, residential parcels, or building footprints [@mennis2003; @eicher2001]. In the simplest, binary form, the weight is the share of a source zone's residential land inside the target, not the share of its total area. In @fig-va-areal that cuts the error from about 17% to about 2%. Better ancillary data give better estimates, but every dasymetric layer has its own errors and its own date, which may not match the census.
+
+You don't always have to estimate. The census publishes basic decennial counts for **blocks**, the smallest census units, which in towns are small enough that adding up the blocks inside a target zone gives a very good estimate. Blocks carry only those basic counts, though, so for income, poverty, and other survey variables you are back to tracts and block groups, and to areal interpolation.
+
+ArcGIS Online offers another route: **Enrich Layer** estimates demographic variables for any polygon from Esri's own data and methods, and uses **credits** for every feature it enriches. It is convenient, but you can't see or change its assumptions, so an interpolation you did yourself is easier to explain and check.
+
+## Proximity: buffers, Thiessen polygons, and near tables {#sec-va-proximity}
+
+Many questions are about nearness: what lies within 150 m of a stream, which gauge is closest to each field, how far each home is from the nearest fire station. @fig-va-proximity shows the three main vector tools for them.
+
+![Three proximity tools on simulated data. A buffer marks the land within a distance of a feature; overlapping buffers can be dissolved into one shape or kept apart. Thiessen polygons divide the area so that every place belongs to its nearest point. The Near tool records each feature's distance to the closest feature in another layer.](../images/vector-analysis/proximity.png){#fig-va-proximity fig-alt="Three square panels. The first, Buffers, shows a winding blue stream with a green band 500 meters wide on each side, and three red squares for schools with red circles of 1 kilometer around them; two of the circles overlap and are drawn as one merged outline, with the inner arcs dotted to show where they would be if not dissolved. The second panel, Thiessen polygons, divides the square into nine colored, many-sided polygons, each around one dark triangle for a rain gauge, so that every place falls in the polygon of its nearest gauge. The third panel, Near, shows 28 circles for homes, each joined by a gray line to its nearest gauge and colored from pale yellow for close to dark red for nearly 3 kilometers away, with a color bar labeled NEAR_DIST in kilometers."}
+
+A **buffer** is the area within a set distance of a feature. Points become circles, lines become bands, and polygons grow outward (or shrink, with a negative distance). Three settings matter. **Dissolve** decides whether overlapping buffers merge into one shape, which is right for "land near any school," or stay separate, which is right when each school's area must keep its own attributes. **Multiple Ring Buffer** makes nested rings, such as 100, 200, and 500 m. And the method can be **planar** or **geodesic** (Chapter 2): in a projected coordinate system such as NC State Plane, planar buffers are accurate at local scales, but buffers of hundreds of kilometers, or on data in latitude and longitude, should be geodesic. **Pairwise Buffer** is the faster parallel version of Buffer.
+
+Often you don't need the buffer at all: **Select By Location** with *Within a distance* finds every parcel within 150 m of a stream directly. Make a buffer when you need its shape, to overlay it, measure it, or map it.
+
+**Thiessen polygons**, also called **Voronoi polygons**, divide an area so that every location belongs to the point it is nearest to [@thiessen1911; @okabe2000]. The boundary between two neighbors is the perpendicular bisector of the line joining them. They are the vector form of "nearest wins": the area each rain gauge represents, the approximate territory of each school or store if everyone went to the closest one, or the zone around each well. ArcGIS Pro makes them with **Create Thiessen Polygons**. They also underlie natural neighbor interpolation (Chapter 11). Two cautions: Thiessen polygons are straight-line territories, which may be far from real travel (Chapter 13), and the polygons at the edge of the points stretch out to whatever extent you set.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Thiessen polygons have three names because they were invented at least three times. The mathematician Peter Gustav Lejeune Dirichlet used them in the 1800s, Georgy Voronoi studied them in 1908, and Alfred Thiessen, an American meteorologist, used them in 1911 to average rainfall over large areas from scattered rain gauges [@thiessen1911]. Each field still tends to use its own name for the same shapes.
+:::
+
+The **Near** tool adds the distance from each input feature to the closest feature in another layer, in fields called `NEAR_FID` and `NEAR_DIST`, and optionally the coordinates and angle. **Generate Near Table** writes a separate table instead, and can list several near features for each input, ranked, within a search radius. That table is a distance matrix in long form, one row per pair, much like the origin-destination matrix of Chapter 13 but in straight lines. Distances to a polygon are measured from its nearest edge, so a home inside a park is 0 m from it. Spatial Join with the Closest match option and a distance field name gives the same nearest distance, and is a good check.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A county draws Thiessen polygons around its fire stations and calls them response areas. Name two things in the landscape that would make the real fastest-response areas differ from those polygons.
+:::
+
+## Generalization and simplification {#sec-va-generalization}
+
+A stream digitized from lidar may have a vertex every meter. That detail is right for a site plan, wasteful for a county map, and a burden for a web map that has to send every vertex to a phone. **Generalization** is the family of operations that reduce detail to fit a scale and purpose: simplifying, smoothing, merging, and leaving features out [@mcmaster1992]. Generalization is a cartographic choice about what a map at a given scale should show. Here the question is what it does to analysis.
+
+**Simplification** removes vertices while trying to keep a line's shape. The best-known method is the **Douglas-Peucker algorithm** [@douglas1973], shown in @fig-va-dp:
+
+1.  Join the line's first and last vertices with a straight segment.
+2.  Find the vertex farthest from that segment.
+3.  If its distance is less than the **tolerance**, drop every vertex between the ends. Otherwise keep that vertex, which splits the line in two, and repeat on each half.
+
+![The Douglas-Peucker algorithm. Top: on a short line, the farthest vertex from the segment joining the ends is 282 m away, more than the 60 m tolerance, so it is kept and the algorithm repeats on each half; 5 of the 9 vertices survive. Bottom: a simulated 4 km stream with 2,000 vertices simplified with tolerances of 5, 25, and 100 m.](../images/vector-analysis/douglas-peucker.png){#fig-va-dp fig-alt="Top row, three panels on a zigzag line of nine gray vertices. Step 1 draws a dashed red segment between the two end vertices, and an arrow from it to the highest vertex, labeled 282 meters is greater than 60 meters; that vertex is highlighted. Step 2 draws dashed red segments from each end to the highlighted vertex. The result panel shows the simplified line in dark blue through five of the nine vertices over the gray original. Bottom, one wide panel shows the same wiggly stream three times, stacked. With a 5 meter tolerance the simplified line keeps 88 of 2,000 vertices and 96 percent of the length and covers the original closely. With 25 meters it keeps 34 vertices and 95 percent of the length. With 100 meters it keeps 10 vertices and 89 percent of the length, and cuts straight across many small bends."}
+
+The tolerance is a distance in map units: no part of the simplified line is farther than the tolerance from the original. Notice in @fig-va-dp how much can go before the line looks different. A 5 m tolerance removes 96% of the vertices but keeps 96% of the length. Then notice what does change: **length always shrinks**, because a straight segment is the shortest path between its ends, and the shorter wiggles go first. A stream's length, a shoreline's length, and anything computed from them (such as stream density) depend on how the line was simplified. This is the coastline effect from Chapter 1: measured length depends on the scale of measurement [@mandelbrot1967].
+
+Other algorithms keep different things. **Visvalingam-Whyatt** removes, one at a time, the vertex whose triangle with its neighbors has the smallest area [@visvalingam1993], which tends to look more natural at small scales. **Bend simplification** (Wang-Müller) removes whole small bends rather than individual vertices. In ArcGIS Pro, **Simplify Line** and **Simplify Polygon** in the Cartography toolbox offer these methods, including "Retain critical points (Douglas-Peucker)," and **Generalize** in the Editing toolbox applies Douglas-Peucker to features in place.
+
+Polygons that share boundaries need care. Simplify two neighboring watersheds one at a time and their shared divide can be simplified two different ways, which opens gaps and overlaps between them: slivers again. Use the tools' options for checking and resolving topological errors, or **Simplify Shared Edges**, which simplifies a shared boundary once for every polygon that uses it. And keep the original data: simplify a copy for display or for the web, and run area and length measurements on the detailed version.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+You publish a watershed layer to ArcGIS Online as a hosted feature layer, and it draws slowly on phones. You simplify it with a 50 m tolerance. Which uses of the published layer are now fine, and which should go back to the original?
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Which overlay tool keeps only the areas where both inputs overlap, with both layers' attributes? <select class='webex-select'><option value='blank'></option><option value='answer'>Intersect</option><option value=''>Union</option><option value=''>Erase</option><option value=''>Clip</option></select>
+
+2.  You need all of the tracts, each labeled with its watershed where there is one. Which tool fits best? <select class='webex-select'><option value='blank'></option><option value=''>Intersect</option><option value=''>Erase</option><option value='answer'>Identity</option><option value=''>Clip</option></select>
+
+3.  Long, thin overlay pieces along two versions of the same boundary are called: <select class='webex-select'><option value='blank'></option><option value=''>Buffers</option><option value='answer'>Sliver polygons</option><option value=''>Thiessen polygons</option><option value=''>Multipart features</option></select>
+
+4.  A parcel crosses a watershed divide. Which Spatial Join match option assigns it to the watershed that covers most of it? <select class='webex-select'><option value='blank'></option><option value=''>Intersect</option><option value=''>Closest</option><option value='answer'>Largest overlap</option><option value=''>Within a distance</option></select>
+
+5.  Median household income is a spatially ___ variable, so it should not be split by area. <select class='webex-select'><option value='blank'></option><option value=''>extensive</option><option value='answer'>intensive</option><option value=''>topological</option><option value=''>geodesic</option></select>
+
+6.  Tract A has 1,000 people with 50% of its area in a watershed, and tract B has 3,000 people with 20% of its area in it. What is the areal-weighted estimate of the watershed's population? <input class='webex-solveme nospaces' data-tol='0.5' size='6' data-answer='["1100"]'/>
+
+7.  Thiessen polygons assign every location to: <select class='webex-select'><option value='blank'></option><option value=''>The largest point</option><option value='answer'>Its nearest point</option><option value=''>The point with the shortest travel time</option><option value=''>A random point</option></select>
+
+8.  Simplifying a line with the Douglas-Peucker algorithm makes its length: <select class='webex-select'><option value='blank'></option><option value='answer'>Shorter, or the same</option><option value=''>Longer</option><option value=''>Exactly the same</option><option value=''>Zero</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+Multiply each tract's population by the share of its area inside the watershed, then add the two pieces.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Overlay** tools are set operations: **Intersect** (AND), **Union** (OR), **Erase** (NOT), **Identity** (all of A, cut by B), and **Clip** (A cut to B's outline). Output attributes are copies; only the shape fields are recomputed.
+- **Sliver polygons** appear where two versions of the same boundary cross. Fix the source, snap with the **XY tolerance** or **Integrate**, or clean up with **Eliminate**, knowing that a large tolerance moves real boundaries too.
+- A **spatial join** transfers attributes by location. The **match option**, one to one or one to many, the **merge rules**, and Keep All Target Features decide the answer.
+- **Areal interpolation** moves values from **source zones** to **target zones**. Split **spatially extensive** counts by area and add them up; average **spatially intensive** rates with count weights.
+- **Areal weighting** assumes counts are spread evenly, and keeps each source zone's total (the **pycnophylactic** property). **Dasymetric mapping** spreads counts only where people live.
+- **Buffers**, **Thiessen polygons**, and **near tables** answer proximity questions in straight lines; Select By Location often does the job without a new layer.
+- **Douglas-Peucker** simplification keeps vertices farther than a tolerance from the simplified line. Lines always get shorter, and shared boundaries need to be simplified together.
+
+Go back to the watershed group. Which overlay, which interpolation, and which proximity tools would you use for its door-knocking counts and its rain garden site, and what would you tell its members about how far to trust the household numbers?
+
+## Exercises
+
+1.  **Predict the pieces.** Two layers each have three polygons. Sketch a case in which Intersect returns 4 features, Union 9, and Identity 6. Then run the tools in ArcGIS Pro on digitized versions and check.
+2.  **Hunt the slivers.** Union a county's census tracts with its HUC-12 watersheds from the Watershed Boundary Dataset. Run Multipart To Singlepart, add a thinness field ($4\pi A/P^2$), and map the pieces under 0.1 ha with thinness below 0.1. Where do they come from?
+3.  **Extensive or intensive.** For each of these, say which kind it is and how to move it to a school district: total housing units, percent of housing units vacant, median year built, number of children under 5, and population density.
+4.  **Areal weighting by hand.** A watershed contains 25% of tract A (2,400 households, median income \$52,000) and 60% of tract B (1,000 households, median income \$80,000). Estimate its households and its household-weighted median income.
+5.  **Buffer or select.** Find the public parcels within 300 m of a greenway two ways: with Pairwise Buffer and Intersect, and with Select By Location. Do you get the same parcels? Which would you use in a ModelBuilder model (Chapter 17), and why?
+6.  **Simplify and measure.** Download a detailed coastline or stream layer for a North Carolina county. Simplify it with Douglas-Peucker at 5, 25, and 100 m, and plot the length against the tolerance. At what tolerance does the length drop by 10%?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Dasymetric mapping.** Interpolate block group population to HUC-12 watersheds three ways: areal weighting, binary dasymetric weighting with developed land cover from the National Land Cover Database, and dasymetric weighting with building footprints. Use the sum of census block counts in each watershed as the reference, and report the error of each method. Where does each method fail, and why? Read Mennis [-@mennis2003] and Eicher and Brewer [-@eicher2001] before you design the comparison.
+2.  **Sensitivity to slivers and tolerance.** Repeat an overlay of tracts and watersheds with the XY tolerance set to the default, 0.5 m, 2 m, and 5 m, and with and without Eliminate. For each run, record the number of output features, the number of slivers, the area-weighted estimates, and how far the boundaries moved. Which results are sensitive to the setting, and which are not? Write a short methods paragraph that states the setting you would use and why.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Michael Goodchild and Nina Lam's paper that framed areal interpolation as a GIS problem [-@goodchild1980], and Waldo Tobler's pycnophylactic interpolation [-@tobler1979].
+- Jeremy Mennis on dasymetric mapping of population [-@mennis2003], and Cory Eicher and Cynthia Brewer's comparison of dasymetric methods [-@eicher2001].
+- Atsuyuki Okabe and colleagues' book on Voronoi diagrams and their uses [-@okabe2000], and Alfred Thiessen's short paper on rainfall averages [-@thiessen1911].
+- David Douglas and Thomas Peucker's paper on line simplification [-@douglas1973], Maheswari Visvalingam and Duncan Whyatt's alternative [-@visvalingam1993], and Robert McMaster and Stuart Shea's book on generalization [-@mcmaster1992].
+
+### Online resources
+
+- The Census Bureau's TIGER/Line files and block-level decennial counts, for building your own reference counts.
+- The USGS Watershed Boundary Dataset, which publishes HUC-12 watersheds for the whole country.
+- ArcGIS Living Atlas of the World, which has American Community Survey layers by tract and watershed boundary layers that you can add to a map in ArcGIS Pro or ArcGIS Online.
+
+### ArcGIS Pro help
+
+- "An overview of the Overlay toolset", "Intersect (Analysis)", "Union (Analysis)", "Identity (Analysis)", "Erase (Analysis)", "Pairwise Intersect (Analysis)", and "Apportion Polygon (Analysis)" in the ArcGIS Pro help.
+- "Spatial Join (Analysis)", "Summarize Within (Analysis)", and "Select Layer By Location (Data Management)".
+- "Buffer (Analysis)", "Create Thiessen Polygons (Analysis)", "Near (Analysis)", and "Generate Near Table (Analysis)".
+- "Eliminate (Data Management)", "Integrate (Data Management)", and "XY Tolerance (Environment setting)".
+- "Simplify Line (Cartography)", "Simplify Polygon (Cartography)", and "Simplify Shared Edges (Cartography)".
+- In ArcGIS Online help: "Enrich Layer" (Map Viewer analysis, which uses credits) and "Share a hosted feature layer".

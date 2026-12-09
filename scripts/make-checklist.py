@@ -66,7 +66,7 @@ def short(d):
 chapter_files = []
 for line in (ROOT / "_quarto-site.yml").read_text().splitlines():
     m = re.match(r"\s*- (chapters/[\w-]+\.qmd)\s*$", line)
-    if m and not re.search(r"-(quiz|exercise)\.qmd$", m.group(1)):
+    if m and not re.search(r"-(quiz|exercise)\.qmd$|-extra-", m.group(1)):
         chapter_files.append(m.group(1))
 CHAPTER = {i: f for i, f in enumerate(chapter_files, 1)}
 MINUTES = {}

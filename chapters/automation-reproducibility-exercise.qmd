@@ -1,0 +1,278 @@
+# Lab exercise: Automating Food Access Across the Triangle {.unnumbered}
+
+This lab goes with [Chapter 17, Automation, Scripting, and Reproducible GIS](automation-reproducibility.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch17_Triangle_Food_Access_Automation_ArcGIS_Pro.docx)
+- **Data:** [ch17_food_access_automation.zip](../exercises/data/ch17_food_access_automation.zip), a folder of **simulated** data: a list of 349 food stores, and one file of tract population centers for each of Chatham, Durham, Orange, and Wake Counties, plus a file for Person County. Towns sit at their real places so the pattern looks familiar, but no tract, store, or count is real. Coordinates are in NAD83(2011) NC State Plane meters (WKID 6542).
+- **ArcGIS Online:** you need your UNC ArcGIS Online account, signed in to ArcGIS Pro, and the course group your instructor names. Publishing a small hosted layer uses a small amount of your organization's storage credits.
+:::
+
+Suppose the county health departments of the Triangle ask for a food access analysis of the kind you could do by hand with the proximity tools of Chapter 6: which tracts are far from a supermarket, using the USDA's rule of more than 1 mile in urban tracts and more than 10 miles in rural ones. They want it for every county, they will send new files every quarter, and they want the results online. Clicking through the tools once per county per quarter is slow and easy to get wrong. In this lab you will rebuild the point-and-click workflow as a ModelBuilder model, then as an ArcPy function in a notebook, run it on a whole folder of county files, handle a file that is broken, and share the notebook and its results through ArcGIS Online. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). The code you need is in the steps below, with a few blanks for you to fill in. Write and fix it yourself. If you use AI for something the policy allows, such as understanding an error message, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 17 argues that a workflow you can rerun is a better record than a trail of clicks, and that each step from a model to a script to a shared notebook makes the work easier to repeat and to check. This lab takes one workflow up that ladder. It also shows two problems that only appear when work is automated: a file that breaks the pattern, and the need to check that the automated answer is the same as the one you would get by hand.
+
+**Knowledge you will use and build**
+
+- Project folders, README, and the History pane (Chapter 17, A reproducible ArcGIS Pro project).
+- Model parameters, value variables, inline variable substitution, and exporting a model (ModelBuilder: a bridge to code).
+- ArcPy tools and environments, Describe and ListFields, batch processing, and cursors (ArcPy basics; Describing, listing, and batch processing; Cursors).
+- Error handling (When things go wrong).
+- Notebooks and the ArcGIS API for Python (Notebooks in ArcGIS Pro and ArcGIS Online; Managing ArcGIS Online content with the ArcGIS API for Python).
+- Proximity with Near from Chapter 6, and projected coordinates from Chapter 2.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with counts of tracts and distances in miles where asked.
+- Includes a screenshot of your model, your notebook (`.ipynb`) or its cells pasted into the answer sheet, and the link to your ArcGIS Online items.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 17 (parameter, inline substitution, environment, cursor, ExecuteError, batch processing, reproducible).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a count is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Set up the project and check the inputs | 1 |
+| Q2 | Build, document, and run the model | 3 |
+| Q3 | Rebuild the model as an ArcPy function and check it | 2 |
+| Q4 | Batch process the folder and summarize with cursors | 3 |
+| Q5 | Find and handle the problem file (analyze) | 2 |
+| Q6 | Share the notebook and its output through ArcGIS Online | 2 |
+| Q7 | Document the workflow and judge its reproducibility (evaluate) | 2 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Organize a project folder and keep raw data separate from outputs.
+- Build a model with input, value, and output parameters, and document it.
+- Read an exported model and turn it into a Python function.
+- Loop over a folder of files, catch errors, and check inputs with ListFields.
+- Read and add rows with search and insert cursors.
+- Publish a hosted feature layer, upload a notebook, and find your items with the ArcGIS API for Python.
+
+#### Task
+
+You will set up a project, build a model that flags low-access tracts in Durham County, and check its count. Then you will write the same workflow as a Python function in a notebook, check that it gives the same answer, and run it on every county file in the folder. One file is broken on purpose: you will find out how, and make the loop report it and go on. Last, you will share the results and the notebook through ArcGIS Online and write the README. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | What it is | Fields you use |
+|---|---|---|
+| `stores.csv` | 349 simulated food stores in and around the Triangle, with types modeled on the USDA SNAP retailer list | `STORE_TYPE`, `COUNTY`, `X`, `Y` |
+| `tracts/tracts_<county>.csv` | One file per county of simulated tract population centers | `TRACT_ID`, `COUNTY`, `URBAN` (1 urban, 0 rural), `POP`, `X`, `Y` |
+
+All coordinates are NAD83(2011) NC State Plane meters (WKID 6542), so distances come out in meters. You need ArcGIS Pro 3.x and an ArcGIS Online account that can publish hosted feature layers.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 6 | Part 1. Set up the project and check the inputs |
+| 6 to 20 | Part 2. Build the model |
+| 20 to 30 | Part 3. From model to function |
+| 30 to 42 | Part 4. Batch process the folder |
+| 42 to 52 | Part 5. Share through ArcGIS Online |
+| 52 to 60 | Part 6. Write the README |
+
+#### Part 1. Set up the project and check the inputs (6 minutes)
+
+1. Create a new ArcGIS Pro project (**Map** template) named `food_access_auto`, with **Create a new folder for this project** checked. In its folder, make the subfolders `data/raw`, `models`, `docs`, and `output`.
+2. Unzip the lab data and copy the contents of its `food_access_data` folder into `data/raw`, so that you have `data/raw/stores.csv` and the folder `data/raw/tracts`. Treat `data/raw` as read-only from now on.
+3. Run **XY Table To Point** on `stores.csv`, with X Field `X`, Y Field `Y`, and the coordinate system **NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters)** (WKID 6542). Save the output in the project geodatabase as `stores`.
+4. Run **Summary Statistics** on `stores` with Statistics Field `STORE_ID` and type Count, and Case Field `STORE_TYPE`, to see how many stores of each type there are. Supermarkets are the types `Supermarket` and `Super Store`. **(Q1)**
+5. In the Catalog pane, right-click the `models` folder (add a folder connection to the project folder first if you need one) > **New > Toolbox (.atbx)**, named `food_access_auto.atbx`.
+
+#### Part 2. Build the model (14 minutes)
+
+1. Right-click `food_access_auto.atbx` > **New > Model**. In the model's **Properties**, name it `FoodAccess`, label it "Food Access", and write a one-sentence summary of what it does.
+2. Drag in these tools and connect them as in the model figure in Chapter 17 (without the iterator):
+    - **XY Table To Point** on `data/raw/tracts/tracts_durham.csv`, with X Field `X`, Y Field `Y`, and the same coordinate system as in Part 1. Output: `%scratchGDB%\tract_pts`.
+    - **Select** on `stores`, with the expression `STORE_TYPE IN ('Supermarket', 'Super Store')`. Output: `%scratchGDB%\supermarkets`.
+    - **Near** with Input Features `tract_pts` and Near Features `supermarkets`. The data are projected in meters, so the default planar method gives `NEAR_DIST` in meters.
+    - **Calculate Field** on the output of Near: field `DIST_MI`, field type Double, expression `!NEAR_DIST! / 1609.344`.
+    - **Calculate Field** on that output: field `LOW_ACC`, field type Short, expression `low(!URBAN!, !DIST_MI!, %urban_mi%, %rural_mi%)`, and the code block below.
+    - **Copy Features** at the end, with output `model_durham` in the project geodatabase.
+3. Create two **value variables** of type Double (ModelBuilder tab > **Variable**), rename them `urban_mi` (value 1) and `rural_mi` (value 10), and connect each to the second Calculate Field as a **precondition**, so that the model knows the tool uses them. The expression uses them through inline substitution. The code block is:
+
+    ```python
+    def low(urban, dist, urban_mi, rural_mi):
+        limit = urban_mi if urban == 1 else rural_mi
+        return 1 if dist > limit else 0
+    ```
+
+4. Make the tracts CSV, `stores`, `urban_mi`, `rural_mi`, and the Copy Features output into **parameters** (right-click > Parameter). Give each tool and variable a plain label, and add a canvas label next to the second Calculate Field that explains the 1-mile and 10-mile rule. **(Q2)**
+5. **Validate** and **Save** the model. Take a screenshot of the diagram. **(Q2)**
+6. Close ModelBuilder, double-click `Food Access` in the Catalog pane to open it as a tool, and run it with the default values. Open the output's attribute table, and use **Select By Attributes** to count tracts with `LOW_ACC = 1`. Then run the tool again with `urban_mi` set to 0.5 and the output named `model_durham_half`, and count again. **(Q2)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** XY Table To Point keeps every column of the CSV, so `URBAN` reaches the Calculate Field step. If Calculate Field says a field doesn't exist, check the field names in the output of XY Table To Point.
+:::
+
+#### Part 3. From model to function (10 minutes)
+
+1. Open the model again. On the ModelBuilder tab, use **Export** to export it to a Python file in your `models` folder. Open the file in Notepad or the notebook editor and read it. Note two things in it that would stop it running on a classmate's computer, or on another county, without changes. **(Q3)**
+2. On the **Insert** tab, click **New Notebook**, rename it `triangle_food_access` in the Catalog pane, and add a Markdown cell at the top with your name, the date, and one sentence on what the notebook does.
+3. In the first code cell, set up the paths and environments and select the supermarkets once. Fill in the blank with the same expression as in the model.
+
+    ```python
+    import os, glob
+    import arcpy
+
+    aprx = arcpy.mp.ArcGISProject("CURRENT")
+    home = aprx.homeFolder                                  # the project folder
+    arcpy.env.workspace = os.path.join(home, "food_access_auto.gdb")
+    arcpy.env.overwriteOutput = True
+    sr = arcpy.SpatialReference(6542)                       # NC State Plane meters
+    folder = os.path.join(home, "data", "raw", "tracts")
+
+    arcpy.analysis.Select("stores", "supermarkets", "___")
+    print(arcpy.management.GetCount("supermarkets")[0], "supermarkets")
+    ```
+
+4. In the next cell, write the model as a function. Fill in the blank with the expression that turns meters into miles.
+
+    ```python
+    code_block = """
+    def low(urban, dist, urban_mi, rural_mi):
+        limit = urban_mi if urban == 1 else rural_mi
+        return 1 if dist > limit else 0
+    """
+
+    def low_access(csv_path, out_name, urban_mi=1, rural_mi=10):
+        """Flag tracts whose population center is far from a supermarket."""
+        pts = os.path.join(arcpy.env.scratchGDB, "tract_pts")
+        arcpy.management.XYTableToPoint(csv_path, pts, "X", "Y", coordinate_system=sr)
+        arcpy.analysis.Near(pts, "supermarkets")
+        arcpy.management.CalculateField(pts, "DIST_MI", "___", "PYTHON3",
+                                        field_type="DOUBLE")
+        arcpy.management.CalculateField(pts, "LOW_ACC",
+                                        f"low(!URBAN!, !DIST_MI!, {urban_mi}, {rural_mi})",
+                                        "PYTHON3", code_block, field_type="SHORT")
+        arcpy.management.CopyFeatures(pts, out_name)
+        return out_name
+    ```
+
+5. **Check it.** In a new cell, run it for Durham and count the flagged tracts with a search cursor. Compare the count with your model's. If they differ, find out why before you go on. **(Q3)**
+
+    ```python
+    out = low_access(os.path.join(folder, "tracts_durham.csv"), "script_durham")
+    with arcpy.da.SearchCursor(out, ["LOW_ACC"]) as cur:
+        n_low = sum(flag for (flag,) in cur)
+    print(n_low, "low-access tracts in Durham")
+    ```
+
+#### Part 4. Batch process the folder (12 minutes)
+
+1. Loop over every tract file in the folder, run the function, and collect a summary for each county with a search cursor. Fill in the blank so that `far` keeps the largest distance.
+
+    ```python
+    rows = []
+    for path in sorted(glob.glob(os.path.join(folder, "tracts_*.csv"))):
+        name = os.path.basename(path)[len("tracts_"):-len(".csv")]   # "durham"
+        try:
+            out = low_access(path, f"low_access_{name}")
+            n = low = 0
+            far = 0.0
+            with arcpy.da.SearchCursor(out, ["LOW_ACC", "DIST_MI"]) as cur:
+                for flag, dist in cur:
+                    n += 1
+                    low += flag
+                    far = ___
+            rows.append((name, n, low, round(far, 2)))
+            print(name, n, low, round(far, 2))
+        except arcpy.ExecuteError:
+            print(name, "failed:", arcpy.GetMessages(2))
+        except Exception as e:
+            print(name, "failed:", e)
+    ```
+
+    Copy the results into the table for Q4, and copy what the loop printed for the county that failed. **(Q4, Q5)**
+
+2. **Find the problem.** Open the file that failed from the Catalog pane, or use the cell below, and compare its fields with Durham's. What is different? **(Q5)**
+
+    ```python
+    for f in ["tracts_durham.csv", "tracts_person.csv"]:
+        print(f, [fld.name for fld in arcpy.ListFields(os.path.join(folder, f))])
+    ```
+
+3. **Fail clearly.** Add a check to `low_access`, right after the XY Table To Point line, that stops with a plain message when the `URBAN` field is missing. Run the function cell and the loop again, and record what the loop prints for the problem file now. **(Q5)**
+
+    ```python
+        if "URBAN" not in [f.name.upper() for f in arcpy.ListFields(pts)]:
+            raise ValueError(f"{os.path.basename(csv_path)} has no URBAN field")
+    ```
+
+4. Save the summary as a table with an insert cursor, and merge the county outputs into one feature class for sharing:
+
+    ```python
+    arcpy.management.CreateTable(arcpy.env.workspace, "county_summary")
+    for fld, ftype in [("COUNTY", "TEXT"), ("TRACTS", "LONG"),
+                       ("LOW_ACC", "LONG"), ("FAR_MI", "DOUBLE")]:
+        arcpy.management.AddField("county_summary", fld, ftype)
+    with arcpy.da.InsertCursor("county_summary", ["COUNTY", "TRACTS", "LOW_ACC", "FAR_MI"]) as cur:
+        for row in rows:
+            cur.insertRow(row)
+
+    arcpy.management.Merge([f"low_access_{r[0]}" for r in rows], "triangle_low_access")
+    print(arcpy.management.GetCount("triangle_low_access")[0], "tracts in triangle_low_access")
+    ```
+
+    **(Q4)**
+
+#### Part 5. Share through ArcGIS Online (10 minutes)
+
+1. Add `triangle_low_access` to the map and symbolize it by **Unique Values** on `LOW_ACC`. Check in the Catalog pane's Portal tab that you are signed in to your UNC ArcGIS Online account.
+2. Right-click the layer > **Sharing > Share As Web Layer**. Name it `triangle_low_access_` followed by your Onyen, choose a hosted **Feature** layer, add a summary that says the data are simulated, and share it with the course group only (not with Everyone). **Analyze**, fix any errors, and **Publish**. A hosted layer this small uses very few storage credits, but it does use some, so delete it at the end of the semester if your instructor asks. **(Q6)**
+3. Save the notebook. In ArcGIS Online, go to **Content**, add a new item from your computer, choose `triangle_food_access.ipynb` from your project folder, and save it as a notebook item with a title, a summary, and tags. Share it with the course group. You don't need to run it in ArcGIS Online: it uses ArcPy, which needs the Advanced runtime, and that runtime uses credits. **(Q6)**
+4. Back in your Pro notebook, use the ArcGIS API for Python to find both items. Copy what it prints. **(Q6)**
+
+    ```python
+    import arcgis
+    from arcgis.gis import GIS
+    gis = GIS("pro")                          # the portal you are signed in to in Pro
+    me = gis.users.me.username
+    print("ArcGIS API for Python", arcgis.__version__, "signed in as", me)
+    for item in gis.content.search(query=f"owner:{me} triangle", max_items=20):
+        print(item.title, "|", item.type, "|", item.access, "|", item.id)
+    ```
+
+#### Part 6. Write the README (8 minutes)
+
+1. Open the **History** pane (Analysis tab > History). Find the entries from your model runs and from the notebook. Note whether the notebook's tool runs appear there. **(Q7)**
+2. In the project folder, write `README.txt`: what the project does; that the data are simulated and where they came from; the ArcGIS Pro version (Project > About) and the ArcGIS API for Python version from Part 5; the order to run things in (Part 1 setup, then either the model or the notebook cells in order); where the outputs go; the ArcGIS Online item IDs; and who made it. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** How many stores are in `stores`, and how many are supermarkets (`Supermarket` plus `Super Store`)? What coordinate system did you give the points, and why does it matter for Near that it is projected in meters? *(1 pt)*
+
+**Q2.** Paste the screenshot of your model. List its parameters and say why each one is a parameter. How many Durham tracts did the model flag with 1 and 10 miles, and with 0.5 and 10 miles? *(3 pts)*
+
+**Q3.** Name two things in the exported Python file that would have to change for it to run on a classmate's computer or another county. Paste your completed `low_access` function. Did the function flag the same number of Durham tracts as the model? If not, what caused the difference and how did you fix it? *(2 pts)*
+
+**Q4.** Fill in the table from your loop, and say how many tracts are in `triangle_low_access`. Why does `low_access` use the whole store list, including stores outside the four counties, rather than only the stores in each county? *(3 pts)*
+
+| County | Tracts | Low access | Farthest tract (miles) |
+|---|---|---|---|
+| Chatham |   |   |   |
+| Durham |   |   |   |
+| Orange |   |   |   |
+| Wake |   |   |   |
+
+**Q5.** Which file failed, and what was wrong with it? Paste what the loop printed for it before and after you added the check. Why is a clear error better than the first message, and when would it be better for the loop to stop at the first error than to report it and go on? *(2 pts)*
+
+**Q6.** Paste the links to your hosted layer and your notebook item, and what the ArcGIS API for Python cell printed. Who can see each item? What uses credits in this part, and what would have used more? *(2 pts)*
+
+**Q7.** Paste your README. Did the notebook's tool runs appear in the History pane? Of the three records you now have (the model, the notebook, and the History pane), which would you give a colleague who has to rerun this analysis next quarter with new files, and why? Name one thing that could still make next quarter's result differ for reasons that have nothing to do with food access. *(2 pts)*

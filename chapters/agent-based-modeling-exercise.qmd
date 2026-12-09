@@ -1,0 +1,327 @@
+# Lab exercise: Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro {.unnumbered}
+
+This lab goes with [Chapter 15, Agent-Based Modeling](agent-based-modeling.qmd). It takes about an hour in ArcGIS Pro, with an optional last step in ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch15_Schelling_Model_ArcGIS_Pro.docx)
+- **Data:** [GEOG491_Ch15_schelling_blocks.zip](../exercises/data/GEOG491_Ch15_schelling_blocks.zip), also on Canvas. It holds `abm_blocks.json`, 900 **simulated** city blocks about 150 m across, in NAD83(2011) NC State Plane meters (WKID 6542), and `abm_block_neighbors.csv`, a backup copy of the block neighbor table. The blocks sit near Durham only so that they draw on a basemap. They are not real blocks, and the two groups of households in the model are made up. Your instructor may also give you Durham County's 2020 census block groups to try in Part 3.
+:::
+
+Suppose a group of Durham residents planning a public forum on housing asks your class a pointed question: if a neighborhood is segregated today, does that mean the people who live there want it to be? Thomas Schelling's model is a way to test one piece of that question. In this lab you will run Schelling's segregation model in an ArcGIS Pro notebook, first on a grid and then on polygons with neighbors found by Pro, run it many times over a range of thresholds, and map and animate the results in Pro. Then you will answer the forum. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). The code you need is given below. If you use AI for something the policy allows, such as explaining an error message from a cell, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 15 explains how simple rules followed by many agents can produce an emergent pattern, how agents are coupled to GIS data, and why a stochastic model must be run many times. This lab puts those ideas to work on the best-known agent-based model in geography. You will see the pattern emerge, change the rules and the environment, run a parameter sweep, and judge what the model can and can't say about a real city.
+
+**Knowledge you will use and build**
+
+- Complex systems and emergence (Chapter 15, Complex systems and emergence).
+- Agents, attributes, rules, environment, and time steps (The anatomy of an agent-based model).
+- Polygon adjacency and the split of work between Pro and a notebook (Coupling agents to GIS data), with contiguity from Chapter 12 and notebooks from Chapter 17.
+- Seeds, repeated runs, and parameter sweeps (Stochasticity, repeated runs, and sensitivity).
+- Verification, validation, and the ODD protocol (Is the model right?, and Describing a model: the ODD protocol).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for.
+- Includes the grid map, the start and end maps of the blocks, the sweep chart, and the map of the three thresholds.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 15 (agent, attribute, rule, environment, time step, emergence, threshold, seed, stochastic, parameter sweep, verification, validation, ODD).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Run the model on a grid and map the result | 1 |
+| Q2 | Change a parameter and compare the outcomes | 2 |
+| Q3 | Build polygon neighbors in Pro | 2 |
+| Q4 | Run the model on polygons and animate it | 2 |
+| Q5 | Run and interpret a parameter sweep | 3 |
+| Q6 | Judge the model's verification and limits (evaluate) | 2 |
+| Q7 | Describe the model and answer the forum (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Run Python code in an ArcGIS Pro notebook, and read and write geodatabase data with ArcPy.
+- Turn a NumPy array into a raster and polygons into a neighbor table.
+- Write model results to fields, and build a time-enabled layer to animate a model run.
+- Run a model many times with a Python loop, and chart and map the results.
+- Optionally, share a time-enabled web map to ArcGIS Online.
+
+#### Task
+
+You will run one model, Schelling's, on two environments. In both, each site (a grid cell or a block) holds one household from group A or group B, or is empty. Each time step, every household whose share of like neighbors is below the **similarity threshold** is unhappy and moves to a randomly chosen empty site. The run stops when every household is happy, or after 100 steps. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Simulated blocks | `abm_blocks.json` in the lab zip (made with a seeded generator; not real blocks) | 900 polygons with a `BLOCK_ID` from 1 to 900 |
+| Backup neighbor table | `abm_block_neighbors.csv` in the lab zip | Use only if Polygon Neighbors fails (Part 3) |
+| Durham County block groups (optional) | 2020 TIGER/Line block groups, prepared by your instructor | A second, real set of polygons for Part 3 |
+
+You need ArcGIS Pro 3.x with its default Python environment (`arcgispro-py3`), which includes ArcPy, NumPy, and pandas. You don't need to install anything.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. The project and the model |
+| 8 to 20 | Part 2. Schelling on a grid |
+| 20 to 35 | Part 3. Neighbors from polygons |
+| 35 to 42 | Part 4. Schelling on polygons, animated |
+| 42 to 54 | Part 5. A parameter sweep |
+| 54 to 60 | Part 6. Verification, limits, and the answer |
+
+#### Part 1. The project and the model (8 minutes)
+
+1. Create a project `schelling_abm` from the **Map** template. Its default geodatabase is `schelling_abm.gdb`. Set the map's coordinate system to NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542.
+2. Unzip `GEOG491_Ch15_schelling_blocks.zip` into the project's home folder.
+3. On the **Insert** tab, choose **New Notebook**. Rename it `schelling`. In a notebook, you type code in a cell and run it with **Shift+Enter**.
+4. Paste this cell and run it. It defines the whole model in five short functions. Nothing happens yet, which is correct.
+
+    ```python
+    import numpy as np
+
+    def make_state(n, empty=0.1, seed=0):
+        """Random start: a share of sites empty (-1), the rest split between group 0 and group 1."""
+        rng = np.random.default_rng(seed)
+        n_empty = round(n * empty)
+        n_a = (n - n_empty) // 2
+        s = np.array([-1] * n_empty + [0] * n_a + [1] * (n - n_empty - n_a))
+        return rng.permutation(s), rng
+
+    def grid_neighbors(rows, cols):
+        """The 8 surrounding cells of every cell; off-grid neighbors point to an extra empty slot."""
+        idx = np.arange(rows * cols).reshape(rows, cols)
+        pad = np.pad(idx, 1, constant_values=rows * cols)
+        offsets = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+        return np.stack([pad[1 + r:1 + r + rows, 1 + c:1 + c + cols].ravel() for r, c in offsets], axis=1)
+
+    def similarity(s, nb):
+        """Each agent's share of like neighbors among its occupied neighbors (NaN if none, or if empty)."""
+        ns = np.append(s, -1)[nb]
+        like = (ns == s[:, None]).sum(axis=1)
+        occupied = (ns >= 0).sum(axis=1)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            f = like / occupied
+        f[(s < 0) | (occupied == 0)] = np.nan
+        return f
+
+    def run(s, nb, threshold, rng, max_steps=100):
+        """Each step, every unhappy agent moves to a random empty site. Stops when all are happy."""
+        s = s.copy()
+        history = [s.copy()]
+        for step in range(max_steps):
+            unhappy = np.where(similarity(s, nb) < threshold)[0]
+            if len(unhappy) == 0:
+                break
+            movers = s[unhappy]
+            s[unhappy] = -1
+            open_sites = rng.permutation(np.where(s < 0)[0])
+            s[open_sites[:len(movers)]] = movers
+            history.append(s.copy())
+        return s, history
+
+    def summary(s, nb, threshold):
+        """Mean share of like neighbors, and the number of unhappy agents."""
+        f = similarity(s, nb)
+        return round(float(np.nanmean(f)), 3), int(np.sum(f < threshold))
+    ```
+
+5. Read the code and match each part of the model to Chapter 15's anatomy: which line holds the agents' **attribute** (their group), which function is the **rule**, what plays the **environment** (`nb`, the list of each site's neighbors), and what one **time step** is. You will use this in Q7.
+
+#### Part 2. Schelling on a grid (12 minutes)
+
+1. Run this cell. It makes a 50 by 50 grid with 10% of cells empty, starts from seed 27, and runs the model with a threshold of 30%.
+
+    ```python
+    rows, cols = 50, 50
+    nb_grid = grid_neighbors(rows, cols)
+    start, rng = make_state(rows * cols, empty=0.1, seed=27)
+    end, history = run(start, nb_grid, threshold=0.3, rng=rng)
+    print("steps:", len(history) - 1)
+    print("start (similarity, unhappy):", summary(start, nb_grid, 0.3))
+    print("end   (similarity, unhappy):", summary(end, nb_grid, 0.3))
+    ```
+
+    Record the number of steps, and the mean share of like neighbors and the number of unhappy agents at the start and at the end. **(Q1)**
+2. Run this cell to save the start and end states as rasters in the project geodatabase, with cells 90 m across so the grid covers the same 4.5 km square as the blocks. Empty cells become NoData.
+
+    ```python
+    import arcpy
+    gdb = arcpy.mp.ArcGISProject("CURRENT").defaultGeodatabase
+    arcpy.env.workspace = gdb
+    arcpy.env.overwriteOutput = True
+    corner = arcpy.Point(612000, 245000)
+    for name, s in [("grid_start", start), ("grid_end", end)]:
+        r = arcpy.NumPyArrayToRaster(s.reshape(rows, cols).astype("int32"), corner, 90, 90, -1)
+        r.save(name)
+    ```
+
+3. Add `grid_start` and `grid_end` to the map (drag them from the **Catalog** pane). Symbolize each with **Unique Values**: 0 as group A and 1 as group B, in two colors that people with color vision deficiency can tell apart, such as blue and orange. Make a layout or a screenshot with the two side by side. **(Q1)**
+4. **Change the rules.** Run the grid cell again with a threshold of 0.5 (change the `0.3` in both `run` and the two `summary` lines). Then run it once more with the threshold back at 0.3 and one change of your own: an `empty` share of 0.02 or 0.3, or a different seed. Record each run in the Q2 table. **(Q2)**
+
+#### Part 3. Neighbors from polygons (15 minutes)
+
+1. Run **JSON To Features** with `abm_blocks.json` as the input and `abm_blocks` in the project geodatabase as the output. Check that it has 900 features and the WKID 6542 coordinate system, and add it to the map.
+2. Run **Polygon Neighbors** (Analysis toolbox) with:
+    - **Input Features:** `abm_blocks`
+    - **Output Table:** `block_nbrs`
+    - **Report By Field(s):** `BLOCK_ID`
+    - **Both Sides:** checked, so each pair is listed once from each side
+
+    Open the table. It has a row for each pair of blocks that share an edge or a corner, with fields `src_BLOCK_ID`, `nbr_BLOCK_ID`, `LENGTH` (the shared boundary), and `NODE_COUNT`. Record the number of rows. Sort by `LENGTH`: how many rows have a `LENGTH` of 0 (blocks that touch only at a corner), and what is the shortest shared boundary above 0? **(Q3)**
+3. Run this cell. It reads the table and turns it into the same kind of neighbor list the grid used, one row per block.
+
+    ```python
+    import pandas as pd
+    blocks = "abm_blocks"
+    n = int(arcpy.management.GetCount(blocks)[0])
+    pairs = pd.DataFrame(arcpy.da.TableToNumPyArray("block_nbrs", ["src_BLOCK_ID", "nbr_BLOCK_ID"]))
+    lists = pairs.groupby("src_BLOCK_ID")["nbr_BLOCK_ID"].apply(list)
+    nb_poly = np.full((n, lists.str.len().max()), n)
+    for bid, ids in lists.items():
+        nb_poly[bid - 1, :len(ids)] = np.array(ids) - 1
+    counts = lists.str.len()
+    print(n, "blocks,", len(pairs), "neighbor rows; neighbors per block:",
+          counts.min(), "to", counts.max(), "mean", round(counts.mean(), 2))
+    ```
+
+    Record the minimum, mean, and maximum number of neighbors per block, and compare them with the eight neighbors every inside cell has on the grid. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**If Polygon Neighbors fails:** run **Export Table** on `abm_block_neighbors.csv` to make `block_nbrs`, and go on. Your numbers will match the key. **If you use the Durham block groups:** first add a Long field `BLOCK_ID` and calculate it as 1 to the number of polygons (for example from `!OBJECTID!` after a fresh export), so that the cell's `bid - 1` indexing works.
+:::
+
+#### Part 4. Schelling on polygons, animated (7 minutes)
+
+1. Run this cell. It runs the model on the blocks with seed 27 and a threshold of 30%, and writes the start group, the end group, and each block's final share of like neighbors to new fields.
+
+    ```python
+    def add_field(fc, name, ftype):
+        if name not in [f.name for f in arcpy.ListFields(fc)]:
+            arcpy.management.AddField(fc, name, ftype)
+
+    start_p, rng = make_state(n, empty=0.1, seed=27)
+    end_p, hist_p = run(start_p, nb_poly, threshold=0.3, rng=rng)
+    print("steps:", len(hist_p) - 1, " start:", summary(start_p, nb_poly, 0.3),
+          " end:", summary(end_p, nb_poly, 0.3))
+    for name, ftype in [("G_START", "SHORT"), ("G_END", "SHORT"), ("SIM_END", "DOUBLE")]:
+        add_field(blocks, name, ftype)
+    sim = similarity(end_p, nb_poly)
+    with arcpy.da.UpdateCursor(blocks, ["BLOCK_ID", "G_START", "G_END", "SIM_END"]) as cur:
+        for row in cur:
+            i = row[0] - 1
+            cur.updateRow([row[0], int(start_p[i]), int(end_p[i]),
+                           None if np.isnan(sim[i]) else float(sim[i])])
+    ```
+
+    Record the steps and the start and end similarity and unhappy counts. Map `G_START` and `G_END` with Unique Values (-1 as Empty, 0 as group A, 1 as group B) side by side. **(Q4)**
+2. Run this cell. It copies every block once for each time step into a new feature class, `blocks_time`, with the group at that step and a date (step 0 is January 1, 2027, step 1 is January 2, and so on) so that Pro can animate it.
+
+    ```python
+    import datetime
+    shapes = {r[0]: r[1] for r in arcpy.da.SearchCursor(blocks, ["BLOCK_ID", "SHAPE@"])}
+    arcpy.management.CreateFeatureclass(gdb, "blocks_time", "POLYGON",
+                                        spatial_reference=arcpy.SpatialReference(6542))
+    for name, ftype in [("BLOCK_ID", "LONG"), ("STEP", "SHORT"), ("GRP", "SHORT"), ("T", "DATE")]:
+        arcpy.management.AddField("blocks_time", name, ftype)
+    day0 = datetime.datetime(2027, 1, 1)
+    with arcpy.da.InsertCursor("blocks_time", ["SHAPE@", "BLOCK_ID", "STEP", "GRP", "T"]) as cur:
+        for step, s in enumerate(hist_p):
+            for i, g in enumerate(s):
+                cur.insertRow([shapes[i + 1], i + 1, step, int(g),
+                               day0 + datetime.timedelta(days=step)])
+    print(int(arcpy.management.GetCount("blocks_time")[0]), "features")
+    ```
+
+3. Add `blocks_time` to the map and symbolize `GRP` like `G_END`. In the layer's **Properties**, on the **Time** tab, set **Layer Time** to each feature having a single time field, and choose `T`. Use the **Time** tab's slider, with a time step of one day, to play the run. Record how many features `blocks_time` has and describe in one sentence when most of the sorting happens. **(Q4)**
+
+#### Part 5. A parameter sweep (12 minutes)
+
+1. Run this cell. It runs the model ten times, with seeds 1 to 10, at each threshold from 10% to 90%, which is 90 runs, and saves one row per run to a table, `schelling_sweep`. It also keeps the end state of seed 1 at thresholds of 30%, 50%, and 70% and writes them to fields for mapping.
+
+    ```python
+    import os
+    results, keep = [], {}
+    for t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+        for seed in range(1, 11):
+            s0, rng = make_state(n, empty=0.1, seed=seed)
+            s1, h = run(s0, nb_poly, threshold=t, rng=rng)
+            sim1, unhappy = summary(s1, nb_poly, t)
+            results.append({"THRESHOLD": t, "SEED": seed, "STEPS": len(h) - 1,
+                            "SIMILARITY": sim1, "UNHAPPY": unhappy})
+            if seed == 1 and t in (0.3, 0.5, 0.7):
+                keep[t] = s1
+    sweep = pd.DataFrame(results).astype({"SEED": "int32", "STEPS": "int32", "UNHAPPY": "int32"})
+    print(sweep.groupby("THRESHOLD")[["SIMILARITY", "STEPS", "UNHAPPY"]].agg(["mean", "min", "max"]).round(3))
+    out = os.path.join(gdb, "schelling_sweep")
+    if arcpy.Exists(out):
+        arcpy.management.Delete(out)
+    arcpy.da.NumPyArrayToTable(sweep.to_records(index=False), out)
+    for t, s in keep.items():
+        name = f"G_T{round(t * 100)}"
+        add_field(blocks, name, "SHORT")
+        with arcpy.da.UpdateCursor(blocks, ["BLOCK_ID", name]) as cur:
+            for row in cur:
+                cur.updateRow([row[0], int(s[row[0] - 1])])
+    ```
+
+2. Copy the printed means, minimums, and maximums of `SIMILARITY` into the Q5 table, with the mean number of steps and unhappy agents. **(Q5)**
+3. Add `schelling_sweep` to the map. Right-click it and choose **Create Chart > Scatter Plot**, with `THRESHOLD` on the x-axis and `SIMILARITY` on the y-axis. Add the chart to your answer sheet. **(Q5)**
+4. Make three copies of the `abm_blocks` layer, symbolized by `G_T30`, `G_T50`, and `G_T70`, and put them side by side on a layout. **(Q5)**
+
+#### Part 6. Verification, limits, and the answer (6 minutes)
+
+1. **Verify.** Run the grid cell from Part 2 with a threshold of 0. How many steps does it take, and why is that the right answer? **(Q6)**
+2. **Optional, ArcGIS Online.** Share the map with `blocks_time` as a web map (**Share > Web Map**), open it in Map Viewer, and play the time slider there. Publishing a hosted feature layer uses a small amount of your organization's ArcGIS Online credits for storage, so ask your instructor first, and delete the items when the course ends.
+3. Write your answers to Q6 and Q7.
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table for the grid run with seed 27 and a threshold of 30%, and paste the start and end maps. *(1 pt)*
+
+| Measure | Start | End |
+|---|---|---|
+| Mean share of like neighbors |   |   |
+| Unhappy agents |   |   |
+| Steps to finish | | |
+
+**Q2.** Complete the table for your three grid runs. How does raising the threshold from 30% to 50% change the outcome and the time it takes? What did your own change do, and why? *(2 pts)*
+
+| Run | Threshold | Empty share | Seed | Steps | Final share of like neighbors |
+|---|---|---|---|---|---|
+| A | 0.3 | 0.1 | 27 |   |   |
+| B | 0.5 | 0.1 | 27 |   |   |
+| C (yours) |   |   |   |   |   |
+
+**Q3.** Give the number of rows in `block_nbrs`, the number with a `LENGTH` of 0, the shortest shared boundary above 0, and the minimum, mean, and maximum neighbors per block. Why do the blocks have fewer neighbors than the grid's cells, and does the model care whether a neighbor shares a long edge or a single corner? *(2 pts)*
+
+**Q4.** Give the steps and the start and end similarity for the blocks, paste the start and end maps, and give the number of features in `blocks_time`. In one or two sentences, describe what the animation shows about when and where the sorting happens. *(2 pts)*
+
+**Q5.** Complete the table and paste the scatter plot and the map of the three thresholds. Describe how segregation changes with the threshold, explain the drop at the highest thresholds, and say which thresholds give the most variation from seed to seed. *(3 pts)*
+
+| Threshold | Mean similarity | Min | Max | Mean steps | Mean unhappy at end |
+|---|---|---|---|---|---|
+| 0.1 |   |   |   |   |   |
+| 0.3 |   |   |   |   |   |
+| 0.5 |   |   |   |   |   |
+| 0.7 |   |   |   |   |   |
+| 0.9 |   |   |   |   |   |
+
+**Q6.** Report your verification run and explain why it shows the code behaves as intended. Then name two things the model leaves out that matter for real neighborhoods in Durham, and say how each could change the result. What data would you need to validate the model against a real city? *(2 pts)*
+
+**Q7.** Write a short ODD Overview of the model you ran (its purpose; the entities and their state variables; the process and its schedule) in four to six sentences. Then write three to five sentences for the housing forum: what the model shows about whether a segregated map means that people want segregation, and what it does not show. *(3 pts)*

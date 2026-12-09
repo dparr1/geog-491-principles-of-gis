@@ -1,23 +1,31 @@
 ---
-title: "Unit 6: Networks and decisions"
+title: "Unit 6: Modeling processes and remote sensing"
 ---
 
-Many questions in GIS end in a choice: where to put a clinic, which land to set aside for a solar farm, which neighborhoods to serve first. This unit turns analysis toward decisions. It starts with networks, measuring how long it takes people to reach services along real roads and weighing the supply of a service against the demand for it, then choosing new sites with location-allocation. It ends with suitability modeling, combining many criteria with weights that people have to agree on, and testing how much the answer depends on those weights.
+Most of this book analyzes the world as it is at one moment. This unit asks how it changes. It starts with spread: how an idea, a disease, a pest, or a fire moves from where it is to where it isn't yet, and how to simulate that spread with Monte Carlo models, epidemic models, and cellular automata. It then simulates individuals one by one with agent-based models, whose simple rules can add up to patterns no one intended, and asks how to test a model that gives a different answer every time it runs. It ends with remote sensing, measuring change on the ground from satellite images and saying how sure you can be of it.
 
-## Chapter 17: [Network Analysis and Accessibility](../chapters/network-analysis.qmd)
+## Chapter 14: [Spatial Diffusion and Spread Modeling](../chapters/spatial-diffusion.qmd)
 
-Who in Person, Caswell, and Orange counties lives more than 30 minutes from a primary care clinic, and where would one new clinic help most? This chapter treats roads as a graph with costs and travel modes, compares drive-time service areas with buffers, and measures each neighborhood's travel time to its nearest clinic with an origin-destination cost matrix, summarized for people rather than places. It computes two-step floating catchment area scores that weigh doctors against the people who compete for them, chooses a new site with location-allocation, and introduces linear referencing for events located by milepost.
+How fast would rooftop solar spread by word of mouth from 10 demonstration homes, and does it matter where they go? This chapter tells contagious, hierarchical, relocation, and expansion diffusion apart, and runs Hägerstrand's Monte Carlo model, with its mean information field, distance decay, and barriers. It explains the S-shaped adoption curve and the moving front, spatial SIR and SEIR epidemic models and the mobility networks that carry an outbreak, and compares cellular automata, agent-based models, and physical spread such as wildfire and plumes. It ends with calibrating and validating a model against observed spread. In the lab you write the model in an ArcGIS Pro notebook and share the spread as a time-enabled web map in ArcGIS Online.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 17 lab exercise](../chapters/network-analysis-exercise.qmd) · [Chapter 17 quiz](../chapters/network-analysis-quiz.qmd)
+[Chapter 14 lab exercise](../chapters/spatial-diffusion-exercise.qmd) · [Chapter 14 quiz](../chapters/spatial-diffusion-quiz.qmd)
 :::
 
-## Chapter 18: [Suitability and Multi-Criteria Decisions](../chapters/suitability.qmd)
+## Chapter 15: [Agent-Based Modeling](../chapters/agent-based-modeling.qmd)
 
-Where in Person County would a solar farm fit best, and how much does the answer depend on what a planning board cares about most? This chapter separates the criteria of a siting decision into constraints that rule land out and factors that grade it, standardizes factors onto a common scale, and combines them with Boolean overlay and weighted linear combination in the Suitability Modeler. It derives weights with the analytic hierarchy process and checks their consistency, locates sites of a usable size, and tests how stable the best sites are when each weight changes by 20%.
+If a neighborhood is segregated today, does that mean the people who live there want it to be? This chapter shows how simple rules followed by many individuals produce patterns that none of them intended, and describes an agent-based model by its agents, attributes, rules, environment, and schedule, written up in the ODD protocol. It looks at classic models such as Schelling's segregation model and Sugarscape, at how agents connect to rasters, networks, and parcels, and at how ArcGIS Pro, a Python notebook, and ArcGIS Online divide the work, since Pro has no built-in modeling engine. It separates verification, calibration, and validation, explains why a model must run many times, and compares agent-based models with cellular automata and equations.
 
 ::: {.content-hidden when-profile="textbook"}
-[Chapter 18 lab exercise](../chapters/suitability-exercise.qmd) · [Chapter 18 quiz](../chapters/suitability-quiz.qmd)
+[Chapter 15 lab exercise](../chapters/agent-based-modeling-exercise.qmd) · [Chapter 15 quiz](../chapters/agent-based-modeling-quiz.qmd)
+:::
+
+## Chapter 16: [Remote Sensing Integration](../chapters/remote-sensing.qmd)
+
+How much of the New Hope Creek watershed, which drains to Jordan Lake, has been paved since 2001, and how sure can you be? This chapter treats images as data. It explains how sensors record bands and how images differ in spatial, spectral, temporal, and radiometric resolution, chooses among Landsat, Sentinel-2, and NAIP, and uses their image services from ArcGIS Living Atlas in ArcGIS Pro and ArcGIS Online. It reads spectral signatures and computes NDVI, NDWI, and NBR, classifies images with unsupervised, supervised, and object-based methods, and assesses the result with a confusion matrix and quantity and allocation disagreement. It ends with change detection, from new pavement to Hurricane Helene's damage, and the errors that can look like change.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 16 lab exercise](../chapters/remote-sensing-exercise.qmd) · [Chapter 16 quiz](../chapters/remote-sensing-quiz.qmd)
 :::
 
 ::: {.content-hidden when-profile="textbook"}

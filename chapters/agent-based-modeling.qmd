@@ -1,0 +1,261 @@
+---
+title: "Agent-Based Modeling"
+---
+
+*Estimated reading time: about 21 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain how simple rules followed by many individuals can produce an emergent pattern that none of them intended, and give geographic examples.
+2.  Describe an agent-based model by its agents, attributes, rules, environment, and schedule of time steps, and write that description in the ODD protocol.
+3.  Explain how agents can be coupled to GIS data (rasters, networks, parcels, and roads), and how ArcGIS Pro, a Python notebook, and ArcGIS Online divide the work.
+4.  Run a model many times with different random seeds and parameters, and interpret a parameter sweep and a sensitivity analysis.
+5.  Distinguish verification, calibration, and validation, and explain how pattern-oriented modeling uses several observed patterns to test a model.
+6.  Choose between an agent-based model, a cellular automaton, and an equation-based model for a given question.
+:::
+
+Suppose Dare County's emergency managers are planning for a strong hurricane on the Outer Banks in late summer, when visitors in rental houses can far outnumber year-round residents. They need to know how long an evacuation would take and where traffic would back up. A road map and the capacity of the bridges to the mainland are part of the answer, but not all of it. Each household decides for itself when to leave, which way to go, and whether to wait for a neighbor or a relative. Some leave at the first warning, some wait to see the forecast track, and some stay. The traffic jam on US 158 or US 64 is made by thousands of these decisions, and no one decides to make it.
+
+Questions like this one are about **many individuals acting and reacting**, and the patterns their actions make together. This chapter introduces **agent-based modeling (ABM)**, a way to simulate those individuals one by one in a GIS environment. It explains what an agent-based model is made of, the classic models that every modeler knows, how agents connect to GIS data, how to describe and test a model, and why you must run a model many times before you believe it. In the lab you will run Thomas Schelling's segregation model in an ArcGIS Pro notebook, on a grid and then on polygons.
+
+## Complex systems and emergence {#sec-abm-emergence}
+
+A **complex adaptive system** is made of many parts, or agents, that interact with one another and with their surroundings, and that change their behavior in response [@holland1995]. A city, a traffic stream, a flock of birds, a forest with its deer and wolves, and an outbreak of flu are all complex adaptive systems. They share three traits:
+
+- **Many interacting individuals.** What one does changes what the others face. A driver who brakes slows the cars behind.
+- **Local information.** Each individual sees only its neighborhood: the car ahead, the houses next door, the nearest food.
+- **Emergence.** The system shows patterns at a larger scale, such as a jam that travels backward down a highway, or neighborhoods that sort by group, that no individual planned and that you can't find by looking at one individual's rules.
+
+An **agent-based model** simulates such a system from the bottom up. Instead of writing an equation for the whole (how many cars pass a point each hour), you write rules for each individual (how a driver chooses a speed) and let the computer play them out for thousands of individuals at once [@bonabeau2002]. The pattern that results is an output of the model, not an input. This makes ABM a way to ask "could these individual behaviors be enough to produce the pattern we see?", which is a question about mechanisms, not only about prediction.
+
+## The anatomy of an agent-based model {#sec-abm-anatomy}
+
+Every agent-based model, however large, has the same five parts. Schelling's segregation model, which you will run in the lab, shows each one.
+
+- **Agents:** the individuals that make decisions. In Schelling's model each agent is a household that belongs to one of two groups.
+- **Attributes:** the values each agent carries, also called state variables, such as its group, its location, its wealth, or its age. Agents can differ in every attribute, which is called **heterogeneity**, and their attributes can change as the model runs.
+- **Rules:** what each agent does each time step, usually an "if this, then that" based on what it can sense. A Schelling household looks at its neighbors. If the share of neighbors from its own group is below its **similarity threshold**, it is unhappy and moves to an empty home.
+- **Environment:** the space the agents live in and the things in it, such as a grid of cells, a road network, or a set of parcels. The environment can have its own attributes (land cover, rent, slope) and can change, as grass grows back after sheep eat it.
+- **Time steps:** the model advances in discrete steps, such as a minute, a day, or a year. The **schedule** says what happens in each step and in what order. Agents can act one after another in a random order (asynchronous updating) or all at once from the same snapshot (synchronous updating), and the choice can change the results.
+
+The model also needs an **initialization**, the state of everything at step zero, and **observations**, the measures you record as it runs. In Schelling's model you might record the **mean share of like neighbors**: for each agent, the share of its occupied neighbors that belong to its own group, averaged over all agents. With two equal groups placed at random it starts near 50%.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Schelling's agents all share one threshold. In a real Durham neighborhood, preferences differ from household to household, and so do incomes and the homes for sale. Which of these differences would you add first, and as what: an attribute, a rule, or part of the environment?
+:::
+
+## Classic models {#sec-abm-classic}
+
+A handful of models come up again and again, because each shows emergence with very simple rules.
+
+**Schelling's segregation model.** In 1971 the economist Thomas Schelling placed two kinds of agents on a checkerboard and moved each unhappy agent to an empty square [@schelling1971; -@schelling1978]. The surprising finding was that mild preferences are enough for strong segregation. Agents who are content as a minority, as long as at least about a third of their neighbors are like them, still end up in a city of largely separate neighborhoods. @fig-abm-grid shows this on a 50 by 50 grid. With a threshold of 30%, the mean share of like neighbors rises from 49% to 75% in 13 steps, so the average agent ends with far more like neighbors than it asked for.
+
+![Schelling's model on a 50 by 50 grid with 10% of cells empty and two equal groups (simulated). Left, the random start. Middle and right, the end states after every agent is happy, with similarity thresholds of 30% and 50%. Each agent counts the occupied cells among its eight neighbors.](../images/agent-based-modeling/schelling-grid.png){#fig-abm-grid fig-alt="Three square grids of small colored cells, blue for group A, orange for group B, and white for empty. The left grid, labeled random start with 49% like neighbors, is a fine speckle of blue and orange. The middle grid, labeled threshold 30% after 13 steps with 75% like neighbors, shows blue and orange patches several cells across with ragged edges. The right grid, labeled threshold 50% after 21 steps with 87% like neighbors, shows large solid blue and orange regions with smooth boundaries and white empty cells mostly along the edges between them."}
+
+The model makes no claim that preferences are the only cause of segregation, or even the main one. In Durham, as in most American cities, segregation was built by redlining, restrictive covenants, discriminatory lending, and urban renewal projects such as the one that cleared much of the Hayti community. What Schelling showed is that segregation can arise even without anyone wanting it, so a segregated map alone can't tell you what people prefer. That is a lesson about inferring individual behavior from aggregate patterns, a version of the ecological fallacy.
+
+**Sugarscape.** Joshua Epstein and Robert Axtell built an artificial society on a grid whose cells grow "sugar" at different rates [@epstein1996]. Agents with different vision and metabolism move to the richest cell they can see, eat, and die if they run out. From these rules come migration, a skewed distribution of wealth, and, as they added trade, mating, and disease, much of the structure of a simple economy. The environment here is a raster, and the agents are its consumers.
+
+**Predator-prey.** In the wolf-sheep model taught with NetLogo, sheep eat grass that regrows, wolves eat sheep, and both reproduce and die. The populations rise and fall in cycles like those of the Lotka-Volterra equations, but the model can also show what the equations can't: local extinctions, patches of overgrazed grass, and the chance that both species die out in a small run.
+
+**Flocking.** Craig Reynolds' "boids" each follow three rules: separation (don't crowd your neighbors), alignment (steer toward their average heading), and cohesion (steer toward their average position) [@reynolds1987]. Lifelike flocks, schools, and herds emerge, with no leader. The same idea of local steering rules drives models of pedestrians in crowds.
+
+## Coupling agents to GIS data {#sec-abm-gis}
+
+A GIS gives agents a real place to live. Each kind of GIS data becomes a different kind of environment.
+
+- **Rasters** hold attributes that agents sense and change, such as land cover, food, slope, or a cost surface from Chapter 8. Each agent knows its cell and looks at nearby cells, much like the focal operations of Chapter 7.
+- **Networks** constrain movement, as roads, sidewalks, and trails do. Agents move along edges, and the shortest paths and travel times of Chapter 13 become their route choices. An evacuation model loads households onto the road network and lets congestion slow them.
+- **Parcels and buildings** are the decision units for land-use and housing models: who owns a parcel, what it is zoned for, what it is worth, and whether its owner sells or builds.
+- **Polygons with adjacency** define neighbors for agents that live in places rather than cells, such as census block groups. The neighbors are the polygons that share an edge or a corner, the same **contiguity** used for the spatial weights of Chapter 12. @fig-abm-blocks runs Schelling's rules on such polygons. The irregular shapes give agents between three and nine neighbors, and the pattern still emerges.
+
+![The same rules on 900 irregular polygons (simulated blocks about 150 m across, not real ones), with neighbors defined by shared edges or corners. With a threshold of 30%, the mean share of like neighbors rises from 50% to 72% in 10 steps.](../images/agent-based-modeling/schelling-blocks.png){#fig-abm-blocks fig-alt="Two maps of the same square area 4.5 kilometers across, divided into about 900 irregular polygons of similar size. Polygons are blue for group A, orange for group B, or white for empty. The left map, the random start with 50% like neighbors, is a fine mix of blue and orange polygons. The right map, after 10 steps with a 30% threshold and 72% like neighbors, shows blue and orange clusters of many polygons each, with white empty polygons scattered along their edges."}
+
+**ArcGIS Pro has no built-in agent-based modeling engine.** Its geoprocessing tools work on whole layers, not on thousands of individuals that each decide something every step. The usual pattern is to split the work. Pro supplies the data, prepares the environment (rasters, a network, a neighbor table from **Polygon Neighbors**), and maps and animates the results. The model's logic runs in Python, in a **notebook in ArcGIS Pro**, which reads layers into NumPy arrays or pandas tables with ArcPy, loops over the time steps, and writes the results back as fields, rasters, or a feature class with a time field. With time enabled on that layer, the **time slider** plays the model as an animation, and you can share it to ArcGIS Online as a web map. Chapter 17 says more about notebooks and ArcPy.
+
+The core of Schelling's rule is only a few lines of NumPy. Here `s` holds each site's group (0 or 1, or -1 for empty), and `nb` lists each site's neighbors:
+
+```python
+def similarity(s, nb):
+    ns = np.append(s, -1)[nb]                 # each site's neighbors' groups
+    like = (ns == s[:, None]).sum(axis=1)     # neighbors in my group
+    occupied = (ns >= 0).sum(axis=1)          # neighbors that aren't empty
+    return like / occupied                    # share of like neighbors
+
+unhappy = np.where(similarity(s, nb) < threshold)[0]
+```
+
+Because `nb` is just a list of neighbors, the same code runs on a grid and on polygons. For larger models, dedicated platforms do more of the work for you: **NetLogo** for teaching and quick prototypes, **Repast** and **GAMA** for large models, and **Mesa** with its geographic extension **Mesa-Geo** for models in Python [@crooks2019].
+
+## Applications {#sec-abm-applications}
+
+Agent-based models are used wherever individual decisions and local interactions shape a geographic outcome. @tbl-abm-applications lists some of the main fields.
+
+| Application | Agents | Environment and GIS data | Example question |
+|---|---|---|---|
+| Pedestrians and evacuation | People | Building floor plans, sidewalks, campus paths, road network | How long does Kenan Stadium take to empty after a game? |
+| Traffic | Drivers and vehicles | Road network with lanes, signals, and capacities | Where does a jam form when one lane of I-40 closes? |
+| Land-use change | Landowners, developers, farmers | Parcels, zoning, land cover rasters, roads | Where will farmland in Johnston County become subdivisions? |
+| Disease spread | People in households, schools, and workplaces | Buildings, census blocks, commuting flows | How much does closing schools slow an outbreak? |
+| Wildlife | Individual animals | Habitat and cost rasters, roads, rivers | Can black bears disperse between the Uwharries and the Sandhills? |
+| Household decisions | Households | Parcels, housing stock, flood zones, incomes | Who moves away from repeated flooding in eastern NC? |
+
+: Some applications of agent-based modeling, with examples in North Carolina. {#tbl-abm-applications}
+
+Pedestrian models often use the **social force model**, in which each walker is pushed toward a goal and away from walls and other walkers [@helbing1995]. Traffic models range from cellular automata of cars on a road [@nagel1992] to large simulations of a whole region's daily travel. Land-use models give agents preferences, budgets, and parcels, and couple them to zoning and markets [@parker2003]. Disease models place synthetic people in real homes, schools, and workplaces so that contacts follow daily routines, which links this chapter to the epidemic models of Chapter 14.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+The Dare County model needs to know when each household leaves. What data could you use to set that rule, and how would you check that the model's departures look like a real evacuation?
+:::
+
+## Describing a model: the ODD protocol {#sec-abm-odd}
+
+Agent-based models are easy to build and hard to describe. A paper that says "agents move to better locations" leaves out a dozen choices (which agents act first, how far they look, what happens in a tie) that can change the results. The **ODD protocol**, for Overview, Design concepts, and Details, gives a standard order for describing a model so that someone else can understand it and rebuild it [@grimm2006; @grimm2020].
+
+- **Overview:** the model's purpose and the patterns it should reproduce; the entities (agents, environment) and their state variables and scales; and an overview of the processes and their schedule.
+- **Design concepts:** a checklist of ideas, each answered briefly: basic principles, emergence, adaptation, objectives, learning, prediction, sensing, interaction, stochasticity, collectives, and observation. For Schelling's model, emergence is the segregated pattern, sensing is each agent seeing its neighbors, and stochasticity is the random start and random choice of an empty home.
+- **Details:** initialization, input data (such as the GIS layers), and submodels, each rule written out fully enough to be programmed.
+
+Writing an ODD description before you code is a good habit. It forces you to decide what the model is for, which decides what it must include and what it can leave out.
+
+## Is the model right? {#sec-abm-vv}
+
+Three questions sound alike but are different.
+
+- **Verification:** does the code do what you meant it to? Test the rules on tiny cases you can check by hand, run extreme settings (a threshold of 0 should mean nobody ever moves), and watch the animation for agents doing impossible things.
+- **Calibration:** which parameter values make the model match data? You adjust the values you can't measure directly, such as how long households wait before leaving, until the model reproduces an observed pattern.
+- **Validation:** does the calibrated model match data it was *not* tuned to? A model that reproduces the evacuation traffic counts it was calibrated on has only been fitted. One that also reproduces the counts from a different storm has been tested.
+
+A single pattern is a weak test, because many different models can produce it, a problem called **equifinality** (Chapter 14). **Pattern-oriented modeling** uses several patterns at different scales at once, such as the total time to clear the island, where queues form, and how departures are spread over the day [@grimm2005]. A model that reproduces all of them is more believable than one that matches any one, and the patterns help rule out wrong rules and narrow down parameter values.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Schelling worked out the first segregation models by hand, moving two kinds of coins around a checkerboard, before running them on a computer. Schelling later shared the 2005 Nobel Memorial Prize in Economic Sciences, for work on conflict and cooperation.
+:::
+
+## Stochasticity, repeated runs, and sensitivity {#sec-abm-stochastic}
+
+Most agent-based models are **stochastic**: they use random numbers for the starting positions, the order in which agents act, and their choices. Run the model twice and you get two different maps. A random number generator started from the same **seed** gives the same numbers every time, so a run can be repeated exactly, which is essential for checking and sharing results. But one run, or one seed, is a sample of one.
+
+The answer is **repeated runs**: run the model many times with different seeds and report the distribution of the results, such as a mean and a range. Then do a **parameter sweep**: run it over a range of values of one or more parameters, with repeated runs at each value. @fig-abm-sweep does both for Schelling's model. On the left, ten runs at each of three thresholds rise to about the same level, so at these thresholds the random seed changes the map but hardly changes the amount of segregation. On the right, the sweep shows how the outcome depends on the threshold. Segregation rises in steps, because with eight neighbors the share of like neighbors can only take values such as 2/8 or 3/8. It reaches nearly complete separation at 70%, then collapses: when agents want more than about three quarters of their neighbors to be like them, too few homes can satisfy them, so they keep moving and the grid never settles.
+
+![Repeated runs and a parameter sweep of Schelling's model on the 50 by 50 grid (simulated). Left, the mean share of like neighbors at each step for ten runs, with seeds 1 to 10, at thresholds of 30%, 50%, and 80%. Runs at 30% and 50% stop when every agent is happy; at 80% they run to the limit of 100 steps. Right, the final share for ten runs at each threshold from 0% to 90%, with the mean as a line.](../images/agent-based-modeling/schelling-sweep.png){#fig-abm-sweep fig-alt="Two charts. The left chart plots mean share of like neighbors from 0.5 to 1.0 against time step from 0 to 100. Ten blue lines for a 30% threshold rise quickly from 0.5, level off between about 0.75 and 0.78, and end between steps 11 and 22. Ten green lines for a 50% threshold rise to about 0.87 to 0.90 and end between steps 13 and 26. Ten red lines for an 80% threshold stay near 0.51 and wiggle all the way to step 100. The right chart plots final share of like neighbors against the similarity threshold from 0% to 90%, with ten dots and a mean line at each threshold. The line starts at 0.5 at 0%, rises in steps to about 0.6 at 25%, jumps to 0.76 at 30%, climbs to 0.88 at 45% to 50% and 0.99 at 70%, then falls steeply to about 0.8 at 75% and 0.5 from 80% on. A gray band from about 73% to 90% is labeled too demanding, agents never settle. A dotted line at 0.5 is labeled random mixing."}
+
+A sweep is one form of **sensitivity analysis**, which asks how much the outputs change when the inputs change. Varying one parameter at a time, as in @fig-abm-sweep, is a start, but parameters can interact: the effect of the threshold depends on the share of empty homes. Global methods vary all parameters together over their ranges, using many runs. Sensitivity analysis tells you which parameters matter most, and so which ones you must measure or calibrate carefully, and which ones you can leave rough.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A model run once gives an evacuation time of 14 hours. Run 50 times, it gives 11 to 19 hours. Which would you report to Dare County, and how would you explain the range to someone who wants one number?
+:::
+
+## ABM, cellular automata, and equation-based models {#sec-abm-compare}
+
+Chapter 14 introduced **cellular automata (CA)**, in which each cell of a grid changes state according to the states of its neighbors, as in a model of urban growth. An agent-based model and a CA can look alike, and Schelling's model on a grid is almost both. The difference is in what decides and what moves. In a CA, the cells are fixed and they are the decision makers. In an ABM, the agents are separate from the space, can move through it, and can differ from one another. **Equation-based models**, such as the SIR model of Chapter 14 or the Lotka-Volterra equations, describe whole populations with a few aggregate variables. @tbl-abm-compare compares the three.
+
+| | Equation-based model | Cellular automaton | Agent-based model |
+|---|---|---|---|
+| Unit | Whole population or region | Fixed cell | Individual agent |
+| Space | Usually none, or a few zones | A grid of cells | Any: grid, network, polygons, continuous |
+| Who changes | Aggregate variables | Cell states | Agents, which can move |
+| Differences among individuals | Averaged away | Only by cell | Each agent can differ |
+| Interaction | Average mixing | Fixed neighbors | Neighbors that change as agents move |
+| Strengths | Fast, analyzable, few parameters | Simple, good for land cover and spread | Behavior, heterogeneity, mobility |
+| Weaknesses | Misses local and individual effects | Cells can't move or choose | Many parameters, slow, hard to validate |
+
+: Three ways to model a spatial process. {#tbl-abm-compare}
+
+Choose the simplest model that can answer your question. If what matters is how a population changes overall, an equation may do. If the process spreads from place to place over a landscape, a CA may do. If the answer depends on who individuals are, what they know, and where they go, as an evacuation does, you need agents.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  An emergent pattern is one that: <select class='webex-select'><option value='blank'></option><option value=''>Every agent is programmed to produce</option><option value='answer'>Arises from many agents' interactions without being planned by any of them</option><option value=''>Appears only in equation-based models</option><option value=''>Comes from the GIS data, not the agents</option></select>
+
+2.  In Schelling's model, an agent's group is best described as its: <select class='webex-select'><option value='blank'></option><option value='answer'>Attribute</option><option value=''>Rule</option><option value=''>Environment</option><option value=''>Time step</option></select>
+
+3.  Schelling's main finding was that: <select class='webex-select'><option value='blank'></option><option value=''>Segregation requires strong preferences</option><option value='answer'>Mild preferences can be enough to produce strong segregation</option><option value=''>Random moves always produce segregation</option><option value=''>Agents never move once placed</option></select>
+
+4.  Why does ArcGIS Pro work with a Python notebook to run an agent-based model? <select class='webex-select'><option value='blank'></option><option value=''>Pro cannot read rasters</option><option value='answer'>Pro has no built-in ABM engine, so the model's rules run in Python while Pro supplies data and maps</option><option value=''>Notebooks are required for any map</option><option value=''>ArcGIS Online runs the agents for free</option></select>
+
+5.  Adjusting a model's unknown parameters until it reproduces observed data is: <select class='webex-select'><option value='blank'></option><option value=''>Verification</option><option value='answer'>Calibration</option><option value=''>Validation</option><option value=''>Initialization</option></select>
+
+6.  An agent has eight neighboring homes: five are its own group, two are the other group, and one is empty. What share of its occupied neighbors are like it? Give a decimal to two places. <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["0.71"]'/>
+
+7.  Why run a stochastic model many times with different seeds? <select class='webex-select'><option value='blank'></option><option value=''>To make it run faster</option><option value=''>Because one seed always gives the wrong answer</option><option value='answer'>To see the distribution of outcomes, not just one sample of it</option><option value=''>Because the ODD protocol forbids fixed seeds</option></select>
+
+8.  Which model fits best when individuals differ, move, and react to one another? <select class='webex-select'><option value='blank'></option><option value=''>An equation-based model</option><option value=''>A cellular automaton</option><option value='answer'>An agent-based model</option><option value=''>A buffer</option></select>
+
+<div class='webex-solution'><button>Show hint for question 6</button>
+
+Empty homes are not neighbors to compare with, so count only the occupied ones: five like neighbors out of seven occupied.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A **complex adaptive system** is made of many interacting individuals with local information, whose behavior produces **emergent** patterns that none of them planned.
+- An **agent-based model** has **agents** with **attributes**, **rules**, an **environment**, and a **schedule** of time steps, plus an initialization and the observations you record.
+- Classic models show emergence from simple rules: **Schelling's segregation model**, **Sugarscape**, **predator-prey**, and **flocking**.
+- GIS supplies the environment: **rasters** to sense and change, **networks** to move on, **parcels** to own and develop, and **polygon adjacency** to define neighbors. ArcGIS Pro has no ABM engine, so the rules run in **Python in a Pro notebook** and Pro maps and animates the results.
+- The **ODD protocol** describes a model in a standard order so others can understand and rebuild it.
+- **Verification** checks the code, **calibration** fits parameters to data, and **validation** tests against data not used in fitting. **Pattern-oriented modeling** tests a model against several patterns at once.
+- Models are **stochastic**: use **seeds** to repeat a run, **repeated runs** to see the spread of outcomes, and **parameter sweeps** and **sensitivity analysis** to see what matters.
+- Use an **equation-based model**, a **cellular automaton**, or an **ABM** depending on whether populations, places, or individuals drive the process.
+
+Go back to Dare County. What would the agents, their attributes and rules, and the environment be in an evacuation model, which GIS layers would you need, and which patterns from past evacuations would you use to calibrate and validate it?
+
+## Exercises
+
+1.  **Anatomy.** For a model of students walking between classes on UNC's campus, list the agents, three attributes, two rules, the environment, and a sensible time step.
+2.  **By hand.** On a 5 by 5 grid, place 11 agents of each group and 3 empty cells at random. With a threshold of 50%, find the unhappy agents, move one, and recompute. Did the move make anyone else unhappy?
+3.  **Coupling.** For a land-use model of a growing county, say which GIS layers you would use as the environment and whether each is a raster, a network, or parcels.
+4.  **Seeds.** Run Schelling's model ten times at one threshold with seeds 1 to 10. Report the mean and range of the final share of like neighbors and of the number of steps. Which varies more, and why?
+5.  **Three models.** For the spread of an invasive plant along the Haw River, describe what an equation-based model, a CA, and an ABM would each represent. Which would you choose?
+6.  **ODD in brief.** Write a one-paragraph Overview (purpose and patterns, entities and state variables, process overview and schedule) for the Dare County evacuation model.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Build a larger model with **Mesa** and **Mesa-Geo** in a cloned ArcGIS Pro Python environment (clone the default environment in the **Package Manager**, then add the packages to the clone). Give agents a GIS environment from your own data, such as parcels or a road network, and bring the outputs back into Pro as a time-enabled layer. Note which package versions you used, because Mesa's interface has changed between major versions.
+2.  Write a full **ODD** description of a model from your own research area, using the current version of the protocol [@grimm2020], including every design concept and the submodels in enough detail for someone else to program them.
+3.  Calibrate a model with **approximate Bayesian computation** (ABC), which runs the model many times with parameters drawn from a prior and keeps those whose outputs fall close to the observed patterns [@beaumont2002], or with a **pattern-oriented** approach [@grimm2005]. Report which parameters the data constrain well and which they don't.
+4.  Read Epstein and Axtell's *Growing Artificial Societies* [-@epstein1996], Crooks, Malleson, Manley, and Heppenstall's *Agent-Based Modelling and Geographical Information Systems* [-@crooks2019], and Railsback and Grimm's *Agent-Based and Individual-Based Modeling* [-@railsback2019]. Compare how each treats the link between a model and the real world it represents.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Thomas Schelling's paper on dynamic models of segregation [-@schelling1971], and the book *Micromotives and Macrobehavior* [-@schelling1978].
+- Joshua Epstein and Robert Axtell's *Growing Artificial Societies*, the Sugarscape book [-@epstein1996].
+- Andrew Crooks, Nick Malleson, Ed Manley, and Alison Heppenstall's practical primer on agent-based modeling with GIS [-@crooks2019].
+- Steven Railsback and Volker Grimm's introduction to agent-based and individual-based modeling, built around NetLogo and ODD [-@railsback2019].
+- Volker Grimm and colleagues on the ODD protocol [-@grimm2006; -@grimm2020] and on pattern-oriented modeling [-@grimm2005].
+- Eric Bonabeau's short overview of agent-based modeling of human systems [-@bonabeau2002].
+
+### Online resources
+
+- NetLogo and its Models Library, which includes Schelling's segregation model, wolf-sheep predation, and flocking, all runnable in a web browser.
+- The Mesa and Mesa-Geo documentation, with tutorials for agent-based models in Python.
+- The CoMSES Network's model library, where researchers share agent-based models with ODD descriptions.
+
+### ArcGIS Pro help
+
+- "Notebooks in ArcGIS Pro", "Polygon Neighbors (Analysis)", "NumPyArrayToRaster", "TableToNumPyArray", "Visualize temporal data", and "Package Manager" in the ArcGIS Pro help.
+- "Share a web map" in the ArcGIS Pro help, and "Configure time settings" for Map Viewer in the ArcGIS Online help.

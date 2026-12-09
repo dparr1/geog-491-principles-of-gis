@@ -1,0 +1,179 @@
+# Lab exercise: Mapping Broadband Gaps and Redesigning a Poor Map {.unnumbered}
+
+This lab goes with [Chapter 18, Cartography and Geovisualization](cartography.qmd). It takes about an hour in ArcGIS Pro, with an optional last step in ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch18_Classification_and_Map_Redesign_ArcGIS_Pro.docx)
+- **Data:** [ch18_simulated_nc_broadband.csv](../exercises/data/ch18_simulated_nc_broadband.csv), one row for each of North Carolina's 100 counties with **simulated** household counts, counts of households without a broadband subscription, and their margins of error. You also need North Carolina county boundaries: use `nc_counties` in the starter geodatabase on Canvas (the Census Bureau's 2020 TIGER/Line counties for North Carolina, projected to NC State Plane meters), or download the same TIGER/Line file yourself.
+:::
+
+**These numbers are made up.** The county names and codes are real, so the table joins to real county boundaries, but every count and margin of error was simulated to look like American Community Survey (ACS) estimates. Don't quote them as facts about any county. Suppose a state broadband office asks you for a map of where households lack a broadband subscription, to go in a report to legislators. In this lab you will see how normalization, classification, and color change what the same numbers seem to say, show the uncertainty of the estimates, and then take a deliberately poor map and redesign it into one you would put your name on. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking the Calculate Field expressions, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 18 explains normalization, classification methods, color schemes, visual hierarchy, thematic map types, and ways of showing uncertainty. This lab puts them side by side on one data set, so you can see each choice change the map, and then asks you to make and defend the choices yourself.
+
+**Knowledge you will use and build**
+
+- Counts, rates, and normalization (Chapter 18, Counts, rates, and normalization).
+- Equal interval, quantile, natural breaks (Jenks), and other methods (Classification).
+- Sequential and diverging schemes, ColorBrewer, and color-vision deficiency (Color).
+- Visual hierarchy, type, and layouts (Visual hierarchy, type, and layout).
+- Margins of error, the coefficient of variation, and showing uncertainty (Communicating uncertainty).
+- Joins and Calculate Field from earlier chapters, and NC State Plane from Chapter 2.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the count and rate maps, the three classified maps (or a screenshot of them side by side), the uncertainty map, and the "before" and "after" layouts as PNG or PDF exports.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 18 (normalization, classification, natural breaks, quantile, equal interval, sequential, diverging, visual hierarchy, margin of error, coefficient of variation).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Compare a count map with a rate map | 1 |
+| Q2 | Record the breaks of three classification methods | 2 |
+| Q3 | Critique the classifications and choose one | 2 |
+| Q4 | Choose and check a color scheme | 2 |
+| Q5 | Measure and show uncertainty | 2 |
+| Q6 | Diagnose the poor map (evaluate) | 3 |
+| Q7 | Redesign the map and write its caption (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Join a table to county boundaries and compute rates, margins of error, and coefficients of variation.
+- Symbolize with Graduated Colors, Proportional Symbols, and several classification methods, and read the Histogram tab.
+- Apply and check ColorBrewer color schemes.
+- Show uncertainty with a second, hatched layer.
+- Build and export an ArcGIS Pro layout with a clear visual hierarchy.
+
+#### Task
+
+You will map the simulated share of households without a broadband subscription in North Carolina's 100 counties. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| ch18_simulated_nc_broadband.csv | This page (simulated) | `geoid` (5-digit county code), `county`, `region`, `hh_total` (households; treat it as exact), `hh_nobb` (households with no broadband subscription, an estimate), `hh_nobb_moe` (its 90% margin of error) |
+| Counties | Canvas starter geodatabase (`nc_counties`), from the Census Bureau's 2020 TIGER/Line county file for North Carolina | `GEOID` and `NAME`, and the county polygons |
+
+You need ArcGIS Pro 3.x. The optional Part 7 needs an ArcGIS Online account in the course organization.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Join the data and compute rates |
+| 8 to 15 | Part 2. Counts and rates |
+| 15 to 27 | Part 3. Three classifications |
+| 27 to 35 | Part 4. Color |
+| 35 to 44 | Part 5. Uncertainty |
+| 44 to 60 | Part 6. Diagnose and redesign a poor map |
+
+#### Part 1. Join the data and compute rates (8 minutes)
+
+1. Create a project `carto_lab` with a file geodatabase `carto.gdb`. Add `nc_counties`, and set the map's coordinate system to NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542.
+2. Run **Export Table** on `ch18_simulated_nc_broadband.csv` to make a geodatabase table `broadband`. Open its fields view. If `geoid` came in as a number (Long or Double) rather than Text, add a Text field `GEOID_TXT` and calculate it with the Python expression `str(int(!geoid!))`.
+3. Run **Add Join** from `nc_counties` (`GEOID`) to `broadband` (`geoid` or `GEOID_TXT`). Check that all 100 counties matched, then run **Export Features** to save the joined layer as `counties_bb`, which makes the join permanent.
+4. Add three Double fields to `counties_bb` and compute them with **Calculate Field**:
+    - `pct_nobb` = `!hh_nobb! / !hh_total! * 100`, the percentage of households with no broadband subscription.
+    - `pct_moe` = `!hh_nobb_moe! / !hh_total! * 100`, its 90% margin of error in percentage points (because `hh_total` is treated as exact).
+    - `cv` = `(!hh_nobb_moe! / 1.645) / !hh_nobb! * 100`, the coefficient of variation in percent.
+
+#### Part 2. Counts and rates (7 minutes)
+
+1. Make two copies of `counties_bb` in the Contents pane (copy and paste the layer), and rename them `Count map` and `Rate map`.
+2. Symbolize `Count map` with **Graduated Colors** on `hh_nobb`, Natural Breaks (Jenks), 5 classes, and a light-to-dark scheme. Symbolize `Rate map` the same way on `pct_nobb`.
+3. Record the three counties with the most households without broadband and the three with the highest rates, and where each of the first three ranks by rate. Sort the attribute table to find them. **(Q1)**
+4. Make a third copy, `Count symbols`. Symbolize it with **Proportional Symbols** on `hh_nobb`, with a pale gray fill for the polygons. If your version of Pro doesn't offer Proportional Symbols for polygons, run **Feature To Point** with **Inside** checked and symbolize the points instead. **(Q1)**
+
+#### Part 3. Three classifications (12 minutes)
+
+1. Turn off every layer except `Rate map`. In its Symbology pane, keep **Field** at `pct_nobb`, **Classes** at 5, and the same color scheme.
+2. Set **Method** to **Equal Interval**. On the **Classes** tab, record the upper value of each class. Then open the **Histogram** tab and look at where the breaks fall on the data. Count the counties in each class (select by attributes, or turn on **Show count** in the legend if it is offered). Export a PNG of the map, or take a screenshot. **(Q2)**
+3. Repeat with **Quantile** and with **Natural Breaks (Jenks)**. **(Q2)**
+4. Try **Geometric Interval** or **Standard Deviation** too, and note in a sentence how it differs. You don't need to record its breaks.
+5. For each of the three main methods, list the counties in the darkest class, and note in which parts of the state the darkest classes fall. **(Q3)**
+
+#### Part 4. Color (8 minutes)
+
+1. Add the ColorBrewer color schemes to your project: on the **Insert** tab, in the **Styles** group, choose **Add > Add System Style**, and add **ColorBrewer Schemes (RGB)**. If your version names it differently, look for "ColorBrewer" in the list of system styles. Its schemes then appear in the color scheme list of the Symbology pane (check **Show names** to find them).
+2. With Natural Breaks on `Rate map`, try a **sequential** ColorBrewer scheme (such as YlGnBu or OrRd, 5 classes) and a **rainbow** scheme from Pro's default schemes. **(Q4)**
+3. Now make the map **diverging**: use **Manual Interval** with a break at the statewide rate, which is the sum of `hh_nobb` divided by the sum of `hh_total`, times 100. Compute it with **Summary Statistics** on `counties_bb` (Sum of both fields). Apply a diverging ColorBrewer scheme such as PuOr, so that the light middle sits at the statewide rate. Count how many counties are above the statewide rate. **(Q4)**
+4. Check your final scheme for color-vision deficiency. If your version of Pro can simulate it (look on the **View** tab), view the map as deuteranopia and protanopia. Otherwise export a PNG and check it with ColorBrewer's color-blind-safe filter or a free simulator. Also look at it in grayscale. **(Q4)**
+
+#### Part 5. Uncertainty (9 minutes)
+
+1. Use **Select Layer By Attribute** to count the counties with `cv` under 12 (high reliability), from 12 to 40 (medium), and over 40 (low). **(Q5)**
+2. Sort the attribute table by `pct_nobb`, descending. For the first and the fifth county, compute the difference of their rates and the margin of error of the difference, √(MOE₁² + MOE₅²), using `pct_moe`. Is the difference larger than its margin of error? **(Q5)**
+3. Set `Rate map` back to **Natural Breaks (Jenks)**, 5 classes, and note the lower limit of the darkest class. List the counties in the darkest class whose 90% range, `pct_nobb - pct_moe`, falls below that limit. **(Q5)**
+4. Copy `Rate map` and name it `Reliability`. Give it a **definition query** of `cv >= 12`, and a **Single Symbol** with no fill and a **hatch fill** symbol layer in dark gray. Draw it above `Rate map`, and add it to the legend as "Less reliable estimate (CV 12% or more)". **(Q5)**
+
+#### Part 6. Diagnose and redesign a poor map (16 minutes)
+
+First make the poor map. It takes about four minutes, and every setting is a deliberate mistake.
+
+1. Insert a new map, `Poor`, set its coordinate system to **GCS WGS 1984** (geographic), and add the **Imagery** basemap. Add `counties_bb`.
+2. Symbolize it with **Graduated Colors** on `hh_nobb` (the count), **Equal Interval**, **10 classes**, and a rainbow color scheme (red through blue). Set the layer's transparency to 40% and its outlines to black at 2 pt.
+3. Insert a **Letter portrait** layout. Add a map frame for `Poor` across the top half of the page. Add a title in red, 40 pt, in a decorative font, reading "Map 1". Add a legend with all defaults (layer name `counties_bb`, field name, class limits with many decimals), a north arrow about as large as the legend, and a scale bar with many divisions. Add no source, date, or note. Export it as `poor_map.png`. **(Q6)**
+
+Then diagnose it and redesign it.
+
+4. List at least six problems with the poor map, each with the principle from Chapter 18 that it breaks and your fix. Think about normalization, classification, the number of classes, color, the basemap and figure-ground, projection, type, the legend, the title, and the missing source and uncertainty. **(Q6)**
+5. Make a new **Letter landscape** layout from your best version of `Rate map` (in WKID 6542) with the `Reliability` layer. Use a muted basemap or none, give neighboring states a pale gray fill if you have them, and use thin light county outlines. Add:
+    - a title that states the main message, and a subtitle with the variable, the units, and "simulated data";
+    - a legend with the layer renamed to words, rounded class limits, and the reliability hatch;
+    - a source and date line (dynamic text can fill in the date), and a short note on what the hatching means;
+    - optionally, a small inset with the `Count symbols` layer, to show where the most households are.
+6. Use guides and the **Align** tools so the elements line up, and leave white space. Export it as `redesign.png` or PDF. **(Q7)**
+
+#### Part 7. Optional: on the web
+
+1. Share your redesigned map as a web map (**Share > Web Map**), with the layers shared as hosted feature layers. Hosted feature layers use a small amount of your organization's ArcGIS Online credits for storage, so delete them when you're done if your instructor asks.
+2. Open the web map in Map Viewer. Compare its legend, class breaks, colors, and the hatched reliability layer with your Pro map, and note anything that changed. Chapter 19 explains why web maps don't always support every Pro symbol.
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Name the three counties with the most households without broadband, and the rank of each by rate (1 = highest rate). Name the three counties with the highest rates. In two or three sentences, say what the count choropleth shows and why the proportional symbol map is the better way to show the counts. *(1 pt)*
+
+**Q2.** Complete the table for `pct_nobb` with five classes. Give the class upper limits to two decimals. *(2 pts)*
+
+| Method | Upper limits of classes 1 to 4 | Counties in each class (1 to 5) | Counties in the darkest class |
+|---|---|---|---|
+| Equal interval |   |   |   |
+| Quantile |   |   |   |
+| Natural breaks (Jenks) |   |   |   |
+
+**Q3.** Paste the three maps. For each, say in one sentence what story it tells about where broadband gaps are worst. Which method would you use in the report to legislators, and why? Would manual breaks at a meaningful value be better, and if so, what value? *(2 pts)*
+
+**Q4.** Give the statewide rate and the number of counties above it. Why is the statewide rate lower than most county rates? Paste your final color scheme, name it, say whether it is sequential or diverging and why that fits your message, and report what you saw when you checked it for color-vision deficiency and in grayscale. *(2 pts)*
+
+**Q5.** Give the number of counties with high, medium, and low reliability. For the counties ranked first and fifth, give the difference of their rates, the margin of error of the difference, and whether the difference is statistically meaningful at the 90% level. List the counties in the darkest natural-breaks class whose 90% range reaches below that class. Paste the map with the reliability hatching. *(2 pts)*
+
+**Q6.** Paste the poor map. List at least six problems, each with the principle it breaks and your fix. *(3 pts)*
+
+| Problem | Principle it breaks | Fix |
+|---|---|---|
+|   |   |   |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+
+**Q7.** Paste your redesigned layout. Write a caption of three to five sentences for the report that states the main pattern, says how the classes were chosen, and tells readers how much to trust the estimates. Then say in one or two sentences which of your choices a skeptical legislator might challenge, and how you would defend it. *(3 pts)*

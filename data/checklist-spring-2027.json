@@ -32,7 +32,7 @@
   {
    "day": "Fri Jan 8",
    "cat": "setup",
-   "text": "Check that you can sign in to ArcGIS Pro with your UNC account",
+   "text": "Check that you can sign in to ArcGIS Pro and ArcGIS Online with your UNC account",
    "detail": "Recitation computers in Carolina Hall 322 have ArcGIS Pro. If you have a Windows computer, you can also install it with the UNC license.",
    "order": 0
   },
@@ -47,49 +47,49 @@
   {
    "day": "Fri Jan 15",
    "cat": "course",
-   "text": "Unit 1 quiz: Foundations",
+   "text": "Unit 1 quiz: Foundations, coordinates, and data models",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-1-quiz.html"
   },
   {
-   "day": "Mon Feb 1",
+   "day": "Fri Jan 29",
    "cat": "course",
-   "text": "Unit 2 quiz: Reproducible workflows and AI",
+   "text": "Unit 2 quiz: Spatial databases and data acquisition",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-2-quiz.html"
   },
   {
    "day": "Fri Feb 12",
    "cat": "course",
-   "text": "Unit 3 quiz: Geodatabases and data acquisition",
+   "text": "Unit 3 quiz: Vector, raster, and cost distance analysis",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-3-quiz.html"
   },
   {
-   "day": "Wed Mar 3",
+   "day": "Fri Feb 26",
    "cat": "course",
-   "text": "Unit 4 quiz: Spatial statistics",
+   "text": "Unit 4 quiz: Surfaces: terrain, 3D, and interpolation",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-4-quiz.html"
   },
   {
-   "day": "Mon Mar 29",
+   "day": "Wed Mar 17",
    "cat": "course",
-   "text": "Unit 5 quiz: Surfaces, water, and imagery",
+   "text": "Unit 5 quiz: Spatial statistics and networks",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-5-quiz.html"
   },
   {
-   "day": "Fri Apr 9",
+   "day": "Fri Apr 2",
    "cat": "course",
-   "text": "Unit 6 quiz: Networks and decisions",
+   "text": "Unit 6 quiz: Modeling processes and remote sensing",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-6-quiz.html"
   },
   {
    "day": "Mon Apr 19",
    "cat": "course",
-   "text": "Unit 7 quiz: Communication, ethics, and GeoAI",
+   "text": "Unit 7 quiz: Automation, communication, and ethics",
    "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
    "link": "units/unit-7-quiz.html"
   },

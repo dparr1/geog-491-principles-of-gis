@@ -1,0 +1,101 @@
+geoid,county,region,hh_total,hh_nobb,hh_nobb_moe
+37001,Alamance,Piedmont,83988,10945,669
+37003,Alexander,Piedmont,10390,1486,226
+37005,Alleghany,Mountains,5038,1069,184
+37007,Anson,Piedmont,13197,3832,351
+37009,Ashe,Mountains,16933,3911,486
+37011,Avery,Mountains,21385,3670,484
+37013,Beaufort,Coastal Plain,8432,1115,183
+37015,Bertie,Coastal Plain,16840,3474,503
+37017,Bladen,Coastal Plain,28752,5410,432
+37019,Brunswick,Coastal Plain,80357,12997,958
+37021,Buncombe,Mountains,116676,18330,1150
+37023,Burke,Mountains,22559,3520,359
+37025,Cabarrus,Piedmont,59430,7807,468
+37027,Caldwell,Mountains,36000,6820,580
+37029,Camden,Coastal Plain,3919,699,141
+37031,Carteret,Coastal Plain,9135,1876,294
+37033,Caswell,Piedmont,16113,2444,310
+37035,Catawba,Piedmont,51012,6424,678
+37037,Chatham,Piedmont,7217,940,183
+37039,Cherokee,Mountains,12242,2020,365
+37041,Chowan,Coastal Plain,20343,5571,567
+37043,Clay,Mountains,4818,1212,245
+37045,Cleveland,Piedmont,32010,3445,368
+37047,Columbus,Coastal Plain,16394,4418,511
+37049,Craven,Coastal Plain,90612,13295,624
+37051,Cumberland,Coastal Plain,130627,13988,831
+37053,Currituck,Coastal Plain,20927,3824,422
+37055,Dare,Coastal Plain,36000,6685,561
+37057,Davidson,Piedmont,69929,8139,752
+37059,Davie,Piedmont,9544,1427,219
+37061,Duplin,Coastal Plain,6161,1257,227
+37063,Durham,Piedmont,126243,15728,1003
+37065,Edgecombe,Coastal Plain,21783,3515,499
+37067,Forsyth,Piedmont,147868,12823,931
+37069,Franklin,Piedmont,22215,3530,359
+37071,Gaston,Piedmont,58589,6679,640
+37073,Gates,Coastal Plain,3917,688,199
+37075,Graham,Mountains,3367,761,203
+37077,Granville,Piedmont,15001,1787,326
+37079,Greene,Coastal Plain,8643,1765,285
+37081,Guilford,Piedmont,219650,19049,836
+37083,Halifax,Coastal Plain,8154,2209,322
+37085,Harnett,Coastal Plain,56682,9006,667
+37087,Haywood,Mountains,29370,4437,473
+37089,Henderson,Mountains,41371,8324,568
+37091,Hertford,Coastal Plain,30091,6392,504
+37093,Hoke,Coastal Plain,24992,5245,548
+37095,Hyde,Coastal Plain,1926,428,157
+37097,Iredell,Piedmont,43335,4190,360
+37099,Jackson,Mountains,13141,2760,309
+37101,Johnston,Coastal Plain,59349,9199,813
+37103,Jones,Coastal Plain,3818,649,184
+37105,Lee,Piedmont,14602,1423,246
+37107,Lenoir,Coastal Plain,13744,2201,397
+37109,Lincoln,Piedmont,11345,2044,267
+37111,McDowell,Mountains,32486,6251,577
+37113,Macon,Mountains,18523,3650,470
+37115,Madison,Mountains,14819,2189,332
+37117,Martin,Coastal Plain,8998,1779,256
+37119,Mecklenburg,Piedmont,447982,31131,1268
+37121,Mitchell,Mountains,13302,2731,371
+37123,Montgomery,Piedmont,15801,4463,497
+37125,Moore,Piedmont,73225,9345,541
+37127,Nash,Coastal Plain,94703,14946,781
+37129,New Hanover,Coastal Plain,36000,6247,511
+37131,Northampton,Coastal Plain,14205,2419,283
+37133,Onslow,Coastal Plain,44483,6288,527
+37135,Orange,Piedmont,57463,8121,528
+37137,Pamlico,Coastal Plain,5026,1132,228
+37139,Pasquotank,Coastal Plain,25520,7996,691
+37141,Pender,Coastal Plain,26829,4825,500
+37143,Perquimans,Coastal Plain,21250,4255,413
+37145,Person,Piedmont,22969,3504,391
+37147,Pitt,Coastal Plain,64684,11169,702
+37149,Polk,Mountains,13411,2549,344
+37151,Randolph,Piedmont,61320,9419,531
+37153,Richmond,Piedmont,31045,5461,602
+37155,Robeson,Coastal Plain,70084,13060,825
+37157,Rockingham,Piedmont,14579,2656,307
+37159,Rowan,Piedmont,55581,5755,557
+37161,Rutherford,Mountains,32786,7530,469
+37163,Sampson,Coastal Plain,16027,3711,466
+37165,Scotland,Coastal Plain,16773,2656,291
+37167,Stanly,Piedmont,24354,3182,372
+37169,Stokes,Piedmont,26379,3473,495
+37171,Surry,Piedmont,16902,2323,269
+37173,Swain,Mountains,5444,1273,243
+37175,Transylvania,Mountains,22344,4988,474
+37177,Tyrrell,Coastal Plain,1502,313,117
+37179,Union,Piedmont,39548,3946,466
+37181,Vance,Piedmont,22445,3277,462
+37183,Wake,Piedmont,446370,31956,1405
+37185,Warren,Piedmont,12368,1420,213
+37187,Washington,Coastal Plain,31115,3889,446
+37189,Watauga,Mountains,9737,1826,313
+37191,Wayne,Coastal Plain,58247,8464,727
+37193,Wilkes,Mountains,21215,3814,368
+37195,Wilson,Coastal Plain,18285,3723,381
+37197,Yadkin,Piedmont,33774,5928,420
+37199,Yancey,Mountains,10835,2639,301

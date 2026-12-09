@@ -1,12 +1,10 @@
 {
   "id": "unit-4",
-  "title": "Unit 4 quiz: Spatial statistics",
+  "title": "Unit 4 quiz: Surfaces: terrain, 3D, and interpolation",
   "perSession": 20,
   "chapters": [
-    "spatial-autocorrelation",
-    "hot-spot-analysis",
-    "point-patterns",
-    "interpolation",
-    "spatial-regression"
+    "terrain-analysis",
+    "modeling-3d",
+    "interpolation"
   ]
 }

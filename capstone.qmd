@@ -18,12 +18,12 @@ The labs in this book each answer a question someone handed you. The capstone as
 
 | Milestone | Session | What you turn in | Chapters it draws on |
 |---|---|---|---|
-| 1. Project idea | 11 | A one-page idea: question, place, who cares, likely data | 1 to 6 |
-| 2. Proposal and data inventory | 15 | A two-to-three-page proposal with a data inventory | 4, 5, 7, 8 |
-| 3. First analysis | 23 | Data in a geodatabase, a first analysis, and one map | 7, 9 to 13 |
-| 4. Draft results | 30 | The main analysis, with an accuracy or uncertainty check | 12 to 16 |
+| 1. Project idea | 11 | A one-page idea: question, place, who cares, likely data | 1 to 4, and 17 for the project setup |
+| 2. Proposal and data inventory | 15 | A two-to-three-page proposal with a data inventory | 2, 4, 5, 17 |
+| 3. First analysis | 23 | Data in a geodatabase, a first analysis, and one map | 4, 6 to 8, 11, 12 |
+| 4. Draft results | 30 | The main analysis, with an accuracy or uncertainty check | 7 to 16 |
 | 5. Peer review | 35 | A full draft, and written reviews of two classmates' drafts | All so far |
-| 6. Final project | 40 to 42 | A talk, the final report and memo, a web map, and the project package | All, including 19 and 20 |
+| 6. Final project | 40 to 42 | A talk, the final report and memo, a web map, and the project package | All, including 17 to 20 |
 
 : Capstone milestones. Each comes after the chapters it uses, and each builds on the one before. {#tbl-capstone-milestones}
 
@@ -34,18 +34,20 @@ A good capstone question is specific, spatial, and answerable in a semester with
 Test your idea against four questions:
 
 - **Is it spatial?** Would the answer change if the places moved? If not, a spreadsheet may be enough.
-- **Can you get the data this month?** Check that the key layers exist, at the scale you need, before you commit (Chapter 8).
-- **Does it need methods from this course?** The project should use at least two methods from Chapters 7 to 20, such as a spatial join and a hot spot analysis, a network analysis and a suitability model, or terrain analysis and classification.
+- **Can you get the data this month?** Check that the key layers exist, at the scale you need, before you commit (Chapter 5).
+- **Does it need methods from this course?** The project should use at least two analysis methods from Chapters 4 to 16, such as a spatial join and a hot spot analysis, a network analysis and a suitability model, or terrain analysis and classification.
 - **Who could be affected?** If the data describe people, plan now how you will protect them (Chapter 20).
 
 Some starting points, each tied to chapters in this book:
 
-- Flood exposure of affordable housing in a Triangle watershed (Chapters 7 and 15).
-- Tree canopy, surface heat, and health outcomes by tract (Chapters 13 and 16).
-- Where electric vehicle chargers would serve the most people without one nearby (Chapters 17 and 18).
-- Pedestrian crashes near schools, and whether they cluster (Chapters 10 and 11).
-- How much forest a growing county has lost, and where (Chapters 14 and 16).
-- Which rural homes are missing from a building footprint layer used for broadband planning (Chapters 8 and 20).
+- Flood exposure of affordable housing in a Triangle watershed (Chapters 4 and 9).
+- Tree canopy, surface heat, and health outcomes by tract (Chapters 12 and 16).
+- Where electric vehicle chargers would serve the most people without one nearby (Chapters 7 and 13).
+- Pedestrian crashes near schools, and whether they cluster (Chapter 12).
+- How much forest a growing county has lost, and where (Chapters 7 and 16).
+- A wildlife corridor between two protected areas, and how much its route depends on the costs you chose (Chapter 8).
+- How a new invasive pest or a new technology spread across North Carolina, and whether the spread looks contagious or hierarchical (Chapter 14).
+- Which rural homes are missing from a building footprint layer used for broadband planning (Chapters 5, 19, and 20).
 
 ## Milestone 1: Project idea (Session 11) {#sec-capstone-m1}
 
@@ -57,7 +59,7 @@ Turn in one page with:
 - The **methods** you expect to use, by chapter.
 - One thing you are **unsure** about, such as whether a layer exists.
 
-Set up the project the way Chapter 5 describes: one folder holding the ArcGIS Pro project, its geodatabase, `data/raw` and `data/processed`, `models`, `docs`, and `output`, with a README. Start your AI-use log now, if you use AI under the course [AI policy](ai-policy.qmd).
+Set up the project the way Chapter 17 describes in its section on a reproducible ArcGIS Pro project (read that section now, ahead of the rest of the chapter): one folder holding the ArcGIS Pro project, its geodatabase, `data/raw` and `data/processed`, `models`, `docs`, and `output`, with a README. Start your AI-use log now, if you use AI under the course [AI policy](ai-policy.qmd).
 
 ## Milestone 2: Proposal and data inventory (Session 15) {#sec-capstone-m2}
 
@@ -65,17 +67,17 @@ The proposal turns the idea into a plan. In two to three pages:
 
 1.  **Question and why it matters**, with one or two sources that show others have asked it.
 2.  **Study area**, with a locator map and the coordinate system you will use, and why (Chapter 2).
-3.  **Data inventory**, a table with one row per layer: what it is, the source, the date, the scale or resolution, the license, and any known problems (Chapters 4 and 8). The Chapter 8 lab gives you a start.
+3.  **Data inventory**, a table with one row per layer: what it is, the source, the date, the scale or resolution, the license, and any known problems (Chapters 4 and 5). The Chapter 5 extra lab, [A Data Inventory for Your Capstone](chapters/data-acquisition-extra-data-inventory.qmd), gives you a start.
 4.  **Methods**, as a short workflow diagram from inputs to answer, naming the tools.
 5.  **Ethics and privacy.** Who is in the data, what could the results reveal, and how will you share them (Chapter 20)?
 6.  **Timeline** to the remaining milestones.
 
 ## Milestone 3: First analysis (Session 23) {#sec-capstone-m3}
 
-By now your data should be in a file geodatabase, in one coordinate system, with metadata for each layer you made (Chapters 4 and 7). Turn in:
+By now your data should be in a file geodatabase, in one coordinate system, with metadata for each layer you made (Chapter 4). Turn in:
 
 - A screenshot of the geodatabase, and the updated data inventory.
-- A first analysis using a method from Unit 4, such as global and local autocorrelation, a point pattern, an interpolated surface, or a regression, with a paragraph on what it shows and what it assumes.
+- A first analysis using a method from Chapters 6 to 12, such as an overlay or areal interpolation, a suitability model, an interpolated surface, global and local autocorrelation, a point pattern, or a regression, with a paragraph on what it shows and what it assumes.
 - One map, designed for a reader, with a legend, scale, sources, and date.
 - A note on anything that has changed from the proposal, and why.
 
@@ -83,13 +85,15 @@ By now your data should be in a file geodatabase, in one coordinate system, with
 
 The main analysis should now be done. Turn in its results as maps and tables with captions, and a check on how far they can be trusted, chosen to fit your method:
 
-- For a model or a regression, the diagnostics and the residuals (Chapter 13).
-- For an interpolated surface, cross-validation and the standard error (Chapter 12).
-- For a classified image or extracted features, an accuracy assessment (Chapters 16 and 20).
-- For a weighted overlay or a suitability model, a sensitivity test (Chapter 18).
-- For census estimates, their margins of error (Chapter 19).
+- For a model or a regression, the diagnostics and the residuals (Chapter 12).
+- For an interpolated surface, cross-validation and the standard error (Chapter 11).
+- For a classified image or extracted features, an accuracy assessment (Chapters 16 and 19).
+- For a weighted overlay or a suitability model, a sensitivity test (Chapter 7).
+- For a cost surface or a least-cost path, a test of how much the route depends on the costs (Chapter 8).
+- For a simulation, many runs with different random seeds and a sensitivity analysis (Chapters 14 and 15).
+- For census estimates, their margins of error (Chapter 18).
 
-Make the workflow repeatable: a ModelBuilder model or an ArcPy notebook that runs from the raw data to the main result (Chapters 5 and 6).
+Make the workflow repeatable: a ModelBuilder model or an ArcPy notebook that runs from the raw data to the main result (Chapter 17).
 
 ## Milestone 5: Peer review (Session 35) {#sec-capstone-m5}
 
@@ -122,11 +126,13 @@ The final project has four parts.
 
 **The memo**, of one page, to the person or organization who would use your answer, written for someone who doesn't use GIS. It says what you found, how sure you are, and what they could do with it, as the lab memos have practiced.
 
-**The web map**, shared with the course group, with clear pop-ups and alternative text (Chapter 19). A dashboard or StoryMap is welcome if it fits the question.
+**The web map**, shared from ArcGIS Online with the course group, with clear pop-ups and alternative text (Chapter 19). A dashboard or StoryMap, built as Chapter 19 describes, is welcome if it fits the question.
+
+Design every map in the report and the web map for its reader, with the normalization, classification, color, and visual hierarchy of Chapter 18, and show the uncertainty of the numbers where it matters.
 
 **The talk**, in Sessions 40 to 42, with time for questions. The order and length are on the schedule. Tell the story of the question, not of the steps: the question, the answer, the one map that shows it, how sure you are, and what you would do next.
 
-Turn in the **project package** with the report: the ArcGIS Pro project packaged with its data (or a link to it where the data are too large or can't be shared), the model or notebook, and the README, so that someone else could repeat your main result (Chapter 5).
+Turn in the **project package** with the report: the ArcGIS Pro project packaged with its data (or a link to it where the data are too large or can't be shared), the model or notebook, and the README, so that someone else could repeat your main result (Chapter 17).
 
 ::: {.callout-tip appearance="simple"}
 ## Think about it

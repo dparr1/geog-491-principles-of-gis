@@ -1,0 +1,191 @@
+# Lab exercise: Households by Watershed and a Rain Garden Site {.unnumbered}
+
+This lab goes with [Chapter 6, Vector Analysis](vector-analysis.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch6_Vector_Overlay_and_Areal_Interpolation_ArcGIS_Pro.docx)
+- **Data:** [GEOG491_Ch6_watershed_data.zip](../exercises/data/GEOG491_Ch6_watershed_data.zip), a made-up county of 192 square kilometers with census tracts, four small watersheds, streams, a floodplain, schools, public parcels, and residential land, in NC State Plane meters (WKID 6542). **All of these data are simulated.** The county sits southwest of Durham so that it draws over a real basemap, but none of its features are real. Because the data are simulated, the zip file also holds the true number of people and households in each watershed, which you will use to check your estimates.
+:::
+
+A watershed group is planning a stormwater campaign in a county drained by four small streams: Persimmon Branch, Lower Mill Run, Fox Branch, and Upper Mill Run. It needs two things from you. First, how many people, households, and school-age children live in each watershed, so it can plan door-knocking and school visits. The census counts them by tract, and the tract lines follow roads, not ridges. Second, where it could build a demonstration rain garden: on public land within 150 m of a stream, with at least half a hectare outside the floodplain, and ideally close to a school. In this lab you will overlay tracts and watersheds, estimate counts with areal weighting, screen sites with buffers and overlay, and check your estimates against the truth. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking a field calculator expression, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 6 explains overlay as set logic, the slivers that overlay makes, spatial joins, areal interpolation, and proximity tools. This lab uses all of them on one question, and then asks you to judge how good the answer is, because simulated data let you see the true counts that real census work never shows you.
+
+**Knowledge you will use and build**
+
+- Intersect, Identity, Union, and Erase (Chapter 6, Overlay as set logic).
+- Slivers and XY tolerance (Slivers and tolerance, and Chapter 3).
+- Spatial join match options and one to one or one to many joins (Spatial joins and attribute transfer).
+- Areal weighting, extensive and intensive variables, and dasymetric mapping (Areal interpolation and misaligned boundaries).
+- Selecting within a distance and the Near tool (Proximity), with field calculations and Summary Statistics from Chapter 4.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a map of the estimated population by watershed and a map of the screened sites.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 6 (Intersect, Identity, Union, sliver, areal weighting, extensive, intensive, spatial join, match option, dasymetric).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Check the data and find the land outside the watersheds | 1 |
+| Q2 | Compare Intersect, Identity, and Union, and find the slivers | 2 |
+| Q3 | Estimate counts by watershed with areal weighting | 3 |
+| Q4 | Move an intensive variable (median income) correctly | 2 |
+| Q5 | Screen rain garden sites with overlay, a spatial join, and Near | 3 |
+| Q6 | Judge the estimates against the true counts (evaluate) | 2 |
+| Q7 | Answer the watershed group (create) | 2 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Copy shapefiles into a geodatabase and store a polygon's original area before an overlay.
+- Run Intersect, Identity, Union, and Erase, and predict their outputs.
+- Find slivers with Multipart To Singlepart and a size query.
+- Estimate counts for target zones with areal weighting and Summary Statistics, and check the totals.
+- Screen sites with Select Layer By Location, Pairwise Erase, Spatial Join, and Near.
+
+#### Task
+
+Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | What it is | What you use from it |
+|---|---|---|
+| `tracts` | 10 simulated census tracts covering the county | `GEOID`, `POP` (people), `HH` (households), `KIDS` (ages 5 to 17), `MED_INC` (median household income) |
+| `watersheds` | 4 simulated subwatersheds; they reach past the county line and leave out its northeast corner, which drains to another stream | `WS_NAME` |
+| `county` | The county boundary | Study area |
+| `streams`, `floodplain` | Simulated streams and their 100-year floodplain | Site rules |
+| `public_parcels` | 15 parcels owned by the county, city, state, school board, or parks department | `PARCEL_ID`, `OWNER` |
+| `schools` | 6 schools | `SCHOOL` |
+| `residential` | Residential land | Checking the estimates (Part 6) |
+| `ws_true_counts.csv` | The true number of people, households, and children in each watershed, inside the county | Checking the estimates (Part 6) |
+
+You need ArcGIS Pro 3.x. No extension is needed.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 8 | Part 1. Data |
+| 8 to 20 | Part 2. Overlay logic and slivers |
+| 20 to 34 | Part 3. Areal weighting |
+| 34 to 40 | Part 4. An intensive variable |
+| 40 to 53 | Part 5. Rain garden site screening |
+| 53 to 60 | Part 6. Check against the truth, and the answer |
+
+#### Part 1. Data (8 minutes)
+
+1. Create a project `vector_analysis` with a file geodatabase `va.gdb`. Download [GEOG491_Ch6_watershed_data.zip](../exercises/data/GEOG491_Ch6_watershed_data.zip) into the project folder and unzip it.
+2. Run **Feature Class To Geodatabase** to copy the eight shapefiles into `va.gdb`, and add them to the map. Working in a geodatabase gives every polygon `Shape_Area` and `Shape_Length` fields that update when shapes change. Check that the map's coordinate system is NAD 1983 (2011) StatePlane North Carolina FIPS 3200 (Meters), WKID 6542.
+3. Open the `tracts` table. Add a field `SRC_AREA` (Double) and use **Calculate Geometry** to fill it with each tract's area in square meters. This saves the original area before the overlay cuts the tracts up.
+4. Record the number of tracts and the county's total `POP` and `HH` (right-click a field and choose **Statistics**). **(Q1)**
+5. Run **Pairwise Erase** with `county` as the input and `watersheds` as the erase features, as `no_ws`. Record its area in square kilometers. This is the part of the county that drains elsewhere. **(Q1)**
+
+#### Part 2. Overlay logic and slivers (12 minutes)
+
+1. Before you run anything, predict: which of Intersect, Identity, and Union will make the most features, and which will include pieces outside the county? Write your prediction down.
+2. Run **Intersect** with `tracts` and `watersheds` as inputs, as `tr_ws_int`. Then run **Identity** with `tracts` as the input and `watersheds` as the identity features, as `tr_ws_id`, and **Union** with both, as `tr_ws_un`. Use **Join Attributes** All for each.
+3. Record the number of features in each. In `tr_ws_id`, find the rows with an empty `WS_NAME`, and in `tr_ws_un`, the rows with an empty `GEOID`. Say where they are on the map. **(Q2)**
+4. Run **Multipart To Singlepart** on `tr_ws_int`, as `tr_ws_sp`. Record its number of features.
+5. In `tr_ws_sp`, select the features with `Shape_Area < 1000` (square meters). Record how many there are, their total area, and the largest. Zoom to two of them along the ridge road between the west and east halves of the county, and look at their width with the **Measure** tool. **(Q2)**
+
+#### Part 3. Areal weighting (14 minutes)
+
+1. In `tr_ws_int`, add four Double fields and calculate them:
+    - `W` = `!Shape_Area! / !SRC_AREA!`, the share of the tract's area in this piece
+    - `POP_EST` = `!POP! * !W!`
+    - `HH_EST` = `!HH! * !W!`
+    - `KIDS_EST` = `!KIDS! * !W!`
+2. Run **Summary Statistics** on `tr_ws_int` with the Sum of `POP_EST`, `HH_EST`, and `KIDS_EST`, and `WS_NAME` as the case field, as `ws_est`. Record the estimates for each watershed. **(Q3)**
+3. Add up `SUM_POP_EST` over the four watersheds and compare it with the county's total `POP`. Use `tr_ws_id` and `no_ws` to explain the difference. **(Q3)**
+4. Join `ws_est` to `watersheds` by `WS_NAME` and map the estimated population. Keep this map. **(Q3)**
+5. *Optional check:* run **Apportion Polygon** with `tracts` as the input, `POP`, `HH`, and `KIDS` as the fields to apportion, `watersheds` as the target, and the area method. Its totals should match yours.
+
+::: {.callout-note appearance="simple"}
+**Remember:** in `tr_ws_int`, `POP` is the whole tract's population, copied onto every piece. Only `POP_EST` is the piece's share. Summing `POP` by watershed would count some tracts two or three times.
+:::
+
+#### Part 4. An intensive variable (6 minutes)
+
+1. Median income doesn't grow with area, so it can't be split like a count. In `tr_ws_int`, add a field `INC_X_HH` = `!MED_INC! * !HH_EST!`.
+2. Run **Summary Statistics** on `tr_ws_int` with the Sum of `INC_X_HH` and `HH_EST` by `WS_NAME`. Divide the first sum by the second to get each watershed's household-weighted median income. **(Q4)**
+3. To see the mistake you just avoided, also add a field `INC_WRONG` = `!MED_INC! * !W!` and sum it by `WS_NAME`. **(Q4)**
+
+#### Part 5. Rain garden site screening (13 minutes)
+
+1. Use **Select Layer By Location** to select the `public_parcels` that are **Within a distance** of `streams`, with a search distance of 150 meters. Export them as `near_stream`, and record how many there are. **(Q5)**
+2. Run **Pairwise Erase** with `near_stream` as the input and `floodplain` as the erase features, as `usable`. Add a field `USE_HA` (Double) and fill it with **Calculate Geometry** (area, hectares).
+3. Select the features with `USE_HA >= 0.5` and export them as `candidates`. Record their `PARCEL_ID`s. **(Q5)**
+4. Run **Spatial Join** with `candidates` as the target and `watersheds` as the join features, with **Join Operation** set to Join one to many and **Match Option** Intersect, as `cand_many`. Compare its number of rows with the number of candidates, and find the parcel that appears twice. **(Q5)**
+5. Run **Spatial Join** again with Join one to one and **Match Option** Largest overlap, as `cand_ws`.
+6. Run **Near** with `cand_ws` as the input and `schools` as the near features. Join `schools` to `cand_ws` (`NEAR_FID` to `OBJECTID`) to see each school's name. If Near is not available with your license, use Spatial Join with the Closest match option and a distance field name instead.
+7. Complete the site table on the answer sheet and make a map of the candidates, streams, floodplain, and schools. **(Q5)**
+
+#### Part 6. Check against the truth, and the answer (7 minutes)
+
+1. Add `ws_true_counts.csv` to the map and join it to `ws_est` by `WS_NAME`. Add a field `POP_ERR` = `100 * (!SUM_POP_EST! - !TRUE_POP!) / !TRUE_POP!`, the percent error of each estimate. **(Q6)**
+2. Turn on `residential` over the tracts and watersheds. For the watershed with the largest error, find the tract that causes most of it and explain why, using the assumption of areal weighting. **(Q6)**
+3. Write the answer to the watershed group. **(Q7)**
+
+::: {.callout-note appearance="simple"}
+**Going further (optional, and for graduate students):** repeat Part 3 with dasymetric weights. Intersect `tracts` with `residential`, compute each tract's residential area, then intersect that result with `watersheds` and weight each tract's counts by its share of residential land in each watershed. Compare the errors with those from areal weighting. To share your result, you can publish the watershed estimates to ArcGIS Online as a hosted feature layer; hosted feature layers use a small amount of your organization's storage credits.
+:::
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the number of tracts, the county's total population and households, and the area of the county that lies in none of the four watersheds, in square kilometers. *(1 pt)*
+
+**Q2.** Complete the table. Explain why the three tools give different numbers of features, using what the empty `WS_NAME` and `GEOID` rows are. Then give the number of single-part pieces under 1,000 square meters, their total area, and their width, and explain where these slivers come from. *(2 pts)*
+
+| Output | Number of features |
+|---|---|
+| Intersect (`tr_ws_int`) |   |
+| Identity (`tr_ws_id`) |   |
+| Union (`tr_ws_un`) |   |
+| Intersect after Multipart To Singlepart (`tr_ws_sp`) |   |
+
+**Q3.** Complete the table and paste the map of estimated population. Does the sum of the estimates equal the county's population? Explain the difference. *(3 pts)*
+
+| Watershed | Estimated people | Estimated households | Estimated children 5 to 17 |
+|---|---|---|---|
+| Persimmon Branch |   |   |   |
+| Lower Mill Run |   |   |   |
+| Fox Branch |   |   |   |
+| Upper Mill Run |   |   |   |
+| Sum |   |   |   |
+
+**Q4.** Give the household-weighted median income for each watershed, and the "wrong" area-weighted sum for one watershed. Why is the wrong number meaningless, and what kind of variable is median income? *(2 pts)*
+
+**Q5.** How many parcels are within 150 m of a stream, and how many pass both rules? Complete the table for the candidates, and paste the map. Which parcel matched two watersheds in the one to many join, and which watershed did Largest overlap assign it to? *(3 pts)*
+
+| Parcel | Owner | Usable area (ha) | Watershed | Nearest school | Distance (m) |
+|---|---|---|---|---|---|
+|   |   |   |   |   |   |
+
+**Q6.** Complete the table. Which estimates are too high and which too low? Explain the largest error using what you see in the `residential` layer and the assumption behind areal weighting. *(2 pts)*
+
+| Watershed | Estimated people | True people | Percent error |
+|---|---|---|---|
+| Persimmon Branch |   |   |   |
+| Lower Mill Run |   |   |   |
+| Fox Branch |   |   |   |
+| Upper Mill Run |   |   |   |
+
+**Q7.** Write an answer of five to eight sentences to the watershed group. Give the estimated households and children in each watershed and how much to trust them, recommend one rain garden site and say why, and name one thing the group should check before it acts on either answer. *(2 pts)*

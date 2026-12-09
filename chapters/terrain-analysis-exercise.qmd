@@ -1,0 +1,179 @@
+# Lab exercise: Which Buildings Along Ellerbe Creek Sit Low Enough to Flood? {.unnumbered}
+
+This lab goes with [Chapter 9, Terrain and Surface Analysis](terrain-analysis.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch9_Watershed_and_Flood_Exposure_ArcGIS_Pro.docx)
+- **Data:** use the starter geodatabase and lidar folder on Canvas, which your instructor prepares from public sources: a 5 m bare-earth DEM of the Ellerbe Creek watershed, one lidar point cloud tile along the creek with the matching USGS 3DEP 1 m DEM, the USGS stream gauge, NHD stream lines, FEMA flood zones, and building footprints. The table in "What you need" lists each layer and its source. Record the date of the starter data in your answers.
+:::
+
+Ellerbe Creek drains much of north and central Durham, from neighborhoods near downtown out to Falls Lake. Suppose a city council member asks, after a heavy summer storm, how many buildings along the creek sit low enough to flood, and how that compares with FEMA's flood map. In this lab you will build a small DEM from lidar points and check it against the published 3DEP DEM, then condition a DEM of the whole watershed, trace flow and streams, delineate the watershed above a USGS stream gauge, compute height above the nearest drainage (HAND), and count low buildings inside and outside the mapped floodplain. Then you will answer the council member. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding a flood zone code, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 9 explains where elevation data come from, how a point cloud becomes a DEM, and the hydrology workflow: conditioning a DEM, flow direction and accumulation, stream thresholds, watersheds, and HAND, and how a terrain measure compares with FEMA's flood maps. This lab runs the whole chain on a real urban creek, and asks you to check each step against something independent: a published DEM, mapped streams, a gauge's drainage area, and the official floodplain.
+
+**Knowledge you will use and build**
+
+- DEMs, 3DEP, lidar returns, and classification codes (Chapter 9, Elevation surfaces; Lidar and point clouds).
+- LAS datasets, filters, and LAS Dataset To Raster (LAS datasets in ArcGIS Pro).
+- The hydrology workflow and its tools (Hydrologic modeling: the workflow), with sinks and road crossings (Sinks, and roads that act as dams).
+- D8, flow accumulation, and stream thresholds (Flow direction and accumulation; Defining streams).
+- Pour points and watershed checks (Watersheds).
+- HAND and FEMA flood zones (Height above the nearest drainage and flood maps), with Raster Calculator and zonal statistics from Chapter 7.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the DEM difference map, the fill depth map, the stream comparison map, and the HAND map with the FEMA floodplain.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 9 (point cloud, classification code, ground return, DEM, sink, fill, D8, flow accumulation, threshold, pour point, watershed, HAND, 1% annual chance floodplain).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Build a DEM from lidar points and compare it with 3DEP | 2 |
+| Q2 | Condition the DEM and find where filling changed it | 1 |
+| Q3 | Compute flow and choose a stream threshold | 2 |
+| Q4 | Delineate and check the watershed | 2 |
+| Q5 | Compute HAND and count low buildings inside and outside the floodplain | 3 |
+| Q6 | Judge what HAND can and can't show (evaluate) | 2 |
+| Q7 | Answer the council member (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Create a LAS dataset, read its classification codes, and filter it to ground returns.
+- Build a DEM with LAS Dataset To Raster and compare it with a 3DEP DEM in Raster Calculator.
+- Fill a DEM and map the fill depth.
+- Compute D8 flow direction and flow accumulation, and define streams at several thresholds.
+- Snap a pour point and delineate a watershed.
+- Compute HAND with the Flow Distance tool, summarize it for building footprints, and compare with the FEMA National Flood Hazard Layer.
+
+#### Task
+
+You will work in the Ellerbe Creek watershed above the USGS stream gauge near Gorman, northeast of downtown Durham. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**. If your instructor assigns Morgan Creek or Bolin Creek in Chapel Hill instead, the steps are the same with that creek's data.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Lidar tile (`lidar` folder) | One LAZ tile along Ellerbe Creek from North Carolina's statewide lidar (NC Emergency Management's spatial data download, or 3DEP lidar point clouds on The National Map) | Classified points |
+| `dem1_3dep` | The USGS 3DEP 1 m DEM clipped to the lidar tile, projected to NC State Plane meters (WKID 6542) | The published DEM to compare with |
+| `dem5` | A 5 m bare-earth DEM of the Ellerbe Creek watershed and a buffer around it, resampled from the 3DEP 1 m DEM, in meters on WKID 6542 | Elevation for the hydrology workflow |
+| `gauge` | The USGS gauge on Ellerbe Creek near Gorman, from the USGS National Water Dashboard; its site page lists the drainage area | Location and published drainage area |
+| `nhd_flowlines` | NHD High Resolution flowlines (NHDFlowline) for the Upper Neuse subbasin from The National Map | Mapped streams |
+| `nfhl_flood` | FEMA National Flood Hazard Layer (NFHL) for Durham County, layer S_FLD_HAZ_AR | Flood zones (`FLD_ZONE`, `ZONE_SUBTY`) |
+| `buildings` | Durham's building footprints from the city and county open data site, or Microsoft's US building footprints | One polygon per building |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 12 | Part 1. A DEM from lidar points |
+| 12 to 20 | Part 2. Condition the DEM |
+| 20 to 30 | Part 3. Flow and streams |
+| 30 to 38 | Part 4. The watershed |
+| 38 to 50 | Part 5. HAND, buildings, and the floodplain |
+| 50 to 60 | Part 6. What HAND can show, and the answer |
+
+#### Part 1. A DEM from lidar points (12 minutes)
+
+1. Create a project `ellerbe` and copy the starter geodatabase into it as `hydro.gdb`. Add the layers.
+2. Run **Create LAS Dataset** on the `lidar` folder, as `ellerbe.lasd`, with **Compute statistics** checked. Add it to the map and zoom in until the points draw.
+3. Open the LAS dataset's properties and look at its statistics (or run **LAS Dataset Statistics**). Record which classification codes it contains, the total number of points, and the share that are ground (class 2). Note the units of the elevations. **(Q1)**
+4. In the layer's **LAS Filters** (on the Data tab of the ribbon), choose **Ground**, so only class 2 points draw and feed tools.
+5. In **Analysis > Environments**, set **Output Coordinate System** to `dem1_3dep`, **Snap Raster** to `dem1_3dep`, and **Cell Size** to 1.
+6. Run **LAS Dataset To Raster** on the filtered layer with:
+    - **Value field:** Elevation
+    - **Interpolation type:** Triangulation, with **Natural Neighbor** and no thinning
+    - **Sampling type:** Cell Size, **Sampling value:** 1
+    - **Z factor:** 0.3048 if the elevations are in feet, otherwise 1
+    - **Output raster:** `dem1_lidar`
+7. In **Raster Calculator**, compute `"dem1_lidar" - "dem1_3dep"` as `demdiff`. Record its mean, standard deviation, minimum, and maximum from the layer's properties (Source > Statistics). Symbolize it with a diverging color ramp from −0.5 to 0.5 m, and find the two places where the difference is largest. Use the imagery basemap and the point classes to say what each one is, such as the creek, a bridge, or a building edge. **(Q1)**
+
+#### Part 2. Condition the DEM (8 minutes)
+
+1. In **Analysis > Environments**, set **Output Coordinate System**, **Snap Raster**, and **Cell Size** to `dem5`. Don't set a mask yet: you don't know the watershed's shape.
+2. Run **Fill** on `dem5` with no z-limit, as `filled`.
+3. In **Raster Calculator**, compute `"filled" - "dem5"` as `filldepth`. Record its maximum and the number of cells filled more than 1 m (use `Con("filldepth" > 1, 1)` and look at the count in its attribute table). **(Q2)**
+4. Zoom to the three deepest fills. Using the imagery basemap, say what each one is, such as a road crossing, a pond, or a quarry. **(Q2)**
+
+#### Part 3. Flow and streams (10 minutes)
+
+1. Run **Flow Direction** on `filled` with the **D8** type, as `fdir`.
+2. Run **Flow Accumulation** on `fdir`, as `facc`. Display it with a logarithmic or percent clip stretch so the streams show.
+3. Make three stream rasters with Raster Calculator: `Con("facc" > 400, 1)` (0.01 km² with 5 m cells), `Con("facc" > 4000, 1)` (0.1 km²), and `Con("facc" > 40000, 1)` (1 km²). Run **Stream to Feature** on each with `fdir`, as `str_400`, `str_4000`, and `str_40000`. **(Q3)**
+4. Compare each stream network with `nhd_flowlines` in the upper watershed and in the central city. After Part 4, record the total length of each network inside the watershed and say which threshold matches the NHD best. **(Q3)**
+
+#### Part 4. The watershed (8 minutes)
+
+1. Run **Snap Pour Point** with `gauge`, `facc`, a snap distance of 25 m, and the site number as the pour point field, as `pour`.
+2. Run **Watershed** with `fdir` and `pour`, as `ws`, and convert it to a polygon with **Raster To Polygon**, as `ws_poly`.
+3. Compute the watershed's area in square kilometers and square miles, and compare it with the drainage area on the gauge's USGS site page. **(Q4)**
+4. Look along the watershed boundary in the city. Find one place where storm drains or a filled road crossing might send water across your boundary. **(Q4)**
+
+#### Part 5. HAND, buildings, and the floodplain (12 minutes)
+
+1. Set the **Mask** environment to `ws_poly`. Use the threshold you chose in Part 3 as the stream raster, `str_r` (the Con output, not the lines).
+2. Run **Flow Distance** with:
+    - **Input stream raster:** `str_r`
+    - **Input surface raster:** `filled`
+    - **Input flow direction raster:** `fdir`
+    - **Output raster:** `hand`
+    - **Distance type:** Vertical
+    - **Flow direction type:** D8
+3. Record the mean HAND of the watershed and the share of the watershed with HAND below 2 m and below 4 m (use Con and count cells). Map HAND with a color ramp that breaks at 1, 2, 4, and 8 m, with the 1% annual chance floodplain on top. **(Q5)**
+4. Clip `buildings` to `ws_poly` as `bldg`, and record how many there are. Run **Zonal Statistics as Table** with `bldg` as the zones (its ObjectID or another unique ID), `hand` as the value raster, and the **Minimum** statistic. Join the result to `bldg` as `hand_min`. Buildings too small to hold a cell center will be missing; note how many. **(Q5)**
+5. Select the 1% annual chance floodplain in `nfhl_flood` (`FLD_ZONE` in 'A', 'AE', 'AO', 'AH'), and use **Select Layer By Location** to mark the buildings that intersect it. Complete the table in Q5. **(Q5)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** HAND is a height above the stream bed in the DEM, which for a hydro-flattened DEM is the water surface on the day the lidar was flown. It is not a flood depth, and it says nothing about how high a storm would push the water.
+:::
+
+#### Part 6. What HAND can show, and the answer (10 minutes)
+
+1. Look at the low buildings outside the floodplain. Are they along small streams FEMA didn't study, in places where your DEM may be wrong, or near the edge of the floodplain? **(Q6)**
+2. Write the answer to the council member. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Which classification codes does the lidar tile contain, how many points does it have, and what share are ground? Give the mean, standard deviation, minimum, and maximum of `demdiff`, and paste the difference map. What are the two places with the largest differences, and why would a DEM you build from the same kind of points differ from the published one there? *(2 pts)*
+
+**Q2.** Give the maximum fill depth and the number of cells filled more than 1 m. Paste the fill depth map. What are the three deepest fills? Why is filling a poor fix for a road crossing, and what would be better? *(1 pt)*
+
+**Q3.** Complete the table and paste a map comparing your chosen network with the NHD. Which threshold matches the NHD best, and where does it differ? *(2 pts)*
+
+| Threshold (cells) | Contributing area (km²) | Stream length in the watershed (km) |
+|---|---|---|
+| 400 | 0.01 |   |
+| 4,000 | 0.1 |   |
+| 40,000 | 1 |   |
+
+**Q4.** Give your watershed's area in km² and mi², the USGS drainage area, and the percent difference. Describe one place where storm drains or a road crossing might move your boundary, and say which direction the error would go. *(2 pts)*
+
+**Q5.** Give the watershed's mean HAND and the share below 2 m and below 4 m, and paste the HAND map with the FEMA floodplain on top. Complete the table. How many buildings had no HAND value, and why? *(3 pts)*
+
+| Minimum HAND | Inside the 1% annual chance floodplain | Outside it |
+|---|---|---|
+| Below 2 m |   |   |
+| 2 to 4 m |   |   |
+| 4 m or more |   |   |
+
+**Q6.** Give two reasons a building with low HAND might not flood, and two reasons a building with high HAND might. Which of these does the FEMA map account for? *(2 pts)*
+
+**Q7.** Write an answer of five to eight sentences to the council member. Say how many buildings sit within 2 m of the nearest stream, how many of those are outside the FEMA floodplain, what that does and doesn't mean, and what the city could do next, such as a detailed study of the small streams or a look at storm drain capacity in the flooded neighborhoods. *(3 pts)*

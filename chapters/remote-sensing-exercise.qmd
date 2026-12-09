@@ -1,6 +1,6 @@
 # Lab exercise: How Much of the New Hope Creek Watershed Has Been Paved? {.unnumbered}
 
-This lab goes with [Chapter 16, Remote Sensing and Change Detection](remote-sensing.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+This lab goes with [Chapter 16, Remote Sensing Integration](remote-sensing.qmd). It takes about an hour in ArcGIS Pro and ArcGIS Online. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
 
 ::: {.callout-tip appearance="simple"}
 ## Handouts and data
@@ -17,15 +17,15 @@ New Hope Creek drains parts of Durham, Orange, and Chatham counties into Jordan 
 
 ## Purpose
 
-Chapter 16 covers sensors and resolution, spectral signatures and NDVI, image classification, accuracy assessment, and change detection. This lab uses a national land cover product and your own classification to answer a watershed question, and asks you to judge each number by how it was made and how accurate it is.
+Chapter 16 covers the electromagnetic spectrum, sensors and resolution, spectral signatures and indices, image classification, accuracy assessment, and change detection. This lab uses a national land cover product and your own classification to answer a watershed question, and asks you to judge each number by how it was made and how accurate it is.
 
 **Knowledge you will use and build**
 
-- Sources of imagery and land cover, and surface reflectance (Chapter 16, How sensors see).
+- Sources of imagery and land cover, surface reflectance, and Living Atlas image services (Chapter 16, How sensors see).
 - Band combinations and NDVI (Spectral signatures and indices).
-- Supervised classification and training samples (Classifying an image).
-- Confusion matrices, user's and producer's accuracy, and quantity and allocation disagreement (How accurate is the map?), with Chapter 4.
-- From-to change and its errors (Detecting change).
+- Supervised classification with the Image Classification Wizard, and training samples (Classifying an image).
+- Confusion matrices, user's and producer's accuracy, kappa, and quantity and allocation disagreement (How accurate is the map?).
+- From-to change with the Change Detection Wizard, and its errors (Detecting change).
 
 ## Criteria for success
 
@@ -33,7 +33,8 @@ A complete, successful submission:
 
 - Answers every question on the answer sheet, with the numbers asked for and their units.
 - Includes the NLCD change map, the NDVI map, and your classified map.
-- Explains the "why" questions in one to three sentences, using terms from Chapter 16 (band, NDVI, training sample, user's accuracy, producer's accuracy, commission, omission, from-to change).
+- Explains the "why" questions in one to three sentences, using terms from Chapter 16 (band, NDVI, training sample, user's accuracy, producer's accuracy, kappa, commission, omission, from-to change).
+- Comes with a short methods note (three to five sentences: the data and their dates, the coordinate system, the tools and key settings, and one limitation) and your saved workflow: a ModelBuilder model, a notebook, or the project's geoprocessing history ([Chapter 17](automation-reproducibility.qmd)).
 - Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
 
 | Question | What it checks | Points |
@@ -54,7 +55,7 @@ A complete, successful submission:
 - Clip and summarize NLCD land cover and percent impervious for a watershed.
 - Find from-to change with the Change Detection Wizard and summarize it with Tabulate Area.
 - Export a Sentinel-2 image from the Living Atlas and compute NDVI.
-- Run a supervised classification with the Classification Wizard.
+- Run a supervised classification with the Image Classification Wizard.
 - Assess accuracy with Create Accuracy Assessment Points and Compute Confusion Matrix.
 
 #### Task
@@ -86,7 +87,7 @@ You need ArcGIS Pro 3.x with the Spatial Analyst or Image Analyst extension.
 
 #### Part 1. NLCD in two years (10 minutes)
 
-1. Create a project `new_hope` with a file geodatabase `rs.gdb`. Add the HUC 10 New Hope Creek boundary from the Watershed Boundary Dataset, projected to WKID 32119, as `ws`. Record its area in km². **(Q1)**
+1. Create a project `new_hope` with a file geodatabase `rs.gdb`. Add the HUC 10 New Hope Creek boundary from the Watershed Boundary Dataset, projected to WKID 6542 (NAD 1983 (2011) North Carolina State Plane, meters), as `ws`. Record its area in km². **(Q1)**
 2. Set the **Snap Raster** environment to the 2001 NLCD land cover and the **Mask** to `ws`. Use **Extract by Mask** to clip the 2001 and latest land cover, as `lc01` and `lc_new`, and the two impervious rasters, as `imp01` and `imp_new`. Don't project the NLCD rasters: their 30 m grid is the reference, and reprojecting would resample the classes.
 3. Open each land cover raster's attribute table. Sum the cells in classes 21 to 24 (developed, open space through high intensity) and convert to km² (each cell is 900 m²). **(Q1)**
 4. Run **Zonal Statistics as Table** with `ws` as the zone and each impervious raster as the value raster, with the **Mean** statistic. The mean percent times the watershed's area is the impervious area. **(Q1)**
@@ -103,13 +104,13 @@ You need ArcGIS Pro 3.x with the Spatial Analyst or Image Analyst extension.
 
 #### Part 3. A Sentinel-2 image and NDVI (7 minutes)
 
-1. Choose a square about 4 km on a side in the watershed where Part 2 shows much new development. Add **Sentinel-2 Views** from the Living Atlas, filter it to a June to August date with little cloud over your square, and record the date. **(Q3)**
+1. Choose a square about 4 km on a side in the watershed where Part 2 shows much new development. To find a clear date quickly, open **Sentinel-2 Views** in ArcGIS Online (Map Viewer, or Esri's Sentinel-2 explorer app) and look through June to August images over your square; viewing them uses no credits. Then add **Sentinel-2 Views** from the Living Atlas to your map in ArcGIS Pro, filter it to that date, and record the date. **(Q3)**
 2. Use **Export Raster** (or Copy Raster) with your square as the clipping extent, keeping bands 2, 3, 4, and 8 at 10 m, as `s2`. Display it in natural color and then in color infrared (NIR, red, green).
 3. Apply the **NDVI** raster function (Raster Functions > Indices) with the NIR band 4 and the red band 3 of `s2` (the band order in your export), and save it as `ndvi`. Record NDVI at a forest, a lawn or field, a parking lot, and a pond. **(Q3)**
 
 #### Part 4. Classify part of the image (13 minutes)
 
-1. Select `s2` and open **Imagery > Classification Wizard**. Choose **Supervised**, **Pixel based**, and a new schema with four classes: Water, Developed, Forest, and Grass and crops.
+1. Select `s2` and open the Image Classification Wizard (**Imagery > Classification Wizard**). Choose **Supervised**, **Pixel based**, and a new schema with four classes: Water, Developed, Forest, and Grass and crops.
 2. Draw training samples: at least ten small polygons for each class, spread across the image and covering the variety in each class (new and old pavement, dark and light roofs, pine and hardwood forest, mown fields and bare soil).
 3. Train with **Random Trees** and the default parameters, and classify. Save the result as `s2_class`.
 4. Record the area of each class in `s2_class`, and note two places where the classes look wrong. **(Q4)**
@@ -118,7 +119,7 @@ You need ArcGIS Pro 3.x with the Spatial Analyst or Image Analyst extension.
 
 1. Run **Create Accuracy Assessment Points** on `s2_class` with **Stratified random**, 100 points, and the target field **Classified**, as `acc_pts`.
 2. For each point, look at NAIP or the World Imagery basemap and enter the true class code in the `GrndTruth` field. Use the class the point falls in, not the one nearby. This takes most of the part, so work quickly and record any points you weren't sure of.
-3. Run **Compute Confusion Matrix** on `acc_pts` as `cm`. Record the matrix, overall accuracy, and user's and producer's accuracy for Developed. Compute quantity and allocation disagreement as in Chapter 4. **(Q5)**
+3. Run **Compute Confusion Matrix** on `acc_pts` as `cm`. Record the matrix, overall accuracy, kappa, and user's and producer's accuracy for Developed. Compute quantity and allocation disagreement as in Chapter 16 (How accurate is the map?). **(Q5)**
 
 #### Part 6. What the numbers show, and the report (10 minutes)
 
@@ -144,7 +145,7 @@ Answer these on the answer sheet at the end of the handout.
 
 **Q4.** Give the area of each class in `s2_class`. Paste the classified map. Describe two errors and the likely reason for each. *(2 pts)*
 
-**Q5.** Paste the confusion matrix. Give overall accuracy, user's and producer's accuracy for Developed, and quantity and allocation disagreement. Which class is most often confused with Developed, and is that commission or omission? *(3 pts)*
+**Q5.** Paste the confusion matrix. Give overall accuracy, kappa, user's and producer's accuracy for Developed, and quantity and allocation disagreement. Which class is most often confused with Developed, and is that commission or omission? *(3 pts)*
 
 **Q6.** How does your developed area compare with NLCD's for the same square, and why might they differ (date, resolution, class definitions, errors)? If two maps each 85 to 90% accurate were compared to measure change, why could much of the apparent change be error? Why is NLCD's change more trustworthy than comparing your map with an older NLCD? *(2 pts)*
 

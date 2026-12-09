@@ -1,4 +1,4 @@
-"""Diagrams for Chapter 17, Network Analysis and Accessibility (images/network-analysis/).
+"""Diagrams for Chapter 13, Network Analysis and Accessibility (images/network-analysis/).
 
 Run from the repository root:  python3 scripts/figures/network_analysis.py
 Needs matplotlib and numpy. Networks and places are synthetic; travel times

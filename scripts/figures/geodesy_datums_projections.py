@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from style import *  # noqa
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
-from pyproj import CRS, Proj
+from pyproj import CRS, Proj, Geod, Transformer
+from matplotlib.patches import Polygon as Poly
 import matplotlib.patheffects as pe
 
 OUT = "images/geodesy-datums-projections"
@@ -146,7 +147,63 @@ def grid_ground():
     save(fig, f"{OUT}/grid-ground.png")
 
 
+def tissot():
+    """Tissot's indicatrix over North America in three projections. Each ellipse
+    is a real circle of 150 km radius on the GRS 80 ellipsoid (computed with a
+    geodesic), projected point by point, so nothing is drawn by formula."""
+    geod = Geod(ellps="GRS80")
+    panels = [
+        ("+proj=merc +ellps=GRS80", "Mercator (conformal)",
+         "Circles stay circles, but grow toward the pole"),
+        ("+proj=aea +lat_1=29.5 +lat_2=45.5 +lat_0=23 +lon_0=-96 +ellps=GRS80",
+         "Albers equal-area conic", "Every ellipse has the same area, but shapes stretch"),
+        ("+proj=eqc +ellps=GRS80", "Equirectangular (neither)",
+         "North-south scale is true; east-west scale grows"),
+    ]
+    lons = np.arange(-130, -59, 10)
+    lats = np.arange(20, 71, 10)
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 5.4))
+    for ax, (proj4, title, sub) in zip(axes, panels):
+        tr = Transformer.from_crs("EPSG:4326", proj4, always_xy=True)
+        pr = Proj(proj4)
+        # graticule
+        for lo in np.arange(-130, -59, 10):
+            la = np.linspace(18, 72, 100)
+            x, y = tr.transform(np.full_like(la, lo), la)
+            ax.plot(np.array(x) / 1e3, np.array(y) / 1e3, color=CORNER, lw=0.8, zorder=0)
+        for la in np.arange(20, 71, 10):
+            lo = np.linspace(-132, -58, 100)
+            x, y = tr.transform(lo, np.full_like(lo, la))
+            ax.plot(np.array(x) / 1e3, np.array(y) / 1e3, color=CORNER, lw=0.8, zorder=0)
+            if ax is axes[0]:
+                ax.text(np.array(x)[0] / 1e3 - 150, np.array(y)[0] / 1e3, f"{la}°N",
+                        fontsize=8, ha="right", va="center", color=BASIN)
+        az = np.linspace(0, 360, 73)
+        for la in lats:
+            for lo in lons:
+                ex, ey, _ = geod.fwd(np.full_like(az, lo, dtype=float),
+                                     np.full_like(az, la, dtype=float), az,
+                                     np.full_like(az, 150_000.0))
+                x, y = tr.transform(ex, ey)
+                f = pr.get_factors(lo, la)
+                ax.add_patch(Poly(np.column_stack([x, y]) / 1e3, closed=True,
+                                  fc=BLUE, alpha=0.55, ec=NAVY, lw=0.7))
+            if la in (30, 60):
+                xx, yy = tr.transform(-60, la)
+                ax.text(xx / 1e3 + 420, yy / 1e3, f"area ×{f.areal_scale:.2f}",
+                        fontsize=8, va="center", color=NAVY)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, loc="left", fontsize=12)
+        ax.text(0, -0.02, sub, transform=ax.transAxes, fontsize=9, color=BASIN, va="top")
+    fig.suptitle("Tissot's indicatrix: the same 150 km circles in three projections",
+                 x=0.01, ha="left", fontsize=13, fontweight="bold", color=NAVY)
+    fig.tight_layout()
+    save(fig, f"{OUT}/tissot.png")
+
+
 if __name__ == "__main__":
     realizations_timeline()
     scale_error_nc()
     grid_ground()
+    tissot()

@@ -1,0 +1,259 @@
+---
+title: "Cost Distance Modeling"
+---
+
+*Estimated reading time: about 23 minutes.*
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain how cost distance differs from Euclidean distance, and build a cost surface from land cover, slope, roads, and barriers.
+2.  Describe how an accumulated cost surface and a back direction raster are computed, and use Distance Accumulation and Optimal Path As Line to find a least-cost path.
+3.  Map a least-cost corridor with the Corridor tool, and explain why a band of good options is often more useful than one best path.
+4.  Explain anisotropic cost, and model it with vertical and horizontal factors such as Tobler's hiking function.
+5.  Assign every place to its cheapest source with Distance Allocation, and apply cost distance to wildlife corridors, routing, travel time, and movement in the past, testing how much the answer depends on the costs.
+:::
+
+Suppose a land trust in Orange County protects two forests about ten kilometers apart. Between them lie pastures, a growing subdivision, a creek with a wide floodplain, and Interstate 40. Wildlife biologists want to know which way a bobcat or a box turtle would most likely move from one forest to the other, and which parcels the trust should try to protect so that the animals still can. The county's parks staff have a related question: where could a greenway trail connect the two forests, cheaply and with gentle grades, and where could it get under the interstate?
+
+A ruler answers neither question. The straight line between the forests runs through houses and across six lanes of traffic. What the biologists and the planners need is a distance that counts how hard it is to cross each place, not only how far it is. That is **cost distance**. This chapter builds on the reclassification and weighted overlay of Chapter 7 to make cost surfaces, then shows how ArcGIS Pro turns a cost surface into accumulated costs, least-cost paths, corridors, and allocations, and where those results can mislead.
+
+## Euclidean distance and cost distance {#sec-cd-euclid-cost}
+
+**Euclidean distance** is straight-line distance on a flat map. A raster of Euclidean distance gives each cell its distance to the nearest **source**, the cells or features you measure from, such as a park, a stream, or a clinic. It is the right measure for questions such as how far a house is from a highway for noise, and a fair stand-in for travel across open, even ground.
+
+Movement is rarely that easy. A hiker climbs slowly, a bear avoids towns, a pipeline costs more to build through a wetland, and nobody walks across a reservoir. **Cost distance** replaces distance with the **accumulated cost** of getting somewhere: at each step, the distance traveled is multiplied by how costly the ground is to cross. The cheapest way to reach a cell may bend far from a straight line.
+
+Cost distance needs two inputs: the sources, and a **cost surface**, also called a **friction surface** or (in ecology) a **resistance surface**. Each cell of a cost surface holds the cost of crossing one unit of distance through it, in real units such as minutes or dollars per meter, or on a relative scale such as 1 (easy) to 10 (hard). In Tomlin's terms from Chapter 7, cost distance is a global operation: a cell's result can depend on every cell between it and the source.
+
+@fig-cd-accumulated shows the difference on a made-up landscape. From point A, Euclidean distance spreads in perfect circles. Accumulated cost spreads quickly along a road and across open fields, slowly through steep forest and development, and not at all across the river except at the bridge. The straight line from A to B is 5.3 km, but it crosses the river where there is no bridge. The least-cost path is 7.6 km, 1.42 times as long, because it goes around costly ground and uses the road and bridge for about 29% of its length.
+
+![Euclidean distance and cost distance on a made-up landscape of 50 m cells. Left: the cost surface, which rises with slope and is higher in forest and development; the road is cheap, and the river is a barrier except at the bridge. Middle: straight-line distance from A, with the straight line to B. Right: accumulated cost from A, with contours of equal cost, and the least-cost path to B, which detours south to the bridge.](../images/cost-distance/accumulated-cost.png){#fig-cd-accumulated fig-alt="Three square maps side by side, each with a blue river winding from top to bottom a little right of center, a dark road running from left to right across the lower third and crossing the river on a bridge, and two red points: A near the upper left and B near the right edge, lower than A. The left map, the cost surface, is mostly pale yellow and orange with scattered purple patches of high cost, the largest just east of A and in the middle of the map. The middle map, Euclidean distance from A, shades from white at A to dark blue at the far corners in perfect circles that ignore the river, and a dashed red straight line runs from A to B across the river. The right map, accumulated cost from A, shades from white near A through green to dark green and navy east of the river, with wavy contour lines that bunch up at the river. A solid red least-cost path leaves A to the southeast, runs down the west side of the river to the road, crosses on the bridge, follows the road east, and turns north to B, well south of the dashed straight line."}
+
+## Building a cost surface {#sec-cd-cost-surface}
+
+Most cost surfaces are built the way Chapter 7 built a suitability surface, with the scale turned around: each cell says how hard it is to cross rather than how good it is. The usual ingredients are:
+
+- **Land cover.** Reclassify land cover classes into costs, such as 1 for a park lawn, 3 for forest, and 8 for dense development. The costs depend on who is moving: forest is cheap for a deer and costly for a pipeline crew (@tbl-cd-costs).
+- **Slope.** Compute slope from a DEM (Chapter 9 explains how) and reclassify it, so that a 15% grade costs more than a 3% one. For a trail, slope is often the most important factor.
+- **Roads.** Roads can lower costs (a pipeline can follow a right of way, and a sidewalk is an easy walk) or raise them (a busy road is dangerous for a turtle to cross).
+- **Barriers.** Some places can't be crossed at all: a reservoir, a fenced interstate, a cliff. Set them to **NoData** in the cost surface and the tools go around them, crossing only where you leave a gap, such as a bridge or an underpass.
+
+Standardize each factor to a common cost scale with **Reclassify**, add them with **Weighted Sum** or Raster Calculator as in a weighted overlay, and then make the barriers NoData, for example with **Set Null**. A cost surface of `0.5 × land cover cost + 0.3 × slope cost + 0.2 × creek cost` says that land cover matters most, and the weights are as much a judgment as they were in Chapter 7.
+
+| Land cover or feature | Greenway trail cost | Forest wildlife resistance |
+|---|---|---|
+| Park or developed open space | 1 to 2 | 5 |
+| Grassland and pasture | 2 to 3 | 4 |
+| Forest | 3 | 1 |
+| Cropland | 4 | 6 |
+| Low-intensity development | 5 | 20 |
+| Medium and high-intensity development | 8 to 10 | 100 |
+| Wetlands and floodplain forest | 6 | 2 |
+| Open water | Barrier | Barrier, or high for swimmers |
+| Interstate | Barrier, except at underpasses | Barrier, except at culverts and underpasses |
+
+: Illustrative costs for two purposes. A trail planner and a wildlife biologist give the same land very different costs, and wildlife resistances often span a much wider range. The numbers are judgments to be tested, not standards. {#tbl-cd-costs}
+
+Three details matter more than they seem. First, **the ratio between costs** is what counts. A cost of 10 next to a cost of 1 says a traveler would go up to ten meters through the cheap land to avoid one meter of the costly land. Multiplying every cost by the same number doesn't change the best path, but adding the same number to every cost does, because it makes length matter more than the differences between cells. Second, keep costs positive: use NoData for barriers and small positive numbers for easy ground. Third, **thin barriers can leak**. A fence drawn one cell wide on a diagonal leaves gaps between corner-touching cells that a path can slip through, so make barriers at least two cells wide.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A greenway cost surface gives dense development a cost of 10 and a park a cost of 1. Who should choose those numbers: the GIS analyst, the parks staff, the people who would use the trail, or the people who live along it? How could you check whether the numbers describe how people actually choose routes?
+:::
+
+## Accumulated cost and back direction {#sec-cd-accumulation}
+
+To compute accumulated cost, the tools treat the raster as a network: every cell is a node, joined to its neighbors. The classic method uses the eight neighbors of each cell. The cost of a step from one cell to an edge neighbor is the cell size times the average of the two cells' costs, and a step to a corner neighbor is longer by the square root of 2:
+
+$$
+a_{\text{edge}} = d \times \frac{c_1 + c_2}{2}, \qquad a_{\text{corner}} = \sqrt{2}\, d \times \frac{c_1 + c_2}{2}
+$$
+
+where $d$ is the cell size and $c_1$ and $c_2$ are the costs of the two cells. With 30 m cells, a step from a cell of cost 2 to an edge neighbor of cost 4 costs $30 \times 3 = 90$ units. From there, finding the cheapest total cost to every cell is the shortest-path problem of Chapter 13, solved with a version of **Dijkstra's algorithm** [@dijkstra1959]: start at the sources with a cost of zero, repeatedly settle the unsettled cell with the lowest total so far, and update its neighbors [@douglas1994]. The result is an **accumulated cost surface**, the least total cost from each cell to its nearest source.
+
+As it settles each cell, the tool can also record which neighbor the cheapest route came from. That is the **back direction raster** (a backlink raster in older tools). Follow the back directions from any cell and you trace its least-cost route back to the source. Accumulated cost tells you how much it costs to get somewhere; back direction tells you how.
+
+In ArcGIS Pro, the **Distance Accumulation** tool in the Spatial Analyst Distance toolset computes both: give it the sources (features or a raster) and a cost raster, and ask for the optional back direction raster. Leave the cost raster out and it returns straight-line distance. Each source can also have its own characteristics, such as a starting cost, a maximum cost, a multiplier (a slower traveler), and whether travel goes away from or toward it. Distance can be measured on a plane or on the curved Earth (geodesic). Unlike the older tools, Distance Accumulation is not limited to eight directions of travel, so its results show less of the octagon-shaped distortion that eight directions leave behind (@tbl-cd-tools).
+
+| Tool | What it makes | Older tool it replaces |
+|---|---|---|
+| Distance Accumulation | Accumulated distance or cost from sources, with optional back direction, source direction, and source location rasters | Euclidean Distance, Cost Distance, Cost Back Link, Path Distance |
+| Distance Allocation | The source each cell can reach most cheaply | Euclidean Allocation, Cost Allocation, Path Distance Allocation |
+| Optimal Path As Line | Least-cost paths from destinations back to sources, as lines | Cost Path As Polyline |
+| Optimal Path As Raster | The same paths as raster cells | Cost Path |
+| Corridor | The sum of two accumulated cost surfaces | (same tool) |
+| Optimal Region Connections | A network of least-cost paths connecting many regions | Cost Connectivity |
+
+: Distance tools in the ArcGIS Pro Spatial Analyst Distance toolset. The older tools still run and appear in older tutorials. {#tbl-cd-tools}
+
+## Least-cost paths {#sec-cd-paths}
+
+A **least-cost path** is the route between a source and a destination with the lowest accumulated cost. **Optimal Path As Line** finds it by starting at each destination and following the back direction raster to a source. It takes the destinations, the accumulated cost raster, and the back direction raster, and you choose a path for every destination or only the single best one. The output lines carry each path's accumulated cost.
+
+Two numbers describe a path. Its length divided by the straight-line distance between its ends is a **detour index**: 1.42 for the path in @fig-cd-accumulated. Its accumulated cost lets you compare it with other routes, such as one a planner proposes, costed on the same surface.
+
+A least-cost path is a model result, not a discovery. It is only as good as the cost surface, and it is exactly one cell wide, which suggests far more certainty than the costs deserve. A small change in one weight can move a path hundreds of meters where many routes cost nearly the same. That is why the next tool matters.
+
+## Least-cost corridors {#sec-cd-corridors}
+
+Run Distance Accumulation twice, once from A and once from B, and add the two surfaces cell by cell. That is what the **Corridor** tool does. At every cell, the sum is the cost of the cheapest route from A to B that is forced to pass through that cell. Along the least-cost path, the sum equals the path's cost, the minimum of the whole raster. Off the path, it rises.
+
+A **least-cost corridor** keeps the cells whose sum is within some margin of the minimum, such as 2%, 5%, or 10% (Raster Calculator does it in one line: keep cells where the corridor value is less than or equal to the minimum times 1.05). Instead of one best path, you get a band of good options (@fig-cd-corridor). The corridor is wide where many routes cost about the same, as in the open land near A, and narrow where every good route has to squeeze through the same place, such as the bridge. Those pinch points are exactly where a land trust should protect land first, and where a trail planner has the least room to move.
+
+![A least-cost corridor from A to B on the landscape of @fig-cd-accumulated. Each cell is shaded by how much more the best route through it costs than the least-cost path: within 2% (290 ha), 2 to 5% (726 ha in all), or 5 to 10% (1,122 ha in all). The corridor narrows to the bridge, the one place where every good route crosses the river.](../images/cost-distance/corridor.png){#fig-cd-corridor fig-alt="A square map over faint gray terrain shading, with the blue river running from top to bottom, the dark road crossing the lower third, and red points A in the upper left and B on the right. A band of color connects A and B. Dark green cells within 2 percent of the best route form a strip from A down to the road and a wide lens-shaped area from the road up to B. Light green cells from 2 to 5 percent and yellow cells from 5 to 10 percent widen the band, especially in a broad fan west of the least-cost path. The red least-cost path runs inside the darkest band. All three bands narrow sharply where the road crosses the river on the bridge, and the band follows the road just south of it."}
+
+For wildlife, corridor width is a question in its own right. A path one cell wide is useless to an animal that avoids edges, and the conservation literature recommends choosing widths for the species that will use a corridor and checking them against what is known of their movement [@beier2008]. The free **Linkage Mapper** toolbox maps corridors between many core habitat areas this way, and the For graduate students box at the end of this chapter returns to it.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A least-cost path for a bobcat between two preserves crosses a subdivision through a 60 m strip of woods behind the houses. The 5% corridor around it is 2 km wide elsewhere but only 60 m wide there. If the land trust can afford to protect one parcel this year, which one should it be, and why does the path alone not tell you?
+:::
+
+## Direction matters: anisotropic cost {#sec-cd-anisotropic}
+
+So far, crossing a cell has cost the same whichever way you go. That is **isotropic** cost. Many costs are **anisotropic**: they depend on the direction of travel. Walking uphill is slower than walking down, a boat goes faster with the current, and a fire spreads faster downwind. A cost surface can't say this, because it gives each cell one number.
+
+Distance Accumulation handles direction with two optional factors that multiply the cost of each step:
+
+- A **vertical factor** uses an elevation surface. For each step, the tool passes the slope of that step to a function you choose, such as linear (cost rises with uphill slope), symmetric (uphill and downhill both cost more), or binary (slopes steeper than a limit are impassable).
+- A **horizontal factor** uses a raster of directions, such as the direction a wind blows or a current flows, and raises the cost of a step the more it goes against that direction.
+
+Given an elevation surface, the tool can also measure each step's true three-dimensional length, so steep ground covers more distance than its map length. In older versions of ArcGIS these options belonged to a separate tool, Path Distance, which is why anisotropic cost distance is often called **path distance**.
+
+The best known vertical factor is **Tobler's hiking function** [@tobler1993], an equation for walking speed on a slope:
+
+$$
+W = 6\, e^{-3.5\,|S + 0.05|}
+$$
+
+where $W$ is the speed in kilometers per hour and $S$ is the slope as rise over run in the direction of travel (negative downhill). @fig-cd-tobler plots it. People walk fastest, 6 km/h, going slightly downhill, about 5 km/h on flat ground, and slower on steeper slopes either way: a kilometer at a 10% grade takes about 17 minutes uphill and 12 downhill. Distance Accumulation offers Tobler's function as a vertical factor (as hiking time), which turns a DEM into walking time.
+
+![Tobler's hiking function. Left: walking speed by slope in the direction of travel, fastest on a gentle downhill. Right: minutes to walk one kilometer at five grades, uphill and downhill. The same slope costs different amounts in the two directions, which is what anisotropic means.](../images/cost-distance/tobler-hiking.png){#fig-cd-tobler fig-alt="Two charts. The left chart is a line of walking speed in kilometers per hour against slope from minus 40 percent to plus 40 percent. The line is a peak, highest at 6 kilometers per hour at a 5 percent downhill, marked with a dashed red line and a label, and at 5.04 kilometers per hour on flat ground, also labeled. It falls off on both sides, to about 1.8 kilometers per hour at a 40 percent downhill and 1.2 at a 40 percent uphill. The right chart is grouped bars of minutes to walk 1 kilometer at grades of 0, 5, 10, 20, and 30 percent, orange for uphill and blue for downhill: 12 and 12 at 0 percent, 14 and 10 at 5, 17 and 12 at 10, 24 and 17 at 20, and 34 and 24 at 30."}
+
+Anisotropic cost brings one more choice. With isotropic costs, the cost from A to B equals the cost from B to A; with a vertical factor, a route cheap downhill from a ridge may be expensive uphill to it. Set the source direction to match the question: a hike from a trailhead is travel away from the source, and a hike back to it is travel toward it.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Hikers have estimated walking time for well over a century. Naismith's rule, from the Scottish mountaineer William Naismith in 1892, says to allow an hour for every three miles, plus an hour for every 2,000 feet of climb. A century later, Waldo Tobler, the same geographer as the First Law of Geography, wrote down his hiking function, which adds what Naismith's rule leaves out: going downhill is not free, and steep descents are slow.
+:::
+
+## Cost allocation {#sec-cd-allocation}
+
+With more than one source, accumulated cost is the cost to the cheapest source. **Distance Allocation** maps which source that is: each cell gets the identity of the source it can reach at least cost, dividing the land into **cost allocation** zones. With no cost raster, the zones are straight-line ones, the raster version of Thiessen (Voronoi) polygons.
+
+@fig-cd-allocation compares the two for three ranger stations. In straight-line terms, station 1 serves some land across the river. In cost terms, that land belongs to station 3, because station 1 would have to go around by the bridge. Station 2, near the bridge, gains a large area to the southeast. In all, 13% of the cells change hands.
+
+![Allocation of a made-up landscape to three ranger stations: by straight-line distance (left) and by accumulated cost on the cost surface of @fig-cd-accumulated (right). Shading on the right marks cells that are allocated differently. The river and the bridge redraw the zones.](../images/cost-distance/allocation.png){#fig-cd-allocation fig-alt="Two square maps with the same blue river from top to bottom, the dark road across the lower third, and three red crosses for stations: 1 in the upper left, 2 in the lower left near the road, and 3 on the right. In the left map, Euclidean allocation, three colored zones meet along straight lines: green for station 1 in the upper left, yellow for station 2 across the lower left and a wedge in the lower middle, and light blue for station 3 covering the right side; the boundary between 1 and 3 runs just east of the river at the top. In the right map, cost allocation, the boundary between 1 and 3 follows the river, a gray-shaded sliver east of the river at the top moves to station 3, the yellow zone of station 2 grows north into what was station 1's land and extends across the bridge into a large shaded area in the lower right, and its boundaries are irregular."}
+
+Allocation answers questions such as which fire station can reach each part of a county first, or which habitat patch an animal most likely came from. When the cost surface is in minutes per meter, accumulated cost to the nearest facility is a **travel time surface**. Global maps of travel time to cities are made this way: roads get their speeds, open land gets walking speeds, and barriers get NoData [@weiss2018]. Unlike the network analysis of Chapter 13, a raster travel time surface counts the trip from a home to the nearest road, which matters where roads are few. It is less precise about the roads themselves, since one-way streets, turns, and the difference between crossing a highway and driving on it are hard to capture in cells.
+
+## Applications {#sec-cd-applications}
+
+Cost distance appears wherever something moves across land rather than along a network:
+
+- **Wildlife corridors and habitat connectivity.** Biologists turn habitat maps into resistance surfaces and map least-cost paths and corridors between protected areas [@adriaensen2003]. The resistances are the weak point: they often come from expert opinion, and a review of how they are estimated urged checking them against movement data such as GPS telemetry or genetic differences between populations [@zeller2012]. **Circuit theory** complements least-cost paths by treating the landscape as an electrical circuit and showing where movement is likely to flow along many routes at once [@mcrae2008].
+- **Trail, road, and pipeline routing.** A trail planner weighs grade, land cover, ownership, and crossings. A pipeline or transmission line engineer uses real costs in dollars per meter for construction, wetland permits, and land. Grades cost roads and canals differently in each direction, which has led to direction-dependent least-cost methods for them [@collischonn2000].
+- **Travel time to services.** A cost surface of minutes per meter gives travel time to the nearest hospital, school, or market, including the part of the trip off the road network [@weiss2018].
+- **Archaeological movement models.** Archaeologists use Tobler's function and other vertical factors to model how people walked between sites, then test the paths against known trails, roads, and finds [@conolly2006].
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+Colonial-era maps and later roads trace an old trading path through the North Carolina Piedmont near present-day Hillsborough. If a least-cost path built with Tobler's hiking function followed it closely, what would that tell you about why the path ran where it did? What if it didn't?
+:::
+
+## Limits and good practice {#sec-cd-limits}
+
+Cost distance results look precise, and they rest on choices:
+
+- **The costs are judgments.** Every cost and weight is a claim about how something moves. Write down where each came from, and test the result with a **sensitivity analysis**, as in Chapter 7: change the weights, rerun the path, and report how much the route moves and how much the original route would cost under the new weights.
+- **Report corridors, not only lines.** A corridor at a stated margin shows the options and the pinch points. A single path hides them.
+- **Cell size and edges.** Coarse cells blur narrow features such as an underpass or a stream buffer, and a study area that is too small can cut off routes that leave it and come back. Choose cells small enough for the narrowest feature that matters, and extend the analysis area beyond the sources.
+- **Validate.** Compare paths with GPS tracks of hikers, telemetry of animals, roadkill locations, or historic routes where you have them. A model that has never been checked is a hypothesis.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Each cell of a cost surface holds: <select class='webex-select'><option value='blank'></option><option value='answer'>The cost of crossing one unit of distance through that cell</option><option value=''>The straight-line distance to the nearest source</option><option value=''>The total cost of reaching the cell from the source</option><option value=''>The direction to the source</option></select>
+
+2.  In a cost raster, a cell with NoData acts as: <select class='webex-select'><option value='blank'></option><option value=''>A free cell with no cost</option><option value='answer'>A barrier that paths go around</option><option value=''>A source</option><option value=''>A destination</option></select>
+
+3.  With 30 m cells, what does a step to an edge neighbor cost when the two cells have costs of 2 and 4? <input class='webex-solveme nospaces' data-tol='0.01' size='6' data-answer='["90"]'/>
+
+4.  The back direction raster records, for each cell: <select class='webex-select'><option value='blank'></option><option value=''>Its accumulated cost</option><option value=''>The slope of the ground</option><option value='answer'>Which neighbor the least-cost route back to the source goes through</option><option value=''>The aspect of the terrain</option></select>
+
+5.  A cell's value in the output of the Corridor tool is: <select class='webex-select'><option value='blank'></option><option value=''>Its cost in the cost surface</option><option value='answer'>The cost of the best route from A to B forced to pass through it</option><option value=''>Its distance from the least-cost path</option><option value=''>1 if it is in the corridor and 0 if not</option></select>
+
+6.  Cost is anisotropic when it: <select class='webex-select'><option value='blank'></option><option value=''>Is the same in every direction</option><option value=''>Is measured in dollars</option><option value='answer'>Depends on the direction of travel, such as uphill or downhill</option><option value=''>Has no barriers</option></select>
+
+7.  Distance Allocation assigns each cell to: <select class='webex-select'><option value='blank'></option><option value=''>The nearest source in a straight line, always</option><option value='answer'>The source it can reach at the least accumulated cost</option><option value=''>The largest source</option><option value=''>The source with the lowest cost cell</option></select>
+
+8.  If you multiply every cost in a cost surface by 3, the least-cost path: <select class='webex-select'><option value='blank'></option><option value='answer'>Stays the same, and its accumulated cost triples</option><option value=''>Becomes three times as long</option><option value=''>Moves toward the cheapest land</option><option value=''>Becomes a straight line</option></select>
+
+<div class='webex-solution'><button>Show hint for question 3</button>
+
+A step to an edge neighbor costs the cell size times the average of the two cells' costs.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Euclidean distance** measures a straight line. **Cost distance** accumulates the cost of crossing each cell, from a **cost surface** (friction or resistance surface) built by reclassifying and weighting land cover, slope, and roads, with **barriers** set to NoData.
+- **Distance Accumulation** computes an **accumulated cost surface** with a version of Dijkstra's algorithm, and a **back direction raster** that records the route back to the source.
+- **Optimal Path As Line** traces a **least-cost path**. Its length over the straight-line distance is a **detour index**.
+- The **Corridor** tool adds the accumulated costs from two ends. A **least-cost corridor** within a margin of the best cost shows a band of good options and its pinch points.
+- **Anisotropic** costs depend on direction. **Vertical factors**, such as **Tobler's hiking function**, and **horizontal factors**, such as wind or current, make up **path distance**.
+- **Distance Allocation** assigns each cell to its cheapest source, and a cost surface in minutes per meter gives a **travel time surface**.
+- Costs are judgments: test them with sensitivity analysis and check paths against real movement.
+
+Go back to the land trust. How would you build one cost surface for the bobcat and another for the greenway, which parcels would a corridor map point to first, and what would you tell the trust about how sure you are?
+
+## Exercises
+
+1.  **Accumulated cost by hand.** On a 3 × 3 grid of 10 m cells with costs (top row) 1, 1, 4; (middle) 2, 5, 1; (bottom) 3, 1, 1, and a source in the top left cell, compute the accumulated cost of every cell with eight neighbors, and draw the least-cost path to the bottom right cell.
+2.  **Straight line or least cost.** For two places in the Triangle, compute the Euclidean distance and the length of a least-cost path on a cost surface you build from land cover and slope. What is the detour index, and what causes most of the detour?
+3.  **Add a constant.** Rebuild a cost surface with 5 added to every cell. Does the least-cost path change? Explain with the idea of the ratio between costs.
+4.  **How wide is a corridor?** For the same two places, map corridors within 2%, 5%, and 10% of the best cost. Report the area of each, and find the narrowest place in the 5% corridor.
+5.  **Uphill and downhill.** Using Tobler's hiking function, how many minutes does a 2 km trail at a steady 10% grade take to walk up, and to walk down?
+6.  **Stations and rivers.** For three fire stations or ranger stations in a county, compare Euclidean allocation with cost allocation on a travel time surface. Which areas change station, and why?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  **Many patches.** Use **Optimal Region Connections** to connect several protected areas in North Carolina, such as state parks and game lands in the Piedmont, with least-cost paths, and compare the result with the corridors that the **Linkage Mapper** toolbox maps between the same areas. How do a network of single paths and a set of normalized corridors differ, and which would you give a land trust?
+2.  **Vertical factors.** In a mountain area, such as a stretch of the Blue Ridge, compute walking time from a trailhead with Distance Accumulation using the hiking time (Tobler) vertical factor, then with a linear and a symmetric vertical factor. Compare the least-cost paths with an existing trail. Which factor fits best, and how would you decide on a direction of travel?
+3.  **Raster or network.** For a rural county, compute travel time to the nearest hospital two ways: a raster travel time surface with road speeds and off-road walking, and a network analysis from Chapter 13. Map the difference, and explain where and why the two disagree.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- David Douglas on least-cost paths from accumulated cost surfaces [-@douglas1994], and Edsger Dijkstra's shortest-path paper [-@dijkstra1959].
+- Frank Adriaensen and colleagues on least-cost modeling as a model of landscape connectivity [-@adriaensen2003], and Katherine Zeller, Kevin McGarigal, and Andrew Whiteley's review of how resistance is estimated [-@zeller2012].
+- Paul Beier, Daniel Majka, and Wayne Spencer on the choices in designing wildlife linkages [-@beier2008], and Brad McRae and colleagues on circuit theory [-@mcrae2008].
+- Waldo Tobler's report that introduced the hiking function [-@tobler1993], and James Conolly and Mark Lake's book on GIS in archaeology [-@conolly2006].
+- Walter Collischonn and Jorge Pilar on direction-dependent least-cost paths for roads and canals [-@collischonn2000], and Daniel Weiss and colleagues' global map of travel time to cities [-@weiss2018].
+
+### Online resources
+
+- The Linkage Mapper website, from the Circuitscape project, with the toolbox, its user guide, and examples of mapped wildlife linkages.
+- The Multi-Resolution Land Characteristics Consortium's National Land Cover Database, and the USGS 3D Elevation Program, the usual sources of land cover and elevation for cost surfaces in the United States.
+- The global travel time maps from Weiss and colleagues, distributed by the Malaria Atlas Project.
+
+### ArcGIS Pro help
+
+- "An overview of the Distance toolset", "Distance Accumulation", "Distance Allocation", "Optimal Path As Line", "Optimal Path As Raster", "Corridor", and "Optimal Region Connections" in the ArcGIS Pro help, including the pages on the source characteristics and the vertical and horizontal factors of Distance Accumulation.

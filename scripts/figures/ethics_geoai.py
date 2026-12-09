@@ -1,16 +1,18 @@
-"""Diagrams for Chapter 20, Ethics, Privacy, and GeoAI (images/ethics-geoai/).
+"""Diagrams for Chapter 20, Ethics, Privacy, and Critical GIS (images/ethics-geoai/).
 
 Run from the repository root:  python3 scripts/figures/ethics_geoai.py
-Needs matplotlib and numpy. Addresses, cases, and building footprints are
-synthetic; re-identification rates and accuracy scores are computed here.
+Needs matplotlib and numpy. Addresses, cases, graded areas, and tracts are all
+synthetic; re-identification rates, k, and accuracy measures are computed here.
+The graded areas in figure 3 are a made-up city, not a real HOLC map.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from style import *  # noqa
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, Rectangle, Patch
+from matplotlib.patches import Circle, Patch, Polygon as MplPolygon
 from matplotlib.lines import Line2D
+from shapely.geometry import Polygon as ShPolygon
 
 OUT = "images/ethics-geoai"
 os.makedirs(OUT, exist_ok=True)
@@ -89,56 +91,138 @@ for s in ("top", "right"):
 fig.subplots_adjust(left=0.01, right=0.98, top=0.92, bottom=0.22, wspace=0.18)
 save(fig, f"{OUT}/geomasking.png")
 
-# 2. Object detection accuracy: IoU, true and false positives
-truth = [(0, 0, 12, 9), (18, 1, 10, 8), (34, 0, 14, 11), (52, 2, 9, 9), (0, 18, 11, 10), (17, 17, 13, 10),
-         (36, 19, 10, 12), (52, 18, 12, 9), (1, 35, 12, 8), (19, 34, 9, 11), (34, 35, 15, 9), (53, 34, 10, 10)]
-offsets = {0: (1, 1, 0, 0), 1: (2, -1, -1, 1), 2: (0, 0, -2, 0), 4: (1, -1, 0, 1), 5: (5, 3, -3, -2),
-           6: (0, 1, 0, -1), 7: (-1, 0, 1, 0), 9: (3, 3, 0, 0), 10: (1, 0, -1, 1)}
-dets = []
-for i, (dx, dy, dw, dh) in offsets.items():
-    x, y, w, h = truth[i]
-    dets.append((x + dx, y + dy, w + dw, h + dh))
-dets += [(26, 12, 5, 3), (62, 46, 4, 3)]     # a shed and a parked trailer
+# 2. The privacy and accuracy trade-off in a town and its countryside
+rng2 = np.random.default_rng(2020)
+town = []
+for sy in np.arange(0, 1200, 120):                    # town: streets 120 m apart, a house every 30 m
+    for x in np.arange(0, 1500, 30):
+        for side in (-12, 12):
+            if rng2.random() < 0.8:
+                town.append((x + rng2.normal(0, 3), sy + side + rng2.normal(0, 3)))
+town = np.array(town)
+rural = []
+while len(rural) < 400:                                 # countryside: homes scattered over 8 km x 8 km, outside town
+    p = rng2.uniform(-3250, 4750, 2)
+    if not (-300 < p[0] < 1800 and -300 < p[1] < 1500):
+        rural.append(p)
+rural = np.array(rural)
+A2 = np.vstack([town, rural])
+ct = town[rng2.choice(len(town), 120, replace=False)]
+cr = rural[rng2.choice(len(rural), 60, replace=False)]
 
-def iou(a, b):
-    ax0, ay0, aw, ah = a; bx0, by0, bw, bh = b
-    ix = max(0, min(ax0 + aw, bx0 + bw) - max(ax0, bx0)); iy = max(0, min(ay0 + ah, by0 + bh) - max(ay0, by0))
-    inter = ix * iy
-    return inter / (aw * ah + bw * bh - inter)
+def hits_and_cells(cases_, m):
+    hit, same = [], []
+    for rep in range(20):
+        mp = mask(cases_, m / 5, m)
+        d = np.hypot(*(mp[:, None, :] - A2[None, :, :]).transpose(2, 0, 1))
+        hit.append(np.mean(np.hypot(*(A2[d.argmin(1)] - cases_).T) < 1e-6))
+        same.append(np.mean(np.all(np.floor(mp / 500) == np.floor(cases_ / 500), axis=1)))
+    return 100 * np.mean(hit), 100 * np.mean(same)
 
-matched_t, tp, fp = set(), [], []
-for j, d in enumerate(dets):
-    best = max(range(len(truth)), key=lambda i: iou(d, truth[i]))
-    if iou(d, truth[best]) >= 0.5 and best not in matched_t:
-        matched_t.add(best); tp.append(j)
-    else:
-        fp.append(j)
-fn = [i for i in range(len(truth)) if i not in matched_t]
-P = len(tp) / len(dets); R = len(tp) / len(truth); F1 = 2 * P * R / (P + R)
-print("TP", len(tp), "FP", len(fp), "FN", len(fn), "P", round(P, 2), "R", round(R, 2), "F1", round(F1, 2))
-print("IoUs", [round(max(iou(d, t) for t in truth), 2) for d in dets])
+maxes2 = [25, 50, 100, 250, 500, 1000, 2000]
+res = {"town": [], "rural": []}
+kk = {"town": [], "rural": []}
+for m in maxes2:
+    for name, cc in (("town", ct), ("rural", cr)):
+        res[name].append(hits_and_cells(cc, m))
+        dd = np.hypot(*(cc[:, None, :] - A2[None, :, :]).transpose(2, 0, 1))
+        kk[name].append(float(np.median((dd <= m).sum(1))))
+for name in res:
+    print(name, "reid %", [round(h, 1) for h, s in res[name]], "same cell %", [round(s, 1) for h, s in res[name]],
+          "median k", kk[name])
 
-fig, (b1, b2) = plt.subplots(1, 2, figsize=(12, 5.0), gridspec_kw=dict(width_ratios=[1, 1.5]))
-A = (0, 0, 10, 8); B = (3, 2, 10, 8)
-b1.add_patch(Rectangle(A[:2], A[2], A[3], facecolor=FOG, edgecolor=BASIN, lw=2))
-b1.add_patch(Rectangle(B[:2], B[2], B[3], facecolor="none", edgecolor=BLUE, lw=2.5, ls="--"))
-ix0, iy0 = 3, 2; b1.add_patch(Rectangle((ix0, iy0), 7, 6, facecolor=DOGWOOD, edgecolor="none", alpha=0.9))
-v = iou(A, B)
-b1.text(6.5, 5, f"Overlap\n{7*6} m²", ha="center", va="center", fontsize=9.5, color=NAVY)
-b1.text(6.5, -1.6, f"IoU = overlap ÷ union = 42 ÷ {80 + 80 - 42} = {v:.2f}", ha="center", fontsize=10, color=NAVY)
-b1.set_xlim(-1, 14); b1.set_ylim(-3, 11); b1.set_aspect("equal"); b1.axis("off")
-b1.set_title("Intersection over union", fontsize=11, color=NAVY)
-for i, t in enumerate(truth):
-    b2.add_patch(Rectangle(t[:2], t[2], t[3], facecolor=CLAY if i in fn else FOG, alpha=0.35 if i in fn else 1,
-                           edgecolor=BASIN, lw=1.4))
-for j, d in enumerate(dets):
-    b2.add_patch(Rectangle(d[:2], d[2], d[3], facecolor="none", edgecolor=PINE if j in tp else POPLAR, lw=2.2, ls="--"))
-b2.set_xlim(-2, 68); b2.set_ylim(-2, 50); b2.set_aspect("equal"); b2.axis("off")
-b2.set_title(f"Precision {P:.2f}, recall {R:.2f}, F1 {F1:.2f}", fontsize=11, color=NAVY)
-b2.legend(handles=[Patch(facecolor=FOG, edgecolor=BASIN, label="Reference footprint"),
-                   Patch(facecolor="none", edgecolor=PINE, ls="--", lw=2, label=f"True positive, IoU 0.5 or more ({len(tp)})"),
-                   Patch(facecolor="none", edgecolor=POPLAR, ls="--", lw=2, label=f"False positive ({len(fp)})"),
-                   Patch(facecolor=CLAY, alpha=0.35, edgecolor=BASIN, label=f"Missed, a false negative ({len(fn)})")],
-          loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2, frameon=False, fontsize=9)
-fig.subplots_adjust(left=0.01, right=0.99, top=0.92, bottom=0.17, wspace=0.08)
-save(fig, f"{OUT}/detection-accuracy.png")
+fig, (c1, c2) = plt.subplots(1, 2, figsize=(12, 5.0))
+for name, col in (("town", NAVY), ("rural", POPLAR)):
+    c1.plot(maxes2, [h for h, s in res[name]], "-o", color=col, lw=2, label=f"Re-identified, {name} cases")
+    c1.plot(maxes2, [s for h, s in res[name]], "--s", color=col, lw=1.6, alpha=0.8, label=f"Still in its 500 m cell, {name} cases")
+c1.set_xscale("log"); c1.set_xticks(maxes2); c1.set_xticklabels([str(m) for m in maxes2])
+c1.set_xlabel("Maximum displacement of a donut mask (m)"); c1.set_ylabel("Percent of cases")
+c1.set_ylim(0, 100); c1.grid(color=FOG); c1.legend(frameon=False, fontsize=8.5, loc="upper right")
+c1.set_title("Privacy rises as accuracy falls", fontsize=11, color=NAVY)
+for name, col in (("town", NAVY), ("rural", POPLAR)):
+    c2.plot(maxes2, kk[name], "-o", color=col, lw=2, label=f"{name.capitalize()} cases")
+c2.axhline(20, color=CLAY, lw=1.2, ls=":")
+c2.text(27, 23, "k = 20", color=CLAY, fontsize=9)
+c2.set_xscale("log"); c2.set_yscale("log"); c2.set_xticks(maxes2); c2.set_xticklabels([str(m) for m in maxes2])
+yt = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+c2.set_yticks(yt); c2.set_yticklabels([str(v) for v in yt]); c2.minorticks_off()
+c2.set_xticks(maxes2); c2.set_xticklabels([str(m) for m in maxes2])
+c2.set_xlabel("Maximum displacement (m)"); c2.set_ylabel("Median k: addresses within the maximum")
+c2.grid(color=FOG, which="both"); c2.legend(frameon=False, fontsize=9, loc="upper left")
+c2.set_title("The same distance protects rural cases less", fontsize=11, color=NAVY)
+for a in (c1, c2):
+    for s in ("top", "right"):
+        a.spines[s].set_visible(False)
+fig.subplots_adjust(left=0.07, right=0.98, top=0.9, bottom=0.13, wspace=0.25)
+save(fig, f"{OUT}/privacy-accuracy.png")
+
+# 3. Overlaying graded areas with tracts: the units don't line up (a made-up city)
+rng3 = np.random.default_rng(1937)
+nx, ny = 7, 5
+gx = np.linspace(0, 14, nx + 1); gy = np.linspace(0, 10, ny + 1)
+V = np.array([[(x + (rng3.uniform(-0.6, 0.6) if 0 < i < nx else 0), y + (rng3.uniform(-0.5, 0.5) if 0 < j < ny else 0))
+               for i, x in enumerate(gx)] for j, y in enumerate(gy)])
+rail_y = 4.2                                            # a rail line through the made-up city
+grade_col = {"A": "#76A865", "B": "#7CB5BD", "C": "#E3D64B", "D": "#D9838D"}
+fig, ax = plt.subplots(figsize=(9.5, 6.6))
+counts = {}
+cells = []
+for j in range(ny):
+    for i in range(nx):
+        poly = [V[j, i], V[j, i + 1], V[j + 1, i + 1], V[j + 1, i]]
+        cx = np.mean([p[0] for p in poly]); cy = np.mean([p[1] for p in poly])
+        dist = abs(cy - rail_y) + 0.25 * abs(cx - 6)
+        g = "D" if dist < 1.6 else "C" if dist < 3.2 else "B" if dist < 4.6 else "A"
+        if rng3.random() < 0.15:
+            g = {"A": "B", "B": "C", "C": "B", "D": "C"}[g]
+        counts[g] = counts.get(g, 0) + 1
+        cells.append((ShPolygon(poly), g))
+        ax.add_patch(MplPolygon(poly, closed=True, facecolor=grade_col[g], edgecolor="white", lw=1.2, alpha=0.9))
+        ax.text(cx, cy, g, ha="center", va="center", fontsize=9, color=NAVY, alpha=0.7)
+# tracts: a coarser, shifted partition with wavy edges
+tx = [-0.5, 2.6, 5.6, 9.6, 14.5]; ty = [-0.5, 3.4, 7.0, 10.5]
+fxv = lambda x0, y: x0 + 0.35 * np.sin(y * 0.9 + x0)
+fyh = lambda y0, x: y0 + 0.3 * np.sin(x * 0.8 + y0)
+for x in tx[1:-1]:
+    yy = np.linspace(-0.5, 10.5, 50)
+    ax.plot(fxv(x, yy), yy, color=NAVY, lw=2.4, ls=(0, (5, 2)))
+for y in ty[1:-1]:
+    xx = np.linspace(-0.5, 14.5, 60)
+    ax.plot(xx, fyh(y, xx), color=NAVY, lw=2.4, ls=(0, (5, 2)))
+ax.plot([-0.5, 14.5], [rail_y, rail_y], color=BASIN, lw=3)
+ax.plot([-0.5, 14.5], [rail_y, rail_y], color="white", lw=1.2, ls=(0, (2, 2)))
+ax.text(14.4, rail_y + 0.12, "rail line", ha="right", va="bottom", fontsize=9, color=BASIN)
+# assign a fine grid of sample points to tracts (using the drawn wavy boundaries) and to graded cells
+from shapely import contains_xy
+GX, GY = np.meshgrid(np.arange(0.02, 14, 0.04), np.arange(0.02, 10, 0.04))
+sx, sy = GX.ravel(), GY.ravel()
+ta = sum((sx > fxv(x, sy)).astype(int) for x in tx[1:-1])
+tb = sum((sy > fyh(y, sx)).astype(int) for y in ty[1:-1])
+tid = ta * 10 + tb
+gid = np.full(sx.shape, "", dtype=object)
+for poly, g in cells:
+    gid[contains_xy(poly, sx, sy)] = g
+tract_grades = {t: {g for g in set(gid[tid == t]) if g and np.sum((tid == t) & (gid == g)) > 300} for t in set(tid)}
+best = max(tract_grades, key=lambda t: ("D" in tract_grades[t], len(tract_grades[t])))
+gs = sorted(tract_grades[best])
+print("tract with most grades", best, gs)
+bx, by = sx[tid == best].mean(), sy[tid == best].mean()
+M = np.pad((tid == best).reshape(GX.shape).astype(float), 1)
+PX, PY = np.meshgrid(np.r_[0.0, GX[0], 14.0], np.r_[0.0, GY[:, 0], 10.0])
+ax.contour(PX, PY, M, levels=[0.5], colors=[CLAY], linewidths=3)
+ax.annotate("One tract (outlined in red), one\nmodeled health value, spread over\nareas of grades " + ", ".join(gs[:-1]) + (", and " if len(gs) > 2 else " and ") + gs[-1],
+            xy=(bx + 1.2, by - 0.6), xytext=(15.0, 0.3), fontsize=9.5, color=NAVY, ha="left",
+            arrowprops=dict(arrowstyle="->", color=NAVY, lw=1))
+dt = {t for t in set(tid[gid == "D"]) if np.sum((tid == t) & (gid == "D")) > 300}
+print("tracts touching the D areas", len(dt))
+dx_, dy_ = sx[gid == "D"].mean(), sy[gid == "D"].mean()
+ax.annotate(f"The D areas fall in\n{len(dt)} different tracts", xy=(dx_ + 1.0, dy_ + 0.6), xytext=(15.0, 6.0),
+            fontsize=9.5, color=NAVY, ha="left", arrowprops=dict(arrowstyle="->", color=NAVY, lw=1))
+ax.set_xlim(-0.6, 14.6); ax.set_ylim(-0.6, 10.6); ax.set_aspect("equal"); ax.axis("off")
+ax.legend(handles=[Patch(facecolor=grade_col[g], label=f"Grade {g}") for g in "ABCD"] +
+          [Line2D([], [], color=NAVY, lw=2.4, ls=(0, (5, 2)), label="Present-day tract boundary")],
+          loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=5, frameon=False, fontsize=9)
+ax.set_title("A made-up city: graded areas and today's tracts don't line up", fontsize=11, color=NAVY)
+print("grade counts", counts)
+fig.subplots_adjust(left=0.01, right=0.72, top=0.94, bottom=0.08)
+save(fig, f"{OUT}/overlay-mismatch.png")

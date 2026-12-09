@@ -121,19 +121,6 @@
       "explain": "High powers make flat plateaus around stations."
     },
     {
-      "id": "power-default",
-      "type": "choice",
-      "prompt": "What IDW power is the usual default?",
-      "choices": [
-        "2",
-        "0",
-        "1",
-        "8"
-      ],
-      "answer": 0,
-      "explain": "It lies between pulling toward the average and making steps."
-    },
-    {
       "id": "idw-range",
       "type": "truefalse",
       "prompt": "IDW can predict a value lower than the lowest sample.",
@@ -165,29 +152,6 @@
       "tolerance": 0.05
     },
     {
-      "id": "idw-calc2",
-      "type": "fill",
-      "prompt": "Two stations are 1 km and 1 km from a location and read 30 and 34. What is the IDW prediction with any power?",
-      "answers": [
-        "32"
-      ],
-      "explain": "Equal distances give equal weights, so the plain average.",
-      "numeric": true
-    },
-    {
-      "id": "neigh",
-      "type": "choice",
-      "prompt": "The IDW search neighborhood sets:",
-      "choices": [
-        "Which samples are used for each prediction",
-        "The power",
-        "The output cell size",
-        "The semivariogram model"
-      ],
-      "answer": 0,
-      "explain": "For example, the nearest 12 samples."
-    },
-    {
       "id": "nn-interp",
       "type": "choice",
       "prompt": "Which method weights samples by the areas of Thiessen polygons a new point would take?",
@@ -214,6 +178,32 @@
       "explain": "It bends smoothly through the samples."
     },
     {
+      "id": "int-spline-type",
+      "type": "choice",
+      "prompt": "Of the two Spline types in ArcGIS Pro, which is stiffer and stays closer to the range of the data?",
+      "choices": [
+        "Tension",
+        "Regularized",
+        "Ordinary",
+        "Indicator"
+      ],
+      "answer": 0,
+      "explain": "A regularized spline is smoother and more prone to overshoot."
+    },
+    {
+      "id": "int-nn",
+      "type": "choice",
+      "prompt": "Which is true of natural neighbor interpolation?",
+      "choices": [
+        "It needs no power or search radius, and gives no answer outside the outer samples",
+        "It always overshoots the data",
+        "It gives a standard error for each prediction",
+        "It fits one polynomial to all samples"
+      ],
+      "answer": 0,
+      "explain": "Only true Voronoi neighbors count, and it stops at the convex hull of the samples."
+    },
+    {
       "id": "trend",
       "type": "choice",
       "prompt": "Global polynomial interpolation is good for:",
@@ -238,32 +228,6 @@
       ],
       "answer": 0,
       "explain": "It measures how dissimilar values are at each lag."
-    },
-    {
-      "id": "lag",
-      "type": "choice",
-      "prompt": "In a semivariogram, the distance between a pair of samples is the:",
-      "choices": [
-        "Lag",
-        "Sill",
-        "Nugget",
-        "Power"
-      ],
-      "answer": 0,
-      "explain": "Pairs are grouped into lag bins."
-    },
-    {
-      "id": "short",
-      "type": "choice",
-      "prompt": "Where near things are more alike, the semivariogram at short lags is:",
-      "choices": [
-        "Small",
-        "Large",
-        "Negative",
-        "Undefined"
-      ],
-      "answer": 0,
-      "explain": "It grows with distance."
     },
     {
       "id": "nugget",
@@ -419,6 +383,19 @@
       "explain": "That is where not to trust the prediction."
     },
     {
+      "id": "int-se-wizard",
+      "type": "choice",
+      "prompt": "In the Geostatistical Wizard, which output surface type shows where a kriging prediction is least certain?",
+      "choices": [
+        "Prediction Standard Error",
+        "Prediction",
+        "Quantile",
+        "Hillshade"
+      ],
+      "answer": 0,
+      "explain": "It comes from the same model as the prediction and belongs beside it."
+    },
+    {
       "id": "ok",
       "type": "choice",
       "prompt": "Ordinary kriging assumes:",
@@ -430,6 +407,19 @@
       ],
       "answer": 0,
       "explain": "Universal kriging allows a trend."
+    },
+    {
+      "id": "int-uk",
+      "type": "choice",
+      "prompt": "Universal kriging differs from ordinary kriging by:",
+      "choices": [
+        "Modeling a trend in the mean, then kriging the residuals",
+        "Using no semivariogram",
+        "Predicting only at the samples",
+        "Simulating many semivariograms"
+      ],
+      "answer": 0,
+      "explain": "Ordinary kriging assumes a constant mean; universal kriging removes a trend such as a polynomial of the coordinates."
     },
     {
       "id": "indicator",
@@ -471,17 +461,24 @@
       "explain": "Covariates help when they drive the variable."
     },
     {
-      "id": "krige",
+      "id": "int-rk",
       "type": "choice",
-      "prompt": "Kriging is named after:",
+      "prompt": "Regression kriging:",
       "choices": [
-        "Danie Krige, a South African mining engineer",
-        "A German meteorologist",
-        "A French cartographer",
-        "An American statistician named Kriging"
+        "Fits a regression on covariates and kriges its residuals",
+        "Uses only the coordinates",
+        "Is the same as IDW with a power of 2",
+        "Ignores spatial autocorrelation"
       ],
       "answer": 0,
-      "explain": "Georges Matheron built the theory and named it."
+      "explain": "The regression captures what the covariates explain; kriging handles the spatially correlated remainder."
+    },
+    {
+      "id": "int-aol",
+      "type": "truefalse",
+      "prompt": "The Interpolate Points tool in ArcGIS Online Map Viewer uses your organization's credits.",
+      "answer": true,
+      "explain": "Analysis tools that run on Esri's servers use credits."
     },
     {
       "id": "cv",

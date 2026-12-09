@@ -1,6 +1,6 @@
 {
   "id": "giscience-foundations",
-  "title": "Foundations of Geographic Information Science",
+  "title": "Foundations: Geographic Information Science",
   "perSession": 10,
   "questions": [
     {
@@ -302,7 +302,7 @@
       "answers": [
         "problem"
       ],
-      "explain": "The MAUP (Openshaw 1984): counties versus tracts can give very different answers.",
+      "explain": "The MAUP (Openshaw 1984): counties versus tracts can give very different answers. Chapter 12 treats it fully.",
       "ignoreCase": true,
       "r": false
     },
@@ -380,6 +380,122 @@
       ],
       "answer": 0,
       "explain": "A sensitivity test shows how much the answer changes. That change is part of your result."
+    },
+    {
+      "id": "threads-not",
+      "type": "choice",
+      "prompt": "Which of these is NOT one of the three threads that run through this book?",
+      "choices": [
+        "Cartographic style",
+        "Representation",
+        "Analysis and inference",
+        "Reproducibility"
+      ],
+      "answer": 0,
+      "explain": "The three threads are representation, analysis and inference, and reproducibility. Map design matters too, but it is not one of the threads."
+    },
+    {
+      "id": "threads-representation",
+      "type": "choice",
+      "prompt": "Which question belongs to the representation thread?",
+      "choices": [
+        "What did this data set keep, and what did it lose?",
+        "Could someone else rerun my workflow?",
+        "Which tool runs fastest?",
+        "Who can see my web map?"
+      ],
+      "answer": 0,
+      "explain": "Representation is about how the continuous world becomes discrete data, and what is lost along the way."
+    },
+    {
+      "id": "threads-model",
+      "type": "truefalse",
+      "prompt": "This book treats a spatial method as a model with assumptions, not as a button that returns the truth.",
+      "answer": true,
+      "explain": "That is the analysis and inference thread: know a method's assumptions and check whether they hold for your data."
+    },
+    {
+      "id": "threads-reproducible",
+      "type": "choice",
+      "prompt": "Which two tools does the book use to turn point-and-click work into workflows that can be run again?",
+      "choices": [
+        "ModelBuilder and Python",
+        "Map Viewer and Survey123",
+        "Layouts and legends",
+        "Basemaps and pop-ups"
+      ],
+      "answer": 0,
+      "explain": "A ModelBuilder model and a Python script both record every step, so anyone can rerun the analysis."
+    },
+    {
+      "id": "pro-vs-online",
+      "type": "choice",
+      "prompt": "In this course, which task is ArcGIS Online the natural tool for?",
+      "choices": [
+        "Sharing a web map that opens in any browser",
+        "Running a model built in ModelBuilder",
+        "Designing a print layout",
+        "Projecting a layer with the Project tool"
+      ],
+      "answer": 0,
+      "explain": "ArcGIS Pro is for analysis; ArcGIS Online is for sharing hosted layers, web maps, field apps, and apps."
+    },
+    {
+      "id": "credits-storage",
+      "type": "truefalse",
+      "prompt": "Storing a hosted feature layer in ArcGIS Online uses credits from your organization's account.",
+      "answer": true,
+      "explain": "Hosted data use storage credits each month, which is why you delete layers you no longer need. Geocoding and routing services also use credits."
+    },
+    {
+      "id": "rasterize-narrow",
+      "type": "choice",
+      "prompt": "A winding river polygon is converted to a raster whose cells are wider than the river's narrowest parts. What is most likely to happen?",
+      "choices": [
+        "The narrow parts drop out, so the river breaks into separate pieces",
+        "The river gets wider everywhere",
+        "The river's area becomes exactly zero",
+        "Nothing changes, because rasters store objects perfectly"
+      ],
+      "answer": 0,
+      "explain": "Each cell is all river or all land. Where the river is narrower than a cell, few cell centers fall in it, so the channel can break apart."
+    },
+    {
+      "id": "staircase-perimeter",
+      "type": "choice",
+      "prompt": "Compared with the original smooth polygon, the perimeter of a river converted to raster cells and back to polygons (without simplifying) is usually:",
+      "choices": [
+        "Longer, because the edges follow cell boundaries in stair steps",
+        "Shorter, because cells smooth the banks",
+        "Exactly the same",
+        "Zero, because rasters have no edges"
+      ],
+      "answer": 0,
+      "explain": "Stair-step edges are longer than the smooth bank they replace. Like coastline length, perimeter depends on resolution."
+    },
+    {
+      "id": "raster-area-ha",
+      "type": "fill",
+      "prompt": "A raster stores a pond in 400 cells, each 10 m on a side. What is the pond's area in hectares? (1 ha = 10,000 m²)",
+      "answers": [
+        "4"
+      ],
+      "explain": "400 cells × 100 m² = 40,000 m², which is 4 ha.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "generalization",
+      "type": "choice",
+      "prompt": "Dropping small features, smoothing lines, and merging nearby features for a small-scale map is called:",
+      "choices": [
+        "Generalization",
+        "Interpolation",
+        "Georeferencing",
+        "Geocoding"
+      ],
+      "answer": 0,
+      "explain": "Generalization lowers the level of detail to suit the map's scale."
     }
   ]
 }

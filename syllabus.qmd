@@ -47,36 +47,36 @@ A second course in GIS. The introductory course teaches students to *use* GIS: l
 
 ## Units and modules
 
-The course has seven units and a capstone project that runs through all of them. Each chapter has a lab exercise in ArcGIS Pro and a short quiz, and each unit ends with a unit quiz.
+The course has seven units, 20 chapters, and a capstone project that runs through all of them. Each chapter has a graded lab exercise and a short quiz, some chapters add optional extra labs for practice, and each unit ends with a unit quiz.
 
 | Unit | Chapter | Lab and quiz |
 |:--|:--|:--|
-| 1. Foundations | [Chapter 1: Foundations of Geographic Information Science](chapters/giscience-foundations.qmd) | [Exercise](chapters/giscience-foundations-exercise.qmd) · [Quiz](chapters/giscience-foundations-quiz.qmd) |
-|  | [Chapter 2: Geodesy, Datums, and Projections in Depth](chapters/geodesy-datums-projections.qmd) | [Exercise](chapters/geodesy-datums-projections-exercise.qmd) · [Quiz](chapters/geodesy-datums-projections-quiz.qmd) |
-|  | [Chapter 3: Data Models, Topology, and Geometry](chapters/data-models-topology.qmd) | [Exercise](chapters/data-models-topology-exercise.qmd) · [Quiz](chapters/data-models-topology-quiz.qmd) |
-|  | [Chapter 4: Data Quality, Uncertainty, and Metadata](chapters/data-quality-metadata.qmd) | [Exercise](chapters/data-quality-metadata-exercise.qmd) · [Quiz](chapters/data-quality-metadata-quiz.qmd) |
+| 1. Foundations, coordinates, and data models | [Chapter 1: Foundations: Geographic Information Science](chapters/giscience-foundations.qmd) | Lab: [Recap and Representation](chapters/giscience-foundations-exercise.qmd) · [Quiz](chapters/giscience-foundations-quiz.qmd) |
+|  | [Chapter 2: Coordinate Systems, Projections, and Geodesy](chapters/geodesy-datums-projections.qmd) | Lab: [A Datum and Projection Audit of North Carolina](chapters/geodesy-datums-projections-exercise.qmd) · [Quiz](chapters/geodesy-datums-projections-quiz.qmd) |
+|  | [Chapter 3: Data Models and Data Structures](chapters/data-models-topology.qmd) | Lab: [Fixing a Broken Parcel Layer](chapters/data-models-topology-exercise.qmd) · [Quiz](chapters/data-models-topology-quiz.qmd) |
 | | [Unit 1 quiz](units/unit-1-quiz.qmd) | 20 questions from the whole unit |
-| 2. Reproducible workflows and AI | [Chapter 5: Reproducible Workflows, AI, and ModelBuilder](chapters/reproducible-workflows.qmd) | [Exercise](chapters/reproducible-workflows-exercise.qmd) · [Quiz](chapters/reproducible-workflows-quiz.qmd) |
-|  | [Chapter 6: Automating GIS with Python and ArcPy](chapters/python-arcpy.qmd) | [Exercise](chapters/python-arcpy-exercise.qmd) · [Quiz](chapters/python-arcpy-quiz.qmd) |
+| 2. Spatial databases and data acquisition | [Chapter 4: Spatial Databases and Data Management](chapters/geodatabases-sql.qmd) | Lab: [Who Can Walk to Frequent Transit in Durham?](chapters/geodatabases-sql-exercise.qmd) · [Quiz](chapters/geodatabases-sql-quiz.qmd) |
+|  | [Chapter 5: Data Acquisition and Creation](chapters/data-acquisition.qmd) | Lab: [Old Chapel Hill on Today's Map](chapters/data-acquisition-exercise.qmd) · [Quiz](chapters/data-acquisition-quiz.qmd) · Optional extra labs: [A Data Inventory for Your Capstone](chapters/data-acquisition-extra-data-inventory.qmd); [How Accurate Is OpenStreetMap in Chapel Hill?](chapters/data-acquisition-extra-osm-accuracy.qmd) |
 | | [Unit 2 quiz](units/unit-2-quiz.qmd) | 20 questions from the whole unit |
-| 3. Geodatabases and data acquisition | [Chapter 7: Geodatabases and Spatial SQL](chapters/geodatabases-sql.qmd) | [Exercise](chapters/geodatabases-sql-exercise.qmd) · [Quiz](chapters/geodatabases-sql-quiz.qmd) |
-|  | [Chapter 8: Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats](chapters/data-acquisition.qmd) | [Exercise](chapters/data-acquisition-exercise.qmd) · [Quiz](chapters/data-acquisition-quiz.qmd) |
+| 3. Vector, raster, and cost distance analysis | [Chapter 6: Vector Analysis](chapters/vector-analysis.qmd) | Lab: [Households by Watershed and a Rain Garden Site](chapters/vector-analysis-exercise.qmd) · [Quiz](chapters/vector-analysis-quiz.qmd) |
+|  | [Chapter 7: Raster Analysis and Map Algebra](chapters/raster-analysis.qmd) | Lab: [Where Could Solar Farms Go in Person County?](chapters/raster-analysis-exercise.qmd) · [Quiz](chapters/raster-analysis-quiz.qmd) |
+|  | [Chapter 8: Cost Distance Modeling](chapters/cost-distance.qmd) | Lab: [A Least-Cost Greenway Corridor in the Triangle](chapters/cost-distance-exercise.qmd) · [Quiz](chapters/cost-distance-quiz.qmd) |
 | | [Unit 3 quiz](units/unit-3-quiz.qmd) | 20 questions from the whole unit |
-| 4. Spatial statistics | [Chapter 9: Spatial Weights and Global Autocorrelation](chapters/spatial-autocorrelation.qmd) | [Exercise](chapters/spatial-autocorrelation-exercise.qmd) · [Quiz](chapters/spatial-autocorrelation-quiz.qmd) |
-|  | [Chapter 10: Local Statistics and Hot Spots](chapters/hot-spot-analysis.qmd) | [Exercise](chapters/hot-spot-analysis-exercise.qmd) · [Quiz](chapters/hot-spot-analysis-quiz.qmd) |
-|  | [Chapter 11: Point Pattern Analysis](chapters/point-patterns.qmd) | [Exercise](chapters/point-patterns-exercise.qmd) · [Quiz](chapters/point-patterns-quiz.qmd) |
-|  | [Chapter 12: Spatial Interpolation and Geostatistics](chapters/interpolation.qmd) | [Exercise](chapters/interpolation-exercise.qmd) · [Quiz](chapters/interpolation-quiz.qmd) |
-|  | [Chapter 13: Spatial Regression and Geographically Weighted Regression](chapters/spatial-regression.qmd) | [Exercise](chapters/spatial-regression-exercise.qmd) · [Quiz](chapters/spatial-regression-quiz.qmd) |
+| 4. Surfaces: terrain, 3D, and interpolation | [Chapter 9: Terrain and Surface Analysis](chapters/terrain-analysis.qmd) | Lab: [Which Buildings Along Ellerbe Creek Sit Low Enough to Flood?](chapters/terrain-analysis-exercise.qmd) · [Quiz](chapters/terrain-analysis-quiz.qmd) · Optional extra lab: [Who Would See a Tower Near Hillsborough?](chapters/terrain-analysis-extra-viewshed.qmd) |
+|  | [Chapter 10: 3D Modeling and Visualization](chapters/modeling-3d.qmd) | Lab: [A 3D Model of Downtown Chapel Hill](chapters/modeling-3d-exercise.qmd) · [Quiz](chapters/modeling-3d-quiz.qmd) |
+|  | [Chapter 11: Spatial Interpolation and Geostatistics](chapters/interpolation.qmd) | Lab: [How Hot Did the Triangle Get?](chapters/interpolation-exercise.qmd) · [Quiz](chapters/interpolation-quiz.qmd) |
 | | [Unit 4 quiz](units/unit-4-quiz.qmd) | 20 questions from the whole unit |
-| 5. Surfaces, water, and imagery | [Chapter 14: Rasters and Terrain](chapters/rasters-terrain.qmd) | [Exercise](chapters/rasters-terrain-exercise.qmd) · [Quiz](chapters/rasters-terrain-quiz.qmd) |
-|  | [Chapter 15: Hydrologic Modeling](chapters/hydrology.qmd) | [Exercise](chapters/hydrology-exercise.qmd) · [Quiz](chapters/hydrology-quiz.qmd) |
-|  | [Chapter 16: Remote Sensing and Change Detection](chapters/remote-sensing.qmd) | [Exercise](chapters/remote-sensing-exercise.qmd) · [Quiz](chapters/remote-sensing-quiz.qmd) |
+| 5. Spatial statistics and networks | [Chapter 12: Spatial Statistics and Pattern Analysis](chapters/spatial-statistics.qmd) | Lab: [Where Are the Diabetes Hot Spots in the Triangle?](chapters/spatial-statistics-exercise.qmd) · [Quiz](chapters/spatial-statistics-quiz.qmd) · Optional extra labs: [Scale, Zones, and the MAUP](chapters/spatial-statistics-extra-maup.qmd); [Is Income Clustered in North Carolina?](chapters/spatial-statistics-extra-morans-i.qmd); [Where Are People Walking Hit by Cars in Durham?](chapters/spatial-statistics-extra-point-patterns.qmd); [Do Trees Go with Less Asthma in Durham and Wake?](chapters/spatial-statistics-extra-regression.qmd) |
+|  | [Chapter 13: Network Analysis and Accessibility](chapters/network-analysis.qmd) | Lab: [Who Lives Far from a Clinic in Person, Caswell, and Orange?](chapters/network-analysis-exercise.qmd) · [Quiz](chapters/network-analysis-quiz.qmd) |
 | | [Unit 5 quiz](units/unit-5-quiz.qmd) | 20 questions from the whole unit |
-| 6. Networks and decisions | [Chapter 17: Network Analysis and Accessibility](chapters/network-analysis.qmd) | [Exercise](chapters/network-analysis-exercise.qmd) · [Quiz](chapters/network-analysis-quiz.qmd) |
-|  | [Chapter 18: Suitability and Multi-Criteria Decisions](chapters/suitability.qmd) | [Exercise](chapters/suitability-exercise.qmd) · [Quiz](chapters/suitability-quiz.qmd) |
+| 6. Modeling processes and remote sensing | [Chapter 14: Spatial Diffusion and Spread Modeling](chapters/spatial-diffusion.qmd) | Lab: [How Would Word of Mouth Spread Rooftop Solar?](chapters/spatial-diffusion-exercise.qmd) · [Quiz](chapters/spatial-diffusion-quiz.qmd) |
+|  | [Chapter 15: Agent-Based Modeling](chapters/agent-based-modeling.qmd) | Lab: [Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro](chapters/agent-based-modeling-exercise.qmd) · [Quiz](chapters/agent-based-modeling-quiz.qmd) |
+|  | [Chapter 16: Remote Sensing Integration](chapters/remote-sensing.qmd) | Lab: [How Much of the New Hope Creek Watershed Has Been Paved?](chapters/remote-sensing-exercise.qmd) · [Quiz](chapters/remote-sensing-quiz.qmd) |
 | | [Unit 6 quiz](units/unit-6-quiz.qmd) | 20 questions from the whole unit |
-| 7. Communication, ethics, and GeoAI | [Chapter 19: Cartography and Web GIS for Analysis](chapters/web-gis.qmd) | [Exercise](chapters/web-gis-exercise.qmd) · [Quiz](chapters/web-gis-quiz.qmd) |
-|  | [Chapter 20: Ethics, Privacy, and GeoAI](chapters/ethics-geoai.qmd) | [Exercise](chapters/ethics-geoai-exercise.qmd) · [Quiz](chapters/ethics-geoai-quiz.qmd) |
+| 7. Automation, communication, and ethics | [Chapter 17: Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) | Lab: [Automating Food Access Across the Triangle](chapters/automation-reproducibility-exercise.qmd) · [Quiz](chapters/automation-reproducibility-quiz.qmd) · Optional extra lab: [A Reproducible Food Access Model in ModelBuilder](chapters/automation-reproducibility-extra-modelbuilder.qmd) |
+|  | [Chapter 18: Cartography and Geovisualization: Beyond the Basics](chapters/cartography.qmd) | Lab: [Mapping Broadband Gaps and Redesigning a Poor Map](chapters/cartography-exercise.qmd) · [Quiz](chapters/cartography-quiz.qmd) |
+|  | [Chapter 19: Web GIS, Cloud, and Emerging Technologies](chapters/web-gis.qmd) | Lab: [A Clinic Access Dashboard for the Health Council](chapters/web-gis-exercise.qmd) · [Quiz](chapters/web-gis-quiz.qmd) · Optional extra lab: [How Good Is a Pretrained Building Model?](chapters/web-gis-extra-building-model.qmd) |
+|  | [Chapter 20: Ethics, Privacy, and Critical GIS](chapters/ethics-geoai.qmd) | Lab: [Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map](chapters/ethics-geoai-exercise.qmd) · [Quiz](chapters/ethics-geoai-quiz.qmd) |
 | | [Unit 7 quiz](units/unit-7-quiz.qmd) | 20 questions from the whole unit |
 | Capstone | [Appendix A: Capstone Project Guide](capstone.qmd) | Six milestones across the semester and a talk in the last week |
 
@@ -115,9 +115,14 @@ By the end of the course, students will be able to:
 
 ## Computers and software
 
-The course uses **ArcGIS Pro** for every exercise and the capstone. ArcGIS Pro runs on Windows and is installed in the department's computer labs and on the recitation computers in Carolina Hall 322. UNC students can install it on their own Windows computers with the university's license; on a Mac, use the lab computers. Some chapters use Python in ArcGIS Pro's notebooks, which come with the software.
+The course uses **ArcGIS Pro** and **ArcGIS Online**.
 
-- **ArcGIS Pro sign-in:** check in the first week that you can sign in with your UNC ArcGIS account (it's on the [Semester Checklist](checklist.qmd)).
+- **ArcGIS Pro** is for analysis, data management, ModelBuilder, Python (ArcPy and notebooks), and map layouts. It is used for every lab except Chapter 19's, and for the capstone analysis. ArcGIS Pro runs on Windows and is installed in the department's computer labs and on the recitation computers in Carolina Hall 322. UNC students can install it on their own Windows computers with the university's license.
+- **ArcGIS Online** is for hosted layers, web maps and scenes, StoryMaps, Dashboards, Experience Builder, Field Maps, Survey123, and online notebooks. The Chapter 19 lab and the capstone web map are built there.
+- **Extensions:** the chapters rely on these ArcGIS Pro extensions: Spatial Analyst (raster analysis, cost distance, and terrain), 3D Analyst (3D and lidar), Network Analyst (networks), Geostatistical Analyst (interpolation), and Image Analyst (remote sensing and deep learning).
+- **ArcGIS Online credits:** geocoding, online routing, and GeoEnrichment use ArcGIS Online credits, which are limited. Run these tools only when a lab or your capstone calls for them, and try them on a small sample first.
+- **Mac users:** ArcGIS Pro runs only on Windows, so on a Mac, use a lab computer (on campus or in a virtual lab) or run Windows in a virtual machine.
+- **ArcGIS sign-in:** check in the first week that you can sign in to ArcGIS Pro and ArcGIS Online with your UNC ArcGIS account (it's on the [Semester Checklist](checklist.qmd)).
 - [**Poll Everywhere**](https://pollev.com/drparr)**:** in-class discussions, attendance, and tokens.
 - **Canvas:** turning in work, quizzes, and grades.
 
@@ -170,7 +175,9 @@ Graduate students complete the additional readings listed on Canvas, and their c
 
 ### Lab exercises
 
-Each chapter has a lab exercise in ArcGIS Pro. Most take about an hour. You do one in your weekly recitation with the TA, and some weeks a second on your own (the [Schedule](schedule.qmd) shows which). Each exercise's questions show how much each part is worth, out of 15. The total sets the mark: **E** for 14 or 15, **S** for 11 to 13, **R** for 6 to 10, and **N** for 5 or less. Exercises are due at **5 pm** on the Monday after your recitation week, with a free 4-day extension (see [Tokens](#tokens)).
+Each of the 20 chapters has a graded lab exercise, in ArcGIS Pro (the Chapter 19 lab is in ArcGIS Online), with a Word handout and answer sheet. Most take about an hour. You do one in your weekly recitation with the TA, and some weeks a second on your own (the [Schedule](schedule.qmd) shows which). Each exercise's questions show how much each part is worth, out of 15. The total sets the mark: **E** for 14 or 15, **S** for 11 to 13, **R** for 6 to 10, and **N** for 5 or less. Exercises are due at **5 pm** on the Monday after your recitation week, with a free 4-day extension (see [Tokens](#tokens)).
+
+Some chapters also have optional extra labs (listed in [Units and modules](#units-and-modules)). They are for practice and are not among the 20 graded exercises.
 
 ### Unit quizzes
 

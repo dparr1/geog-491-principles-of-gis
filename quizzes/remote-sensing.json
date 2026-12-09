@@ -1,6 +1,6 @@
 {
   "id": "remote-sensing",
-  "title": "Remote Sensing and Change Detection",
+  "title": "Remote Sensing Integration",
   "perSession": 10,
   "questions": [
     {
@@ -15,6 +15,19 @@
       ],
       "answer": 0,
       "explain": "From satellites, aircraft, or drones."
+    },
+    {
+      "id": "rs-em",
+      "type": "choice",
+      "prompt": "Which part of the electromagnetic spectrum do radar sensors use?",
+      "choices": [
+        "Microwaves",
+        "Near infrared",
+        "Blue light",
+        "Thermal infrared"
+      ],
+      "answer": 0,
+      "explain": "Radar wavelengths are centimeters long, which is why they pass through clouds."
     },
     {
       "id": "band",
@@ -95,16 +108,6 @@
       "explain": "Sentinel-2 revisits about every 5 days."
     },
     {
-      "id": "radio",
-      "type": "fill",
-      "prompt": "How many brightness levels can a 12-bit pixel record?",
-      "answers": [
-        "4096"
-      ],
-      "explain": "2 to the 12th power is 4,096.",
-      "numeric": true
-    },
-    {
       "id": "naip",
       "type": "choice",
       "prompt": "Which source would best show individual houses and driveways?",
@@ -131,16 +134,6 @@
       "explain": "Use it for change over decades."
     },
     {
-      "id": "landsat-px",
-      "type": "fill",
-      "prompt": "What is the pixel size, in meters, of Landsat's multispectral bands?",
-      "answers": [
-        "30"
-      ],
-      "explain": "NLCD uses the same 30 m grid.",
-      "numeric": true
-    },
-    {
       "id": "s2-px",
       "type": "fill",
       "prompt": "What is the pixel size, in meters, of Sentinel-2's visible and NIR bands?",
@@ -162,19 +155,6 @@
       ],
       "answer": 0,
       "explain": "It also has a percent impervious raster."
-    },
-    {
-      "id": "nlcd-dev",
-      "type": "choice",
-      "prompt": "In NLCD, classes 21 to 24 are:",
-      "choices": [
-        "Developed, from open space to high intensity",
-        "Forest",
-        "Water",
-        "Crops"
-      ],
-      "answer": 0,
-      "explain": "Class 21 is mostly lawns and parks."
     },
     {
       "id": "open-space",
@@ -203,17 +183,17 @@
       "explain": "It is corrected for the atmosphere."
     },
     {
-      "id": "clouds",
+      "id": "rs-living-atlas",
       "type": "choice",
-      "prompt": "Before using an image, you should:",
+      "prompt": "Sentinel-2 Views in ArcGIS Living Atlas is:",
       "choices": [
-        "Mask clouds and their shadows",
-        "Increase the contrast",
-        "Convert it to a TIN",
-        "Fill sinks"
+        "An image service of surface reflectance scenes you can filter by date and export",
+        "A single mosaic from one day",
+        "A land cover classification",
+        "A vector layer of field boundaries"
       ],
       "answer": 0,
-      "explain": "Products come with a quality band."
+      "explain": "Raster functions on the server show band combinations and indices without making new rasters."
     },
     {
       "id": "veg-red",
@@ -255,19 +235,6 @@
       "explain": "That gives water a negative NDVI."
     },
     {
-      "id": "cir",
-      "type": "choice",
-      "prompt": "In a color infrared display, healthy vegetation looks:",
-      "choices": [
-        "Bright red",
-        "Green",
-        "Blue",
-        "Black"
-      ],
-      "answer": 0,
-      "explain": "NIR is displayed in the red channel."
-    },
-    {
       "id": "ndvi",
       "type": "choice",
       "prompt": "NDVI is computed as:",
@@ -292,30 +259,6 @@
       "tolerance": 0.01
     },
     {
-      "id": "ndvi-calc2",
-      "type": "fill",
-      "prompt": "Compute NDVI for NIR 0.30 and red 0.10, to two decimal places.",
-      "answers": [
-        "0.5"
-      ],
-      "explain": "0.20 / 0.40 = 0.50.",
-      "numeric": true,
-      "tolerance": 0.01
-    },
-    {
-      "id": "ndvi-range",
-      "type": "choice",
-      "prompt": "NDVI always falls between:",
-      "choices": [
-        "−1 and 1",
-        "0 and 100",
-        "0 and 255",
-        "−10 and 10"
-      ],
-      "answer": 0,
-      "explain": "Water is negative, dense vegetation 0.6 to 0.9."
-    },
-    {
       "id": "ndvi-pave",
       "type": "choice",
       "prompt": "A parking lot's NDVI is usually:",
@@ -327,6 +270,42 @@
       ],
       "answer": 0,
       "explain": "Red and NIR are similar for pavement."
+    },
+    {
+      "id": "rs-ndwi",
+      "type": "choice",
+      "prompt": "McFeeters' NDWI, (Green − NIR) / (Green + NIR), is positive for:",
+      "choices": [
+        "Open water",
+        "Dense forest",
+        "Dry pavement",
+        "Bare soil"
+      ],
+      "answer": 0,
+      "explain": "Water reflects some green and almost no NIR."
+    },
+    {
+      "id": "rs-nbr",
+      "type": "choice",
+      "prompt": "After a forest fire, NBR = (NIR − SWIR 2) / (NIR + SWIR 2):",
+      "choices": [
+        "Drops, because NIR falls and SWIR rises",
+        "Rises sharply",
+        "Doesn't change",
+        "Becomes exactly zero"
+      ],
+      "answer": 0,
+      "explain": "Burn severity is often measured as dNBR, NBR before minus after."
+    },
+    {
+      "id": "rs-bands",
+      "type": "fill",
+      "prompt": "Sentinel-2's NIR band is B8. What is the band number of Landsat 8's NIR band?",
+      "answers": [
+        "5"
+      ],
+      "explain": "Band numbers differ between sensors, so check them before computing an index.",
+      "numeric": true
     },
     {
       "id": "season",
@@ -381,19 +360,6 @@
       "explain": "A machine learning classifier."
     },
     {
-      "id": "ml",
-      "type": "choice",
-      "prompt": "Maximum likelihood classification assumes that each class's values are:",
-      "choices": [
-        "Normally distributed",
-        "Uniform",
-        "Clustered",
-        "Categorical"
-      ],
-      "answer": 0,
-      "explain": "Random trees doesn't need that assumption."
-    },
-    {
       "id": "obia",
       "type": "choice",
       "prompt": "Object-based classification:",
@@ -437,7 +403,7 @@
       "type": "choice",
       "prompt": "Which ArcGIS Pro tool walks through segmentation, training samples, classification, and accuracy?",
       "choices": [
-        "Classification Wizard",
+        "Image Classification Wizard",
         "Geostatistical Wizard",
         "Change Detection Wizard",
         "Suitability Modeler"
@@ -508,6 +474,30 @@
       "numeric": true
     },
     {
+      "id": "rs-kappa",
+      "type": "fill",
+      "prompt": "A confusion matrix has observed agreement 0.80 and chance agreement 0.50. What is kappa, to two decimal places?",
+      "answers": [
+        "0.60"
+      ],
+      "explain": "κ = (0.80 − 0.50) / (1 − 0.50) = 0.60.",
+      "numeric": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "rs-kappa-critique",
+      "type": "choice",
+      "prompt": "Why do Pontius and Millones argue for quantity and allocation disagreement instead of kappa?",
+      "choices": [
+        "Kappa compares the map with random guessing and doesn't say whether errors are in amounts or places",
+        "Kappa can't be computed from a confusion matrix",
+        "Kappa is always 1",
+        "Kappa ignores the diagonal"
+      ],
+      "answer": 0,
+      "explain": "The two disagreements split the total error into amounts and locations."
+    },
+    {
       "id": "ua-calc",
       "type": "fill",
       "prompt": "The map has 55 developed samples, and 44 are developed on the ground. What is the developed class's user's accuracy in percent?",
@@ -568,6 +558,32 @@
       ],
       "answer": 0,
       "explain": "Combine works too."
+    },
+    {
+      "id": "rs-pixel-change",
+      "type": "choice",
+      "prompt": "To map where NDVI fell after a hurricane, which kind of change in the Change Detection Wizard fits?",
+      "choices": [
+        "Pixel value change",
+        "Categorical change",
+        "Linear referencing",
+        "Combine"
+      ],
+      "answer": 0,
+      "explain": "Pixel value change compares continuous values, such as NDVI, between dates."
+    },
+    {
+      "id": "rs-storm-threshold",
+      "type": "choice",
+      "prompt": "Images before and after a storm are a few weeks apart in autumn. Why can a small NDVI-drop threshold, such as −0.1, overstate the damage?",
+      "choices": [
+        "Leaves turning color lower NDVI over healthy forest too",
+        "NDVI can't fall below 0",
+        "Autumn raises NDVI everywhere",
+        "Clouds raise NDVI"
+      ],
+      "answer": 0,
+      "explain": "The threshold and the season decide what counts as damage."
     },
     {
       "id": "error-change",
