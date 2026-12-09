@@ -2,6 +2,8 @@
 title: "Rasters and Terrain"
 ---
 
+*Estimated reading time: about 15 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

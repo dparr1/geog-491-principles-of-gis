@@ -1,0 +1,9 @@
+{
+  "id": "unit-7",
+  "title": "Unit 7 quiz: Communication, ethics, and GeoAI",
+  "perSession": 20,
+  "chapters": [
+    "web-gis",
+    "ethics-geoai"
+  ]
+}

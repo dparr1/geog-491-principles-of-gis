@@ -2,6 +2,8 @@
 title: "Spatial Weights and Global Autocorrelation"
 ---
 
+*Estimated reading time: about 12 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

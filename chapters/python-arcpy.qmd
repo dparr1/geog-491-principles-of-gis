@@ -2,6 +2,8 @@
 title: "Automating GIS with Python and ArcPy"
 ---
 
+*Estimated reading time: about 15 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

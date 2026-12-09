@@ -1,0 +1,9 @@
+{
+  "id": "unit-3",
+  "title": "Unit 3 quiz: Geodatabases and data acquisition",
+  "perSession": 20,
+  "chapters": [
+    "geodatabases-sql",
+    "data-acquisition"
+  ]
+}

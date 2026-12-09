@@ -2,6 +2,8 @@
 title: "Spatial Regression and Geographically Weighted Regression"
 ---
 
+*Estimated reading time: about 13 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

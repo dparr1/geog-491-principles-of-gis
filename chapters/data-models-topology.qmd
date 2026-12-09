@@ -2,6 +2,8 @@
 title: "Data Models, Topology, and Geometry"
 ---
 
+*Estimated reading time: about 16 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

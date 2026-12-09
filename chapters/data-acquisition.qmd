@@ -2,6 +2,8 @@
 title: "Finding and Acquiring Data: APIs, Living Atlas, and Cloud Formats"
 ---
 
+*Estimated reading time: about 15 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

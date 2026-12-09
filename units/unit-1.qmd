@@ -35,3 +35,9 @@ How good is OpenStreetMap where you work, and does it matter for your answer? Th
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 4 lab exercise](../chapters/data-quality-metadata-exercise.qmd) · [Chapter 4 quiz](../chapters/data-quality-metadata-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 1 quiz
+
+Review the whole unit with the [Unit 1 quiz](unit-1-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

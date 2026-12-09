@@ -19,3 +19,9 @@ What if the health department wants the food access map for four counties, then 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 6 lab exercise](../chapters/python-arcpy-exercise.qmd) · [Chapter 6 quiz](../chapters/python-arcpy-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 2 quiz
+
+Review the whole unit with the [Unit 2 quiz](unit-2-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

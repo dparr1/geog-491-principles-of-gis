@@ -2,6 +2,8 @@
 title: "Cartography and Web GIS for Analysis"
 ---
 
+*Estimated reading time: about 13 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

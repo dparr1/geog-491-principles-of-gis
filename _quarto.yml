@@ -19,7 +19,12 @@ project:
     # chapters/*-exercise.qmd pages link here (the same layout as geog370.org).
     - exercises/*.docx
     - exercises/data/*
-    # Semester Checklist script (checklist.qmd loads it with a plain <script>).
+    # Section calendars that students subscribe to from schedule.qmd (both
+    # made by scripts/make-schedule.py).
+    - calendar/*.ics
+    # Semester Checklist downloads and script (scripts/make-checklist.py).
+    - downloads/*.docx
+    - downloads/*.pdf
     - assets/checklist.js
 
 book:

@@ -19,3 +19,9 @@ A capstone on summer heat needs canopy, temperature, buildings, income, and cool
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 8 lab exercise](../chapters/data-acquisition-exercise.qmd) · [Chapter 8 quiz](../chapters/data-acquisition-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 3 quiz
+
+Review the whole unit with the [Unit 3 quiz](unit-3-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

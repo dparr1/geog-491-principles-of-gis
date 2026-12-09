@@ -2,6 +2,8 @@
 title: "Geodesy, Datums, and Projections in Depth"
 ---
 
+*Estimated reading time: about 23 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

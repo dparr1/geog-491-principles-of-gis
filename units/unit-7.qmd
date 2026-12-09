@@ -19,3 +19,9 @@ Can a map of children's lead tests show where to test without pointing to their 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 20 lab exercise](../chapters/ethics-geoai-exercise.qmd) · [Chapter 20 quiz](../chapters/ethics-geoai-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 7 quiz
+
+Review the whole unit with the [Unit 7 quiz](unit-7-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

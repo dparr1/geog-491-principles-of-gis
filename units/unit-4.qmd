@@ -43,3 +43,9 @@ Do Durham and Wake neighborhoods with more tree canopy have less asthma, once po
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 13 lab exercise](../chapters/spatial-regression-exercise.qmd) · [Chapter 13 quiz](../chapters/spatial-regression-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 4 quiz
+
+Review the whole unit with the [Unit 4 quiz](unit-4-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

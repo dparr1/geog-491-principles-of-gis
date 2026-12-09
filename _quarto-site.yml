@@ -48,6 +48,7 @@ book:
         - chapters/data-quality-metadata.qmd
         - chapters/data-quality-metadata-exercise.qmd
         - chapters/data-quality-metadata-quiz.qmd
+        - units/unit-1-quiz.qmd
     - part: units/unit-2.qmd
       chapters:
         - chapters/reproducible-workflows.qmd
@@ -56,6 +57,7 @@ book:
         - chapters/python-arcpy.qmd
         - chapters/python-arcpy-exercise.qmd
         - chapters/python-arcpy-quiz.qmd
+        - units/unit-2-quiz.qmd
     - part: units/unit-3.qmd
       chapters:
         - chapters/geodatabases-sql.qmd
@@ -64,6 +66,7 @@ book:
         - chapters/data-acquisition.qmd
         - chapters/data-acquisition-exercise.qmd
         - chapters/data-acquisition-quiz.qmd
+        - units/unit-3-quiz.qmd
     - part: units/unit-4.qmd
       chapters:
         - chapters/spatial-autocorrelation.qmd
@@ -81,6 +84,7 @@ book:
         - chapters/spatial-regression.qmd
         - chapters/spatial-regression-exercise.qmd
         - chapters/spatial-regression-quiz.qmd
+        - units/unit-4-quiz.qmd
     - part: units/unit-5.qmd
       chapters:
         - chapters/rasters-terrain.qmd
@@ -92,6 +96,7 @@ book:
         - chapters/remote-sensing.qmd
         - chapters/remote-sensing-exercise.qmd
         - chapters/remote-sensing-quiz.qmd
+        - units/unit-5-quiz.qmd
     - part: units/unit-6.qmd
       chapters:
         - chapters/network-analysis.qmd
@@ -100,6 +105,7 @@ book:
         - chapters/suitability.qmd
         - chapters/suitability-exercise.qmd
         - chapters/suitability-quiz.qmd
+        - units/unit-6-quiz.qmd
     - part: units/unit-7.qmd
       chapters:
         - chapters/web-gis.qmd
@@ -108,6 +114,7 @@ book:
         - chapters/ethics-geoai.qmd
         - chapters/ethics-geoai-exercise.qmd
         - chapters/ethics-geoai-quiz.qmd
+        - units/unit-7-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

@@ -2,6 +2,8 @@
 title: "Geodatabases and Spatial SQL"
 ---
 
+*Estimated reading time: about 11 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

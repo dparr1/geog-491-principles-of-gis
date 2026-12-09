@@ -19,3 +19,9 @@ Where in Person County would a solar farm fit best, and how much does the answer
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 18 lab exercise](../chapters/suitability-exercise.qmd) · [Chapter 18 quiz](../chapters/suitability-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 6 quiz
+
+Review the whole unit with the [Unit 6 quiz](unit-6-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::

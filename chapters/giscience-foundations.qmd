@@ -2,6 +2,8 @@
 title: "Foundations of Geographic Information Science"
 ---
 
+*Estimated reading time: about 22 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

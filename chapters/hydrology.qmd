@@ -2,6 +2,8 @@
 title: "Hydrologic Modeling"
 ---
 
+*Estimated reading time: about 14 minutes.*
+
 ::: {.callout-note appearance="simple"}
 ## Learning objectives
 

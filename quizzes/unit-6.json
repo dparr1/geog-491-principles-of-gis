@@ -1,0 +1,9 @@
+{
+  "id": "unit-6",
+  "title": "Unit 6 quiz: Networks and decisions",
+  "perSession": 20,
+  "chapters": [
+    "network-analysis",
+    "suitability"
+  ]
+}

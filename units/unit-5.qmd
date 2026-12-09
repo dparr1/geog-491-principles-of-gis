@@ -27,3 +27,9 @@ How much of the New Hope Creek watershed, which drains to Jordan Lake, has been 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 16 lab exercise](../chapters/remote-sensing-exercise.qmd) · [Chapter 16 quiz](../chapters/remote-sensing-quiz.qmd)
 :::
+
+::: {.content-hidden when-profile="textbook"}
+## Unit 5 quiz
+
+Review the whole unit with the [Unit 5 quiz](unit-5-quiz.qmd): 20 questions drawn from all of its chapter quizzes.
+:::
