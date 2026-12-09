@@ -30,6 +30,7 @@ book:
       chapters:
         - chapters/giscience-foundations.qmd
         - chapters/geodesy-datums-projections.qmd
+        - chapters/data-models-topology.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

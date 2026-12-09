@@ -2,7 +2,7 @@
 title: "Unit 1: Foundations"
 ---
 
-This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run. It ends with the coordinates underneath every layer: datums, the transformations between them, and how much each projection distorts the places you study.
+This unit sets up the ideas the rest of the book is built on. It separates GIS as a set of tools from GIScience, the science behind them, and looks at what makes geographic data different from any other kind: near things are alike, and the world is not the same everywhere. It compares two ways of seeing the world, as continuous fields or as discrete objects, and looks closely at scale, resolution, and uncertainty, which affect every analysis you will run. It then turns to the coordinates underneath every layer: datums, the transformations between them, and how much each projection distorts the places you study. It ends with the shapes themselves, what makes them valid and how they fit their neighbors, and with how to measure and report the quality of the data you use.
 
 ## Chapter 1: [Foundations of Geographic Information Science](../chapters/giscience-foundations.qmd)
 
@@ -18,4 +18,12 @@ Why does a phone's GPS point sit a meter off the curb, and an old map fifty mete
 
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 2 lab exercise](../chapters/geodesy-datums-projections-exercise.qmd) · [Chapter 2 quiz](../chapters/geodesy-datums-projections-quiz.qmd)
+:::
+
+## Chapter 3: [Data Models, Topology, and Geometry](../chapters/data-models-topology.qmd)
+
+Why does a buffer fail on a parcel that looks fine, and how do two neighbors end up paying tax on the same strip of land? This chapter looks underneath the vector layer: the simple features model, what makes a geometry valid, and how coordinate resolution and tolerance decide when two points are the same. It defines spatial relationships with the nine-intersection model, compares topology stored as a planar graph with topology checked by rules, and shows how a geodatabase topology finds overlaps, gaps, and dangles, and how to fix them or mark them as exceptions.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 3 lab exercise](../chapters/data-models-topology-exercise.qmd) · [Chapter 3 quiz](../chapters/data-models-topology-quiz.qmd)
 :::

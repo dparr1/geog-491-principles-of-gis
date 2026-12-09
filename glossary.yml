@@ -303,3 +303,97 @@ terms:
       A short record of every layer's coordinate system, datum realization,
       transformation, analysis CRS, and measurement method, with the reasons
       for each choice.
+
+  - term: simple features
+    definition: >-
+      The OGC and ISO standard model for vector geometry: points, line
+      strings, and polygons made of rings, with multipart versions of each.
+    chapters: [data-models-topology]
+
+  - term: ring
+    definition: >-
+      A closed line string, whose first and last vertices are the same. A
+      polygon has one exterior ring and may have interior rings (holes).
+    chapters: [data-models-topology]
+
+  - term: valid geometry
+    aliases: [valid, invalid geometry]
+    definition: >-
+      A geometry that follows the rules of its model: for a polygon, closed
+      rings that don't cross themselves, holes inside the shell, and the ring
+      orientation its format expects.
+    chapters: [data-models-topology]
+
+  - term: null geometry
+    definition: >-
+      A feature that has attributes but no shape.
+    chapters: [data-models-topology]
+
+  - term: XY resolution
+    definition: >-
+      The smallest difference between coordinates that a geodatabase stores.
+      Coordinates are snapped to a grid this fine.
+    chapters: [data-models-topology]
+
+  - term: XY tolerance
+    definition: >-
+      The distance within which ArcGIS Pro treats two coordinates as the
+      same when it compares geometry.
+    chapters: [data-models-topology]
+
+  - term: cluster tolerance
+    definition: >-
+      The distance within which a geodatabase topology snaps vertices
+      together when it is validated.
+    chapters: [data-models-topology]
+
+  - term: DE-9IM
+    aliases: [nine-intersection model, dimensionally extended nine-intersection model]
+    definition: >-
+      A way to define spatial relationships by comparing the interior,
+      boundary, and exterior of two shapes and recording the dimension of
+      each of the nine intersections.
+    chapters: [data-models-topology]
+
+  - term: topology
+    definition: >-
+      The spatial relationships that survive stretching and bending, such as
+      adjacency, connectivity, and containment. In GIS, either a data
+      structure that stores them or a set of rules that checks them.
+    chapters: [data-models-topology]
+
+  - term: planar graph
+    definition: >-
+      A topological data structure of nodes, edges, and faces, in which each
+      shared boundary is stored once with the faces on its left and right.
+    chapters: [data-models-topology]
+
+  - term: geodatabase topology
+    definition: >-
+      A set of rules applied to feature classes in one feature dataset.
+      Validating it records each place that breaks a rule as an error.
+    chapters: [data-models-topology]
+
+  - term: feature dataset
+    definition: >-
+      A folder inside a geodatabase whose feature classes share one
+      coordinate system and tolerance settings.
+    chapters: [data-models-topology]
+
+  - term: topology error
+    definition: >-
+      A place where features break a topology rule, found when the topology
+      is validated.
+    chapters: [data-models-topology]
+
+  - term: exception
+    definition: >-
+      A topology error that is not a mistake, such as the outer edge of a
+      parcel layer, marked so it is not reported again.
+    chapters: [data-models-topology]
+
+  - term: dangle
+    definition: >-
+      The end of a line that touches no other line. Undershoots and
+      overshoots make dangles, and so do real road ends.
+    chapters: [data-models-topology]
