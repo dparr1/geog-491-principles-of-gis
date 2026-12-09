@@ -59,6 +59,7 @@ book:
     - part: units/unit-7.qmd
       chapters:
         - chapters/web-gis.qmd
+        - chapters/ethics-geoai.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

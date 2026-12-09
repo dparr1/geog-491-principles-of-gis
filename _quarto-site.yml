@@ -105,6 +105,9 @@ book:
         - chapters/web-gis.qmd
         - chapters/web-gis-exercise.qmd
         - chapters/web-gis-quiz.qmd
+        - chapters/ethics-geoai.qmd
+        - chapters/ethics-geoai-exercise.qmd
+        - chapters/ethics-geoai-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

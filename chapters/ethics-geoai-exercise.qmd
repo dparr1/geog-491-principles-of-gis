@@ -1,0 +1,160 @@
+# Lab exercise: How Safe Is a Masked Map, and How Good Is a Building Model? {.unnumbered}
+
+This lab goes with [Chapter 20, Ethics, Privacy, and GeoAI](ethics-geoai.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch20_Masking_and_Building_Model_ArcGIS_Pro.docx)
+- **Data:** the starter geodatabase `ch20_ethics.gdb` and the image tile `ortho_tile.tif` on Canvas.
+- **The cases are synthetic.** The 60 case points were drawn at random from public address points. No real person's health information is in this lab. Even so, treat them as you would real cases: don't share them or post maps of them outside the course.
+:::
+
+Suppose the Orange County Health Department wants a public map of where children tested high for lead, and the county's planning office wants to know whether a free AI model can update its building footprints. In this lab you will do the work behind both requests on practice data. You will mask a set of synthetic case points two ways and try to undo each mask, measure how many homes each case could hide among, see whether the pattern survives masking and aggregation, then run a pretrained building model on an aerial photo and measure its accuracy against footprints drawn by hand. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You may use AI to help with a Calculate Field expression if the policy allows it; record it in your AI-use log with how you checked the result. Don't paste the case data into an AI tool.
+:::
+
+## Purpose
+
+Chapter 20 explains why locations identify people, how aggregation, suppression, and geographic masking protect them, and how to measure a deep learning model's output. This lab asks you to test a privacy method the way an attacker would, to weigh protection against usefulness, and to judge a model's buildings before anyone relies on them.
+
+**Knowledge you will use and build**
+
+- Location as personal data, and re-identification from maps (Chapter 20, Location is personal).
+- Aggregation, suppression, random and donut masking, and k-anonymity (Sharing results without exposing people).
+- Purpose, harm, and who is missing (Ethics beyond privacy).
+- Pretrained models, object detection, instance segmentation, IoU, precision, recall, and F1 (GeoAI and Is the model right?), with spatial joins from Chapter 7 and confusion matrices from Chapter 16.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes a screenshot of the true and masked cases, the block group comparison, and the model's buildings over the reference footprints.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 20 (re-identification, geographic masking, donut, k-anonymity, aggregation, suppression, pretrained model, IoU, precision, recall, F1).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Apply two geographic masks | 1 |
+| Q2 | Test the masks with a nearest-address attack | 2 |
+| Q3 | Measure k for each mask | 2 |
+| Q4 | Compare patterns after masking and aggregation | 2 |
+| Q5 | Run a pretrained model and measure its accuracy | 2 |
+| Q6 | Recommend what the health department should publish (evaluate) | 3 |
+| Q7 | Write a note to the planning office about the model (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Displace points by a random distance and direction with Calculate Field and XY Table To Point.
+- Find the nearest address with a spatial join, and count addresses within a distance.
+- Summarize points by area and apply a suppression threshold.
+- Run a pretrained deep learning model with Detect Objects Using Deep Learning.
+- Compute precision, recall, and F1 with Compute Accuracy For Object Detection.
+
+#### Task
+
+You will work in part of Orange County, North Carolina. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| `addr_pts` | NC address points (NC 911 Board, through NC OneMap), clipped to the study area, on Canvas | `ADDR_ID` |
+| `cases_synth` | 60 points drawn at random from `addr_pts`, on Canvas | `CASE_ID` and `ADDR_ID` of the true address |
+| `bg` | Census Bureau 2020 block groups for Orange County | `GEOID` |
+| `ortho_tile.tif` | About 1 km² of NC OneMap orthoimagery at 6 inches (15 cm), on Canvas | The image for the model |
+| `ref_bldg` | Building footprints digitized by hand from the same tile, on Canvas | The reference for accuracy |
+| `detected_bldg` | The model's output for the tile, on Canvas | A backup if the model can't run on your computer |
+| Building Footprint Extraction – USA | A pretrained model (`.dlpk`) in ArcGIS Living Atlas | The model you run in Part 4 |
+
+You need ArcGIS Pro 3.x with the Image Analyst extension and the deep learning libraries installed (they are on the lab computers), signed in to your UNC ArcGIS Online account. All layers are in NAD 1983 North Carolina State Plane (meters).
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Mask the cases |
+| 10 to 20 | Part 2. Try to undo the masks |
+| 20 to 28 | Part 3. How many homes could each case be? |
+| 28 to 36 | Part 4. Does the pattern survive? |
+| 36 to 50 | Part 5. Run the building model and measure it |
+| 50 to 60 | Part 6. Recommendations |
+
+Start the model run in Part 5 first if your computer is slow: it can run while you work on Parts 1 to 4.
+
+#### Part 1. Mask the cases (10 minutes)
+
+1. Create a project `privacy_geoai` and add the layers from `ch20_ethics.gdb`. Export `cases_synth` as `cases` in the project geodatabase.
+2. Use **Calculate Geometry Attributes** to add `X` and `Y` to `cases`, in meters.
+3. Add four Double fields, `ang`, `dist`, `ang2`, and `dist2`, and compute them with **Calculate Field** in Python. For each, put `import random, math` in the code block, then use these expressions:
+    - `ang` = `random.uniform(0, 2 * math.pi)`
+    - `dist` = `math.sqrt(random.uniform(50**2, 250**2))` (a donut from 50 to 250 m)
+    - `ang2` = `random.uniform(0, 2 * math.pi)`
+    - `dist2` = `math.sqrt(random.uniform(0, 100**2))` (random displacement up to 100 m)
+4. Add `mx` = `!X! + !dist! * math.cos(!ang!)` and `my` = `!Y! + !dist! * math.sin(!ang!)`, and `rx` and `ry` the same way with `ang2` and `dist2`.
+5. Use **XY Table To Point** twice, from `mx`, `my` as `mask_donut` and from `rx`, `ry` as `mask_rand100`, in the same coordinate system. Check that both carry `CASE_ID` and `ADDR_ID`.
+6. Record the mean and the minimum of `dist` and `dist2`, from the field statistics. **(Q1)**
+
+#### Part 2. Try to undo the masks (10 minutes)
+
+1. Run **Spatial Join** with `mask_donut` as the target and `addr_pts` as the join features, a **One to one** join, and the match option **Closest**, as `attack_donut`. The nearest address's ID arrives as `ADDR_ID_1`.
+2. Add a Short field `hit` = `1 if !ADDR_ID! == !ADDR_ID_1! else 0`. Each hit is a case whose nearest address is its true home.
+3. Repeat for `mask_rand100` as `attack_rand100`.
+4. Record the number and percentage of hits for each mask. **(Q2)**
+
+#### Part 3. How many homes could each case be? (8 minutes)
+
+1. **Buffer** `cases` by 250 m as `buf250` and by 100 m as `buf100`.
+2. Run **Spatial Join** with each buffer as the target and `addr_pts` as the join features, **One to one**, match option **Intersect**. `Join_Count` is the number of addresses within reach of each case, the *k* of Chapter 20.
+3. Use **Summary Statistics** to find the minimum and the median of `Join_Count` for each. Record them, and the number of cases with fewer than 20 addresses within 100 m. **(Q3)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** an attacker who knows the mask's maximum can only narrow a case down to the homes within that distance. The fewer the homes, the weaker the protection, even when the nearest-address attack fails.
+:::
+
+#### Part 4. Does the pattern survive? (8 minutes)
+
+1. Use **Summarize Within** with `bg` as the polygons and `cases` as the summary features, as `bg_true`. Do the same with `mask_donut`, as `bg_donut`.
+2. Join `bg_donut` to `bg_true` by `GEOID` and add `diff` = the masked count minus the true count. Record how many block groups have a different count, and the largest difference. **(Q4)**
+3. Apply a suppression threshold of 11 to `bg_true`: how many block groups have a count you could publish? **(Q4)**
+4. Make a map of the true and masked points for your own use, not for sharing. Look for a cluster that the mask spread out or moved into a neighboring block group. **(Q4)**
+
+#### Part 5. Run the building model and measure it (14 minutes)
+
+1. In the **Catalog** pane, search **Living Atlas** for "Building Footprint Extraction – USA" and download the `.dlpk`, or use the copy on Canvas.
+2. Run **Detect Objects Using Deep Learning** with `ortho_tile.tif` as the input raster and the `.dlpk` as the model definition, as `model_bldg`. Keep the default arguments, and set **Processor Type** to GPU if your computer has one. On a computer without a GPU this can take a long time; if it hasn't finished when you reach Part 6, use `detected_bldg` and say so on the answer sheet.
+3. Run **Regularize Building Footprint** on the output with the **Right Angles** method, as `model_reg`.
+4. Run **Compute Accuracy For Object Detection** with `model_reg` as the detected features, `ref_bldg` as the ground truth, and a minimum IoU of 0.5. Record the precision, recall, F1 score, and the numbers of true positives, false positives, and false negatives. **(Q5)**
+5. Display `model_reg` over `ref_bldg` and the image. Find at least three missed buildings and three false positives, and say what each is (for example, a house under trees, a mobile home, a shed, a carport, a new house not in the reference). **(Q5)**
+
+#### Part 6. Recommendations (10 minutes)
+
+1. Decide what the health department should publish: masked points, counts by block group, or counts by a larger area, and with what threshold or displacement. **(Q6)**
+2. Write the note to the planning office. **(Q7)**
+
+#### Questions
+
+**Q1.** Give the mean and the minimum distance moved for each mask. Why is the minimum for the donut mask never below 50 m? *(1 pt)*
+
+**Q2.** Complete the table. Which mask protects better against the nearest-address attack, and why? *(2 pts)*
+
+| Mask | Cases whose nearest address is the true home | Percent of 60 |
+|---|---|---|
+| Random, 0 to 100 m |   |   |
+| Donut, 50 to 250 m |   |   |
+
+**Q3.** Give the minimum and median *k* within 100 m and 250 m, and the number of cases with fewer than 20 addresses within 100 m. Where are those cases, and what does that mean for a fixed displacement distance? *(2 pts)*
+
+**Q4.** How many block groups changed count after masking, and by how much at most? How many block groups could be published with a threshold of 11? Paste your map, and describe one way the masked pattern differs from the true one. *(2 pts)*
+
+**Q5.** Give the precision, recall, F1, and the counts of true positives, false positives, and false negatives. Did you run the model or use `detected_bldg`? Paste a screenshot, and list the kinds of buildings the model missed and the things it found that aren't buildings. *(2 pts)*
+
+**Q6.** Recommend what the health department should publish, with the method and its settings. Support your choice with your results from Parts 2 to 4, and say what the public map would no longer show. *(3 pts)*
+
+**Q7.** Write a note of five to eight sentences to the planning office. Say how accurate the model was on this tile and how you measured it, what kinds of buildings it misses, which uses of the footprints this matters for, and what you would do before using the model across the county. *(3 pts)*

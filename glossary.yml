@@ -181,6 +181,13 @@ terms:
     definition: >-
       How close a measurement is to the true value.
 
+  - term: detection precision
+    aliases: [precision]
+    definition: >-
+      For a model's detections, true positives divided by all detections: of
+      what the model found, how much is real.
+    chapters: [ethics-geoai]
+
   - term: precision
     definition: >-
       How finely a measurement is reported, or how consistent repeated
@@ -1508,3 +1515,137 @@ terms:
       and devices can use them, for example with alternative text and enough
       contrast.
     chapters: [web-gis]
+
+  - term: re-identification
+    aliases: [re-identify, re-identified]
+    definition: >-
+      Working out who a record or a mapped point belongs to, for example by
+      matching a dot on a map to the nearest home.
+
+  - term: geographic masking
+    aliases: [geomasking, masking]
+    definition: >-
+      Moving each point a random distance and direction before sharing it, so
+      the point no longer marks an address.
+    chapters: [ethics-geoai]
+
+  - term: donut geomasking
+    aliases: [donut mask, donut]
+    definition: >-
+      Geographic masking with both a minimum and a maximum displacement, so no
+      point stays near its true location.
+    chapters: [ethics-geoai]
+
+  - term: random displacement
+    definition: >-
+      Geographic masking that moves each point a random distance, from zero up
+      to a maximum, in a random direction.
+    chapters: [ethics-geoai]
+
+  - term: k-anonymity
+    definition: >-
+      A privacy measure: a record is protected if it can't be told apart from at
+      least k − 1 others. For a mask, k is the number of homes within reach of a
+      case.
+
+  - term: suppression
+    aliases: [suppressed]
+    definition: >-
+      Hiding counts below a threshold, such as fewer than 11, so a small area's
+      count can't point to a person.
+    chapters: [ethics-geoai]
+
+  - term: differential privacy
+    definition: >-
+      A way of protecting published statistics by adding calibrated random
+      noise, used for the 2020 Census.
+
+  - term: CARE principles
+    definition: >-
+      Principles for Indigenous data governance: Collective benefit, Authority
+      to control, Responsibility, and Ethics.
+
+  - term: deep learning
+    definition: >-
+      Machine learning with neural networks of many layers, which learn features
+      such as edges, shapes, and objects from labeled examples.
+
+  - term: convolutional neural network
+    definition: >-
+      A neural network that passes small filters over an image, layer after
+      layer, to recognize patterns.
+
+  - term: GeoAI
+    definition: >-
+      The use of artificial intelligence methods, such as deep learning, with
+      geographic data.
+
+  - term: object detection
+    definition: >-
+      A deep learning task that finds each object in an image and draws a box
+      around it.
+    chapters: [ethics-geoai]
+
+  - term: pixel classification
+    aliases: [semantic segmentation]
+    definition: >-
+      A deep learning task that labels every pixel with a class, also called
+      semantic segmentation.
+    chapters: [ethics-geoai]
+
+  - term: instance segmentation
+    definition: >-
+      A deep learning task that outlines each object as its own shape, so
+      touching buildings become separate polygons.
+
+  - term: pretrained model
+    aliases: [pretrained models]
+    definition: >-
+      A deep learning model already trained on many examples, which can be run
+      on new imagery or fine-tuned.
+
+  - term: fine-tune
+    aliases: [fine-tuning, fine-tuned]
+    definition: >-
+      To continue training a pretrained model with a smaller set of local
+      examples.
+
+  - term: domain shift
+    definition: >-
+      A drop in a model's accuracy when it is used on data unlike the data it
+      was trained on.
+
+  - term: intersection over union
+    aliases: [IoU]
+    definition: >-
+      The area two features share divided by the area they cover together; 1 is
+      a perfect match.
+
+  - term: recall
+    definition: >-
+      For a model's detections, true positives divided by all reference
+      features: of what is really there, how much the model found.
+    chapters: [ethics-geoai]
+
+  - term: F1 score
+    aliases: [F1]
+    definition: >-
+      The harmonic mean of precision and recall, high only when both are high.
+
+  - term: false positive
+    aliases: [false positives]
+    definition: >-
+      A detection that matches nothing in the reference.
+    chapters: [ethics-geoai]
+
+  - term: false negative
+    aliases: [false negatives]
+    definition: >-
+      A reference feature that the model missed.
+    chapters: [ethics-geoai]
+
+  - term: large language model
+    aliases: [large language models]
+    definition: >-
+      An AI model trained on large amounts of text that answers questions and
+      writes text and code.

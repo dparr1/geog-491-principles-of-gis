@@ -11,3 +11,11 @@ Can a health council open its clinic access results on a phone, and tell which c
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 19 lab exercise](../chapters/web-gis-exercise.qmd) · [Chapter 19 quiz](../chapters/web-gis-quiz.qmd)
 :::
+
+## Chapter 20: [Ethics, Privacy, and GeoAI](../chapters/ethics-geoai.qmd)
+
+Can a map of children's lead tests show where to test without pointing to their homes, and can an AI model's buildings be trusted? This chapter explains why locations identify people and how published maps can be read back to homes. It compares aggregation, suppression, geographic masking, and differential privacy, and tests a donut mask the way an attacker would. It asks who benefits from a project, who bears its risks, and who is missing from its data. Then it runs pretrained deep learning models on imagery and measures their output with intersection over union, precision, recall, and the F1 score, asking where and for whom a model fails.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 20 lab exercise](../chapters/ethics-geoai-exercise.qmd) · [Chapter 20 quiz](../chapters/ethics-geoai-quiz.qmd)
+:::
