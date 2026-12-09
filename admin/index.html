@@ -186,6 +186,11 @@
 
   /* Polls tab */
   .tabs .count.info { background: var(--ok-bg); color: var(--ok); }
+
+  /* Class demo tab */
+  .demo-status { margin: 0 0 14px; }
+  .demo-link-row { display: flex; gap: 8px; align-items: center; max-width: 640px; }
+  .demo-link-row input { flex: 1 1 auto; min-width: 0; }
   .poll-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
   .poll-card.open { border-left: 4px solid var(--ok); }
   .poll-card.draft { border-left: 4px solid var(--border); }
@@ -301,6 +306,7 @@
       <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
+      <button role="tab" data-tab="demo" aria-selected="false">Class demo<span class="count info" id="demo-count" hidden></span></button>
     </div>
 
     <!-- Students -->
@@ -703,6 +709,46 @@
         </table>
       </div>
     </div>
+
+    <!-- Class demo -->
+    <div class="panel" data-panel="demo" hidden>
+      <p class="hint">For showing the book in class. While the demo code is on, anyone who types it on the
+        sign-in screen (under <strong>Have a class demo code?</strong>) or opens the demo link can read the
+        signed-in pages of the course picked at the top, without an account. It isn't an account: nothing
+        they do is recorded, they never appear on the weekly quiz leaderboard, questions, polls and
+        notifications are off for them, and this page stays closed to them. Turning it
+        off, or changing the code, locks demo readers out on the next page they open.</p>
+      <p class="demo-status" id="demo-status" role="status"></p>
+      <div class="toolbar">
+        <div>
+          <label for="demo-code">Demo code</label>
+          <input id="demo-code" autocomplete="off" spellcheck="false" maxlength="40"
+            placeholder="Random if left blank">
+        </div>
+        <div>
+          <label for="demo-hours">Turn off by itself</label>
+          <select id="demo-hours">
+            <option value="1.5">After 90 minutes</option>
+            <option value="3" selected>After 3 hours</option>
+            <option value="24">After 24 hours</option>
+            <option value="168">After 1 week</option>
+            <option value="">Never (until I turn it off)</option>
+          </select>
+        </div>
+        <div class="toolbar-action"><button class="btn" type="button" id="demo-on">Turn on</button></div>
+        <div class="toolbar-action"><button class="btn danger" type="button" id="demo-off">Turn off</button></div>
+      </div>
+      <p class="hint">6 to 32 letters, digits or dashes, such as <code>PINE491</code>; capitals and spaces
+        don't matter. Turning it on again with a new code replaces the old one.</p>
+      <div id="demo-share" hidden>
+        <label for="demo-link">Demo link (opens the book already unlocked)</label>
+        <div class="demo-link-row">
+          <input id="demo-link" readonly>
+          <button class="btn secondary" type="button" id="demo-copy">Copy</button>
+        </div>
+      </div>
+      <p class="msg" id="demo-msg"></p>
+    </div>
   </main>
 </section>
 
@@ -883,6 +929,7 @@
   // ---- Data ----------------------------------------------------------------
   async function refresh() {
     $("refresh").disabled = true;
+    loadDemo();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent] = await Promise.all([
         rpc("admin_roster", scopeArgs()),
@@ -2479,6 +2526,93 @@
     checkPushReady();
   }
 
+  // ---- Class demo ------------------------------------------------------------
+  // A shared code that lifts the sign-in screen on the course's site, for
+  // showing the book in class (assets/auth-gate.html, and section 12 of
+  // supabase/setup.sql in the GEOG 215 repo, the same functions geog215.org's
+  // Class demo tab uses). The code is null until it's first turned on.
+  let demo = null;
+
+  function demoMsg(text, isError) {
+    $("demo-msg").className = isError ? "msg error" : "msg";
+    $("demo-msg").textContent = text || "";
+  }
+
+  const demoLink = (code) => siteUrl().replace(/\/+$/, "") + "/#demo=" + encodeURIComponent(code);
+
+  async function loadDemo() {
+    const course = scope.course;
+    try {
+      const rows = await rpc("admin_demo_access", { p_course: course });
+      if (course !== scope.course) return;   // the course picker changed meanwhile
+      demo = (rows && rows[0]) || { code: null, enabled: false, is_on: false, expires_at: null, joins: 0 };
+      demoMsg("");
+    } catch (e) {
+      demo = null;
+      demoMsg(/admin_demo_access|schema cache|does not exist/i.test(e.message)
+        ? "The class demo needs section 12 of GEOG 215's supabase/setup.sql. Run it in the Supabase SQL Editor."
+        : "Couldn't load the class demo: " + e.message, true);
+    }
+    renderDemo(true);
+  }
+
+  function renderDemo(fillCode) {
+    const on = !!(demo && demo.is_on);
+    $("demo-count").hidden = !on;
+    $("demo-count").textContent = on ? "On" : "";
+    $("demo-on").disabled = $("demo-off").disabled = !demo;
+    $("demo-off").hidden = !on;
+    $("demo-on").textContent = on ? "Update" : "Turn on";
+    if (fillCode) $("demo-code").value = demo ? demo.code || "" : "";
+    const until = (ts) => new Date(ts).toLocaleString(undefined,
+      { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    let status = "";
+    if (demo && on) {
+      status = '<span class="badge ok">On</span> Code <strong>' + esc(demo.code) + "</strong> works " +
+        (demo.expires_at ? "until " + esc(until(demo.expires_at)) + "." : "until you turn it off.") +
+        " Opened by " + Number(demo.joins || 0) + (Number(demo.joins) === 1 ? " person" : " people") + " so far.";
+    } else if (demo) {
+      status = '<span class="badge neutral">Off</span> ' + (demo.enabled && demo.expires_at
+        ? "It turned itself off at " + esc(until(demo.expires_at)) + "."
+        : "Nobody can get in with a demo code.");
+    }
+    $("demo-status").innerHTML = status;
+    $("demo-share").hidden = !on;
+    if (on) $("demo-link").value = demoLink(demo.code);
+  }
+
+  async function setDemo(enabled) {
+    const hours = $("demo-hours").value;
+    $("demo-on").disabled = $("demo-off").disabled = true;
+    try {
+      await rpc("admin_set_demo_access", {
+        p_course: scope.course,
+        p_enabled: enabled,
+        p_hours: enabled && hours ? Number(hours) : null,
+        p_code: enabled ? $("demo-code").value.trim() || null : null,
+      });
+      await loadDemo();
+      demoMsg(enabled ? "The class demo is on." : "The class demo is off. Demo readers are locked out on their next page.");
+    } catch (e) {
+      renderDemo(false);
+      demoMsg("Couldn't change the class demo: " + e.message, true);
+    }
+  }
+
+  function wireDemo() {
+    $("demo-on").addEventListener("click", () => setDemo(true));
+    $("demo-off").addEventListener("click", () => setDemo(false));
+    $("demo-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("demo-link").value);
+        demoMsg("Link copied.");
+      } catch (_) {
+        $("demo-link").select();
+        demoMsg("Select the link and copy it.");
+      }
+    });
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -2593,6 +2727,7 @@
     $("add-form").addEventListener("submit", onAdd);
     $("questions-list").addEventListener("click", onQuestionAction);
     wirePolls();
+    wireDemo();
     wirePush();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
