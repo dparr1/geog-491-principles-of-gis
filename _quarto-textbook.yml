@@ -43,6 +43,7 @@ book:
     - part: units/unit-4.qmd
       chapters:
         - chapters/spatial-autocorrelation.qmd
+        - chapters/hot-spot-analysis.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

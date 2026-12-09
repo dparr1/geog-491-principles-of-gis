@@ -802,3 +802,70 @@ terms:
       A global statistic that tests whether high values or low values are
       clustered.
     chapters: [spatial-autocorrelation]
+
+  - term: local indicators of spatial association
+    aliases: [LISA]
+    definition: >-
+      Statistics that give each feature its own measure and test of spatial
+      association, so that clusters and outliers can be mapped.
+    chapters: [hot-spot-analysis]
+
+  - term: Local Moran's I
+    aliases: [Anselin Local Moran's I, Cluster and Outlier Analysis]
+    definition: >-
+      A local statistic that classifies features as High-High or Low-Low
+      clusters, or High-Low or Low-High spatial outliers.
+    chapters: [hot-spot-analysis]
+
+  - term: Getis-Ord Gi*
+    aliases: [Gi*, Gi star, Hot Spot Analysis]
+    definition: >-
+      A local statistic that gives a z-score for the sum of values around a
+      feature, including itself; large positive values are hot spots and
+      large negative values are cold spots.
+    chapters: [hot-spot-analysis]
+
+  - term: hot spot
+    aliases: [cold spot]
+    definition: >-
+      A place where high values cluster more than chance would give (a cold
+      spot: low values); not necessarily where the highest values are.
+    chapters: [hot-spot-analysis]
+
+  - term: multiple testing
+    definition: >-
+      Running many significance tests at once, so that some will be
+      significant by chance alone; in local statistics, one test per feature.
+    chapters: [hot-spot-analysis]
+
+  - term: false discovery rate
+    aliases: [FDR, FDR correction]
+    definition: >-
+      A correction for multiple testing that controls the share of
+      significant results expected to be false.
+    chapters: [hot-spot-analysis]
+
+  - term: Bonferroni correction
+    definition: >-
+      A strict correction for multiple testing that divides the significance
+      level by the number of tests.
+    chapters: [hot-spot-analysis]
+
+  - term: empirical Bayes smoothing
+    definition: >-
+      Adjusting rates from small populations toward a local or overall
+      average, so that chance extremes don't create false patterns.
+    chapters: [hot-spot-analysis]
+
+  - term: model-based estimate
+    aliases: [small area estimate]
+    definition: >-
+      A value for a small area predicted by a statistical model from survey
+      data and the area's characteristics, rather than counted directly.
+    chapters: [hot-spot-analysis]
+
+  - term: space-time cube
+    definition: >-
+      A structure that bins data by location and time step, used for
+      analyses such as Emerging Hot Spot Analysis.
+    chapters: [hot-spot-analysis]

@@ -1,0 +1,189 @@
+---
+title: "Local Statistics and Hot Spots"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain the difference between global and local measures of spatial association.
+2.  Compute and interpret Local Moran's I, and classify features as clusters or spatial outliers.
+3.  Compute and interpret the Getis-Ord Gi* statistic, and read a hot spot map with its confidence levels.
+4.  Explain the problem of multiple testing, and apply a false discovery rate correction.
+5.  Choose between Cluster and Outlier Analysis, Hot Spot Analysis, and Optimized Hot Spot Analysis, and avoid common mistakes in reading their results.
+:::
+
+Suppose the Durham County Department of Public Health has money for two new diabetes prevention programs, and asks where in the Triangle to put them. Global Moran's I (Chapter 9) can tell them that diabetes rates are clustered. It can't tell them where. For that you need a statistic for every tract: one that says whether this tract and its neighbors form a cluster of high rates, a cluster of low rates, or an odd tract out. And because you will test hundreds of tracts at once, you need to know how many of the "clusters" you find would show up by chance alone.
+
+This chapter is about those **local** statistics, the most used, and most misused, tools in spatial statistics.
+
+## From global to local {#sec-local}
+
+A global statistic gives one number for a whole study area. It can hide a great deal: a strong cluster of high values in one corner, a cluster of low values in another, and a lot of nothing in between all add up to one moderate Moran's I. **Local indicators of spatial association** (**LISA**) break the global statistic down into a value for each feature, so that you can map where the association is [@anselin1995]. Each feature's local value is computed from it and its neighbors, using a spatial weights matrix exactly as in Chapter 9, and each comes with its own test.
+
+Two local statistics are used far more than any others: **Local Moran's I**, which finds clusters and outliers, and **Getis-Ord Gi\***, which finds hot and cold spots. They answer different questions, and the difference matters (@fig-lisa-gi).
+
+![The same 400 synthetic values analyzed two ways, with queen contiguity. Local Moran's I (middle) finds a cluster of high values, a cluster of low values, and an outlier: a low value inside the high cluster (outlined, top). Gi* (right) finds hot and cold spots, and marks the outlier as part of the hot spot. It also marks a lone high value (outlined, bottom) as a weak hot spot that Local Moran's I does not flag.](../images/hot-spot-analysis/lisa-vs-gi.png){#fig-lisa-gi fig-alt="Three 20 by 20 grids. The left grid shows values in yellow to purple, with a purple patch in the upper right, a pale patch in the lower left, and two outlined cells: a pale cell inside the purple patch, and a purple cell in the lower right among orange ones. The middle grid, labeled Local Moran's I, shows a red High-High cluster in the upper right, a blue Low-Low cluster in the lower left, a light blue Low-High outlier at the outlined pale cell inside the red cluster, and the lower outlined cell as not significant. The right grid, labeled Getis-Ord Gi star, shows dark red hot spots at 99 percent confidence in the upper right, fading to lighter reds at the edges, including the outlined pale cell, dark blue cold spots in the lower left, and a few pale red 90 percent hot spot cells around the lower outlined cell."}
+
+## Local Moran's I: clusters and outliers {#sec-local-moran}
+
+**Local Moran's I** for feature *i* is the product of its value and its neighbors' values, both as deviations from the mean:
+
+$$
+I_i = z_i \sum_j w_{ij}\, z_j
+$$
+
+where *z~i~* is feature *i*'s value as a z-score and the sum, with row-standardized weights, is its spatial lag (Chapter 9). The global Moran's I is, apart from a constant, the average of the local values.
+
+A large positive *I~i~* means the feature is like its neighbors: either high among high or low among low. A large negative *I~i~* means it is unlike them. Combining the sign of *I~i~* with whether the feature is above or below the mean gives the four quarters of the Moran scatterplot, now as a map:
+
+- **High-High (HH)**: a high value among high values, part of a **cluster** of high values.
+- **Low-Low (LL)**: a low value among low values, part of a cluster of low values.
+- **High-Low (HL)**: a high value among low values, a **spatial outlier**.
+- **Low-High (LH)**: a low value among high values, also an outlier.
+
+Only features whose *I~i~* is statistically significant are given a class; the rest are "not significant." ArcGIS Pro's **Cluster and Outlier Analysis (Anselin Local Moran's I)** tool tests each feature by **conditional permutation**: it holds the feature's own value fixed, shuffles the other values among its neighbors many times (499 by default), and sees how unusual the real *I~i~* is among the shuffles. The output has a field for the class (`COType`), the local index, the z-score, and the pseudo p-value.
+
+Outliers are often the most interesting result. A Low-High tract, with low diabetes rates surrounded by high ones, might be a new development, a university campus, or a data error. A High-Low tract might be a nursing home in an otherwise healthy suburb. Either is worth a look before you draw a conclusion.
+
+## Getis-Ord Gi*: hot spots and cold spots {#sec-gi}
+
+The **Getis-Ord Gi\*** statistic asks a simpler question: is the sum of the values around this feature, *including the feature itself*, much higher or lower than you would expect if values were spread at random [@getis1992; @ord1995]? It is reported as a z-score:
+
+- A large positive z-score marks a **hot spot**: the feature and its neighbors together have high values.
+- A large negative z-score marks a **cold spot**: together they have low values.
+- A z-score near 0 means no clustering of either kind.
+
+(The "star" means the feature is included in its own neighborhood. **Gi**, without the star, leaves it out.)
+
+ArcGIS Pro's **Hot Spot Analysis (Getis-Ord Gi\*)** tool writes the z-score (`GiZScore`), the p-value (`GiPValue`), and a confidence bin (`Gi_Bin`) for each feature. The bin runs from −3 to +3: ±3 for 99% confidence, ±2 for 95%, ±1 for 90%, and 0 for not significant. The default symbols, reds for hot and blues for cold in three shades, have become a standard look.
+
+Because Gi\* sums over a neighborhood, it smooths. In @fig-lisa-gi, the low outlier inside the high cluster is marked as a 99% hot spot, because its neighbors are so high that the sum around it is still high. Gi\* can't find outliers. On the other hand, a single very high value among ordinary ones can make a small hot spot on its own, as the lone high cell at the bottom of the figure does. Which tool to use depends on the question:
+
+| Question | Tool |
+|:--|:--|
+| Where are the areas of unusually high (or low) values? | Hot Spot Analysis (Gi\*) |
+| Where are clusters, and which features are unlike their neighbors? | Cluster and Outlier Analysis (Local Moran's I) |
+| I have points (such as crashes), not values, and want hot spots of their density | Optimized Hot Spot Analysis, which counts them into a grid first (Chapter 11) |
+| I don't know what distance to use | Optimized Hot Spot Analysis or Optimized Outlier Analysis |
+| How have hot spots changed over time? | Emerging Hot Spot Analysis on a space-time cube |
+
+: Choosing a local statistics tool in ArcGIS Pro. {#tbl-local-tools}
+
+**Optimized Hot Spot Analysis** runs Gi\* after making choices for you: it uses Incremental Spatial Autocorrelation to pick a distance, applies a correction for multiple testing, and, for points without values, aggregates them into a grid or polygons first. Its messages explain each choice, so read them. **Emerging Hot Spot Analysis** runs Gi\* at each time step of a **space-time cube** and labels each place with a trend, such as a new, intensifying, or diminishing hot spot.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A hot spot map of median home value shows a large red area over north Raleigh. A reporter writes that "the most expensive homes in the Triangle are in north Raleigh." Is that what the map shows? What would you need to check?
+:::
+
+## The multiple testing problem {#sec-multiple}
+
+Every local statistic comes with a test, and a map of 2,000 tracts is 2,000 tests. At a significance level of 0.05, about one test in twenty will come out "significant" when nothing is there. On a map with no real pattern at all, you would still expect around 100 false hot and cold spots out of 2,000 tracts. And because neighboring tests share neighbors, the false ones tend to sit together, so they look like clusters.
+
+@fig-multiple shows the problem on 400 cells of random noise. Without correction, Gi\* finds a dozen hot and cold cells, every one of them false.
+
+![Gi* run on 400 cells of pure random noise, with queen contiguity. On the left, without correction, 12 cells are marked hot or cold at p < 0.05, in small groups that look like clusters. On the right, with a false discovery rate correction, none are.](../images/hot-spot-analysis/multiple-testing.png){#fig-multiple fig-alt="Two 20 by 20 grids. The left grid, titled No correction: 12 hot or cold cells, is mostly white, with a small group of four red cells near the top, three single red cells, and a group of four blue cells near the lower left. The right grid, titled FDR correction: 0 cells, is entirely white. A note says that every colored cell is a false positive, since the data are random noise."}
+
+There are two common corrections. The **Bonferroni correction** divides the significance level by the number of tests: with 2,000 tests, a feature must reach p < 0.000025. That almost eliminates false positives, but it also hides most real clusters. The **false discovery rate** (**FDR**) correction [@benjamini1995] instead controls the *share* of significant results that are false. It sorts the p-values from smallest to largest and lowers the threshold step by step, so that, at a 5% FDR, about 5% of the features it calls significant are expected to be false. It is a good middle ground, and ArcGIS Pro's Hot Spot Analysis and Cluster and Outlier Analysis tools both offer it as **Apply False Discovery Rate (FDR) Correction**. Optimized Hot Spot Analysis applies it automatically.
+
+Use the FDR correction whenever you will report a local result. When you don't, say so, and treat isolated significant features with suspicion.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The false discovery rate was proposed in 1995 for a very different problem: medical studies that test many outcomes at once. Its use exploded a few years later with genomics, where a single experiment tests thousands of genes. Spatial statisticians borrowed it because a hot spot map has the same problem as a gene chip: thousands of tests, a few real signals, and a great many chances to fool yourself.
+:::
+
+## Reading a hot spot map with care {#sec-care}
+
+A hot spot map is persuasive, and its reds and blues look like conclusions. Before you report one, check these things.
+
+**A hot spot is not where the highest values are.** It is where high values cluster, more than chance would give. A single very high tract surrounded by ordinary ones may not be a hot spot at all, and a tract in a hot spot may itself be only a little above average.
+
+**The answer depends on the neighborhood.** A small distance or few neighbors finds small, local hot spots; a large one finds broad regions. State the conceptualization and the distance, and choose them as in Chapter 9. Gi\* works best when every feature has at least a few neighbors, ideally around eight.
+
+**Rates from small numbers mislead.** A tract with 200 adults and 30 cases of diabetes has a rate of 15%, but one more or one fewer case moves it a full half-point. Small populations make extreme rates, which make false hot and cold spots. Map the denominators, consider combining small units, or smooth the rates first. Recent versions of ArcGIS Pro include a **Calculate Rates** tool that can apply **empirical Bayes smoothing**, which pulls rates from small populations toward the average of their neighbors.
+
+**Know what the data are.** Many health data sets at the tract level, including the CDC's PLACES estimates [@greenlund2022], are not counts of cases but **model-based estimates**: a statistical model predicts each tract's rate from survey responses and the tract's population characteristics, such as age, race, and income. A hot spot of modeled diabetes may partly be a hot spot of the characteristics the model used. That doesn't make the estimates useless, but it changes what a hot spot means, and it should be said.
+
+**Edges.** Features at the edge of the study area have fewer neighbors and less reliable statistics. Include a buffer of surrounding areas if you can, and interpret edge results with care.
+
+**Significance is not importance.** A 99% hot spot of a rate that is 1 point above average is certain and small. Report the values as well as the bins.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  A low value surrounded by high values is classified by Local Moran's I as: <select class='webex-select'><option value='blank'></option><option value=''>High-High</option><option value=''>Low-Low</option><option value=''>High-Low</option><option value='answer'>Low-High</option></select>
+
+2.  The "star" in Gi\* means that: <select class='webex-select'><option value='blank'></option><option value='answer'>The feature itself is included in its neighborhood</option><option value=''>The result is significant</option><option value=''>Weights are row-standardized</option><option value=''>The FDR correction was applied</option></select>
+
+3.  In the Hot Spot Analysis output, a Gi_Bin of −2 means: <select class='webex-select'><option value='blank'></option><option value=''>Hot spot with 95% confidence</option><option value='answer'>Cold spot with 95% confidence</option><option value=''>Not significant</option><option value=''>A spatial outlier</option></select>
+
+4.  Which tool can find spatial outliers? <select class='webex-select'><option value='blank'></option><option value='answer'>Cluster and Outlier Analysis (Local Moran's I)</option><option value=''>Hot Spot Analysis (Gi*)</option><option value=''>Emerging Hot Spot Analysis</option><option value=''>Kernel Density</option></select>
+
+5.  With 1,000 tests at p < 0.05 on random data, about how many will be falsely significant? <input class='webex-solveme nospaces' size='4' data-answer='["50"]'/>
+
+6.  The false discovery rate correction controls: <select class='webex-select'><option value='blank'></option><option value=''>The chance of any false positive at all</option><option value='answer'>The share of significant results that are expected to be false</option><option value=''>The number of neighbors</option><option value=''>The distance band</option></select>
+
+7.  A tract inside a 99% hot spot must have one of the highest values in the study area. <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select>
+
+<div class='webex-solution'><button>Show hint for question 7</button>
+
+Gi\* sums over the neighborhood. Look again at the outlined low cell in @fig-lisa-gi.
+
+</div>
+
+8.  PLACES tract estimates of disease prevalence are: <select class='webex-select'><option value='blank'></option><option value=''>Counts of diagnosed cases from hospitals</option><option value='answer'>Model-based estimates from surveys and population characteristics</option><option value=''>Census counts</option><option value=''>Insurance claims</option></select>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- **Local indicators of spatial association** (**LISA**) give each feature its own statistic and test, so you can map where association occurs.
+- **Local Moran's I** classifies significant features as **High-High** or **Low-Low** clusters, or **High-Low** or **Low-High** spatial outliers, tested by conditional permutation. In ArcGIS Pro, use **Cluster and Outlier Analysis**.
+- **Getis-Ord Gi\*** gives a z-score for each feature's neighborhood, including itself: **hot spots** (high) and **cold spots** (low), binned at 90, 95, and 99% confidence. It smooths, so it can't find outliers. In ArcGIS Pro, use **Hot Spot Analysis**, or **Optimized Hot Spot Analysis** to have the scale chosen and points aggregated for you.
+- Testing every feature is **multiple testing**: about 5% will be falsely significant at p < 0.05, often in clumps. Apply the **false discovery rate** (**FDR**) correction.
+- A hot spot is where high values cluster, not where the highest values are. Results depend on the neighborhood, rates from small populations, edges, and how the data were made (such as **model-based estimates**). Report values with bins, and say what you chose.
+
+Go back to the health department at the start of the chapter. Would you give them a Gi\* map, a Local Moran's I map, or both? What would you tell them about what the colors do and don't mean?
+
+## Exercises
+
+1.  **Compute a local value.** A tract's diabetes rate is 1.5 standard deviations above the mean, and its four neighbors are 1.0, 0.5, 2.0, and −0.5 standard deviations from the mean. With row-standardized weights, what is its Local Moran's I, and which quarter is it in?
+2.  **Outlier or error?** Find a Low-High or High-Low tract in a Local Moran's I result. Look at it on imagery and in its attribute table. What might explain it?
+3.  **Bonferroni and FDR.** For 500 tests at α = 0.05, what p-value threshold does the Bonferroni correction use? Explain in a sentence why the FDR correction usually finds more significant features.
+4.  **Scale.** Run Hot Spot Analysis on one variable with k = 4 and k = 16 nearest neighbors. Describe how the map changes and why.
+5.  **Raw rates and smoothed rates.** Make a hot spot map of a rate for small units (such as block groups) with and without empirical Bayes smoothing. Where do they differ, and which would you trust?
+6.  **Wording.** Rewrite this sentence so that it says only what a Gi\* map shows: "North Durham has the worst asthma in the county."
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Read @ord1995 and explain why the Gi\* z-score is only approximately normal, and when the approximation is poor.
+2.  Run Emerging Hot Spot Analysis on a variable observed over several years (such as crashes by year from Chapter 11). Describe the patterns it labels, and explain how it combines Gi\* with the Mann-Kendall trend test.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Luc Anselin, "Local Indicators of Spatial Association: LISA" [-@anselin1995].
+- J. Keith Ord and Arthur Getis on local statistics [-@ord1995].
+- Yoav Benjamini and Yosef Hochberg on the false discovery rate [-@benjamini1995].
+- Andy Mitchell and Lauren Scott Griffin, *The Esri Guide to GIS Analysis, Volume 2* [-@mitchell2020], chapters on identifying clusters.
+
+### Online resources
+
+- The CDC's PLACES project pages, which describe how its estimates are made and their limits [@greenlund2022].
+
+### ArcGIS Pro help
+
+- "How Hot Spot Analysis (Getis-Ord Gi*) works", "How Cluster and Outlier Analysis (Anselin Local Moran's I) works", "How Optimized Hot Spot Analysis works", and "What is a z-score? What is a p-value?" in the ArcGIS Pro help.

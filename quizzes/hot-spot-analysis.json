@@ -1,0 +1,544 @@
+{
+  "id": "hot-spot-analysis",
+  "title": "Local Statistics and Hot Spots",
+  "perSession": 10,
+  "questions": [
+    {
+      "id": "local",
+      "type": "choice",
+      "prompt": "A local measure of spatial association gives:",
+      "choices": [
+        "A value and a test for each feature",
+        "One number for the study area",
+        "A weights matrix",
+        "A projection"
+      ],
+      "answer": 0,
+      "explain": "Local statistics let you map where association occurs."
+    },
+    {
+      "id": "lisa",
+      "type": "choice",
+      "prompt": "LISA stands for:",
+      "choices": [
+        "Local indicators of spatial association",
+        "Linear interpolation of spatial attributes",
+        "Layered index of spatial accuracy",
+        "Local inverse spatial average"
+      ],
+      "answer": 0,
+      "explain": "Luc Anselin introduced LISA in 1995."
+    },
+    {
+      "id": "hide",
+      "type": "choice",
+      "prompt": "Why can a moderate global Moran's I hide important patterns?",
+      "choices": [
+        "A strong high cluster, a strong low cluster, and much randomness can average out",
+        "Global statistics ignore the weights",
+        "Global statistics use only the largest values",
+        "Moran's I can't be moderate"
+      ],
+      "answer": 0,
+      "explain": "Local statistics break it down by feature."
+    },
+    {
+      "id": "hh",
+      "type": "choice",
+      "prompt": "A high value among high neighbors, significant in Local Moran's I, is:",
+      "choices": [
+        "High-High",
+        "High-Low",
+        "Low-High",
+        "A cold spot"
+      ],
+      "answer": 0,
+      "explain": "Part of a cluster of high values."
+    },
+    {
+      "id": "lh",
+      "type": "choice",
+      "prompt": "A low value surrounded by high values is classified as:",
+      "choices": [
+        "Low-High",
+        "Low-Low",
+        "High-Low",
+        "High-High"
+      ],
+      "answer": 0,
+      "explain": "Low-High is a spatial outlier."
+    },
+    {
+      "id": "outlier",
+      "type": "choice",
+      "prompt": "Which two Local Moran's I classes are spatial outliers?",
+      "choices": [
+        "High-Low and Low-High",
+        "High-High and Low-Low",
+        "Hot and cold spots",
+        "Significant and not significant"
+      ],
+      "answer": 0,
+      "explain": "They are unlike their neighbors."
+    },
+    {
+      "id": "neg-li",
+      "type": "choice",
+      "prompt": "A large negative local Moran's I value means the feature is:",
+      "choices": [
+        "Unlike its neighbors",
+        "Like its neighbors",
+        "In a cold spot",
+        "Not significant"
+      ],
+      "answer": 0,
+      "explain": "Negative products come from opposite deviations."
+    },
+    {
+      "id": "cond-perm",
+      "type": "choice",
+      "prompt": "Cluster and Outlier Analysis tests each feature by:",
+      "choices": [
+        "Holding its value fixed and shuffling the other values among its neighbors",
+        "Comparing it with a normal table only",
+        "Counting its neighbors",
+        "Running a regression"
+      ],
+      "answer": 0,
+      "explain": "This is conditional permutation."
+    },
+    {
+      "id": "cotype",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro's Cluster and Outlier Analysis output, the class of each feature is in the field:",
+      "choices": [
+        "COType",
+        "Gi_Bin",
+        "GiZScore",
+        "NNeighbors"
+      ],
+      "answer": 0,
+      "explain": "Blank means not significant."
+    },
+    {
+      "id": "gi-question",
+      "type": "choice",
+      "prompt": "Getis-Ord Gi* asks whether:",
+      "choices": [
+        "The sum of values around a feature, including itself, is unusually high or low",
+        "A feature is unlike its neighbors",
+        "Points are closer than random",
+        "A raster has changed"
+      ],
+      "answer": 0,
+      "explain": "High sums are hot spots; low sums are cold spots."
+    },
+    {
+      "id": "star",
+      "type": "choice",
+      "prompt": "The star in Gi* means:",
+      "choices": [
+        "The feature itself is included in its neighborhood",
+        "The result is significant",
+        "The weights are row-standardized",
+        "The FDR correction was used"
+      ],
+      "answer": 0,
+      "explain": "Gi without the star leaves the feature out."
+    },
+    {
+      "id": "hot",
+      "type": "choice",
+      "prompt": "A large positive Gi* z-score marks a:",
+      "choices": [
+        "Hot spot",
+        "Cold spot",
+        "Spatial outlier",
+        "Island"
+      ],
+      "answer": 0,
+      "explain": "The feature and its neighbors together have high values."
+    },
+    {
+      "id": "bin2",
+      "type": "choice",
+      "prompt": "A Gi_Bin of 2 means:",
+      "choices": [
+        "Hot spot with 95% confidence",
+        "Cold spot with 95% confidence",
+        "Hot spot with 99% confidence",
+        "Not significant"
+      ],
+      "answer": 0,
+      "explain": "±3 is 99%, ±2 is 95%, ±1 is 90%."
+    },
+    {
+      "id": "bin99",
+      "type": "fill",
+      "prompt": "What Gi_Bin value marks a cold spot with 99% confidence?",
+      "answers": [
+        "-3"
+      ],
+      "explain": "Cold spots are negative; 99% is 3.",
+      "numeric": true
+    },
+    {
+      "id": "gi-outlier",
+      "type": "choice",
+      "prompt": "A low value sits inside a strong cluster of high values. Gi* will most likely mark it as:",
+      "choices": [
+        "Part of the hot spot",
+        "A cold spot",
+        "A Low-High outlier",
+        "Not significant"
+      ],
+      "answer": 0,
+      "explain": "Gi* sums the neighborhood, so it smooths outliers away."
+    },
+    {
+      "id": "gi-finds-outliers",
+      "type": "truefalse",
+      "prompt": "Hot Spot Analysis (Gi*) is the right tool for finding spatial outliers.",
+      "answer": false,
+      "explain": "Use Cluster and Outlier Analysis (Local Moran's I)."
+    },
+    {
+      "id": "tool-points",
+      "type": "choice",
+      "prompt": "You have crash points, not values, and want hot spots of crash density. Which tool helps most?",
+      "choices": [
+        "Optimized Hot Spot Analysis",
+        "Cluster and Outlier Analysis on the points",
+        "Global Moran's I",
+        "Calculate Rates"
+      ],
+      "answer": 0,
+      "explain": "It aggregates points into a grid or polygons first."
+    },
+    {
+      "id": "ohsa",
+      "type": "choice",
+      "prompt": "Optimized Hot Spot Analysis:",
+      "choices": [
+        "Chooses a distance, applies a multiple testing correction, and can aggregate points for you",
+        "Finds spatial outliers",
+        "Smooths rates with empirical Bayes",
+        "Builds a space-time cube"
+      ],
+      "answer": 0,
+      "explain": "Read its messages to see each choice."
+    },
+    {
+      "id": "emerging",
+      "type": "choice",
+      "prompt": "Which tool labels places as new, intensifying, or diminishing hot spots over time?",
+      "choices": [
+        "Emerging Hot Spot Analysis",
+        "Hot Spot Analysis",
+        "Incremental Spatial Autocorrelation",
+        "Kernel Density"
+      ],
+      "answer": 0,
+      "explain": "It runs Gi* at each time step of a space-time cube."
+    },
+    {
+      "id": "cube",
+      "type": "choice",
+      "prompt": "Emerging Hot Spot Analysis works on a:",
+      "choices": [
+        "Space-time cube",
+        "Spatial weights file",
+        "Raster mosaic",
+        "Network dataset"
+      ],
+      "answer": 0,
+      "explain": "The cube bins data by location and time."
+    },
+    {
+      "id": "false-n",
+      "type": "fill",
+      "prompt": "With 2,000 tests at p < 0.05 on random data, about how many will be falsely significant?",
+      "answers": [
+        "100"
+      ],
+      "explain": "5% of 2,000 is 100.",
+      "numeric": true
+    },
+    {
+      "id": "clumps",
+      "type": "choice",
+      "prompt": "Why do false positives in local statistics often look like clusters?",
+      "choices": [
+        "Neighboring tests share neighbors, so their results are correlated",
+        "The tools add them on purpose",
+        "False positives are always at the edges",
+        "They come from the basemap"
+      ],
+      "answer": 0,
+      "explain": "Correlated tests produce clumps of false results."
+    },
+    {
+      "id": "bonf",
+      "type": "choice",
+      "prompt": "The Bonferroni correction:",
+      "choices": [
+        "Divides the significance level by the number of tests",
+        "Controls the share of false discoveries",
+        "Adds neighbors",
+        "Smooths rates"
+      ],
+      "answer": 0,
+      "explain": "It nearly eliminates false positives but hides most real clusters."
+    },
+    {
+      "id": "bonf-500",
+      "type": "fill",
+      "prompt": "With 500 tests and α = 0.05, what p-value threshold does Bonferroni use? (Give a decimal.)",
+      "answers": [
+        "0.0001"
+      ],
+      "explain": "0.05 / 500 = 0.0001.",
+      "numeric": true
+    },
+    {
+      "id": "fdr",
+      "type": "choice",
+      "prompt": "The false discovery rate correction controls:",
+      "choices": [
+        "The share of significant results expected to be false",
+        "The chance of any false positive",
+        "The number of neighbors",
+        "The size of the hot spots"
+      ],
+      "answer": 0,
+      "explain": "At 5% FDR, about 5% of significant features are expected to be false."
+    },
+    {
+      "id": "fdr-who",
+      "type": "choice",
+      "prompt": "Who proposed the false discovery rate?",
+      "choices": [
+        "Benjamini and Hochberg",
+        "Getis and Ord",
+        "Cliff and Ord",
+        "Moran and Geary"
+      ],
+      "answer": 0,
+      "explain": "In 1995, for multiple testing in medicine and beyond."
+    },
+    {
+      "id": "fdr-noise",
+      "type": "choice",
+      "prompt": "Gi* on random noise with the FDR correction will most likely show:",
+      "choices": [
+        "Few or no significant features",
+        "Many hot spots",
+        "Only cold spots",
+        "Every feature as significant"
+      ],
+      "answer": 0,
+      "explain": "The correction removes the chance results."
+    },
+    {
+      "id": "fdr-where",
+      "type": "choice",
+      "prompt": "In ArcGIS Pro, the FDR correction is:",
+      "choices": [
+        "An option in Hot Spot Analysis and Cluster and Outlier Analysis, and automatic in Optimized Hot Spot Analysis",
+        "A separate toolbox",
+        "Only in Python",
+        "Not available"
+      ],
+      "answer": 0,
+      "explain": "Check Apply False Discovery Rate (FDR) Correction."
+    },
+    {
+      "id": "highest",
+      "type": "truefalse",
+      "prompt": "A hot spot is where the highest individual values are.",
+      "answer": false,
+      "explain": "It is where high values cluster more than chance would give."
+    },
+    {
+      "id": "neighborhood",
+      "type": "choice",
+      "prompt": "Running Hot Spot Analysis with k = 16 instead of k = 4 usually:",
+      "choices": [
+        "Finds broader, smoother hot spots",
+        "Finds more outliers",
+        "Has no effect",
+        "Removes all hot spots"
+      ],
+      "answer": 0,
+      "explain": "Larger neighborhoods average over more features."
+    },
+    {
+      "id": "neighbors-min",
+      "type": "choice",
+      "prompt": "Gi* works best when each feature has at least a few neighbors, ideally around:",
+      "choices": [
+        "8",
+        "1",
+        "100",
+        "0"
+      ],
+      "answer": 0,
+      "explain": "Too few neighbors makes results unstable."
+    },
+    {
+      "id": "small-pop",
+      "type": "choice",
+      "prompt": "Why do rates from small populations cause false hot and cold spots?",
+      "choices": [
+        "Small numbers make extreme rates by chance",
+        "They have more neighbors",
+        "They are always projected wrongly",
+        "They have no confidence intervals"
+      ],
+      "answer": 0,
+      "explain": "One case more or less moves the rate a lot."
+    },
+    {
+      "id": "eb",
+      "type": "choice",
+      "prompt": "Empirical Bayes smoothing:",
+      "choices": [
+        "Pulls rates from small populations toward their neighbors' average",
+        "Removes all outliers",
+        "Adds random noise",
+        "Converts rates to counts"
+      ],
+      "answer": 0,
+      "explain": "Calculate Rates in recent Pro versions can apply it."
+    },
+    {
+      "id": "places",
+      "type": "choice",
+      "prompt": "CDC PLACES tract estimates of diabetes are:",
+      "choices": [
+        "Model-based estimates from surveys and population characteristics",
+        "Counts of diagnosed cases from hospitals",
+        "Census counts",
+        "Insurance claims"
+      ],
+      "answer": 0,
+      "explain": "A model predicts each tract's rate."
+    },
+    {
+      "id": "model-meaning",
+      "type": "choice",
+      "prompt": "A hot spot of a model-based estimate may partly reflect:",
+      "choices": [
+        "The population characteristics the model used",
+        "Errors in the basemap",
+        "The projection",
+        "The FDR correction"
+      ],
+      "answer": 0,
+      "explain": "Say so when you report it."
+    },
+    {
+      "id": "ci",
+      "type": "choice",
+      "prompt": "Two tracts' 95% confidence intervals overlap widely. This suggests:",
+      "choices": [
+        "They may not really differ",
+        "They certainly differ",
+        "One is a hot spot",
+        "The data are wrong"
+      ],
+      "answer": 0,
+      "explain": "Uncertainty matters when comparing estimates."
+    },
+    {
+      "id": "edges",
+      "type": "choice",
+      "prompt": "Features at the edge of a study area:",
+      "choices": [
+        "Have fewer neighbors and less reliable local statistics",
+        "Are always hot spots",
+        "Are dropped by the tool",
+        "Have the most neighbors"
+      ],
+      "answer": 0,
+      "explain": "Include surrounding areas if you can."
+    },
+    {
+      "id": "edge-fix",
+      "type": "choice",
+      "prompt": "A good way to reduce edge effects is to:",
+      "choices": [
+        "Include a buffer of surrounding areas in the analysis, then report only the study area",
+        "Delete edge features",
+        "Use fewer neighbors",
+        "Turn off the FDR correction"
+      ],
+      "answer": 0,
+      "explain": "Edge features then have neighbors on all sides."
+    },
+    {
+      "id": "sig-import",
+      "type": "choice",
+      "prompt": "A 99% hot spot of a rate 1 point above average is:",
+      "choices": [
+        "Certain but small",
+        "Uncertain and large",
+        "Always important",
+        "Impossible"
+      ],
+      "answer": 0,
+      "explain": "Report the values as well as the bins."
+    },
+    {
+      "id": "wording",
+      "type": "choice",
+      "prompt": "Which sentence says only what a Gi* map shows?",
+      "choices": [
+        "North Durham is a statistically significant cluster of high asthma estimates",
+        "North Durham has the worst asthma in the county",
+        "Everyone in North Durham has asthma",
+        "North Durham causes asthma"
+      ],
+      "answer": 0,
+      "explain": "A hot spot is a cluster of high values, not a ranking or a cause."
+    },
+    {
+      "id": "global-avg",
+      "type": "choice",
+      "prompt": "Global Moran's I is, apart from a constant, the:",
+      "choices": [
+        "Average of the local Moran's I values",
+        "Largest local value",
+        "Number of significant features",
+        "Sum of Gi* z-scores"
+      ],
+      "answer": 0,
+      "explain": "Local values break the global one down."
+    },
+    {
+      "id": "both",
+      "type": "choice",
+      "prompt": "To find both where high values cluster and which tracts are odd ones out, you should:",
+      "choices": [
+        "Run both Hot Spot Analysis and Cluster and Outlier Analysis",
+        "Run only global Moran's I",
+        "Run only Kernel Density",
+        "Use only a choropleth map"
+      ],
+      "answer": 0,
+      "explain": "They answer different questions."
+    },
+    {
+      "id": "steps",
+      "type": "order",
+      "prompt": "Put these steps of a careful hot spot analysis in order.",
+      "answer": [
+        "Check the data and its denominators",
+        "Choose and state the spatial weights",
+        "Run the tool with the FDR correction",
+        "Check outliers, edges, and uncertainty before reporting"
+      ],
+      "explain": "Data, weights, test, then check."
+    }
+  ]
+}

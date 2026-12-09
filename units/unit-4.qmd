@@ -11,3 +11,11 @@ Is income in North Carolina really concentrated in a few places, or does the map
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 9 lab exercise](../chapters/spatial-autocorrelation-exercise.qmd) · [Chapter 9 quiz](../chapters/spatial-autocorrelation-quiz.qmd)
 :::
+
+## Chapter 10: [Local Statistics and Hot Spots](../chapters/hot-spot-analysis.qmd)
+
+Where in the Triangle should a health department put two diabetes prevention programs? A global statistic can't say where, so this chapter turns to local ones. It explains Local Moran's I and its clusters and spatial outliers, Getis-Ord Gi\* and its hot and cold spots, and when to use each, including the optimized and emerging hot spot tools. It shows why testing every tract produces false hot spots and how the false discovery rate correction controls them, and ends with what to check before you report a hot spot map: neighborhoods, small populations, edges, and model-based data.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 10 lab exercise](../chapters/hot-spot-analysis-exercise.qmd) · [Chapter 10 quiz](../chapters/hot-spot-analysis-quiz.qmd)
+:::
