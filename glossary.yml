@@ -436,25 +436,25 @@ terms:
     definition: >-
       For one class, the share of reference samples that the map labels
       correctly. Its complement is omission error.
-    chapters: [data-quality-metadata]
+    chapters: [data-quality-metadata, remote-sensing]
 
   - term: user's accuracy
     definition: >-
       For one class, the share of map samples that are correct on the
       ground. Its complement is commission error.
-    chapters: [data-quality-metadata]
+    chapters: [data-quality-metadata, remote-sensing]
 
   - term: quantity disagreement
     definition: >-
       The part of a map's error that comes from having the wrong amount of
       each class.
-    chapters: [data-quality-metadata]
+    chapters: [data-quality-metadata, remote-sensing]
 
   - term: allocation disagreement
     definition: >-
       The part of a map's error that comes from having the right amount of a
       class in the wrong places.
-    chapters: [data-quality-metadata]
+    chapters: [data-quality-metadata, remote-sensing]
 
   - term: error propagation
     definition: >-
@@ -1200,3 +1200,76 @@ terms:
       Flooding from heavy rain that overwhelms storm drains and ponds in low
       places, away from streams.
     chapters: [hydrology]
+
+  - term: spectral band
+    aliases: [band, bands, spectral bands]
+    definition: >-
+      A range of wavelengths that a sensor records, stored as one layer of a
+      multiband image.
+    chapters: [remote-sensing]
+
+  - term: near infrared
+    aliases: [NIR]
+    definition: >-
+      Wavelengths just longer than red light, invisible to our eyes, which
+      healthy vegetation reflects strongly.
+    chapters: [remote-sensing]
+
+  - term: spectral signature
+    aliases: [spectral signatures]
+    definition: >-
+      The pattern of a surface's reflectance across wavelengths, which lets
+      different surfaces be told apart in an image.
+    chapters: [remote-sensing]
+
+  - term: normalized difference vegetation index
+    aliases: [NDVI]
+    definition: >-
+      A spectral index, (NIR − Red) / (NIR + Red), that is high for healthy
+      vegetation and negative for water.
+    chapters: [remote-sensing]
+
+  - term: surface reflectance
+    definition: >-
+      Image values corrected for the effects of the atmosphere, so that
+      images from different dates can be compared.
+    chapters: [remote-sensing]
+
+  - term: National Land Cover Database
+    aliases: [NLCD]
+    definition: >-
+      A 30 m land cover classification and percent impervious raster for the
+      United States, made from Landsat imagery for a series of years.
+    chapters: [remote-sensing]
+
+  - term: supervised classification
+    definition: >-
+      Image classification in which a classifier learns each class from
+      training samples drawn by the analyst.
+    chapters: [remote-sensing]
+
+  - term: unsupervised classification
+    definition: >-
+      Image classification that groups pixels into clusters of similar
+      values, which the analyst then labels.
+    chapters: [remote-sensing]
+
+  - term: training sample
+    aliases: [training samples]
+    definition: >-
+      An area drawn around a known example of a class, used to teach a
+      supervised classifier what the class looks like.
+    chapters: [remote-sensing]
+
+  - term: object-based classification
+    aliases: [object-based image analysis]
+    definition: >-
+      Classification that first segments an image into patches of similar
+      pixels and then classifies the patches.
+    chapters: [remote-sensing]
+
+  - term: change detection
+    definition: >-
+      Measuring how land cover or another property changed between images or
+      maps of two or more dates, often as from-to classes.
+    chapters: [remote-sensing]

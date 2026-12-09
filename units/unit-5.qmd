@@ -19,3 +19,11 @@ How many buildings along Ellerbe Creek in Durham sit low enough to flood, and ho
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 15 lab exercise](../chapters/hydrology-exercise.qmd) · [Chapter 15 quiz](../chapters/hydrology-quiz.qmd)
 :::
+
+## Chapter 16: [Remote Sensing and Change Detection](../chapters/remote-sensing.qmd)
+
+How much of the New Hope Creek watershed, which drains to Jordan Lake, has been paved since 2001, and how sure can you be? This chapter treats images as data. It explains how sensors record bands and how images differ in spatial, spectral, temporal, and radiometric resolution, reads spectral signatures and NDVI, and classifies images with unsupervised, supervised, and object-based methods. It assesses the result with a confusion matrix and quantity and allocation disagreement, and measures land cover change between dates while guarding against errors that look like change.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 16 lab exercise](../chapters/remote-sensing-exercise.qmd) · [Chapter 16 quiz](../chapters/remote-sensing-quiz.qmd)
+:::

@@ -1,0 +1,193 @@
+---
+title: "Remote Sensing and Change Detection"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Explain how satellites and aircraft record reflected light in spectral bands, and compare images by their spatial, spectral, temporal, and radiometric resolution.
+2.  Read spectral signatures, compute NDVI, and choose band combinations that show vegetation, water, and pavement.
+3.  Classify an image with supervised and unsupervised methods in ArcGIS Pro's Classification Wizard.
+4.  Assess a classification with a confusion matrix, user's and producer's accuracy, and quantity and allocation disagreement.
+5.  Measure land cover change between two dates, and explain why errors in each map can look like change.
+:::
+
+Suppose a nonprofit that works to protect Jordan Lake, the reservoir that supplies drinking water to much of the Triangle, asks how much land in the New Hope Creek part of its watershed has been paved since 2001. Pavement and roofs send rain straight to streams, carrying nutrients that feed algae blooms in the lake, and the state's rules for the lake limit how much new development can add. Nobody has surveyed every new driveway. But satellites have photographed the watershed every few days for decades. How do you turn those images into acres of new pavement, and how sure can you be?
+
+That is the work of **remote sensing**: measuring the earth from a distance, usually from the light it reflects. GEOG 370 introduced imagery as a basemap. This chapter treats images as data: how sensors record them, how to read and combine their bands, how to classify them into land cover, how to measure the accuracy of the result (building on Chapter 4), and how to detect change between two dates.
+
+## How sensors see {#sec-sensors}
+
+Sunlight reaches the ground, and different surfaces reflect different shares of it at different wavelengths. A sensor on a satellite or aircraft measures the reflected light in several **bands**, each a range of wavelengths, and stores each band as one layer of a multiband raster (Chapter 14). Most sensors record the visible bands (blue, green, red) and the **near infrared** (NIR), which our eyes can't see; many add **shortwave infrared** (SWIR). Sensors like these are **passive**, recording sunlight; **active** sensors such as lidar (Chapter 14) and radar send their own signal, and radar sees through clouds.
+
+Four kinds of resolution describe an image:
+
+- **Spatial resolution** is the size of a pixel on the ground.
+- **Spectral resolution** is the number and width of the bands.
+- **Temporal resolution** is how often the sensor revisits a place.
+- **Radiometric resolution** is how finely each pixel's brightness is recorded, such as 8 bits (256 levels) or 12 bits (4,096).
+
+No sensor is best at all four, so the choice depends on the question (@tbl-sensors).
+
+| Source | Pixel size | Bands | Revisit | Good for |
+|---|---|---|---|---|
+| NAIP aerial imagery | 0.6 to 1 m | 4 (blue, green, red, NIR) | Every 2 to 3 years, in summer | Seeing buildings and trees, and checking classifications |
+| Sentinel-2 (European Space Agency) | 10 m (visible and NIR), 20 m (SWIR) | 13 | About 5 days | Recent land cover and vegetation |
+| Landsat 8 and 9 (USGS and NASA) | 30 m | 11 | 8 days combined | Long records: Landsat images go back to 1972 |
+| NLCD (from Landsat) | 30 m | Land cover classes and percent impervious | Several years, or yearly | Land cover and change across the United States |
+
+: Some sources of imagery and land cover for North Carolina, all free. {#tbl-sensors}
+
+The **National Land Cover Database** (NLCD) is not an image but a product made from Landsat: a classified land cover map with about 16 classes, plus a raster of the percent of each 30 m cell that is impervious [@homer2020]. It has been released for a series of years since 2001, and a newer Annual NLCD gives a map for each year since 1985. For many questions about change across a county or a watershed, NLCD is the place to start, before you classify anything yourself.
+
+Images also need preparing. **Surface reflectance** products, such as Sentinel-2 Level-2A and Landsat Collection 2 Level-2, have been corrected for the atmosphere, so values are comparable between dates; use them for change detection. Clouds and their shadows must be masked, and the products come with a quality band to do it. In ArcGIS Pro, Living Atlas image services stream Sentinel-2 and Landsat with these corrections already applied, and you can export just your area.
+
+## Spectral signatures and indices {#sec-signatures}
+
+A plot of a surface's reflectance across wavelengths is its **spectral signature** (@fig-signatures). The most important pattern is vegetation's: chlorophyll absorbs red light for photosynthesis, while the structure of leaves reflects near infrared strongly. So healthy vegetation is dark in red and bright in NIR. Water absorbs almost all NIR and SWIR. Pavement and roofs are moderately bright and fairly flat. Bare soil rises steadily toward the SWIR.
+
+![Simplified spectral signatures of five surfaces, with the bands of Sentinel-2 and Landsat shaded. Healthy vegetation is dark in red and bright in near infrared (NIR), which gives it a high NDVI; water reflects almost no NIR and has a negative NDVI. Gray bands mark wavelengths where water vapor in the air absorbs light, which sensors avoid.](../images/remote-sensing/spectral-signatures.png){#fig-signatures fig-alt="A line chart of reflectance from 0 to 0.6 against wavelength from 0.4 to 2.5 micrometers, with shaded bands labeled Blue, Green, Red, NIR, SWIR 1, and SWIR 2, and two gray bands labeled water vapor absorbs. Healthy vegetation, in green, is low in blue and red with a small green peak, then jumps to about 0.45 in the NIR, and falls in the SWIR. Dry grass and bare soil rise gradually to about 0.3 to 0.4. Pavement and roofs are flat near 0.1 to 0.18. Clear water starts near 0.07 in blue and falls to almost zero beyond 0.75 micrometers. The legend gives NDVI values: healthy vegetation 0.79, dry grass 0.29, bare soil 0.13, pavement and roofs 0.06, clear water minus 0.63."}
+
+**Band combinations** take advantage of these signatures. A **natural color** display puts the red, green, and blue bands in the red, green, and blue channels of the screen. A **color infrared** display puts NIR in the red channel, red in green, and green in blue, so vegetation shows bright red and pavement blue-gray. ArcGIS Pro's image layers offer these as named band combinations.
+
+A **spectral index** combines bands into one number. The best known is the **normalized difference vegetation index** [@tucker1979]:
+
+$$
+\text{NDVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}}
+$$
+
+NDVI ranges from −1 to 1. Dense, healthy vegetation is typically 0.6 to 0.9, grass and crops lower, soil and pavement near 0.1, and water negative. Other normalized differences work the same way: the **normalized difference water index** uses green and NIR to pick out water, and built-up indices use SWIR and NIR to pick out pavement and roofs. In ArcGIS Pro, the **Indices** raster functions and the **Band Arithmetic** function compute them without writing a new raster until you need one.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+NDVI in a Piedmont pasture is 0.75 in June and 0.25 in January. A neighboring parking lot is 0.1 in both. If you compared a June image from 2005 with a January image from 2024, what would you conclude about the pasture, and why would you be wrong?
+:::
+
+## Classifying an image {#sec-classify}
+
+**Image classification** assigns each pixel, or each patch of pixels, to a land cover class. There are three broad approaches:
+
+- **Unsupervised** classification groups pixels into clusters with similar values (ArcGIS Pro's ISO Cluster method), and you then decide what each cluster is. It needs no training data, but clusters don't always match the classes you want.
+- **Supervised** classification starts from **training samples**: polygons you draw around examples of each class. A classifier learns what each class looks like and labels every pixel. Common classifiers are **maximum likelihood**, which assumes each class's values are normally distributed, and machine learning methods such as **random trees** (random forest) and **support vector machines**, which handle more complex patterns.
+- **Object-based** classification first **segments** the image into patches of similar pixels, and then classifies the patches using their color, shape, and texture. It reduces the speckled "salt and pepper" look of pixel-by-pixel maps, especially in high-resolution images where one roof spans many pixels.
+
+ArcGIS Pro's **Classification Wizard** walks through these steps: choose the method and a **classification schema** (the list of classes), segment the image if you want objects, draw training samples, train and classify, merge classes, and then check accuracy and fix errors by hand. Deep learning models, which can map buildings or trees directly, are a newer approach covered in Chapter 20.
+
+Good training samples matter more than the choice of classifier. Draw many small samples spread across the image rather than a few big ones, include the variety within each class (shaded and sunlit roofs, new and old asphalt, pine and hardwood forest), and keep separate points for checking accuracy that you never trained on. Classes that look alike in the bands will be confused whatever you do: dark roofs and asphalt, shaded pavement and water, bare fields and construction sites [@jensen2015].
+
+## How accurate is the map? {#sec-accuracy}
+
+Chapter 4 introduced the **confusion matrix** and the measures that come from it. For a classified image, you check a sample of points against a reference that is better than the map, such as NAIP imagery or field visits [@congalton1991]. ArcGIS Pro's **Create Accuracy Assessment Points** draws a stratified random sample, you record the true class of each point (by looking at higher-resolution imagery), and **Compute Confusion Matrix** builds the table (@tbl-rs-confusion).
+
+| | Ref: Water | Ref: Developed | Ref: Forest | Ref: Grass and crops | Map total | User's accuracy |
+|:--|--:|--:|--:|--:|--:|--:|
+| **Map: Water** | 47 | 0 | 1 | 0 | 48 | 97.9% |
+| **Map: Developed** | 0 | 44 | 2 | 9 | 55 | 80.0% |
+| **Map: Forest** | 1 | 3 | 52 | 4 | 60 | 86.7% |
+| **Map: Grass and crops** | 0 | 5 | 3 | 29 | 37 | 78.4% |
+| **Reference total** | 48 | 52 | 58 | 42 | 200 | |
+| **Producer's accuracy** | 97.9% | 84.6% | 89.7% | 69.0% | | **Overall: 86.0%** |
+
+: A confusion matrix for a classified Sentinel-2 image (made-up numbers). Developed land is mapped well from the producer's side, but one in five pixels mapped as developed is really something else, mostly grass and crops. {#tbl-rs-confusion}
+
+Read the matrix by class. In @tbl-rs-confusion, the map found 84.6% of the real developed land (producer's accuracy), but only 80% of what it calls developed is developed (user's accuracy): the map **commits** grass and crops to developed, a common confusion between bare fields and construction. Quantity disagreement is small, 2.5% (half the sum of the differences between the map and reference totals, 10 of 200 samples, divided by 200), so the map's total amounts are about right; most of the 14% error is allocation disagreement, 11.5%, the right amounts in the wrong places [@pontius2011].
+
+The sample design matters. A simple random sample puts few points in rare classes such as new development, so sample by class (stratified), and then weight each class's results by its area to estimate the true area of each class with a confidence interval [@olofsson2014]. A map's pixel count is not an unbiased estimate of area when the map has errors.
+
+## Detecting change {#sec-change}
+
+The simplest way to measure **land cover change** is to compare two classified maps of the same place from different dates, cell by cell, and tabulate every **from-to** combination: forest to developed, grass to developed, forest to grass, and so on (@fig-change). In ArcGIS Pro, **Compute Change Raster** with the categorical difference option, or **Combine**, produces the from-to raster, and **Tabulate Area** sums it by zones such as subwatersheds. The **Change Detection Wizard** walks through the same steps, and also compares continuous values such as NDVI between dates.
+
+![Land cover on a synthetic landscape in two years 20 years apart, and the change between them. Developed land grows from 6% to 26% of the land, along the road and around the town, and about three quarters of the new development replaced forest. Forest also became grass and crops in a few new clearings.](../images/remote-sensing/change.png){#fig-change fig-alt="Three square maps. The first, Year 1, 6 percent of land developed, is mostly dark green forest with yellow patches of grass and crops, a blue lake on the right, a small red town in the upper left, and a thin red road running diagonally to the lake. The second, Year 20, 26 percent of land developed, shows a large red developed area spreading from the town along the road, and a new red patch in the lower middle. The third, Change from year 1 to year 20, is light gray for no change, red for forest to developed along the road and around the town, orange for grass and crops to developed, and purple for a few patches of forest to grass and crops."}
+
+Two kinds of error can masquerade as change:
+
+- **Errors in either map.** If each map is 86% accurate, a comparison of the two can show change in many places where there was none. Real change is usually rare, so a small share of errors can be a large share of the apparent change. Assess the accuracy of the change map itself, with reference points sampled in the change classes.
+- **Differences between the images** that aren't changes on the ground: season, sun angle, clouds and haze, a different sensor, or images that don't line up exactly. Compare images from the same season, use surface reflectance, and check that they are registered to each other.
+
+For these reasons, products made for change, such as NLCD, are built to be consistent between years: later maps are updated only where change was detected, rather than classified fresh. If you need change across years, compare editions of the same product rather than your own classification and someone else's.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+The Landsat archive is free. Until 2008, a single Landsat scene cost hundreds of dollars, and researchers used a handful at a time. When the USGS opened the archive, downloads jumped to millions of scenes a year, and studies of change across whole continents and decades became routine.
+:::
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  Healthy vegetation reflects strongly in which band? <select class='webex-select'><option value='blank'></option><option value=''>Red</option><option value=''>Blue</option><option value='answer'>Near infrared</option><option value=''>Thermal</option></select>
+
+2.  The time between a sensor's visits to the same place is its: <select class='webex-select'><option value='blank'></option><option value=''>Spatial resolution</option><option value=''>Spectral resolution</option><option value='answer'>Temporal resolution</option><option value=''>Radiometric resolution</option></select>
+
+3.  A pixel has NIR reflectance 0.40 and red reflectance 0.05. Its NDVI, to two decimal places, is <input class='webex-solveme nospaces' size='5' data-tol='0.01' data-answer='["0.78"]'/>.
+
+4.  Water usually has an NDVI that is: <select class='webex-select'><option value='blank'></option><option value='answer'>Negative</option><option value=''>Near 0.8</option><option value=''>Exactly 0.5</option><option value=''>Above 1</option></select>
+
+5.  Supervised classification starts from: <select class='webex-select'><option value='blank'></option><option value=''>Clusters the computer finds</option><option value='answer'>Training samples of each class</option><option value=''>A DEM</option><option value=''>A confusion matrix</option></select>
+
+6.  The share of the map's "developed" pixels that are really developed is the developed class's: <select class='webex-select'><option value='blank'></option><option value=''>Producer's accuracy</option><option value='answer'>User's accuracy</option><option value=''>Overall accuracy</option><option value=''>Kappa</option></select>
+
+7.  For change detection, the two images should ideally be: <select class='webex-select'><option value='blank'></option><option value='answer'>Surface reflectance from the same season</option><option value=''>From different seasons, to show more variety</option><option value=''>One raw and one corrected</option><option value=''>At different resolutions</option></select>
+
+8.  Two maps that are each 86% accurate are compared. Most of the apparent change between them could be: <select class='webex-select'><option value='blank'></option><option value='answer'>Error, since real change is rare</option><option value=''>Real, since both maps are accurate</option><option value=''>Impossible</option><option value=''>Exactly 14%</option></select>
+
+<div class='webex-solution'><button>Show hint for question 3</button>
+
+NDVI = (NIR − Red) / (NIR + Red) = 0.35 / 0.45.
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- Sensors record reflected light in **bands**. Images differ in **spatial**, **spectral**, **temporal**, and **radiometric resolution**, and NAIP, Sentinel-2, Landsat, and NLCD each fit different questions. Use **surface reflectance** and mask clouds.
+- **Spectral signatures** explain band combinations and indices. Vegetation is dark in red and bright in NIR, so **NDVI** is high for vegetation and negative for water.
+- **Classification** can be unsupervised, supervised with training samples, or object-based. Training samples that capture each class's variety matter more than the classifier.
+- Assess a map with a stratified sample and a **confusion matrix**: user's and producer's accuracy by class, and **quantity** and **allocation disagreement**. Estimate areas from the sample, not the pixel count.
+- **Change detection** compares dates cell by cell. Errors in each map and differences between images can look like change, so use consistent products and assess the change map itself.
+
+Go back to the Jordan Lake nonprofit. Which source would you use to measure new pavement since 2001, and what would you tell them about how sure the number is?
+
+## Exercises
+
+1.  **Resolution.** Which source in @tbl-sensors would you use to map new houses in a subdivision, to track crop greenness every week, and to measure forest loss since 1990? Explain each choice.
+2.  **NDVI by hand.** Compute NDVI for a pixel with NIR 0.30 and red 0.10, and for one with NIR 0.08 and red 0.06. What might each be?
+3.  **Band combinations.** Display a Sentinel-2 image of the Triangle in natural color and in color infrared. Find a golf course, a parking lot, and a pond, and describe how each looks in each.
+4.  **Confusion matrix.** Using @tbl-rs-confusion, compute the commission error for grass and crops and the omission error for developed land. Which would matter more for a study of new pavement?
+5.  **Training samples.** Classify the same small area twice, once with three large training samples per class and once with fifteen small ones. Compare the maps.
+6.  **Seasons.** Compare NDVI of the same area from a June and a January image. Where does it change most, and what would that do to a change map?
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Using the stratified estimator of Olofsson and colleagues [-@olofsson2014], estimate the area of developed land and its 95% confidence interval for a map with the confusion matrix in @tbl-rs-confusion and mapped class areas of your choosing. How different is it from the pixel count?
+2.  Compare a pixel-based random trees classification with an object-based one for a NAIP image of a growing suburb. Which errors does each make, and which would you trust for measuring new impervious surface?
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- John Jensen, *Introductory Digital Image Processing* [-@jensen2015].
+- Compton Tucker on red and infrared combinations for vegetation [-@tucker1979], the origin of NDVI.
+- Russell Congalton on assessing the accuracy of classifications [-@congalton1991], and Pontus Olofsson and colleagues on good practice for land change [-@olofsson2014].
+- Collin Homer and colleagues on land cover change in the NLCD [-@homer2020].
+
+### Online resources
+
+- The Multi-Resolution Land Characteristics Consortium (MRLC), which distributes the NLCD, and the USGS EarthExplorer for Landsat.
+- Sentinel-2 and Landsat imagery in the ArcGIS Living Atlas, as image services you can add to ArcGIS Pro.
+
+### ArcGIS Pro help
+
+- "The Classification Wizard", "Assess classification accuracy", "Compute Change Raster", "The Change Detection Wizard", and "Indices functions" in the ArcGIS Pro help.

@@ -1,0 +1,151 @@
+# Lab exercise: How Much of the New Hope Creek Watershed Has Been Paved? {.unnumbered}
+
+This lab goes with [Chapter 16, Remote Sensing and Change Detection](remote-sensing.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch16_New_Hope_Creek_Impervious_Change_ArcGIS_Pro.docx)
+- **Data:** you will use the watershed boundary, NLCD land cover and impervious surface for two years, and Sentinel-2 imagery from the ArcGIS Living Atlas. The NLCD downloads are national and large, so if a starter geodatabase is posted on Canvas, use it instead, and record its source and date.
+:::
+
+New Hope Creek drains parts of Durham, Orange, and Chatham counties into Jordan Lake, one of the Triangle's main drinking water reservoirs. Suppose a nonprofit that works to protect the lake asks how much land in the New Hope Creek watershed was paved or built on between 2001 and the latest NLCD year, and where. In this lab you will measure the change from NLCD, look at a recent Sentinel-2 image with NDVI, classify part of it yourself, and assess your classification's accuracy. Then you will tell the nonprofit what the numbers show and how sure they are. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as understanding an NLCD class definition, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 16 covers sensors and resolution, spectral signatures and NDVI, image classification, accuracy assessment, and change detection. This lab uses a national land cover product and your own classification to answer a watershed question, and asks you to judge each number by how it was made and how accurate it is.
+
+**Knowledge you will use and build**
+
+- Sources of imagery and land cover, and surface reflectance (Chapter 16, How sensors see).
+- Band combinations and NDVI (Spectral signatures and indices).
+- Supervised classification and training samples (Classifying an image).
+- Confusion matrices, user's and producer's accuracy, and quantity and allocation disagreement (How accurate is the map?), with Chapter 4.
+- From-to change and its errors (Detecting change).
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the NLCD change map, the NDVI map, and your classified map.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 16 (band, NDVI, training sample, user's accuracy, producer's accuracy, commission, omission, from-to change).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Measure developed land and impervious surface in two years | 2 |
+| Q2 | Map and tabulate from-to change | 2 |
+| Q3 | Display Sentinel-2 and compute NDVI | 1 |
+| Q4 | Classify part of the image | 2 |
+| Q5 | Assess the classification's accuracy | 3 |
+| Q6 | Judge what the numbers can show (evaluate) | 2 |
+| Q7 | Report to the nonprofit (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Clip and summarize NLCD land cover and percent impervious for a watershed.
+- Find from-to change with the Change Detection Wizard and summarize it with Tabulate Area.
+- Export a Sentinel-2 image from the Living Atlas and compute NDVI.
+- Run a supervised classification with the Classification Wizard.
+- Assess accuracy with Create Accuracy Assessment Points and Compute Confusion Matrix.
+
+#### Task
+
+You will measure how much of the New Hope Creek watershed changed to developed land, and check how well a classification of a recent image does. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Watershed boundary | USGS Watershed Boundary Dataset, the HUC 10 unit named New Hope Creek | The study area |
+| Land cover | NLCD land cover for 2001 and the latest year, from MRLC (or the Living Atlas NLCD layers) | Classes, such as 21 to 24 for developed |
+| Impervious surface | NLCD percent developed imperviousness for the same two years | Percent impervious in each 30 m cell |
+| Satellite image | Sentinel-2 Level-2A from the Living Atlas (Sentinel-2 Views), a summer date with little cloud | Bands 2, 3, 4, 8 (blue, green, red, NIR) at 10 m |
+| Reference imagery | NAIP or the World Imagery basemap | The true class at accuracy points |
+
+You need ArcGIS Pro 3.x with the Spatial Analyst or Image Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. NLCD in two years |
+| 10 to 20 | Part 2. From-to change |
+| 20 to 27 | Part 3. A Sentinel-2 image and NDVI |
+| 27 to 40 | Part 4. Classify part of the image |
+| 40 to 50 | Part 5. Accuracy |
+| 50 to 60 | Part 6. What the numbers show, and the report |
+
+#### Part 1. NLCD in two years (10 minutes)
+
+1. Create a project `new_hope` with a file geodatabase `rs.gdb`. Add the HUC 10 New Hope Creek boundary from the Watershed Boundary Dataset, projected to WKID 32119, as `ws`. Record its area in km². **(Q1)**
+2. Set the **Snap Raster** environment to the 2001 NLCD land cover and the **Mask** to `ws`. Use **Extract by Mask** to clip the 2001 and latest land cover, as `lc01` and `lc_new`, and the two impervious rasters, as `imp01` and `imp_new`. Don't project the NLCD rasters: their 30 m grid is the reference, and reprojecting would resample the classes.
+3. Open each land cover raster's attribute table. Sum the cells in classes 21 to 24 (developed, open space through high intensity) and convert to km² (each cell is 900 m²). **(Q1)**
+4. Run **Zonal Statistics as Table** with `ws` as the zone and each impervious raster as the value raster, with the **Mean** statistic. The mean percent times the watershed's area is the impervious area. **(Q1)**
+
+#### Part 2. From-to change (10 minutes)
+
+1. Open **Imagery > Change Detection Wizard**. Choose **Categorical change**, with `lc01` as the from raster and `lc_new` as the to raster. Choose to show only changed pixels, and keep all from and to classes. Finish to write `lc_change`.
+2. Open the attribute table of `lc_change`. Find the three largest from-to changes in area, and the area that changed from any forest class (41 to 43) to any developed class, and from pasture or crops (81, 82) to developed. **(Q2)**
+3. Run **Tabulate Area** with the WBD HUC 12 units inside `ws` as zones and `lc_change` as the class raster, or select the forest-to-developed and crops-to-developed cells and summarize by HUC 12. Which subwatershed gained the most developed land? **(Q2)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** NLCD's developed open space class (21) is mostly lawns, golf courses, and parks with under 20% impervious cover. "Developed" is not the same as "paved", which is why you also measured percent impervious.
+:::
+
+#### Part 3. A Sentinel-2 image and NDVI (7 minutes)
+
+1. Choose a square about 4 km on a side in the watershed where Part 2 shows much new development. Add **Sentinel-2 Views** from the Living Atlas, filter it to a June to August date with little cloud over your square, and record the date. **(Q3)**
+2. Use **Export Raster** (or Copy Raster) with your square as the clipping extent, keeping bands 2, 3, 4, and 8 at 10 m, as `s2`. Display it in natural color and then in color infrared (NIR, red, green).
+3. Apply the **NDVI** raster function (Raster Functions > Indices) with the NIR band 4 and the red band 3 of `s2` (the band order in your export), and save it as `ndvi`. Record NDVI at a forest, a lawn or field, a parking lot, and a pond. **(Q3)**
+
+#### Part 4. Classify part of the image (13 minutes)
+
+1. Select `s2` and open **Imagery > Classification Wizard**. Choose **Supervised**, **Pixel based**, and a new schema with four classes: Water, Developed, Forest, and Grass and crops.
+2. Draw training samples: at least ten small polygons for each class, spread across the image and covering the variety in each class (new and old pavement, dark and light roofs, pine and hardwood forest, mown fields and bare soil).
+3. Train with **Random Trees** and the default parameters, and classify. Save the result as `s2_class`.
+4. Record the area of each class in `s2_class`, and note two places where the classes look wrong. **(Q4)**
+
+#### Part 5. Accuracy (10 minutes)
+
+1. Run **Create Accuracy Assessment Points** on `s2_class` with **Stratified random**, 100 points, and the target field **Classified**, as `acc_pts`.
+2. For each point, look at NAIP or the World Imagery basemap and enter the true class code in the `GrndTruth` field. Use the class the point falls in, not the one nearby. This takes most of the part, so work quickly and record any points you weren't sure of.
+3. Run **Compute Confusion Matrix** on `acc_pts` as `cm`. Record the matrix, overall accuracy, and user's and producer's accuracy for Developed. Compute quantity and allocation disagreement as in Chapter 4. **(Q5)**
+
+#### Part 6. What the numbers show, and the report (10 minutes)
+
+1. Compare the developed area in your square from `s2_class` with NLCD's latest year for the same square. **(Q6)**
+2. Write the report to the nonprofit. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Complete the table. How much did developed land and impervious surface grow, in km² and percent? *(2 pts)*
+
+| | 2001 | Latest NLCD year (____) | Change |
+|---|---|---|---|
+| Watershed area (km²) |   |   | n/a |
+| Developed land, classes 21 to 24 (km²) |   |   |   |
+| Mean percent impervious |   |   |   |
+| Impervious area (km²) |   |   |   |
+
+**Q2.** List the three largest from-to changes with their areas. Give the area of forest to developed and of pasture and crops to developed. Paste the change map. Which HUC 12 subwatershed gained the most developed land? *(2 pts)*
+
+**Q3.** Give the Sentinel-2 date. Give NDVI at the four places in Part 3, and explain why the forest and the parking lot differ, using the red and NIR bands. *(1 pt)*
+
+**Q4.** Give the area of each class in `s2_class`. Paste the classified map. Describe two errors and the likely reason for each. *(2 pts)*
+
+**Q5.** Paste the confusion matrix. Give overall accuracy, user's and producer's accuracy for Developed, and quantity and allocation disagreement. Which class is most often confused with Developed, and is that commission or omission? *(3 pts)*
+
+**Q6.** How does your developed area compare with NLCD's for the same square, and why might they differ (date, resolution, class definitions, errors)? If two maps each 85 to 90% accurate were compared to measure change, why could much of the apparent change be error? Why is NLCD's change more trustworthy than comparing your map with an older NLCD? *(2 pts)*
+
+**Q7.** Write a report of five to eight sentences to the nonprofit. Give the change in developed land and impervious surface since 2001, where it happened and what it replaced, how sure you are and why, and one thing they could do with better data, such as a local impervious surface map or a stratified accuracy check of the change. *(3 pts)*
