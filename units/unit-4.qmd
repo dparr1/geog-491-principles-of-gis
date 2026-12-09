@@ -19,3 +19,11 @@ Where in the Triangle should a health department put two diabetes prevention pro
 ::: {.content-hidden when-profile="textbook"}
 [Chapter 10 lab exercise](../chapters/hot-spot-analysis-exercise.qmd) · [Chapter 10 quiz](../chapters/hot-spot-analysis-quiz.qmd)
 :::
+
+## Chapter 11: [Point Pattern Analysis](../chapters/point-patterns.qmd)
+
+Are pedestrian crashes in Durham really clustered, at what scale, and where are the worst places? This chapter treats the locations themselves as data. It compares point patterns with complete spatial randomness using the nearest neighbor ratio and Ripley's K function, shows how kernel density turns points into a surface and why the search radius matters so much, and finds hot spots of points by counting them into hexagons. It ends with two problems every crash, crime, or disease map shares: exposure, and events that can only happen on a network.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 11 lab exercise](../chapters/point-patterns-exercise.qmd) · [Chapter 11 quiz](../chapters/point-patterns-quiz.qmd)
+:::

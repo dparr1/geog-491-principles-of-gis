@@ -1,0 +1,177 @@
+---
+title: "Point Pattern Analysis"
+---
+
+::: {.callout-note appearance="simple"}
+## Learning objectives
+
+By the end of this chapter you should be able to:
+
+1.  Describe a point pattern in terms of intensity and interaction, and compare it with complete spatial randomness.
+2.  Compute and interpret the nearest neighbor ratio, and explain why it depends on the study area.
+3.  Read Ripley's K (L) function with its confidence envelope, and say at which distances points cluster.
+4.  Make and interpret a kernel density surface, and explain the effect of the search radius.
+5.  Find hot spots of points by aggregating them to a grid, and explain the problems of exposure and of points that can only occur on a network.
+:::
+
+Suppose Durham's transportation department wants to spend its next round of safety money where people walking are hit by cars most often. It has a map of every reported pedestrian crash in the city for the last ten years, a few thousand dots. The dots bunch up along some roads and are sparse in others, but the department wants more than an impression. Are crashes really clustered, or would dots scattered at random bunch up this much too? At what scale: a few intersections, or whole corridors? And where, exactly, are the worst places, ranked in a way they can defend at a council meeting?
+
+Those are questions about a **point pattern**, a set of locations where events happened. This chapter covers the main ways to describe and test point patterns, and the hot spot methods from Chapter 10 adapted for points. It also covers a problem that the dots hide: crashes can only happen where there are roads and people.
+
+## Points as patterns {#sec-points}
+
+In Chapters 9 and 10, the features were fixed, such as tracts, and the question was about their values. In **point pattern analysis**, the locations themselves are the data. Each point is an **event**: a crash, a case of a disease, a tree, a crime, a store. The question is how the events are arranged.
+
+Two ideas describe a point pattern [@baddeley2015]:
+
+- **Intensity** is the expected number of events per unit area. It can be the same everywhere (**homogeneous**) or vary from place to place (**inhomogeneous**). Crash intensity is higher downtown simply because there are more people and cars. This is a **first-order** property.
+- **Interaction** is whether events attract or repel each other at short distances. Trees may grow in clumps where seeds fall, while stores may space themselves out to share a market. This is a **second-order** property.
+
+The baseline for comparison is **complete spatial randomness** (**CSR**): every location is equally likely to have an event, and events don't affect each other. Patterns are then described as **clustered** (more bunched than CSR), **random**, or **dispersed** (more evenly spaced than CSR), as in @fig-pp-patterns.
+
+![Three patterns of 100 points each in a square, with the nearest neighbor ratio R for each. Clustered points have neighbors much closer than random points would (R = 0.41); dispersed points are farther apart (R = 1.74).](../images/point-patterns/patterns.png){#fig-pp-patterns fig-alt="Three squares of 100 dark points. The left square, Clustered, R = 0.41, has six tight groups of points with empty space between them. The middle square, Random (CSR), R = 1.06, has points scattered unevenly with no obvious groups. The right square, Dispersed, R = 1.74, has points in a near-regular grid, each about the same distance from its neighbors."}
+
+A clustered pattern can come from either property: from intensity that varies (crashes are common where traffic is heavy) or from interaction (one crash makes another more likely nearby). The methods in this chapter can't tell the two apart from the points alone. That is a theme to keep in mind: a test against CSR answers "are these points random?", and for crashes, diseases, and crimes the answer is almost always "no." The useful question is usually "are they more clustered than the things that produce them?"
+
+## Nearest neighbor analysis {#sec-nn}
+
+The simplest test of a point pattern uses the distance from each point to its nearest neighbor [@clark1954]. Compute the mean of those distances, *d̄~obs~*, and compare it with the mean you would expect under CSR for the same number of points *n* in the same area *A*:
+
+$$
+\bar{d}_{exp} = \frac{0.5}{\sqrt{n/A}}, \qquad R = \frac{\bar{d}_{obs}}{\bar{d}_{exp}}
+$$
+
+The **nearest neighbor ratio** *R* is 1 for a random pattern, less than 1 for a clustered one, and greater than 1 for a dispersed one, up to about 2.15 for a perfect hexagonal lattice. A z-score tests whether *R* differs from 1 by more than chance. In ArcGIS Pro, the **Average Nearest Neighbor** tool reports *R*, the observed and expected mean distances, the z-score, and the p-value.
+
+The catch is the area. The expected distance depends on *A*, and if you don't give an area, the tool uses the smallest rectangle that encloses the points. Draw the study area larger, and the same points look more clustered; draw it tighter, and they look less so. Always give the area explicitly, such as the city limits, and report it. And because the ratio uses only the nearest neighbor, it says nothing about patterns at larger scales: crashes could be clustered at the scale of an intersection and random at the scale of the city.
+
+## Ripley's K function {#sec-ripley}
+
+**Ripley's K function** looks at all distances at once [@ripley1977]. For a distance *d*, count, for each point, how many other points lie within *d* of it, average those counts, and divide by the overall intensity. Under CSR, the expected value is the area of a circle, *K*(*d*) = π*d*². It is easier to read in a transformed form, the **L function**:
+
+$$
+L(d) = \sqrt{K(d)/\pi}
+$$
+
+Under CSR, *L*(*d*) = *d*, a straight diagonal line. Where the observed *L*(*d*) is above the line, points have more neighbors within *d* than random points would: they are clustered at that distance. Where it is below, they are dispersed.
+
+To judge whether a difference is more than chance, the tool simulates many random patterns in the same area, computes *L*(*d*) for each, and draws a **confidence envelope** from the highest and lowest values at each distance (@fig-ripley). Where the observed line leaves the envelope, the pattern differs significantly from CSR at that distance.
+
+![The L function for the clustered points in @fig-pp-patterns. The dashed diagonal is the expected value under complete spatial randomness, and the gray band is the envelope from 99 random patterns. The observed line is above the envelope at every distance shown, so the points are clustered at all these scales.](../images/point-patterns/ripley.png){#fig-ripley fig-alt="A line graph with distance from 0 to 2.5 on the horizontal axis and L of d on the vertical axis. A dashed diagonal line marks L of d equals d. A gray band about the diagonal, widening with distance, is the envelope from 99 random patterns. A red line for the observed clustered points rises steeply at first and stays well above the band at every distance, reaching about 3.5 at distance 2.5."}
+
+In ArcGIS Pro, the **Multi-Distance Spatial Cluster Analysis (Ripley's K Function)** tool computes the L function (labeled ObservedK in its output table) at a series of distances, with an optional envelope from 9 or 99 permutations. It also offers **boundary corrections**, because points near the edge of the study area have part of their circle outside it, where no points can be counted. Without a correction, *L*(*d*) is biased low at large distances. As with nearest neighbor analysis, give the study area explicitly.
+
+## Kernel density estimation {#sec-kde}
+
+Nearest neighbor and Ripley's K say whether and at what scale points cluster. To see *where*, the most common tool is **kernel density estimation** (**KDE**), which turns points into a smooth surface of intensity. Imagine placing a small mound, the **kernel**, over each point, highest at the point and falling to zero at a set distance, the **search radius** or **bandwidth**. Add up the mounds, and the result is a raster in which every cell holds the estimated number of events per unit area [@silverman1986].
+
+The kernel's shape matters little. The bandwidth matters a great deal (@fig-kde). A small bandwidth makes a spiky surface with a peak at every small group of points, which shows detail but also noise. A large bandwidth makes a smooth surface that shows regional patterns but blurs separate clusters together. There is no single correct bandwidth: choose one that matches the scale of your question (an intersection, a corridor, a district), try more than one, and report what you used.
+
+![Kernel density of the clustered points with two search radii. With a small radius (left), each group of points makes its own sharp peak. With a large radius (right), nearby groups merge into broad areas, and isolated points add a faint glow.](../images/point-patterns/kde-bandwidth.png){#fig-kde fig-alt="Two squares showing the same clustered points over a density surface shaded from white through yellow and orange to purple. In the left square, with search radius 0.5, small tight patches of color surround each group of points, with white between them. In the right square, with search radius 2, the color spreads in wide soft blobs, and two groups in the middle merge into one large purple area. A bar at the bottom right of each square shows the length of the radius."}
+
+In ArcGIS Pro, the **Kernel Density** tool (Spatial Analyst) uses a quartic kernel. If you leave the search radius blank, it computes a default from the data with a spatial version of Silverman's rule, a reasonable start but not a decision. An optional **population field** lets each point count more than once, such as a crash with several people hit. The output is in events per square kilometer (or another area unit you choose), and its colors depend heavily on how you classify it. A KDE surface is a description, not a test: it shows where points are dense, not whether that density is more than chance.
+
+::: {.callout-tip appearance="simple"}
+## Think about it
+
+A kernel density map of pedestrian crashes in Durham shows its highest peak downtown. Does that mean downtown streets are the most dangerous for people walking? What other map would you want beside it?
+:::
+
+## Hot spots of points {#sec-point-hot}
+
+To test where points cluster, combine Chapter 10 with aggregation. Count the points into a regular grid of cells, most often hexagons (**Generate Tessellation** makes the grid), and run Hot Spot Analysis on the counts. Hexagons are preferred because each has six neighbors at the same distance, with no corner neighbors to argue about. **Optimized Hot Spot Analysis** does all of this in one step: given points with no values, it can count them into hexagons or fishnet cells, choose a distance with Incremental Spatial Autocorrelation, run Gi\*, and apply the FDR correction. Read its messages to see each choice it made.
+
+The cell size is another scale choice, like the bandwidth. Cells too small hold mostly zeros and ones; cells too large blur distinct places together. A cell about the size of the places you want to act on, such as a city block or an intersection and its approaches, is a good start.
+
+Points that share a location are common. Crashes are often recorded at the center of an intersection, and many may stack on one spot. **Collect Events** combines them into one point with a count (`ICOUNT`), which you can map with graduated symbols or analyze as a value.
+
+For grouping points into clusters without a grid, ArcGIS Pro also offers **Density-based Clustering**, with the DBSCAN, HDBSCAN, and OPTICS methods. These find groups of points that are close together and label the rest as noise. They are useful for finding the shapes of clusters, but they are not tests against chance.
+
+::: {.callout-note .did-you-know appearance="simple" icon=false}
+## Did you know..?
+
+Philip Clark and Francis Evans, who devised the nearest neighbor ratio in 1954, were ecologists. They wanted to know whether plants in a field were spread evenly, as competition for water might make them, or clumped, as seeds falling near their parents would. Many of the tools of point pattern analysis came from ecology and forestry long before anyone applied them to crime or crashes.
+:::
+
+## Exposure and networks {#sec-exposure}
+
+Two problems run through every analysis of crashes, crimes, and diseases.
+
+**Exposure.** Events happen where there are people or things to have them. A map of pedestrian crashes is partly a map of where people walk and where cars drive. A corridor with 40 crashes and 20,000 people walking a day may be safer, per person, than a road with 10 crashes and 500 people walking. A count tells you where crashes happened, which matters for spending money where harm occurs. A **rate** per unit of exposure tells you where walking is most dangerous, which matters for understanding why. When exposure data exist, such as traffic counts, pedestrian counts, or population, use them, or at least map them beside the counts. When they don't, say so.
+
+**Networks.** Crashes happen on roads, not in the spaces between them. CSR assumes events could happen anywhere in the study area, so a test against CSR will always find crashes "clustered," because roads are. Kernel density spreads crash intensity into blocks where no one drives. Methods that measure distance along the network, such as the network K function and network kernel density, avoid both problems [@okabe2001]. ArcGIS Pro doesn't have them as standard tools, but you can get part of the way by counting crashes per road segment or per intersection, and by reading Euclidean results with this limit in mind.
+
+## Check your understanding
+
+::: {.content-visible when-format="html"}
+
+1.  The expected number of events per unit area is a point pattern's: <select class='webex-select'><option value='blank'></option><option value='answer'>Intensity</option><option value=''>Interaction</option><option value=''>Bandwidth</option><option value=''>Nearest neighbor ratio</option></select>
+
+2.  A nearest neighbor ratio R of 0.4 means the points are: <select class='webex-select'><option value='blank'></option><option value='answer'>Clustered</option><option value=''>Random</option><option value=''>Dispersed</option><option value=''>On a network</option></select>
+
+3.  Making the study area larger, with the same points, makes the nearest neighbor ratio: <select class='webex-select'><option value='blank'></option><option value='answer'>Smaller (more clustered)</option><option value=''>Larger (more dispersed)</option><option value=''>Unchanged</option><option value=''>Exactly 1</option></select>
+
+4.  Under complete spatial randomness, the L function equals: <select class='webex-select'><option value='blank'></option><option value='answer'>d</option><option value=''>0</option><option value=''>1</option><option value=''>πd²</option></select>
+
+5.  Where the observed L(d) is above the confidence envelope, the points are clustered at that distance. <select class='webex-select'><option value='blank'></option><option value='answer'>TRUE</option><option value=''>FALSE</option></select>
+
+6.  In kernel density estimation, a larger search radius makes the surface: <select class='webex-select'><option value='blank'></option><option value=''>Spikier</option><option value='answer'>Smoother</option><option value=''>Unchanged</option><option value=''>Significant</option></select>
+
+7.  Why are hexagons often used to count points for hot spot analysis? <select class='webex-select'><option value='blank'></option><option value='answer'>Each has six neighbors at the same distance</option><option value=''>They are faster to draw</option><option value=''>They match census tracts</option><option value=''>They remove exposure</option></select>
+
+8.  A test against CSR will almost always find pedestrian crashes clustered because: <select class='webex-select'><option value='blank'></option><option value=''>Drivers are careless</option><option value='answer'>Crashes can only happen on roads, and traffic varies</option><option value=''>The FDR correction is off</option><option value=''>Kernel density is biased</option></select>
+
+<div class='webex-solution'><button>Show hint for question 8</button>
+
+CSR assumes an event could happen anywhere in the study area with equal chance. Is that true of a crash?
+
+</div>
+
+:::
+
+::: {.content-visible unless-format="html"}
+The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Summary
+
+- A **point pattern** is a set of event locations. **Intensity** (first-order) is events per area; **interaction** (second-order) is whether events attract or repel. The baseline is **complete spatial randomness** (**CSR**).
+- The **nearest neighbor ratio** *R* compares the mean nearest neighbor distance with the CSR expectation: below 1 clustered, above 1 dispersed. It depends on the study area, so give it explicitly, and it sees only the shortest scale.
+- **Ripley's K**, usually read as the **L function**, measures clustering at every distance. Compare it with *L*(*d*) = *d* and a **confidence envelope** from random patterns, and use a **boundary correction**.
+- **Kernel density estimation** turns points into an intensity surface. The **search radius** (bandwidth) controls how smooth it is; choose it for the scale of the question and report it. KDE describes; it doesn't test.
+- To test where points cluster, count them into **hexagons** and run Gi\*, or use **Optimized Hot Spot Analysis**. **Collect Events** handles stacked points.
+- Counts reflect **exposure**: compare rates where you can. Events on **networks** violate CSR's assumption of open space; network methods or per-segment counts help.
+
+Go back to the transportation department at the start of the chapter. Which of these methods would you use to answer each of its three questions, and what would you warn them about?
+
+## Exercises
+
+1.  **Compute R.** Fifty points in a 4 km² study area have a mean nearest neighbor distance of 120 m. Compute the expected distance and *R*. Are the points clustered or dispersed?
+2.  **Area matters.** Run Average Nearest Neighbor on a point layer twice, once with no area and once with the area of the city limits. Explain the difference.
+3.  **Read an L function.** An L function lies above the envelope from 0 to 400 m and inside it beyond 400 m. Describe the pattern in a sentence.
+4.  **Bandwidth.** Make kernel density surfaces of one point layer with three search radii. Which would you show to a city council, and which to a traffic engineer? Why?
+5.  **Counts and rates.** For two road corridors, find or estimate the number of pedestrian crashes and a measure of exposure. Which is more dangerous per person, and which has more harm?
+6.  **Network.** Explain in a few sentences why kernel density spreads crash intensity into places where crashes can't happen, and suggest one way to reduce the problem in ArcGIS Pro.
+
+::: {.callout-note appearance="simple"}
+## For graduate students
+
+1.  Read @okabe2001 and explain how the network K function changes the null hypothesis. Then compare a per-segment crash count with a Euclidean hot spot map for one city.
+2.  Use an inhomogeneous K function (for example in R with spatstat) with an intensity based on traffic volume or population, and say whether crashes are still clustered once exposure is accounted for.
+:::
+
+## Further reading and online resources
+
+### Books and papers
+
+- Adrian Baddeley, Ege Rubak, and Rolf Turner, *Spatial Point Patterns* [-@baddeley2015], the standard modern text.
+- Philip Clark and Francis Evans on the nearest neighbor ratio [-@clark1954], and Brian Ripley on the K function [-@ripley1977].
+- Andy Mitchell and Lauren Scott Griffin, *The Esri Guide to GIS Analysis, Volume 2* [-@mitchell2020].
+
+### Online resources
+
+- NCDOT's pedestrian and bicycle crash data pages, which describe how North Carolina crash records are made and what they leave out.
+
+### ArcGIS Pro help
+
+- "How Average Nearest Neighbor works", "How Multi-Distance Spatial Cluster Analysis (Ripley's K Function) works", "How Kernel Density works", and "How Optimized Hot Spot Analysis works" in the ArcGIS Pro help.

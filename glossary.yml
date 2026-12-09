@@ -776,7 +776,7 @@ terms:
     definition: >-
       The null hypothesis that values (or points) are arranged at random, so
       that location tells you nothing about them.
-    chapters: [spatial-autocorrelation]
+    chapters: [spatial-autocorrelation, point-patterns]
 
   - term: z-score
     definition: >-
@@ -869,3 +869,59 @@ terms:
       A structure that bins data by location and time step, used for
       analyses such as Emerging Hot Spot Analysis.
     chapters: [hot-spot-analysis]
+
+  - term: point pattern
+    definition: >-
+      A set of locations where events happened, such as crashes or cases of
+      a disease, analyzed for how the locations are arranged.
+    chapters: [point-patterns]
+
+  - term: intensity
+    definition: >-
+      The expected number of events per unit area in a point pattern; it may
+      be the same everywhere or vary from place to place.
+    chapters: [point-patterns]
+
+  - term: nearest neighbor ratio
+    aliases: [Average Nearest Neighbor]
+    definition: >-
+      The mean distance from each point to its nearest neighbor divided by
+      the mean expected under complete spatial randomness; below 1 is
+      clustered and above 1 is dispersed.
+    chapters: [point-patterns]
+
+  - term: Ripley's K function
+    aliases: [L function, Multi-Distance Spatial Cluster Analysis]
+    definition: >-
+      A measure of how many neighbors points have within each of a range of
+      distances, compared with complete spatial randomness to find the
+      scales at which points cluster or disperse.
+    chapters: [point-patterns]
+
+  - term: confidence envelope
+    definition: >-
+      The band between the highest and lowest values of a statistic from
+      many simulated random patterns; an observed value outside it differs
+      significantly from randomness.
+    chapters: [point-patterns]
+
+  - term: kernel density estimation
+    aliases: [KDE, Kernel Density]
+    definition: >-
+      A method that turns points into a smooth surface of intensity by
+      placing a kernel over each point and adding them up.
+    chapters: [point-patterns]
+
+  - term: search radius
+    aliases: [bandwidth]
+    definition: >-
+      The distance at which a kernel falls to zero; it controls how smooth a
+      kernel density surface is.
+    chapters: [point-patterns]
+
+  - term: exposure
+    definition: >-
+      The amount of the activity that puts people at risk of an event, such
+      as walking or traffic volume for pedestrian crashes; dividing counts by
+      exposure gives a rate.
+    chapters: [point-patterns]
