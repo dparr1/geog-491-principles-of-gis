@@ -52,6 +52,9 @@ book:
         - chapters/rasters-terrain.qmd
         - chapters/hydrology.qmd
         - chapters/remote-sensing.qmd
+    - part: units/unit-6.qmd
+      chapters:
+        - chapters/network-analysis.qmd
     # Units and chapters go here, in the same order as _quarto-site.yml but
     # without the quiz pages. For example:
     #

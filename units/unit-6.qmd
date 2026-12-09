@@ -1,0 +1,13 @@
+---
+title: "Unit 6: Networks and decisions"
+---
+
+Many questions in GIS end in a choice: where to put a clinic, which land to set aside for a solar farm, which neighborhoods to serve first. This unit turns analysis toward decisions. It starts with networks, measuring how long it takes people to reach services along real roads and weighing the supply of a service against the demand for it, then choosing new sites with location-allocation. It ends with suitability modeling, combining many criteria with weights that people have to agree on, and testing how much the answer depends on those weights.
+
+## Chapter 17: [Network Analysis and Accessibility](../chapters/network-analysis.qmd)
+
+Who in Person, Caswell, and Orange counties lives more than 30 minutes from a primary care clinic, and where would one new clinic help most? This chapter treats roads as a graph with costs and travel modes, compares drive-time service areas with buffers, and measures each neighborhood's travel time to its nearest clinic with an origin-destination cost matrix, summarized for people rather than places. It computes two-step floating catchment area scores that weigh doctors against the people who compete for them, chooses a new site with location-allocation, and introduces linear referencing for events located by milepost.
+
+::: {.content-hidden when-profile="textbook"}
+[Chapter 17 lab exercise](../chapters/network-analysis-exercise.qmd) · [Chapter 17 quiz](../chapters/network-analysis-quiz.qmd)
+:::

@@ -92,6 +92,11 @@ book:
         - chapters/remote-sensing.qmd
         - chapters/remote-sensing-exercise.qmd
         - chapters/remote-sensing-quiz.qmd
+    - part: units/unit-6.qmd
+      chapters:
+        - chapters/network-analysis.qmd
+        - chapters/network-analysis-exercise.qmd
+        - chapters/network-analysis-quiz.qmd
     # Units and chapters go here, each chapter followed by its (unnumbered)
     # chapter quiz page, and each unit ending with its unit quiz. Add the
     # same unit and chapter (without the quiz pages) to _quarto-textbook.yml.

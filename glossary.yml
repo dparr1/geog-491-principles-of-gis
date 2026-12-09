@@ -1273,3 +1273,89 @@ terms:
       Measuring how land cover or another property changed between images or
       maps of two or more dates, often as from-to classes.
     chapters: [remote-sensing]
+
+  - term: network dataset
+    aliases: [network datasets]
+    definition: >-
+      An ArcGIS structure that turns lines such as roads into a connected
+      graph of edges and junctions with costs, restrictions, and travel modes.
+    chapters: [data-models-topology, network-analysis]
+
+  - term: impedance
+    definition: >-
+      The cost of traveling along a network edge, such as its length or the
+      time it takes. A path's impedance is the sum of its edges' costs.
+    chapters: [network-analysis]
+
+  - term: travel mode
+    aliases: [travel modes]
+    definition: >-
+      A named set of a cost, restrictions, and settings in Network Analyst,
+      such as Driving Time or Walking Time.
+    chapters: [network-analysis]
+
+  - term: service area
+    aliases: [service areas]
+    definition: >-
+      The part of a network that can be reached from a facility within a cost
+      limit, such as all roads within 15 minutes' drive.
+    chapters: [network-analysis]
+
+  - term: OD cost matrix
+    aliases: [origin-destination cost matrix, OD cost matrices]
+    definition: >-
+      A table of the network cost from every origin to every destination, or
+      to the nearest few or those within a cutoff.
+    chapters: [network-analysis]
+
+  - term: closest facility
+    definition: >-
+      A Network Analyst analysis that finds the nearest facility to each
+      incident and the route to it.
+    chapters: [network-analysis]
+
+  - term: center of population
+    aliases: [centers of population]
+    definition: >-
+      The point where a census unit's population is centered, published by
+      the Census Bureau, which places an origin where people live.
+    chapters: [network-analysis]
+
+  - term: spatial accessibility
+    definition: >-
+      How easily people in a place can reach a service, weighing the supply
+      in reach against the demand for it and the travel cost.
+    chapters: [network-analysis]
+
+  - term: two-step floating catchment area
+    aliases: [2SFCA]
+    definition: >-
+      An accessibility measure that divides each facility's supply by the
+      population within its catchment, then sums those ratios for each place.
+    chapters: [network-analysis]
+
+  - term: location-allocation
+    definition: >-
+      Choosing facilities from a set of candidates and assigning demand to
+      them to meet a goal, such as minimizing travel or maximizing coverage.
+    chapters: [network-analysis]
+
+  - term: p-median problem
+    aliases: [p-median]
+    definition: >-
+      A location problem that chooses p facilities to minimize the total of
+      demand times travel cost.
+    chapters: [network-analysis]
+
+  - term: maximal covering location problem
+    aliases: [maximal coverage]
+    definition: >-
+      A location problem that chooses facilities to cover as much demand as
+      possible within a cutoff distance or time.
+    chapters: [network-analysis]
+
+  - term: linear referencing
+    definition: >-
+      Locating features by a route and a measure along it, such as a crash at
+      milepost 14.3 on I-40.
+    chapters: [network-analysis]

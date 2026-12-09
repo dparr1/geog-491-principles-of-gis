@@ -1,0 +1,164 @@
+# Lab exercise: Who Lives Far from a Clinic in Person, Caswell, and Orange? {.unnumbered}
+
+This lab goes with [Chapter 17, Network Analysis and Accessibility](network-analysis.qmd). It takes about an hour in ArcGIS Pro. The steps are below, and the handout has the same steps plus the answer sheet you turn in.
+
+::: {.callout-tip appearance="simple"}
+## Handouts and data
+
+- **Handout and answer sheet** (Word): [ArcGIS Pro](../exercises/GEOG491_Ch17_Rural_Clinic_Access_ArcGIS_Pro.docx)
+- **Data:** use the starter geodatabase on Canvas, which has a road network dataset with a Driving Time travel mode, primary care clinics with an estimated number of providers, and candidate sites for a new clinic. You will add census block group centers of population yourself in Part 1. Solving on ArcGIS Online's routing services instead uses your organization's credits, so ask your instructor first.
+:::
+
+Person, Caswell, and Orange counties cover a mix of towns and farmland along the Virginia line. Suppose a regional health council has money for one new primary care clinic and asks three questions: who lives more than 30 minutes by car from a clinic, whether the clinics that exist have enough providers for the people around them, and which community would be the best place for the new one. In this lab you will compare drive-time service areas with buffers, measure each neighborhood's travel time to its nearest clinic, compute a two-step floating catchment area (2SFCA) score, and use location-allocation to choose a site. Then you will answer the council. Fill in the answer sheet at the end as you go.
+
+::: {.callout-important appearance="simple"}
+**AI policy reminder:** Follow the course [AI policy](../ai-policy.qmd). You don't need an AI tool for this lab. If you use AI for something the policy allows, such as checking the steps of the 2SFCA joins, record it in your AI-use log with how you checked it.
+:::
+
+## Purpose
+
+Chapter 17 explains network datasets, service areas, origin-destination cost matrices, 2SFCA, and location-allocation, and the assumptions behind them. This lab runs all of them on one real question, and asks you to judge how much the answer depends on choices you make, such as the catchment, the supply numbers, and the goal of the location-allocation.
+
+**Knowledge you will use and build**
+
+- Network datasets, costs, and travel modes (Chapter 17, Networks as graphs).
+- Service areas compared with buffers (Service areas and buffers).
+- OD cost matrices, centers of population, and population-weighted travel time (Travel time to the nearest facility).
+- 2SFCA (Accessibility: supply and demand).
+- Location-allocation problem types (Location-allocation), with joins and summary tables from Chapter 7.
+
+## Criteria for success
+
+A complete, successful submission:
+
+- Answers every question on the answer sheet, with the numbers asked for and their units.
+- Includes the service area and buffer map, the travel time map, and the 2SFCA map.
+- Explains the "why" questions in one to three sentences, using terms from Chapter 17 (network dataset, impedance, service area, OD cost matrix, center of population, 2SFCA, catchment, location-allocation, coverage).
+- Is turned in on Canvas by the due date. Partial credit is given for clear reasoning even when a number is off.
+
+| Question | What it checks | Points |
+|---|---|---|
+| Q1 | Compute service areas and the population they reach | 1 |
+| Q2 | Compare a service area with a buffer | 2 |
+| Q3 | Measure travel time to the nearest clinic for people | 2 |
+| Q4 | Compute and map 2SFCA | 3 |
+| Q5 | Choose a site with location-allocation | 2 |
+| Q6 | Judge the assumptions behind the results (evaluate) | 2 |
+| Q7 | Answer the health council (create) | 3 |
+|   | **Total** | **15** |
+
+## Instructions
+
+#### Skills you will practice
+
+- Load locations into Network Analyst layers and solve them with a travel mode.
+- Compute service areas and compare them with buffers.
+- Compute an OD cost matrix and summarize it with population weights.
+- Compute 2SFCA with joins and Summary Statistics.
+- Solve a location-allocation problem with required and candidate facilities.
+
+#### Task
+
+You will work with the 2020 census block groups of Person, Caswell, and Orange counties, and the primary care clinics in and near them, including those in neighboring counties and in Virginia. Work through Parts 1 to 6 in order. Each step that feeds the answer sheet is marked with its question number, such as **(Q3)**.
+
+#### What you need
+
+| Data | Where it comes from | What you use from it |
+|---|---|---|
+| Road network | Canvas starter geodatabase (`nc_roads_nd`, built from NCDOT and OpenStreetMap roads), or ArcGIS Online routing services if your instructor allows | Driving Time travel mode |
+| Clinics | Canvas starter geodatabase (`clinics`): primary care sites in and within about 30 km of the three counties, from HRSA health center sites and other practices | Location and `PROVIDERS`, an estimate of primary care providers |
+| Candidate sites | Canvas starter geodatabase (`candidates`): communities without a clinic, such as Semora, Hurdle Mills, Timberlake, Leasburg, Milton, Prospect Hill, Blanch, Cedar Grove, and Efland | Possible sites for a new clinic |
+| Block group centers of population | The Census Bureau's 2020 centers of population, block group file for North Carolina | Location and `POPULATION` |
+| Counties | North Carolina county boundaries from NC OneMap | Study area |
+
+You need ArcGIS Pro 3.x with the Network Analyst extension.
+
+#### Plan for the hour
+
+| Minutes | Part |
+|---|---|
+| 0 to 10 | Part 1. Data and the network |
+| 10 to 20 | Part 2. Service areas and buffers |
+| 20 to 32 | Part 3. Travel time to the nearest clinic |
+| 32 to 45 | Part 4. 2SFCA |
+| 45 to 53 | Part 5. Location-allocation |
+| 53 to 60 | Part 6. The assumptions, and the answer |
+
+#### Part 1. Data and the network (10 minutes)
+
+1. Create a project `clinic_access` with a file geodatabase `access.gdb`, and copy in the starter layers. Set the map's coordinate system to NAD 1983 StatePlane North Carolina (meters), WKID 32119.
+2. Add the block group centers of population file with **XY Table To Point**, using `LONGITUDE` and `LATITUDE` and the GCS NAD 1983 coordinate system. Select the block groups whose county code (`COUNTYFP`) is 033 (Caswell), 135 (Orange), or 145 (Person), and export them as `bg_pts`. Build a `GEOID` field from the state, county, tract, and block group codes.
+3. Record the number of block groups and their total population.
+4. On the **Analysis** tab, open **Network Analysis > Network Data Source** and choose `nc_roads_nd` (or ArcGIS Online). Check that the **Driving Time** travel mode is listed.
+
+#### Part 2. Service areas and buffers (10 minutes)
+
+1. Choose **Analysis > Network Analysis > Service Area**. Import `clinics` as **Facilities**.
+2. On the **Service Area Layer** tab, set:
+    - **Mode:** Driving Time
+    - **Direction:** Away From Facilities
+    - **Cutoffs:** 15, 30
+    - **Output geometry:** Polygons, Standard precision, **Dissolve**, and **Disks** (so the 30-minute polygon includes the 15-minute one)
+3. Run the analysis. Select the block group points within each polygon and use **Statistics** on `POPULATION` to record the population within 15 and 30 minutes, and its share of the total. **(Q1)**
+4. Run **Pairwise Buffer** on `clinics` with 15 km, dissolved, as `buf15`. Record the population within it. **(Q2)**
+5. Map the 15-minute service area over `buf15`. Find the two largest places where they disagree and say why, using the roads, rivers, and county lines on the map. **(Q2)**
+
+#### Part 3. Travel time to the nearest clinic (12 minutes)
+
+1. Choose **Analysis > Network Analysis > Origin-Destination Cost Matrix**. Import `bg_pts` as **Origins**, mapping **Name** to `GEOID`, and `clinics` as **Destinations**.
+2. Set **Mode** to Driving Time, **Destinations** to find to 1, and no cutoff. Run the analysis.
+3. Export the **Lines** as a table, `od_near`. Join it to the **Origins** sublayer (`OriginID` to `ObjectID`) to get each line's `GEOID`, then join `od_near` to `bg_pts` on `GEOID`. Add a field `near_min` holding the travel time in minutes (`Total_Time`, or the field named `Total_` and the cost attribute).
+4. Add a field `pop_min` = `POPULATION` × `near_min`. Use **Summary Statistics** by county to sum `POPULATION` and `pop_min`, and compute the population-weighted mean travel time for each county.
+5. Record, for each county, the weighted mean, the longest travel time, and the people in block groups more than 30 minutes from a clinic. Map `near_min` with breaks at 10, 20, and 30 minutes. **(Q3)**
+
+#### Part 4. 2SFCA (13 minutes)
+
+1. Make a second OD cost matrix with the same origins and destinations, but set **Destinations** to find to all and the **Cutoff** to 30 minutes. Run it and export the Lines as `od30`. Join `GEOID` and `POPULATION` to `od30` as in Part 3, then make the joins permanent with **Export Table**.
+2. **Step 1:** run **Summary Statistics** on `od30`, summing `POPULATION` with `DestinationID` as the case field, as `demand`. Join `demand` to the **Destinations** sublayer (`DestinationID` to `ObjectID`), which carries `PROVIDERS`. Compute `R` = `PROVIDERS` / `SUM_POPULATION` × 10,000, providers per 10,000 people in reach.
+3. **Step 2:** join `R` to `od30` by `DestinationID`, then run **Summary Statistics** summing `R` with `GEOID` as the case field, as `access`. Join `access` to `bg_pts` and compute `A`, using 0 for block groups with no clinic within 30 minutes.
+4. Map `A`. Record its minimum, mean, and maximum, and the people in block groups with an `A` below 2.86 per 10,000, which is one provider per 3,500 people, the federal primary care shortage ratio. **(Q4)**
+
+::: {.callout-note appearance="simple"}
+**Remember:** `PROVIDERS` is an estimate, and 2SFCA scores are only as good as the supply numbers behind them. Record where the numbers came from and treat a small difference in `A` between two places as no difference.
+:::
+
+#### Part 5. Location-allocation (8 minutes)
+
+1. Choose **Analysis > Network Analysis > Location-Allocation**. Import `clinics` as **Facilities** with **Facility Type** set to Required, then import `candidates` as Facilities with Facility Type set to Candidate. Import `bg_pts` as **Demand Points**, mapping **Weight** to `POPULATION`.
+2. Set **Mode** to Driving Time, **Problem type** to Maximize Coverage, **Facilities** to the number of clinics plus 1, and **Cutoff** to 30 minutes. Run it, and record the chosen candidate and how many more people are now within 30 minutes of a clinic. **(Q5)**
+3. Change **Problem type** to Minimize Impedance, with no cutoff, and run it again. Record the chosen candidate. **(Q5)**
+
+#### Part 6. The assumptions, and the answer (7 minutes)
+
+1. List the assumptions behind your numbers: the speeds, the supply estimates, the 30-minute catchment, the use of a car, and the clinics included beyond the edge. **(Q6)**
+2. Write the answer to the council. **(Q7)**
+
+#### Questions
+
+Answer these on the answer sheet at the end of the handout.
+
+**Q1.** Give the number of block groups and their total population. Complete the table. *(1 pt)*
+
+| Area | Population | Share of the three counties |
+|---|---|---|
+| Within 15 minutes of a clinic |   |   |
+| Within 30 minutes of a clinic |   |   |
+| Within 15 km of a clinic |   |   |
+
+**Q2.** Paste the map of the 15-minute service area and the 15 km buffer. Describe the two largest places where they disagree and explain why. Which would you show the council, and why? *(2 pts)*
+
+**Q3.** Complete the table and paste the travel time map. Why is the population-weighted mean lower than the mean of the block group times would suggest for a county with a large town? *(2 pts)*
+
+| County | Weighted mean travel time (min) | Longest travel time (min) | People more than 30 minutes away |
+|---|---|---|---|
+| Caswell |   |   |   |
+| Orange |   |   |   |
+| Person |   |   |   |
+
+**Q4.** Give the minimum, mean, and maximum of `A`, and the people below 2.86 providers per 10,000. Paste the 2SFCA map. Find one place that is close to a clinic but has a low score, and explain why. *(3 pts)*
+
+**Q5.** Name the candidate chosen by Maximize Coverage and by Minimize Impedance, and how many more people the coverage choice brings within 30 minutes. If the two differ, explain why each goal chose its site. *(2 pts)*
+
+**Q6.** Choose the two assumptions that you think could change your answer the most, and for each say how and in which direction. What data would you want to test them? *(2 pts)*
+
+**Q7.** Write an answer of five to eight sentences to the health council. Say how many people live more than 30 minutes from a clinic and where, which areas have the fewest providers for their population, which community you would recommend for the new clinic and why, and what the council should check before it decides. *(3 pts)*
