@@ -4,7 +4,7 @@
 <!--
   Public on geog491.org (listed in PUBLIC_PAGES in assets/auth-gate.html) and
   linked from the sign-in screen. Matches the student data consent form
-  (the GEOG 215 version is GEOG_215_Student_Data_Consent_Form.docx; make a GEOG 491 copy). If the site starts recording
+  (GEOG_491_Student_Data_Consent_Form.docx, made from the GEOG 215 form). If the site starts recording
   something new, or adds a third-party service, update this page and the form.
 -->
 ```
@@ -62,9 +62,7 @@ Your information is never sold, never used for advertising, and never used to ca
 | [YouTube (Google)](https://policies.google.com/privacy) | Plays the videos embedded in the textbook, and tells this site which parts of a video you played. | Standard web request data, such as IP address and browser type, and how you use the video player. YouTube may set its own cookies when you play a video. It does not receive your name or email from this site. |
 | [Cloudflare](https://www.cloudflare.com/privacypolicy/) | Hosts the website and delivers its pages. | Standard web request data, such as IP address and browser type. |
 | [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) | Delivers the sign-in software library to your browser. | Standard web request data. |
-<!-- Add this row back when Google Analytics is turned on in _quarto-geog491.yml:
-| [Google Analytics](https://policies.google.com/privacy) | Measures overall site traffic (pages viewed, device type, approximate location) using cookies. | Usage data that is not linked to your name or email. |
--->
+| [Google Tag Manager and Google Analytics](https://policies.google.com/privacy) | Measures overall site traffic (pages viewed, device type, approximate location) using cookies. | Usage data that is not linked to your name or email. |
 
 Only the information listed under "What the site stores" is sent to the database.
 
@@ -87,9 +85,7 @@ Your information is kept for the semester you are enrolled and is deleted no lat
 - **You can use the textbook without signing in.** The same textbook chapters are available as a static PDF on the Canvas site, which does not ask for your name or email and does not save your progress. Course announcements, assignments, and deadlines are always on Canvas.
 - **You can change your mind.** You can withdraw your consent at any time by emailing your instructor. Your access will be turned off and your information deleted.
 - **You can see, correct, or delete your information.** Email your instructor to get a copy of what is stored about you, to correct it, or to have it deleted.
-<!-- Add back when Google Analytics is on:
 - **You can limit analytics.** You can block or delete cookies in your browser, or use [Google's opt-out tool](https://tools.google.com/dlpage/gaoptout), without losing access to the textbook.
--->
 
 ## FERPA
 
