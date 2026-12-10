@@ -24,6 +24,7 @@ the course code and names changed:
 | `assets/polls.html` | Poll and survey banner, and the students' **Polls** list. |
 | `assets/quiz/` | The chapter quiz engine (results go to `record_chapter_quiz_answer`; the weekly top-ten leaderboard after each quiz comes from `quiz_week_leaderboard`). |
 | `assets/notifications.html` | The students' **Notifications** button (announcements as push notifications). |
+| `assets/video-tracking.html` | Video viewing: for signed-in students, records which parts of each embedded YouTube video they played on the site (`record_video_watch`, section 13 of `setup.sql`). The admin page's **Videos** tab shows it per video and per student. See *Video viewing* in the GEOG 215 repo's `supabase/README.md`. |
 | `admin/index.html` | The admin page at https://geog491.org/admin/. It's the same page as geog215.org/admin/ (both show every course you teach); this copy shows GEOG 491's page titles and lists its quizzes in book order (`BOOK_ORDER`). It also has a **Weekly quizzes** tab (`admin_quiz_week`) that geog215.org/admin/ doesn't have yet. |
 
 Announcements (push notifications) are sent from the admin page's
