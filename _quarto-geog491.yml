@@ -19,6 +19,9 @@ format:
       - assets/questions.html
       - assets/polls.html
       - assets/notifications.html
+      # Video viewing: which parts of embedded YouTube videos each signed-in
+      # student played (admin page, Videos tab).
+      - assets/video-tracking.html
 
 book:
   # GA4 (gtag.js) for geog491.org only (daveparr.com/principles-of-gis/
