@@ -10,7 +10,7 @@ file before rendering, so the sidebar there says "Preface".)
 ::: {.content-hidden when-profile="textbook"}
 # Welcome {.unnumbered}
 
-**GEOG 491: Principles of GIS**\
+**GEOG 491/PLAN 491: Principles of GIS**\
 University of North Carolina at Chapel Hill · Dr. David Parr
 
 ![](images/cover-web.jpg){.welcome-cover fig-alt="Cover of the textbook Principles of GIS, built for GEOG 491, by David Parr. A thoughtful green dragon with a tool belt sits on a table covered in topographic maps, beside a laptop showing a GIS, with globes, wall maps, satellites, and a 3D terrain model around it."}
