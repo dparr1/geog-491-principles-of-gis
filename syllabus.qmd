@@ -1,6 +1,6 @@
 # Syllabus {.unnumbered}
 
-**GEOG 491: Principles of GIS**\
+**GEOG 491/PLAN 491: Principles of GIS**\
 University of North Carolina at Chapel Hill
 
 ```{=html}
