@@ -26,6 +26,11 @@ project:
     - downloads/*.docx
     - downloads/*.pdf
     - assets/checklist.js
+    # Chapter intro and muddiest points videos and their title cards. The
+    # chapters play them with an HTML <video> tag, which Quarto doesn't scan
+    # for files to copy.
+    - videos/*.mp4
+    - videos/*.png
 
 book:
   title: "Principles of GIS"

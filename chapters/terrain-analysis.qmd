@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Explain what height above the nearest drainage (HAND) can and can't say about flood exposure compared with FEMA flood maps.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-022.png" aria-label="Chapter 9 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-022.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-022.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:21). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:21). Watch it in the online version of the book; the transcript follows.](../videos/V491-022.png){fig-alt="Title card of the Chapter 9 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 9, Terrain and Surface Analysis. In this chapter, here are some key things to look for. Elevation data drive slope maps, views, stream networks and flood estimates. This chapter shows where that data comes from, and what it can and can't tell you.
+
+You'll see how lidar becomes a point cloud, what its classification codes mean, and how a bare-earth DEM differs from a DSM that shows treetops and roofs. You'll build a DEM from ground returns in a LAS dataset.
+
+You'll compute slope, aspect, curvature and hillshade, and see how cell size changes them. Then you'll run a viewshed and see how trees and buildings change the answer.
+
+Look for the hydrology workflow: condition the DEM, compute flow direction and flow accumulation, define streams with a threshold, and delineate watersheds.
+
+Finally, you'll meet height above the nearest drainage, a quick measure of flood exposure, and see how it differs from a FEMA flood map.
+:::
+
 Suppose the Town of Chapel Hill plans to extend the Bolin Creek greenway and add a small overlook on a ridge above the creek, and its stormwater staff have just received the newest lidar for Orange County. Before anyone draws a design, the staff have questions. How steep are the slopes the trail would cross? What could people see from the overlook, and who would see the overlook from their back yards? How much land drains to the creek at the culvert where the trail would cross it, and which buildings nearby sit only a meter or two above the water?
 
 Every one of those questions starts from the same thing: a model of the land's surface. This chapter follows that surface from the laser pulses that measure it, through the point clouds and LAS datasets that store it in ArcGIS Pro, to the elevation rasters built from it and the measures computed from them: slope and aspect, visibility, and the flow of water over the land. Chapter 7 covered map algebra and resampling, which these tools rest on, and Chapter 10 takes the same lidar into full 3D models of buildings and cities.
@@ -229,6 +261,46 @@ Each 1 m cell covers 1 m². Multiply by the number of cells, then divide by 1,00
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-024.png" aria-label="Chapter 9 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-024.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-024.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:05). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:05). Watch it in the online version of the book; the transcript follows.](../videos/V491-024.png){fig-alt="Title card of the Chapter 9 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Terrain tools give clean, convincing maps, which makes their assumptions easy to miss. These are the five that trip students up most.
+
+One. DEM and DSM answer different questions. A DEM is bare earth. A DSM is the tops of trees and roofs. For a viewshed, the DEM ignores the forest in the way, so run both and say which one you used.
+
+Two. You can't average aspect like other numbers. Aspect is circular: 359 degrees and 1 degree both face north, but their simple average is 180, which faces south.
+
+Three. Coarser DEMs give gentler slopes. A 30 meter DEM averages over more ground than a 5 meter one, so steep spots flatten out. Compare slopes only between DEMs with the same cell size.
+
+Four. Roads act as dams. In a DEM, a road crossing a stream looks like a wall, because the culvert under it isn't there. Water pools behind it, and the stream network breaks. Breach or burn the DEM at crossings before you compute flow direction.
+
+Five. HAND isn't a flood model. Height above the nearest drainage tells you how high each cell sits above the stream it drains to. That's a quick relative measure of exposure. FEMA's maps are the official ones, and flooding from heavy rain sits outside both.
+
+So pick the right surface, treat aspect as circular, compare slopes at the same resolution, fix the dams, and read HAND for what it is.
 :::
 
 ## Summary

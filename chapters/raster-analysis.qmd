@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Derive criterion weights with the analytic hierarchy process (AHP), check their consistency, and test how much the result depends on them.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-017.png" aria-label="Chapter 7 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-017.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-017.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:21). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:21). Watch it in the online version of the book; the transcript follows.](../videos/V491-017.png){fig-alt="Title card of the Chapter 7 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 7, Raster Analysis and Map Algebra. In this chapter, here are some key things to look for. Rasters let you combine many layers cell by cell. This chapter shows how, and how to build a suitability model you can defend.
+
+You'll sort raster operations by which input cells feed each output cell: local, focal, zonal and global. And you'll pick an ArcGIS Pro tool for each.
+
+You'll set the cell size, snap raster, extent and mask environments so rasters from different sources line up. And you'll choose a resampling method that fits the data, whether it's categories or a continuous surface.
+
+Look for the parts of a suitability model: constraints that rule land out, and factors that grade it. You'll standardize factors, combine them with a weighted linear combination, and use the Suitability Modeler.
+
+Finally, you'll derive weights with the analytic hierarchy process, and test how much your answer depends on them with a sensitivity analysis.
+:::
+
 Suppose the planning board of Person County, a rural Piedmont county on the Virginia line, is drafting rules for solar farms. Developers want flat, open land close to a transmission line. Farmers want to keep their best fields. Neighbors want to keep the forest along the rivers. The board asks a GIS analyst a fair question: where in the county would a solar farm fit best? The analyst opens the data and finds land cover in 30 m cells, elevation in 10 m cells in a different projection, and flood zones and conservation easements as polygons.
 
 Before anyone can argue about weights, those layers have to become rasters on one grid, and then be combined cell by cell, smoothed, and summarized by area. That is **map algebra**, the language of raster analysis, and it is the first half of this chapter. The second half uses it for a **multi-criteria decision**: ruling out land that can't be used, putting the remaining criteria on a common scale, weighting them, combining them, and testing how much the answer would change if the weights were a little different. The tools are simple. The hard part is being honest about the judgments built into them.
@@ -220,6 +252,46 @@ A focal mean adds up the values of every cell in the window, including the cente
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-019.png" aria-label="Chapter 7 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-019.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-019.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:14). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:14). Watch it in the online version of the book; the transcript follows.](../videos/V491-019.png){fig-alt="Title card of the Chapter 7 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. A raster model always produces a map, even when the grids underneath don't agree. These are the five that trip students up most.
+
+One. Ask which cells feed the answer. Adding weighted factors cell by cell is local, even though it uses many layers. A 3 by 3 window is focal. The mean of every cell in a watershed is zonal. Naming the type tells you which tool to use.
+
+Two. Set the environments on purpose. If you don't set the cell size, snap raster and extent, the output grid may follow whichever input came first, and cells from different sources won't line up. Set them once, to the raster that defines your analysis.
+
+Three. Never resample categories with bilinear. Bilinear treats class codes as numbers. Averaging forest, coded 41, and crops, coded 82, gives 61, which isn't a class at all. Use nearest neighbor or majority for categories, and bilinear or cubic for continuous surfaces.
+
+Four. Watch NoData and direction. Any calculation with NoData gives NoData, so one missing cell in an input becomes a hole in the output. And when you standardize a factor, check its direction: for some factors, a higher value is worse.
+
+Five. The analytic hierarchy process checks consistency, but it doesn't make weights objective. The weights are still judgments. A sensitivity analysis shows which sites stay near the top under different weights, and those are the ones you can recommend with confidence.
+
+So name the operation, set the environments, resample categories with nearest neighbor, watch NoData and direction, and test your weights before you trust the winners.
 :::
 
 ## Summary

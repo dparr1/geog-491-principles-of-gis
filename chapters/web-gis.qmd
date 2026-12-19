@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Explain how live feeds, regularly updated layers, and digital twins keep a web GIS current, and what keeping it current costs.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-047.png" aria-label="Chapter 19 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-047.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-047.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:22). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:22). Watch it in the online version of the book; the transcript follows.](../videos/V491-047.png){fig-alt="Title card of the Chapter 19 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 19, Web GIS, Cloud, and Emerging Technologies. In this chapter, here are some key things to look for. Most people will never open your ArcGIS Pro project. They'll see your work in a browser or on a phone. This chapter is about getting it there well.
+
+You'll learn how web GIS works, from servers and services to clients, and the difference between raster tiles, vector tiles, and hosted and referenced layers.
+
+You'll share results from ArcGIS Pro as hosted layers and a web map with clear pop-ups, choose who can see them, and learn which actions use credits. Then you'll pick among StoryMaps, Dashboards, Instant Apps and Experience Builder, and design for everyone.
+
+Look for cloud data, like Living Atlas and STAC catalogs, and for pretrained deep learning models. You'll measure a model's accuracy, and use AI assistants with care.
+
+Finally, you'll see how live feeds and digital twins keep a web GIS current, and what that costs.
+:::
+
 Suppose the health council from Chapter 13 liked your clinic access results and now asks for something its members can use themselves: a map they can open on a phone before a meeting, a page that tells them how many people live far from a clinic, and a short story they can send to county commissioners. The same week, Orange County's emergency management office asks whether its storm dashboard could show stream gauges as the water rises, and the county's planning office asks whether a free AI model could update its building footprints from new aerial photos.
 
 All three requests are about the web and the cloud. This chapter explains how web maps reach a browser, how to share results from ArcGIS Pro and build apps on them in ArcGIS Online, where cloud data and imagery come from, how to run and check a pretrained GeoAI model, and how live data, digital twins, and AI assistants are changing GIS work. The habit that runs through it is the same one as in the rest of the book: know what your map rests on, and check it before anyone relies on it.
@@ -233,6 +265,46 @@ Zoom 0 has one tile, and each level splits every tile into four.
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-048.png" aria-label="Chapter 19 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-048.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-048.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (1:52). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (1:52). Watch it in the online version of the book; the transcript follows.](../videos/V491-048.png){fig-alt="Title card of the Chapter 19 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. The web hides a lot of moving parts. These are the five that trip students up most.
+
+One. A hosted layer is a copy. If you fix an attribute in ArcGIS Pro after sharing, the web layer keeps the old value until you overwrite it. A referenced layer, by contrast, leaves the data where they are.
+
+Two. Public means public. Sharing a layer with everyone puts it on the open web. Set the sharing level on purpose, every time.
+
+Three. Credits pay for storage and services, not for building. Storing hosted layers, geocoding, routing and some analysis use credits. Building and viewing maps and apps don't.
+
+Four. Precision and recall pull against each other. Keeping only detections with high confidence raises precision, because fewer false alarms get through, but lowers recall, because more real objects are missed. Choose the trade-off for your purpose, and check where the model fails.
+
+Five. An AI assistant's answer is a draft. It can produce a workflow that looks right but isn't. Check every step against the data and the documentation before you rely on it.
+
+So remember hosted layers are copies, share on purpose, know what uses credits, choose your precision and recall trade-off, and check AI output before you use it.
 :::
 
 ## Summary

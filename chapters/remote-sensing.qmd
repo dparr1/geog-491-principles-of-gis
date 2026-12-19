@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Measure change between two dates with the Change Detection Wizard, and explain why errors in each map and differences between images can look like change.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-040.png" aria-label="Chapter 16 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-040.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-040.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:15). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:15). Watch it in the online version of the book; the transcript follows.](../videos/V491-040.png){fig-alt="Title card of the Chapter 16 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 16, Remote Sensing Integration. In this chapter, here are some key things to look for. Satellites and aircraft photograph the whole Earth over and over. This chapter shows how to turn those images into maps of land cover and change, and how to say how accurate they are.
+
+You'll learn how sensors record the electromagnetic spectrum, and compare images by their spatial, spectral, temporal and radiometric resolution. You'll choose among Landsat, Sentinel-2 and NAIP, and stream images from Living Atlas.
+
+You'll read spectral signatures, and compute indices like NDVI, NDWI and NBR.
+
+Look for three ways to classify an image: unsupervised, supervised and object-based. Then you'll assess the map with a confusion matrix, user's and producer's accuracy, and quantity and allocation disagreement.
+
+Finally, you'll measure change between two dates, and see why errors in each map can look like change.
+:::
+
 Suppose a nonprofit that works to protect Jordan Lake, the reservoir that supplies drinking water to much of the Triangle, asks how much land in the New Hope Creek part of its watershed has been paved since 2001. Pavement and roofs send rain straight to streams, carrying nutrients that feed algae blooms in the lake, and the state's rules for the lake limit how much new development can add. Nobody has surveyed every new driveway. But satellites have photographed the watershed every few days for decades. How do you turn those images into acres of new pavement, and how sure can you be?
 
 That is the work of **remote sensing**: measuring the earth from a distance, usually from the light it reflects. GEOG 370 introduced imagery as a basemap. This chapter treats images as data: how sensors record them, how to read and combine their bands, how to classify them into land cover, how to measure the accuracy of the result (Chapter 4 named the confusion matrix as the measure of thematic accuracy; here you build and read one), and how to detect change between two dates, including the damage left by a hurricane.
@@ -189,6 +221,46 @@ NDVI = (NIR − Red) / (NIR + Red) = 0.35 / 0.45.
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-041.png" aria-label="Chapter 16 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-041.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-041.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:01). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:01). Watch it in the online version of the book; the transcript follows.](../videos/V491-041.png){fig-alt="Title card of the Chapter 16 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. A classified image looks like a finished map, but every pixel is a guess. These are the five that trip students up most.
+
+One. Vegetation is bright in near infrared, not green. Healthy plants reflect a lot of near infrared and absorb red. That's why NDVI, near infrared minus red over their sum, is high for vegetation and negative for water.
+
+Two. User's and producer's accuracy answer different questions. User's accuracy is the share of the map's developed pixels that are really developed: can a map user trust that label? Producer's accuracy is the share of real developed land the map caught.
+
+Three. Training samples matter more than the classifier. Samples that capture each class's variety, like shaded and sunny forest, make a better map than switching to a fancier algorithm.
+
+Four. Estimate areas from the sample, not the pixel count. Counting pixels carries the map's errors straight into the area. The accuracy sample lets you adjust for them.
+
+Five. Errors can look like change. If each of two maps is 86 percent accurate, much of the apparent change between them can be error, because real change is rare. Use consistent products from the same season, and assess the change map itself.
+
+So remember near infrared, read user's and producer's accuracy for what they ask, invest in training samples, estimate areas from the sample, and check change before you report it.
 :::
 
 ## Summary

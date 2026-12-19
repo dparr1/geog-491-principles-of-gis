@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Tell grid, ground, and geodesic distances apart, and write a projection audit that records and justifies every coordinate choice in a project.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-005.png" aria-label="Chapter 2 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-005.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-005.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:31). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:31). Watch it in the online version of the book; the transcript follows.](../videos/V491-005.png){fig-alt="Title card of the Chapter 2 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 2, Coordinate Systems, Projections, and Geodesy. In this chapter, here are some key things to look for. A coordinate looks like two plain numbers, but it only means something when you know the datum, the realization, and sometimes the date.
+
+You'll separate the ellipsoid, the geoid, the datum, the reference frame and the realization. Then you'll trace NAD27, the versions of NAD83, WGS 84 and the coming NATRF2022, and see how far apart they put the same point.
+
+You'll learn to choose a datum transformation in ArcGIS Pro, and to spot the quiet errors that come from a wrong label, a wrong unit or no transformation at all. You'll also meet heights and vertical datums, which matter a lot on the North Carolina coast.
+
+Look for ways to measure distortion: Tissot's indicatrix and scale factors. You'll use them to choose a projection for area, distance or direction, and you'll get to know North Carolina State Plane and UTM.
+
+Finally, you'll tell grid, ground and geodesic distances apart, and write a projection audit that records every coordinate choice in a project.
+:::
+
 A county GIS office is building a map of fire hydrants. A summer intern walks the streets with a phone and collects 4,000 hydrant locations. Back in the office, the points are dropped onto the county's parcel layer, and nearly every hydrant sits a meter or two off the curb, a few in people's front yards. A colleague then adds an old sewer map, digitized in the 1980s, and its manholes land tens of meters away from the streets they serve. Nothing was "wrong" with the phone, the parcels, or the old map. Each one was right in its own datum. The software simply did not know, or was not told, how to move between them.
 
 GEOG 370 introduced the shape of the Earth, datums, and map projections, and gave you a rule of thumb: measure in a projected coordinate system, and pick one that suits your area. That rule will carry you through most map-making. This chapter is about the cases where it isn't enough: when two layers disagree by a meter or by fifty, when a distance has to be right to the centimeter, or when you need to defend a coordinate choice in a report. It looks at datums as living things that are updated over time, at the transformations that move data between them, and at distortion as a number you can calculate rather than a picture you look at.
@@ -324,6 +356,46 @@ Rearrange *h* = *H* + *N*. A negative geoid height means the geoid is below the 
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-006.png" aria-label="Chapter 2 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-006.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-006.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:19). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:19). Watch it in the online version of the book; the transcript follows.](../videos/V491-006.png){fig-alt="Title card of the Chapter 2 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Coordinate errors are often quiet: everything draws, and it's just a little wrong. These are the five that trip students up most.
+
+One. Define Projection and Project do different things. Define Projection fixes a wrong label and doesn't move any coordinates. Project moves the coordinates into a new system. If a layer is labeled wrong, never fix it with Project. That just moves wrong numbers somewhere new.
+
+Two. No transformation is still a choice. If two layers are on different datums and you leave the transformation blank, ArcGIS Pro may use a null transformation. The layers line up almost, but not quite, and joins and buffers come out a little wrong.
+
+Three. North Carolina's State Plane feet are US survey feet, not international feet. The difference is only 2 parts per million, but at a coordinate of 2,000,000 feet that's about 4 feet. Check which foot your file uses.
+
+Four. Codes 2264, 32119, 6543 and 6542 are the same State Plane projection. They differ in the datum realization and the unit, feet or meters. A Durham coordinate in the millions is probably in feet, and one in the hundreds of thousands is probably in meters.
+
+Five. Conformal doesn't mean equal area. On a conformal projection, Tissot's circles stay circles, so shapes are right locally, but their sizes change. Web Mercator inflates distances by more than 20 percent and areas by about half in North Carolina. Use it for display, not measurement.
+
+So check the label before you project, choose a transformation on purpose, know your foot, read the code, and pick a projection for what you're measuring. Then write it all down in your projection audit.
 :::
 
 ## Summary

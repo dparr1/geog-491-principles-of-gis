@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Compare interpolation methods with cross-validation, and judge a surface's reliability from its standard error and the station network.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-027.png" aria-label="Chapter 11 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-027.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-027.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:15). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:15). Watch it in the online version of the book; the transcript follows.](../videos/V491-027.png){fig-alt="Title card of the Chapter 11 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 11, Spatial Interpolation and Geostatistics. In this chapter, here are some key things to look for. We measure things like temperature only at a few stations, yet we want maps everywhere. Interpolation fills the gaps, and geostatistics tells you how far to trust it.
+
+You'll start with when a variable is suitable for interpolation, and when it isn't. Then you'll compare inverse distance weighting, splines and natural neighbor, and see how IDW's power and search neighborhood shape the surface.
+
+You'll learn to read a semivariogram, with its nugget, sill and range.
+
+Look for how kriging uses the semivariogram to choose its weights, and gives you a prediction standard error for every cell. You'll compare ordinary, universal and Empirical Bayesian Kriging.
+
+Finally, you'll compare methods with cross-validation, and judge a surface from its standard error and the station network behind it.
+:::
+
 Suppose a county's emergency manager is planning where to open cooling centers before a summer heat wave. They want a map of how hot it got across the Triangle on last July's hottest afternoon, for every neighborhood. What they have is a few dozen weather stations: some at airports, some at research farms and universities, some in volunteers' yards, spread unevenly across five counties. Between the stations there is no measurement at all. How should they fill in the gaps, and how much should they trust the result in the places farthest from any station?
 
 That is a problem of **spatial interpolation**: estimating the values of a continuous surface at places where it wasn't measured, from places where it was. This chapter covers the deterministic methods most GIS users reach for first, then **geostatistics**, which models how a variable changes with distance and uses that model to predict, and to say how uncertain each prediction is.
@@ -175,6 +207,46 @@ Standardized errors divide each error by its standard error. If the errors are l
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-029.png" aria-label="Chapter 11 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-029.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-029.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:06). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:06). Watch it in the online version of the book; the transcript follows.](../videos/V491-029.png){fig-alt="Title card of the Chapter 11 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Every interpolated surface looks smooth and finished, which makes it easy to trust too much. These are the five that trip students up most.
+
+One. Not everything should be interpolated. Interpolation suits things that vary continuously, like air temperature or elevation. It doesn't suit counts in areas, like people per tract or crashes at intersections.
+
+Two. IDW can't go beyond the data. Every estimate is a weighted average, so no cell can be higher than the highest sample. A larger power gives the nearest samples more weight, and makes bull's-eyes around single points sharper.
+
+Three. Nugget, sill and range mean different things. The nugget is variation at very short distances, including measurement error. The sill is where the semivariogram levels off. The range is the distance at which it levels off, beyond which samples stop helping.
+
+Four. The kriging standard error maps the stations, not the values. It's lowest near dense stations and highest in the gaps and beyond the edge. Put it beside your prediction map, and don't extrapolate past the outer stations.
+
+Five. Cross-validation checks the standard errors too. Compare methods by RMSE. For kriging, the root mean square standardized error should be near 1. A value like 1.6 means the errors are bigger than the model promised, so it's overconfident.
+
+So interpolate only continuous variables, remember IDW stays inside the data, read the semivariogram's parts, map the standard error, and let cross-validation check both the predictions and the promises.
 :::
 
 ## Summary

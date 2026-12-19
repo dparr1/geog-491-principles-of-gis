@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Fit and check a regression on spatial data, recognize when residuals call for a spatial lag or spatial error model, and read the local coefficients of GWR and MGWR.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-030.png" aria-label="Chapter 12 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-030.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-030.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:12). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:12). Watch it in the online version of the book; the transcript follows.](../videos/V491-030.png){fig-alt="Title card of the Chapter 12 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 12, Spatial Statistics and Pattern Analysis. In this chapter, here are some key things to look for. Our eyes see clusters everywhere. Spatial statistics tell you whether a pattern is real, how strong it is, and where it is.
+
+You'll describe point patterns against complete spatial randomness, with quadrat counts, the nearest neighbor ratio, Ripley's K and kernel density.
+
+You'll build a spatial weights matrix, deciding who counts as a neighbor. Then you'll measure global autocorrelation with Moran's I and Geary's C, and map local clusters, outliers and hot spots.
+
+Look for the modifiable areal unit problem and the ecological fallacy, which both come from counting data into zones.
+
+Finally, you'll fit a regression on spatial data, check its residuals for clustering, and read the local coefficients of geographically weighted regression.
+:::
+
 Suppose you are the one GIS analyst shared by Durham's health department and its transportation department. On Monday the transportation staff send you ten years of pedestrian crashes, a few thousand dots that seem to bunch along certain roads. On Tuesday the health staff send you diabetes estimates for every census tract in the Triangle and ask where two new prevention programs should go. On Wednesday a nonprofit asks whether tracts with more tree canopy really have less asthma. Each request comes with a map that already seems to show the answer.
 
 Maps are good at showing patterns that aren't there, and at hiding the choices behind the ones that are. This chapter gives you the tools to test what a map seems to say: whether points or values are clustered more than chance would give, where the clusters are, how much the answer depends on what you called "nearby" and on the zones you counted into, and how to model a relationship when neighbors are not independent. It is the longest chapter in the book because these methods belong together. They share one idea, spatial dependence, and one habit: report the choices along with the result.
@@ -378,6 +410,46 @@ The expected value of Moran's I is −1/(*n* − 1).
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-031.png" aria-label="Chapter 12 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-031.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-031.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:10). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:10). Watch it in the online version of the book; the transcript follows.](../videos/V491-031.png){fig-alt="Title card of the Chapter 12 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Spatial statistics come with many settings and many p-values. These are the five that trip students up most.
+
+One. The study area changes point pattern results. The same points in a larger study area look more clustered, because the expected distance between them grows. Kernel density depends on its search radius in the same way. Report the area and the radius.
+
+Two. The weights are part of the answer. Contiguity, distance and k nearest neighbors can give different results for the same data. Try more than one, and say which you used.
+
+Three. Read Moran's I against its expected value, not zero. With no pattern, its expected value is minus one over n minus one, slightly below zero. And Geary's C runs the other way: its expected value is 1, and values below 1 mean clustering.
+
+Four. Hot spots and outliers come from different tools, and they need a correction. Getis-Ord Gi star finds hot and cold spots. Local Moran's I also finds outliers, like a high value among low ones. Testing every feature makes false positives likely, so use the false discovery rate correction.
+
+Five. Patterns among areas aren't patterns among people. The modifiable areal unit problem means results change with the size and boundaries of zones. The ecological fallacy reads a relationship among tracts as one among the people in them.
+
+So report your study area and radius, try more than one set of weights, compare to the expected value, correct for multiple tests, and remember what level your data describe.
 :::
 
 ## Summary

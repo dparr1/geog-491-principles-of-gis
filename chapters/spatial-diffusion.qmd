@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Calibrate and validate a spread model against observed spread, and explain why repeated runs, sensitivity analysis, and equifinality matter.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-035.png" aria-label="Chapter 14 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-035.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-035.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:18). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:18). Watch it in the online version of the book; the transcript follows.](../videos/V491-035.png){fig-alt="Title card of the Chapter 14 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 14, Spatial Diffusion and Spread Modeling. In this chapter, here are some key things to look for. Ideas, diseases, invasive species and wildfires all spread from where they are to where they aren't. How they spread tells you where to look next.
+
+You'll tell contagious, hierarchical, relocation and expansion diffusion apart on a map, and see what each implies.
+
+You'll run Hägerstrand's Monte Carlo model of innovation diffusion, with its mean information field, distance decay and barriers. Then you'll see why adoption follows an S-shaped curve over time while a front moves across space.
+
+Look for spatial epidemic models, SIR and SEIR, the basic reproduction number, and how a mobility network changes where an outbreak arrives. You'll also compare cellular automata, agent-based models and physical spread models.
+
+Finally, you'll calibrate and validate a spread model against what actually happened, and see why repeated runs and sensitivity analysis matter.
+:::
+
 Suppose an invasive insect that feeds on trees and vines is confirmed for the first time in North Carolina, at a rail yard in the Piedmont. The state's plant protection staff ask a GIS analyst two questions. Where is it likely to be next summer, so that survey crews know where to look? And where should they put quarantine checkpoints so that it doesn't hitch a ride on a truck or a train car to the coast or the mountains, far ahead of its natural spread?
 
 Those are questions about **spatial diffusion**, the spread of something (an idea, a product, a disease, a pest, a fire, a pollutant) from where it is to where it isn't yet. This chapter starts with the ways geographers describe spread and with Torsten Hägerstrand's Monte Carlo model, which turned diffusion into a simulation you can run. It then covers the S-shaped adoption curve, epidemic models on grids and networks, cellular automata, and physical spread, and it ends with how to check any of these models against what actually happened.
@@ -183,6 +215,46 @@ The basic reproduction number is the transmission rate divided by the recovery r
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-036.png" aria-label="Chapter 14 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-036.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-036.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:01). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:01). Watch it in the online version of the book; the transcript follows.](../videos/V491-036.png){fig-alt="Title card of the Chapter 14 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Spread models mix maps, chance and time, which makes them easy to over-read. These are the five that trip students up most.
+
+One. Contagious and hierarchical spread look different on a map. Contagious spread reaches the nearest places first, like a rumor between neighbors. Hierarchical spread jumps to large places first, like a store chain. Real spread often mixes both.
+
+Two. The mean information field is a set of chances, not counts. It gives the probability that an adopter's next contact lands in each nearby cell. Distance decay is built into those chances.
+
+Three. The S-curve flattens because contacts run out, not because adopters stop talking. Late in the spread, most of the people an adopter reaches have already adopted.
+
+Four. One run of a random model isn't a result. A Monte Carlo model gives a different answer with each seed. Run it many times, with fixed seeds so you can repeat them, and report the range of outcomes.
+
+Five. A good fit doesn't prove the mechanism. Two quite different sets of parameters can fit the observed spread equally well. That's called equifinality. Calibrate on part of the record, validate on the rest, and run a sensitivity analysis.
+
+So read the map for the kind of spread, treat the information field as chances, explain the S-curve with saturation, run random models many times, and don't take a good fit as proof.
 :::
 
 ## Summary

@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Apply Indigenous data sovereignty (the CARE principles, with FAIR for contrast), professional codes of ethics, and data licenses to a GIS project, including your own.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-049.png" aria-label="Chapter 20 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-049.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-049.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:14). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:14). Watch it in the online version of the book; the transcript follows.](../videos/V491-049.png){fig-alt="Title card of the Chapter 20 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 20, Ethics, Privacy, and Critical GIS. In this chapter, here are some key things to look for. Every map makes choices about who is shown, who is protected and who decides. This chapter asks you to make those choices on purpose.
+
+You'll see why location data can identify people, and how a map or a linked data set can reveal more than its maker intended. Then you'll protect people in point data with aggregation, suppression and geographic masking.
+
+You'll measure the trade-off between privacy and analytic accuracy.
+
+Look for critical GIS and counter-mapping, and for the HOLC redlining maps of the 1930s. You'll overlay them with present-day data, and say clearly what that overlay can and can't show.
+
+Finally, you'll apply Indigenous data sovereignty, professional codes of ethics and data licenses to a GIS project, including your own.
+:::
+
 Suppose the Orange County Health Department has the home addresses of the children who tested high for lead in their blood last year, and wants a public map that shows neighborhoods where testing should be expanded. A staff member suggests plotting each case as a dot, moved a little so no dot sits on a house. Can a dot that was moved a little still point to a child's home? And how far can you move it before the map stops showing where testing is needed?
 
 The same month, a neighborhood group in Durham asks for help with a presentation to the city council. They have heard that the federal government graded Durham's neighborhoods in the 1930s, and they want to lay that old map over today's tree canopy and summer heat. The overlay may well show a pattern. What would it prove, what wouldn't it, and how should the map say so?
@@ -200,6 +232,46 @@ AI tools are now part of GIS work, and they raise the same questions as any othe
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-050.png" aria-label="Chapter 20 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-050.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-050.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (1:59). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (1:59). Watch it in the online version of the book; the transcript follows.](../videos/V491-050.png){fig-alt="Title card of the Chapter 20 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Ethics questions rarely have one right answer, but some reasoning is clearly wrong. These are the five that trip students up most.
+
+One. Removing names doesn't make data anonymous. An address identifies a household. Small areas and linked data sets can identify people too, and a published map can be read back to homes.
+
+Two. The same masking distance protects rural people less. Where homes are far apart, few homes lie within the distance, so a dot still points to one house. Adaptive masking sets the distance from the density of homes.
+
+Three. A mask has to be tested both ways. Test protection, with the nearest-address attack and k-anonymity, and test usefulness, by rerunning the analysis on the masked data.
+
+Four. An overlay shows an association among areas, not a cause for each person. Tracts that overlap redlined neighborhoods may have higher asthma rates today. That doesn't show that redlining caused any one resident's asthma, and other explanations remain.
+
+Five. Open data can still harm. A license tells you what you may do, not what you should. Ask who benefits and who decides, as the CARE principles do, and remember that you're responsible for any AI-made result you use.
+
+So treat locations as personal, scale masks to density, test both protection and usefulness, read overlays as associations, and ask who benefits, not just what's allowed.
 :::
 
 ## Summary

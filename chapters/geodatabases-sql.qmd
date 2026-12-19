@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Find data on open data portals such as NC OneMap, and read and write metadata to the ISO 19115 and FGDC standards in ArcGIS Pro and ArcGIS Online.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-010.png" aria-label="Chapter 4 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-010.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-010.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:25). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:25). Watch it in the online version of the book; the transcript follows.](../videos/V491-010.png){fig-alt="Title card of the Chapter 4 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 4, Spatial Databases and Data Management. In this chapter, here are some key things to look for. Most real GIS questions start with tables, not maps, and a well-built database answers them faster and protects itself from bad data.
+
+You'll learn how a relational database links tables with primary and foreign keys, and how to read and write SQL that selects, joins and summarizes, including spatial predicates like ST_Intersects. A transit feed is the running example.
+
+You'll match SQL to ArcGIS Pro tools: Select By Attributes, definition queries and Select By Location. And you'll compare where data can live: shapefiles, file, mobile and enterprise geodatabases, and hosted feature layers.
+
+Look for ways a geodatabase refuses bad data: field types, domains, subtypes, relationship classes and attribute rules. Then you'll describe data quality, and test positional accuracy to a national standard.
+
+Finally, you'll find data on open portals like NC OneMap, and read and write metadata so the next person can decide whether to trust it.
+:::
+
 Imagine that a Durham city council member asks a simple question: what share of households without a car can walk to a bus that comes at least every 15 minutes in the morning? The answer is in public data. GoDurham publishes its schedule in a standard format that any GIS can read, and the Census Bureau counts households without a vehicle in every block group. But the schedule is not a map. It is a set of linked tables, tens of thousands of rows long, that say which bus stops where, when, and on which days. Getting from those tables to the council member's number takes a database way of thinking: keys, joins, filters, and summaries.
 
 Then a city planner reads your answer and asks three more questions. Which version of the schedule did you use? How far off could the bus stop locations be? And where can the planner see your layer, with a note on what it may and may not be used for? Those are questions about data management: where data come from, how good they are, where they are stored and shared, and how they are documented.
@@ -274,6 +306,46 @@ Multiply RMSE~r~ by 1.7308.
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-011.png" aria-label="Chapter 4 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-011.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-011.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:10). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:10). Watch it in the online version of the book; the transcript follows.](../videos/V491-011.png){fig-alt="Title card of the Chapter 4 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Databases reward care with small details. These are the five that trip students up most.
+
+One. Times in a transit feed aren't clock times. They're text. Times before 10 AM can drop the leading zero, like 7:15:00, and trips after midnight run past 24, like 25:10:00. Compare them as text and the order comes out wrong. Convert them to seconds after midnight first.
+
+Two. NULL isn't zero and isn't empty text. A where clause with equals NULL finds nothing. Use IS NULL. And NULL values drop out of averages and counts unless you plan for them.
+
+Three. A selection and a definition query aren't the same. Select By Attributes highlights rows, and the next tool you run may use only those. A definition query hides the other rows from the map, the table and every tool, until you remove it. Neither changes the data.
+
+Four. Precise isn't accurate, again. A bus stop stored to the millimeter but placed 15 meters from the real pole is precise but not accurate. Test accuracy with 20 or more checkpoints, report the RMSE or the national figure, and look for bias.
+
+Five. The right home depends on who edits. A file geodatabase suits one analyst. An enterprise geodatabase lets many people edit at once with versioning. A hosted feature layer lives in ArcGIS Online, and its storage uses credits.
+
+So check types and quotes, use IS NULL, know whether you've selected or filtered, test accuracy with checkpoints, and choose storage for the people who'll use it.
 :::
 
 ## Summary

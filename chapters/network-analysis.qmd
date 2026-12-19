@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Set up a location-allocation problem, choose between minimizing travel and maximizing coverage, and explain how the inputs shape the answer.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-032.png" aria-label="Chapter 13 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-032.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-032.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:15). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:15). Watch it in the online version of the book; the transcript follows.](../videos/V491-032.png){fig-alt="Title card of the Chapter 13 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 13, Network Analysis and Accessibility. In this chapter, here are some key things to look for. People don't travel in straight lines. They follow roads, and the time it takes shapes who can reach a clinic, a school or a grocery store.
+
+You'll see a road network as a graph of nodes and edges with impedance, and learn how a shortest path is found. Then you'll compare a network dataset in ArcGIS Pro with ArcGIS Online's routing services.
+
+You'll compare a drive-time service area with a straight-line buffer, and measure travel time from every neighborhood to its nearest facility.
+
+Look for the two-step floating catchment area, a score that weighs supply against demand.
+
+Finally, you'll choose sites with location-allocation, either to minimize travel or to cover as many people as possible, and see how the inputs shape the answer.
+:::
+
 Suppose a regional health council for Person, Caswell, and Orange counties has money for one new primary care clinic. Its members ask who lives more than 30 minutes by car from a clinic today, whether the clinics that do exist have enough doctors for the people around them, and which town would be the best place for the new one. A map of clinics with 10-mile circles drawn around them would answer none of these well. Roads, rivers, and county lines decide how long a drive takes, and a clinic with one doctor can't serve the same number of people as one with six.
 
 Those are questions about **movement along a network**. This chapter explains how ArcGIS Pro's Network Analyst represents roads, how it finds the quickest way between places, and how a handful of analyses built on those travel times (service areas, origin-destination matrices, accessibility scores, and location-allocation) can answer the council's three questions, and where they can mislead.
@@ -167,6 +199,46 @@ In step 2, a place's score is the sum of the ratios of every clinic it can reach
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-034.png" aria-label="Chapter 13 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-034.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-034.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:08). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:08). Watch it in the online version of the book; the transcript follows.](../videos/V491-034.png){fig-alt="Title card of the Chapter 13 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Network results look precise, but they rest on choices about origins, speeds and cutoffs. These are the five that trip students up most.
+
+One. A service area isn't a buffer. A fast road can carry a 15-minute drive much farther in one direction, while a river with no bridge can cut it short in another. Where roads are fast, sparse or cut by rivers, the two can differ a lot.
+
+Two. Connectivity matters. A road piece that isn't connected to the rest of the network makes every address on it unreachable. Check connectivity before you trust any result.
+
+Three. Put origins where people live. A block group's geometric center can fall in a field or a lake. Its center of population sits where people actually live. And summarize results for people, with population-weighted measures, not just for places.
+
+Four. A 2SFCA score is about balance, not size. Step one divides each facility's supply by the demand in its catchment. Step two adds up the ratios each place can reach. A town that reaches clinics with ratios of 2 and 3 per 10,000 scores 5.
+
+Five. Location-allocation answers the question you set. Minimizing travel and maximizing coverage can pick different sites, and the candidates, demand and cutoff shape the answer. Test more than one setting. And remember that routing services use credits for every solve.
+
+So don't swap buffers for service areas, check connectivity, start from where people live, read 2SFCA as balance, and test your location-allocation settings.
 :::
 
 ## Summary
