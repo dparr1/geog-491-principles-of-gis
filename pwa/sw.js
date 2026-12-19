@@ -47,6 +47,10 @@ self.addEventListener("activate", (event) => {
 function shouldHandle(request) {
   if (request.method !== "GET") return false;
   if (request.headers.has("authorization")) return false;
+  // Videos load in pieces (range requests), which the cache can't store, and
+  // some browsers won't play a video through a service worker. Let the
+  // browser fetch them directly.
+  if (request.headers.has("range") || request.destination === "video") return false;
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     return !url.pathname.startsWith("/admin");

@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Recognize the common ways maps mislead, and show the uncertainty of survey estimates, such as American Community Survey margins of error, on the map itself.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-045.png" aria-label="Chapter 18 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-045.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-045.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:11). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:11). Watch it in the online version of the book; the transcript follows.](../videos/V491-045.png){fig-alt="Title card of the Chapter 18 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 18, Cartography and Geovisualization: Beyond the Basics. In this chapter, here are some key things to look for. Every map is an argument. The same data can tell very different stories depending on how you classify, color and lay them out.
+
+You'll decide when a value must be normalized before mapping, and choose among choropleth, proportional symbol, dot density and cartogram maps.
+
+You'll see how equal interval, quantile and natural breaks place their breaks, and how each changes the story a map tells.
+
+Look for color: sequential, diverging and qualitative schemes, ColorBrewer, and checking a map for readers with color-vision deficiencies. Then you'll build a clear visual hierarchy in a layout.
+
+Finally, you'll recognize the common ways maps mislead, and show the uncertainty of survey estimates on the map itself.
+:::
+
 Suppose the share of households without a broadband internet subscription in each North Carolina county comes up at a General Assembly committee hearing. A reporter's map, made from one American Community Survey table, shows most of the coastal plain in dark red, a crisis from Halifax County to the Outer Banks. A map in an advocacy group's handout, made from the very same table, shows a pale state with a handful of dark counties scattered from the mountains to the coast. Committee members ask which map is right.
 
 Both are. The two cartographers chose different class breaks, different colors, and different numbers of classes, and each choice changed what the map seemed to say. This chapter goes beyond the basic map making of an intro course. It treats every symbology setting in ArcGIS Pro as a decision with consequences: how classification shapes the message, how color and type build a visual hierarchy, which thematic map type fits which kind of number, how maps lie, and how to show readers how much to trust what they see.
@@ -224,6 +256,46 @@ At the 90% confidence level, the margin of error is 1.645 times the standard err
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-046.png" aria-label="Chapter 18 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-046.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-046.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:04). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:04). Watch it in the online version of the book; the transcript follows.](../videos/V491-046.png){fig-alt="Title card of the Chapter 18 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Most map mistakes aren't errors in the data, they're choices that change the message. These are the five that trip students up most.
+
+One. Don't shade areas by counts. On a choropleth, big or populous areas look highest whatever their rate. Normalize counts into rates or densities first, or show counts with proportional symbols or dots.
+
+Two. Natural breaks change with the data. They fit each data set as well as they can, so two years mapped with their own natural breaks can't be compared. Use the same breaks on maps that will be shown together.
+
+Three. Proportional symbols scale by area, not radius. A county with four times the households should get a circle with four times the area. Four times the radius would make it sixteen times the area.
+
+Four. Match the color scheme to the data. Sequential suits low to high. Diverging suits data with a meaningful middle, like zero change. Qualitative suits categories. Avoid the rainbow, and check the map for color-vision deficiency and in grayscale.
+
+Five. Show the margin of error. American Community Survey estimates come with margins of error, often at the 90 percent level. Divide by 1.645 to get the standard error. Show unreliable estimates with patterns, transparency, or by withholding them.
+
+So normalize before you shade, keep breaks the same across maps you compare, size symbols by area, match color to the data, and put uncertainty on the map.
 :::
 
 ## Summary

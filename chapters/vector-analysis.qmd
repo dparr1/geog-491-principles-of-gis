@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Simplify lines and polygons with the Douglas-Peucker algorithm, and describe what simplification does to length, area, and shared boundaries.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-015.png" aria-label="Chapter 6 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-015.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-015.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:23). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:23). Watch it in the online version of the book; the transcript follows.](../videos/V491-015.png){fig-alt="Title card of the Chapter 6 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 6, Vector Analysis. In this chapter, here are some key things to look for. You've run overlays and buffers before. This chapter looks at what those tools actually do to shapes and attributes, and where their answers can go wrong.
+
+You'll see the overlay tools as set logic. Intersect is AND, Union is OR, Erase is NOT, Identity keeps all of one layer cut by the other, and Clip trims one layer to another's outline. You'll predict which pieces and attributes each one keeps.
+
+You'll learn where sliver polygons come from, and how to clean them up. Then you'll transfer attributes with a spatial join, choosing the match option and the merge rule.
+
+Look for areal interpolation: estimating counts for zones that don't line up with census units. You'll tell counts from rates, and see how dasymetric mapping improves the estimate.
+
+Finally, you'll answer proximity questions with buffers, Thiessen polygons and near tables, and simplify lines with the Douglas-Peucker algorithm.
+:::
+
 Suppose a watershed group in Orange and Durham counties is planning a stormwater campaign. It wants to knock on doors in each of the small watersheds that drain to the Eno River, so it needs the number of households in each one. It also wants to build a demonstration rain garden on public land: close to a stream, out of the floodplain, big enough to be worth the work, and near a school, so classes can visit. The census counts households in tracts and block groups, whose boundaries mostly follow roads. Watersheds follow ridges. The two sets of lines cut across each other everywhere.
 
 Both questions are **vector analysis**: combining layers of points, lines, and polygons to make new ones. This chapter covers the core operations behind them. **Overlay** combines polygons from two layers. A **spatial join** moves attributes between layers by location. **Areal interpolation** moves counts from one set of zones to another that doesn't line up with it. **Proximity** tools measure what is near what. And **generalization** decides how much detail a line needs to keep. You met most of the tools in GEOG 370. Here the questions are what each one assumes, and where its answer can quietly go wrong.
@@ -216,6 +248,46 @@ Multiply each tract's population by the share of its area inside the watershed, 
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-016.png" aria-label="Chapter 6 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-016.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-016.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:16). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:16). Watch it in the online version of the book; the transcript follows.](../videos/V491-016.png){fig-alt="Title card of the Chapter 6 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Overlay tools always give you an output, so it's easy to miss that it's the wrong one. These are the five that trip students up most.
+
+One. Clip, Intersect and Identity keep different things. Clip keeps only the first layer's attributes, trimmed to the second's outline. Intersect keeps only the overlap, with both layers' attributes. Identity keeps all of the first layer, cut and labeled by the second.
+
+Two. Overlay copies attributes, it doesn't split them. If a tract with 4,000 people is cut in half, both pieces still say 4,000. Only the shape fields, area and length, are recomputed. Splitting a count needs areal weighting.
+
+Three. Not every number can be split by area. Counts, like people or households, are spatially extensive, so you split them by area share and add them up. Rates and medians, like median household income, are spatially intensive, so you average them with count weights instead.
+
+Four. The spatial join match option decides the answer. A parcel that crosses a watershed divide can be assigned to both watersheds, to the closest, or to the one that covers most of it. One to one or one to many changes the row count too.
+
+Five. Slivers come from two versions of the same boundary. Fix the source if you can. A larger XY tolerance or Integrate can snap them away, but it also moves real boundaries. Eliminate merges slivers into their neighbors.
+
+So pick the overlay for the pieces and attributes you need, remember attributes are copies, split only counts by area, choose the match option on purpose, and fix slivers at the source.
 :::
 
 ## Summary

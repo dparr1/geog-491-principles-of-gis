@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Explain how subsurface voxel models, indoor maps, BIM, and digital twins extend GIS, and where realistic 3D can mislead.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-025.png" aria-label="Chapter 10 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-025.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-025.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:19). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:19). Watch it in the online version of the book; the transcript follows.](../videos/V491-025.png){fig-alt="Title card of the Chapter 10 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 10, 3D Modeling and Visualization. In this chapter, here are some key things to look for. 3D models are powerful at public meetings, and that's exactly why they need care. This chapter shows how they're built, what they can measure, and where they mislead.
+
+You'll tell 2.5D surfaces, true 3D multipatch features and volumetric voxels apart, and decide which one a question needs.
+
+You'll compare 3D data sources: lidar, photogrammetry, structure from motion with drone photos, and building information models. Then you'll extrude building footprints using heights from lidar, and place them on the CityGML levels of detail.
+
+Look for 3D analyses: line of sight, shadows, rooftop solar radiation, skylines and cut and fill volumes. You'll also set up local and global scenes, and share them to ArcGIS Online.
+
+Finally, you'll see how voxels, indoor maps and digital twins extend GIS, and how realistic 3D can persuade beyond its accuracy.
+:::
+
 Suppose a developer proposes an eight-story building on the south side of Franklin Street in downtown Chapel Hill. At the public hearing, people ask questions that a flat map can't answer. Would the building shade the sidewalk cafés across the street on winter afternoons? Would it rise above the trees in views from campus? And if the town is going to change its skyline anyway, which downtown roofs get enough sun to be worth covering with solar panels?
 
 Those are **three-dimensional** questions. This chapter builds on Chapter 9, which made elevation surfaces from lidar, and adds the third dimension to features: buildings with heights, models of what lies underground, and interiors. It explains where 3D data come from, how to build a model of a town from footprints and lidar, which analyses only make sense in 3D, and how to share a 3D scene on the web, along with the ways a realistic picture can promise more than its data hold.
@@ -185,6 +217,46 @@ On flat ground a shadow's length is the height divided by the tangent of the sun
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-026.png" aria-label="Chapter 10 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-026.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-026.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:09). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:09). Watch it in the online version of the book; the transcript follows.](../videos/V491-026.png){fig-alt="Title card of the Chapter 10 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Most of them come from assuming 3D data are more complete than they are. These are the five that trip students up most.
+
+One. Most 3D GIS data are really 2.5D. A DEM or TIN stores one height for each place, so it can't show a bridge with a street passing under it. That takes a multipatch, which is true 3D.
+
+Two. Building height isn't just the DSM. Subtract the DEM from the DSM to get the normalized DSM, the height above ground. Then use a high percentile inside each footprint, not the maximum, so antennas and rooftop equipment don't set the height.
+
+Three. Levels of detail count up from footprints. In CityGML, LOD0 is a footprint, LOD1 is a block, LOD2 adds roof shapes, and LOD4 adds interiors. An extruded footprint is LOD1, however good it looks.
+
+Four. Shadow length depends on the sun's angle. On flat ground, a shadow is the height divided by the tangent of the sun's angle. A 20 meter building with the sun at 45 degrees casts a 20 meter shadow. Lower sun, longer shadow.
+
+Five. Realistic doesn't mean accurate. Textures and lighting make a model look certain. Check its dates, roofs and trees, and show the public what the model can and can't support. And remember that hosted scene layers use storage, which costs credits.
+
+So know your dimension, measure height above ground carefully, name the level of detail, work out shadows from the sun's angle, and don't let realism stand in for accuracy.
 :::
 
 ## Summary

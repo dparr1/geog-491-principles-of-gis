@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Package a finished analysis, with its data, model or notebook, and documentation, so that it can be checked, shared, and archived.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-042.png" aria-label="Chapter 17 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-042.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-042.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:14). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:14). Watch it in the online version of the book; the transcript follows.](../videos/V491-042.png){fig-alt="Title card of the Chapter 17 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 17, Automation, Scripting, and Reproducible GIS. In this chapter, here are some key things to look for. If someone asked you to rerun last month's analysis, could you? This chapter is about building GIS work that you, and others, can repeat.
+
+You'll tell reproducibility from replicability, and organize an ArcGIS Pro project so someone else can rerun it.
+
+You'll build a model in ModelBuilder with parameters, inline variable substitution and an iterator, and export it to Python.
+
+Look for ArcPy: running tools, describing and listing data, reading and changing attributes with cursors, and handling errors in a loop over a folder. You'll also use notebooks and the ArcGIS API for Python, and schedule a notebook task.
+
+Finally, you'll package a finished analysis, with its data, model or notebook and documentation, so it can be checked, shared and archived.
+:::
+
 Suppose an analyst at the Durham County Department of Public Health has done two of the analyses from this book by hand: which census tracts are far from a supermarket (the proximity tools of Chapter 6) and how long people drive to a primary care clinic (Chapter 13). The director likes the maps and asks for more. Can they cover Orange, Wake, and Chatham Counties too? Can they be updated every quarter, when the state sends a new list of food retailers? And can the results go on the department's ArcGIS Online dashboard without someone exporting them by hand each time?
 
 Each request is easy to say and slow to do by clicking. Worse, the analyst can't quite remember which settings they used the first time, so a new run may not match the old one for reasons that have nothing to do with stores or clinics. This chapter is about turning work like that into a record that runs again: a model in ModelBuilder, a Python script with ArcPy, a notebook in ArcGIS Pro or ArcGIS Online, and finally a task that runs on a schedule. It is also where the book's thread on reproducibility comes together. Every lab so far has asked you to record your data and steps; here you will see why, and how to make that record do the work for you.
@@ -359,6 +391,46 @@ A mile is 1,609.344 meters.
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-044.png" aria-label="Chapter 17 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-044.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-044.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:06). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:06). Watch it in the online version of the book; the transcript follows.](../videos/V491-044.png){fig-alt="Title card of the Chapter 17 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Scripts save time, but small slips make them fail in confusing ways. These are the five that trip students up most.
+
+One. Reproducible and replicable aren't the same. Reproducible means the same data and methods give the same answer. Replicable means new data and the same methods give a consistent one. In geography, a failure to replicate can be a real difference between places, but only if the original is reproducible.
+
+Two. Absolute paths break projects. A path that starts with your own drive and user name won't exist on anyone else's computer. Use relative paths inside one project folder, and keep the raw data untouched.
+
+Three. Each cursor has one job. A search cursor reads rows. An update cursor changes them, row by row. An insert cursor adds new rows. Using the wrong one either fails or quietly does nothing.
+
+Four. Catch the right error. A failed geoprocessing tool raises arcpy dot ExecuteError. Catch it inside your loop and report which input failed, so one bad file doesn't stop the whole batch without telling you why.
+
+Five. ArcGIS Online changes are real. The ArcGIS API for Python publishes, shares and deletes real items, and decides who sees data. Notebooks that need ArcPy in ArcGIS Online use the Advanced runtime, which uses credits, and so do scheduled tasks.
+
+So know which kind of repeat you're claiming, use relative paths, pick the right cursor, catch ExecuteError, and treat online changes and credits with care.
 :::
 
 ## Summary

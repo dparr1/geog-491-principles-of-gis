@@ -16,6 +16,38 @@ By the end of this chapter you should be able to:
 5.  Assign every place to its cheapest source with Distance Allocation, and apply cost distance to wildlife corridors, routing, travel time, and movement in the past, testing how much the answer depends on the costs.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-020.png" aria-label="Chapter 8 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-020.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-020.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:17). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:17). Watch it in the online version of the book; the transcript follows.](../videos/V491-020.png){fig-alt="Title card of the Chapter 8 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 8, Cost Distance Modeling. In this chapter, here are some key things to look for. Straight lines are rarely how people, animals or water actually travel. Cost distance measures how hard it is to get somewhere, not just how far.
+
+You'll build a cost surface from land cover, slope, roads and barriers. Then you'll see how Distance Accumulation builds an accumulated cost surface and a back direction raster, and trace a least-cost path.
+
+You'll map a least-cost corridor, and see why a band of good options is often more useful than one best path.
+
+Look for direction. Uphill and downhill aren't the same, and Tobler's hiking function captures that. You'll also assign every place to its cheapest source with Distance Allocation.
+
+Finally, you'll apply cost distance to wildlife corridors, greenways and travel time, and test how much the answer depends on the costs you chose.
+:::
+
 Suppose a land trust in Orange County protects two forests about ten kilometers apart. Between them lie pastures, a growing subdivision, a creek with a wide floodplain, and Interstate 40. Wildlife biologists want to know which way a bobcat or a box turtle would most likely move from one forest to the other, and which parcels the trust should try to protect so that the animals still can. The county's parks staff have a related question: where could a greenway trail connect the two forests, cheaply and with gentle grades, and where could it get under the interstate?
 
 A ruler answers neither question. The straight line between the forests runs through houses and across six lanes of traffic. What the biologists and the planners need is a distance that counts how hard it is to cross each place, not only how far it is. That is **cost distance**. This chapter builds on the reclassification and weighted overlay of Chapter 7 to make cost surfaces, then shows how ArcGIS Pro turns a cost surface into accumulated costs, least-cost paths, corridors, and allocations, and where those results can mislead.
@@ -207,6 +239,46 @@ A step to an edge neighbor costs the cell size times the average of the two cell
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-021.png" aria-label="Chapter 8 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-021.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-021.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:14). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:14). Watch it in the online version of the book; the transcript follows.](../videos/V491-021.png){fig-alt="Title card of the Chapter 8 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Cost surfaces look like ordinary rasters, but each step means something specific. These are the five that trip students up most.
+
+One. A cost surface holds a rate, not a total. Each cell is the cost of crossing one unit of distance through that cell. The accumulated cost surface is where the totals live.
+
+Two. NoData is a wall, not a free pass. A cell with NoData in the cost surface is a barrier that paths go around. And a barrier drawn one cell wide on a diagonal leaves gaps a path can slip through, so make barriers at least two cells wide.
+
+Three. Step costs use the cell size and both cells. A step to an edge neighbor costs the cell size times the average of the two costs. With 30 meter cells and costs of 2 and 4, that's 30 times 3, or 90. Diagonal steps cost more, because they're longer.
+
+Four. A corridor cell's value is a route cost, not a cell cost. The Corridor tool adds the accumulated costs from both ends, so each cell shows the cost of the best route forced to pass through it. Cells within a margin of the best cost make the corridor.
+
+Five. Only relative costs move the path. Multiply every cost by 3 and the path stays put, while its total triples. What changes the path is how costs compare, so test those judgments with a sensitivity analysis.
+
+So read cost surfaces as rates, treat NoData as a barrier, count steps carefully, read corridors as route costs, and test your relative costs.
 :::
 
 ## Summary

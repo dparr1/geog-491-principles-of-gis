@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Explain why uncertainty is part of all geographic data, name its main sources, and describe how to report it honestly.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-001.png" aria-label="Chapter 1 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-001.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-001.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:35). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:35). Watch it in the online version of the book; the transcript follows.](../videos/V491-001.png){fig-alt="Title card of the Chapter 1 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 1, Foundations: Geographic Information Science. In this chapter, here are some key things to look for. Your first GIS course taught you to press the buttons. This book asks the questions behind them: why a tool works, when it fails, and how you know your answer is right.
+
+You'll meet the three threads that run through every chapter. Representation: what data keep and what they lose. Analysis and inference: methods as models with assumptions. And reproducibility: workflows other people can rerun. You'll also see how ArcGIS Pro and ArcGIS Online split the work.
+
+You'll learn what makes spatial data special. Tobler's First Law says near things are more related than distant things, and the world isn't the same everywhere. Both facts change how we analyze data.
+
+Look for the difference between fields and objects, and between cartographic scale, geographic scale, resolution and level of detail. Watch how a coastline gets longer as the ruler gets shorter.
+
+Finally, you'll see that uncertainty is part of all geographic data, and learn to report it honestly. By the end, you'll be able to explain why two careful analysts can get two different answers.
+:::
+
 Imagine two analysts given the same task: estimate how much of Orange County, North Carolina, lies within 100 meters of a stream. The first downloads a stream layer, buffers it, and reports 18 percent. The second uses a different stream layer, made at a finer scale, and reports 31 percent. Neither made a mistake with the software. Both pressed the right buttons. So which answer is right?
 
 Your introductory GIS course taught you how to press the buttons: load data, make a map, run a buffer or an overlay. This book asks the questions behind the buttons. *Why* does a tool work? *When* does it fail? And *how do you know* your answer is right? The answer to the stream question, as you'll see by the end of this chapter, is that both answers are correct for the data they used, and that the difference between them is not an error but a property of geographic information itself.
@@ -258,6 +290,46 @@ Positive autocorrelation means *similar* values sit together. On a checkerboard,
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-004.png" aria-label="Chapter 1 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-004.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-004.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:13). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:13). Watch it in the online version of the book; the transcript follows.](../videos/V491-004.png){fig-alt="Title card of the Chapter 1 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. These are the five ideas from this chapter that trip students up most.
+
+One. Large scale means a small area. A 1 to 24,000 map shows a small area in great detail, and a 1 to 1,000,000 map shows a large area with little detail. Geographers talking about a large-scale study usually mean the opposite: a big area. Say which kind of scale you mean.
+
+Two. Positive spatial autocorrelation means similar values sit together. A checkerboard, where every cell is unlike its neighbors, is negative autocorrelation, not positive. Ask what the neighbors look like, not how strong the colors are.
+
+Three. Precise isn't the same as accurate. A phone GPS coordinate with eight decimal places is very precise, but it can still be meters from the true spot. Precision is how finely you report a value. Accuracy is how close it is to the truth.
+
+Four. Fields and objects are views of the world, and raster and vector are ways to store it. You can store a field in vector, like contour lines, or objects in a raster. And converting between raster and vector changes areas, edges and connections.
+
+Five. Uncertainty isn't only measurement error. Where a forest ends and grassland begins is vague, even if you measure perfectly. Uncertainty also comes from how we define things, how we represent them and how we analyze them. Report it with the result.
+
+So keep these five in mind: which scale, which kind of autocorrelation, precise versus accurate, view versus storage, and where uncertainty comes from. They come back in every chapter.
 :::
 
 ## Summary

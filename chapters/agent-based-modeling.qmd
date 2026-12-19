@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Choose between an agent-based model, a cellular automaton, and an equation-based model for a given question.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-037.png" aria-label="Chapter 15 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-037.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-037.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:08). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:08). Watch it in the online version of the book; the transcript follows.](../videos/V491-037.png){fig-alt="Title card of the Chapter 15 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 15, Agent-Based Modeling. In this chapter, here are some key things to look for. Simple rules followed by many individuals can produce patterns that none of them intended. Agent-based models let you explore how.
+
+You'll see emergence in complex adaptive systems, and classic models like Schelling's segregation model, Sugarscape, predator and prey, and flocking.
+
+You'll describe a model by its agents, attributes, rules, environment and schedule, and write that description in the ODD protocol. Then you'll couple agents to GIS data: rasters, networks and parcels.
+
+Look for repeated runs, parameter sweeps and sensitivity analysis, and for the difference between verification, calibration and validation.
+
+Finally, you'll decide when an agent-based model fits a question better than a cellular automaton or an equation-based model.
+:::
+
 Suppose Dare County's emergency managers are planning for a strong hurricane on the Outer Banks in late summer, when visitors in rental houses can far outnumber year-round residents. They need to know how long an evacuation would take and where traffic would back up. A road map and the capacity of the bridges to the mainland are part of the answer, but not all of it. Each household decides for itself when to leave, which way to go, and whether to wait for a neighbor or a relative. Some leave at the first warning, some wait to see the forecast track, and some stay. The traffic jam on US 158 or US 64 is made by thousands of these decisions, and no one decides to make it.
 
 Questions like this one are about **many individuals acting and reacting**, and the patterns their actions make together. This chapter introduces **agent-based modeling (ABM)**, a way to simulate those individuals one by one in a GIS environment. It explains what an agent-based model is made of, the classic models that every modeler knows, how agents connect to GIS data, how to describe and test a model, and why you must run a model many times before you believe it. In the lab you will run Thomas Schelling's segregation model in an ArcGIS Pro notebook, on a grid and then on polygons.
@@ -205,6 +237,46 @@ Empty homes are not neighbors to compare with, so count only the occupied ones: 
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-039.png" aria-label="Chapter 15 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-039.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-039.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:00). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:00). Watch it in the online version of the book; the transcript follows.](../videos/V491-039.png){fig-alt="Title card of the Chapter 15 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Agent-based models are easy to build and hard to trust. These are the five that trip students up most.
+
+One. Emergent means unplanned. No agent is programmed to produce the pattern. It comes from many agents following their own rules and reacting to each other. In Schelling's model, mild preferences are enough to produce strong segregation.
+
+Two. Attributes and rules are different. An attribute is something an agent has, like its group. A rule is what it does, like moving when too few neighbors are like it. The environment is the world it acts in.
+
+Three. Verification, calibration and validation aren't the same. Verification checks that the code does what you meant. Calibration adjusts unknown parameters to fit observed data. Validation tests the model against data you didn't use for fitting.
+
+Four. One run isn't the model's answer. A stochastic model gives a different outcome with each random seed. Run it many times to see the distribution of outcomes, and use a parameter sweep to see which settings matter.
+
+Five. ArcGIS Pro doesn't run the agents. It has no agent-based modeling engine, so the rules run in Python in a notebook, while Pro supplies the data and maps and animates the results.
+
+So look for patterns no one planned, keep attributes and rules apart, verify, calibrate and validate separately, run many times, and let Python run the agents.
 :::
 
 ## Summary

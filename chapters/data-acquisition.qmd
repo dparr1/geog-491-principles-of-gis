@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Get data through files, web services, and APIs (WMS, WFS, ArcGIS REST, OGC API), follow its license, and record every source in a data inventory.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-012.png" aria-label="Chapter 5 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-012.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-012.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:29). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:29). Watch it in the online version of the book; the transcript follows.](../videos/V491-012.png){fig-alt="Title card of the Chapter 5 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 5, Data Acquisition and Creation. In this chapter, here are some key things to look for. Before you make data, look for it. And when you do make it, every method you use, from a scanned map to a phone in the field, comes with its own kind of error.
+
+You'll start with finding data and reading its license: public domain, Creative Commons, and OpenStreetMap's share-alike license. Then you'll georeference a scanned map with control points, and judge the fit with residuals, RMS error and checkpoints.
+
+You'll geocode addresses, read match scores and match rates, and see how far geocoded points can land from the real door. Then you'll learn how a GNSS receiver finds its position, and how differential correction improves it.
+
+Look for field collection with Field Maps and Survey123, and for ways to judge volunteered data like OpenStreetMap. Its quality depends on who has mapped where.
+
+Finally, you'll get data from web services and APIs, and record every source in a data inventory, so your work can be checked and repeated.
+:::
+
 Suppose a student is helping a Durham community history project map the Hayti neighborhood, for decades a center of Black business and community life in Durham, much of which was cleared in the 1960s and 1970s for urban renewal and the Durham Freeway. The project has a scanned city map from the early twentieth century, a list of businesses and churches typed from old city directories, a few dozen surviving buildings and historical markers that volunteers want to record on a walk, and today's streets and census tracts. None of it is a GIS layer yet. The scan is a picture with no coordinates. The addresses are text, and many of the streets they name are gone or renumbered. The walk will produce points only as good as the phones that record them.
 
 Most GIS courses start with data that someone else has already made. Real projects often start here, with sources that have to be found, fitted to the earth, matched, or collected by hand. This chapter covers the main ways data are acquired and created: finding existing data and reading its license, **georeferencing** scanned maps and images, **geocoding** addresses, collecting positions with **GNSS**, gathering data in the field with **ArcGIS Field Maps** and **Survey123**, using **volunteered geographic information** such as OpenStreetMap, and reading data from **web services and APIs**. Each method makes data with its own kind of error, and the chapter ends with the record you keep so that you, and anyone checking your work, can trace every layer to its source.
@@ -266,6 +298,46 @@ The first order polynomial has six coefficients, three for x and three for y. Ea
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-014.png" aria-label="Chapter 5 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-014.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-014.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:15). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:15). Watch it in the online version of the book; the transcript follows.](../videos/V491-014.png){fig-alt="Title card of the Chapter 5 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Each way of making data has a number that says how good it is, and it's easy to read the wrong one. These are the five that trip students up most.
+
+One. A low RMS error doesn't mean an accurate georeference. RMS measures how well the transformation fits its own control points. A third order transformation can bend the image to fit errors in those points. Check accuracy with independent checkpoints, and use the simplest transformation that fits, usually first order.
+
+Two. A match isn't a location. Street interpolation places an address along a street segment, so geocoded points can be tens of meters off in town and farther in the country. A status of T means two candidates tied. Report the match rate and rematch the problems.
+
+Three. A GNSS receiver needs four satellites, not three. It solves for three coordinates and its own clock error. And trees, buildings and poor satellite geometry make a fix worse. Differential correction works because a nearby base station sees nearly the same errors.
+
+Four. OpenStreetMap isn't equally good everywhere. It's often very accurate, but its completeness varies with who has mapped there. Test it in your own study area before you trust it.
+
+Five. A web service can change under you. A WMS sends pictures, not features you can analyze. And services update or disappear, so keep a dated copy of any data you need to reproduce an analysis, and record it in your inventory.
+
+So check accuracy with checkpoints, report match rates, know what limits GNSS, test volunteered data where you use it, and keep dated copies.
 :::
 
 ## Summary

@@ -17,6 +17,38 @@ By the end of this chapter you should be able to:
 6.  Compare file geodatabases, shapefiles, GeoPackages, Cloud-Optimized GeoTIFFs, and ArcGIS Online hosted feature, tile, and vector tile layers, and choose one for a task.
 :::
 
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-007.png" aria-label="Chapter 3 intro video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-007.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-007.mp4">Download the video</a> instead.
+</video>
+<figcaption>Chapter intro video (1:32). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Chapter intro video (1:32). Watch it in the online version of the book; the transcript follows.](../videos/V491-007.png){fig-alt="Title card of the Chapter 3 intro video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: chapter intro video
+
+Chapter 3, Data Models and Data Structures. In this chapter, here are some key things to look for. Every layer you load is stored in a particular way, and those storage choices decide which questions the software can answer, and how fast.
+
+You'll look inside the simple features geometry model: points, line strings and polygons made of rings. You'll learn what makes a geometry valid, and how XY resolution and tolerance decide when two vertices are the same.
+
+You'll name spatial relationships with the nine-intersection model, and match each one to an option in Select By Location and Spatial Join. Then you'll see topology two ways: as a planar graph that stores each shared boundary once, and as rules you check.
+
+Look for what defines a raster: cell size, extent, NoData, bit depth and compression. You'll compare rasters, lattices and TINs as ways to model a surface, and see how spatial indexes such as R-trees and quadtrees make queries fast.
+
+Finally, you'll compare file geodatabases, shapefiles, GeoPackages, Cloud-Optimized GeoTIFFs and ArcGIS Online hosted layers, so you can choose the right format for each job.
+:::
+
 A county tax office notices that two neighbors are both paying tax on the same 300-square-foot strip of land between their houses. Down the hall, a planner's Dissolve of the zoning layer leaves hundreds of thin slivers where districts should have met cleanly, and a colleague's buffer of the parcel layer fails with a message about an invalid geometry. None of these is a software bug. Each is a problem with how the shapes in a layer are built, and how they relate to their neighbors.
 
 GEOG 370 introduced vector and raster data, and showed you what topology errors look like: undershoots, overshoots, gaps, and overlaps. This chapter looks underneath. What exactly *is* a polygon, as far as the software is concerned? When does ArcGIS Pro decide that two points are in the same place? How does it know that two counties "touch"? How do professionals keep a layer of 80,000 parcels free of gaps and overlaps year after year? And why does the same query finish in a second on one copy of a layer and crawl on another?
@@ -237,6 +269,46 @@ Two shapes intersect if they share at least one point. A shape shares all of its
 
 ::: {.content-visible unless-format="html"}
 The interactive self-check questions for this chapter are in the online version of the book.
+:::
+
+## Muddiest points
+
+Now that you've worked through the chapter, this short video goes over the ideas from it that students most often find confusing.
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<figure class="chapter-video">
+<video controls preload="none" playsinline poster="../videos/V491-009.png" aria-label="Chapter 3 muddiest points video" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="../videos/V491-009.mp4" type="video/mp4">
+Your browser can't play this video. <a href="../videos/V491-009.mp4">Download the video</a> instead.
+</video>
+<figcaption>Muddiest points video (2:07). The transcript is below the video.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.content-visible unless-format="html"}
+![Muddiest points video (2:07). Watch it in the online version of the book; the transcript follows.](../videos/V491-009.png){fig-alt="Title card of the Chapter 3 muddiest points video." width="70%"}
+:::
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: muddiest points video
+
+Now that you've worked through the chapter, here are some things that students often struggle with. Data structures feel invisible until something breaks. These are the five that trip students up most.
+
+One. Ring order matters. In a shapefile or geodatabase, a polygon's outer ring runs clockwise and its holes run counterclockwise. Other formats can expect the opposite. A polygon that crosses itself or has its rings backward is invalid, and invalid geometry can break an analysis without warning.
+
+Two. Intersects includes the feature itself. If you select the counties that intersect Orange County, Orange County is in the answer, because a shape shares all of its points with itself. Use touches or share a line segment when you only want the neighbors.
+
+Three. Tolerance moves vertices. Tools that compare geometry snap vertices that are within the XY tolerance of each other. That can close tiny gaps, but a large tolerance also moves real boundaries.
+
+Four. A topology rule finds errors but doesn't fix them. Validating a geodatabase topology flags every overlap or gap. Then you fix each one, or mark it as an exception if it's real. Must Not Overlap is the rule that catches two parcels claiming the same land.
+
+Five. Compression isn't always harmless. Lossless compression keeps every value. Lossy compression, like JPEG, changes values to save space. That's fine for a picture, but not for elevation or any raster you'll measure.
+
+So check ring order and validity, remember that intersects includes itself, keep tolerance small, fix what topology finds, and keep lossy compression away from your measurements.
 :::
 
 ## Summary
