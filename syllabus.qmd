@@ -211,7 +211,7 @@ Every student starts the course with **1 token** that can be exchanged for some 
 
 - Turn in work late (the cost goes up the longer you wait).
 - Resubmit an exercise or capstone milestone (2 tokens per resubmission).
-- Replace an absence from class (2 tokens).
+- Replace an absence from class (3 tokens).
 
 ### Late and early work
 
