@@ -16,7 +16,7 @@ My teaching and research interests include volunteered geographic information, s
 
 This book is being written from the lectures for GEOG 491, Principles of GIS. It is a [Quarto](https://quarto.org) book, built the same way as my textbooks for GEOG 215, *Introduction to Spatial Data Science*, and GEOG 370, *Geographic Information Science*.
 
-The book’s content is derived from lectures and materials developed for the course over 15+ years of teaching. AI (mostly Claude) has been used to organize material, proofread, format, check for accessibility, manage data, and for building and testing interactive portions of the website. In some cases, AI has been used to generate conceptual images (not photos). Photos presented are either Public Domain or copyright-free and are attributed in the work. The accuracy and integrity of the data and insights presented are the sole responsibility of the author.
+The book’s content is derived from lectures and materials developed for the course over 15+ years of teaching. AI (mostly Claude) has been used to organize material, proofread, format, check for accessibility, manage data, and for building and testing interactive portions of the website. In some cases, AI has been used to generate conceptual images (not photos). The narration in the chapter videos is a computer-generated voice ([Kokoro](https://github.com/hexgrad/kokoro)) reading the transcripts printed below each video. Photos presented are either Public Domain or copyright-free and are attributed in the work. The accuracy and integrity of the data and insights presented are the sole responsibility of the author.
 
 ## About the cover
 
