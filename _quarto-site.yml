@@ -2,11 +2,13 @@
 # Used for geog491.org (`--profile geog491` turns this on too).
 project:
   resources:
-    # Course policy videos and their title cards, played on the Syllabus page.
+    # Course policy videos and their title cards, played on the Syllabus page,
+    # and the Rastie video on the Welcome page.
     # Listed here, not in _quarto.yml, because the public daveparr.com copy
     # has no course pages.
     - videos/course/*.mp4
     - videos/course/*.png
+    - videos/course/*.jpg
 
 book:
   # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, and Textbook
