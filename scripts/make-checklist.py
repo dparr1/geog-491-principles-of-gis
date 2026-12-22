@@ -17,8 +17,9 @@ scripts/make-schedule.py too), then run this script and commit the outputs.
 The Cloudflare build does not run it. Run it from the repository root.
 
 Ported from GEOG 370's scripts/make-checklist.py (December 2026): GEOG 491
-has no in-class exams, quads, or learning experiments, and one capstone
-project whose milestones link to Appendix A (capstone.qmd).
+has no learning experiments, and a capstone project whose milestones link to
+Appendix A (capstone.qmd). Exams and projects whose dates are still "TBD" in
+the JSON get no tasks; the page says they are still to come.
 
 The page's checkboxes are saved in the student's own browser
 (localStorage, key sds-checklist-<term>), so nothing is sent to the
@@ -111,7 +112,11 @@ def add(day, cat, text, detail="", link="", time="", order=None, when=""):
 
 
 # ------------------------------------------------ tasks from the schedule
-exams = {parse_day(e["day"]): e for e in SCHED["exams"]}
+exams = {parse_day(e["day"]): e for e in SCHED["exams"] if e["day"] != "TBD"}
+n_exams = len(SCHED["exams"])
+n_projects = sum(p["project"].startswith("Project ") for p in SCHED["projects"])
+exams_to_come = len(exams) < n_exams
+projects_to_come = any(p["milestones"] == "TBD" for p in SCHED["projects"])
 ex_ext = {e["name"]: e["extension"] for e in SCHED["exercises"]}
 final = SCHED["final_slot"]
 # The final exam slot is not published yet ("TBD"): sort it at the start of
@@ -340,7 +345,9 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 
 - **Readings:** {n_read} chapters, about {round(total_read / 60)} hours of reading in all (about {round(total_read / max(n_read, 1))} minutes a chapter). Reading times are estimates for a typical reader; yours may be shorter or longer.
 - **Exercises:** {n_ex} lab exercises, about an hour each, done in your weekly recitation or on your own, usually due on Mondays. Each has a free 4-day extension (shown with the task).
-- **Unit quizzes:** 7 online quizzes, one per unit, all due by the last day of classes. No in-class exams and no written final exam.
+- **Unit quizzes:** 7 online quizzes, one per unit, all due by the last day of classes.
+- **Exams:** {n_exams} short exams, on paper and in class. No written final exam.{' Dates are still to be announced and will be added to this list.' if exams_to_come else ''}
+- **Projects:** {n_projects} projects with your quad's support.{' Topics and dates are still to be announced and will be added to this list.' if projects_to_come else ''}
 - **Capstone:** one project in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
 
 """)
@@ -365,9 +372,9 @@ for wi, (title, anchor, wk) in enumerate(weeks):
 
 w("""## Any time {#sec-any-time}
 
-- **Resubmissions:** you can resubmit work up to 4 weeks after you first turned it in (2 tokens each; see [Tokens](syllabus.qmd#tokens)).
-- **Late work:** the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time.
-- **Stuck?** Try for 15 to 30 minutes, then ask: come to [office hours](office-hours.qmd) or ask a classmate.
+- **Resubmissions:** you can resubmit work up to 4 weeks after it was first due, and no later than the last day of class (2 tokens each; see [Tokens](syllabus.qmd#tokens)).
+- **Late work:** for exercises, projects, and capstone milestones, the first 4 days late are free; after that, late work costs tokens. After 13 days late it can't be turned in for the first time.
+- **Stuck?** Try for 15 to 30 minutes, then ask: come to [office hours](office-hours.qmd) or ask your quad.
 
 ```{=html}
 <script src="assets/checklist.js"></script>
@@ -468,8 +475,11 @@ run(p, " unless it says otherwise; exercises and projects go on Canvas. Read eac
 p = doc.add_paragraph()
 run(p, "At a glance: ", bold=True)
 run(p, f"{n_read} chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
-       "(about an hour each, free 4-day extension), 7 unit quizzes, and a capstone "
-       "project in six milestones with a talk in one of 3 presentation sessions.")
+       "(about an hour each, free 4-day extension), 7 unit quizzes, "
+       f"{n_exams} short in-class exams, {n_projects} projects, and a capstone "
+       "project in six milestones with a talk in one of 3 presentation sessions."
+       + (" Exam and project dates are still to be announced."
+          if exams_to_come or projects_to_come else ""))
 
 WIDTHS = [Inches(0.4), Inches(1.05), Inches(1.0), Inches(4.65)]
 for wi, (title, anchor, wk) in enumerate(weeks):
