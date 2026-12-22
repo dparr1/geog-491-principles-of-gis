@@ -61,7 +61,9 @@ Downloading the .ics file and importing it adds a copy that **won't** update whe
 
 ## At a glance {#sec-glance}
 
-### Capstone project and presentations
+### Projects, capstone, and presentations
+
+You do **three projects** with the support of your [quad](syllabus.qmd#your-quad). Their topics, milestones, and presentation dates are still to be announced and will be posted here.
 
 The capstone is your own project, built in six milestones across the semester (see the [Capstone Project Guide](capstone.qmd)). Everyone presents in one of the three presentation sessions at the end of classes.
 
@@ -69,9 +71,11 @@ The capstone is your own project, built in six milestones across the semester (s
 |:--|:--|:--|:--|
 | **Capstone project** | The whole course (Appendix A, Capstone Project Guide) | M1 project idea Mon Feb 1 · M2 proposal and data inventory Fri Feb 12 · M3 first analysis Wed Mar 3 · M4 draft results Mon Mar 29 · M5 full draft and peer review in class Fri Apr 9, written reviews Mon Apr 12 · M6 final files at the start of the final exam slot, Thu May 6 | Sessions 1 to 3: Wed Apr 21, Fri Apr 23, Mon Apr 26 |
 
-### Quizzes and the final exam slot
+### Exams and the final exam slot
 
-There are no in-class exams. Each unit ends with an online unit quiz, and all unit quizzes are due by the last day of classes. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
+There are **five short exams**, on paper and in class. Their dates and what each one covers are still to be announced and will be posted here.
+
+Each unit also ends with an online unit quiz, and all unit quizzes are due by the last day of classes. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
 
 ## Recitations and exercises {#sec-recitations}
 
@@ -543,7 +547,7 @@ No class and nothing due.
 
 ## Exercise due dates {#sec-exercises}
 
-Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens (see the [syllabus](syllabus.qmd#tokens)).
+Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. Projects and capstone milestones follow the same late policy (see the [syllabus](syllabus.qmd#late-and-early-work)).
 
 | # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |
 |:-:|:--|:--|:--|:--|:--|

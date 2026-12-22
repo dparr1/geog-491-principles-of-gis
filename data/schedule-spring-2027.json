@@ -61,13 +61,57 @@
  ],
  "projects": [
   {
+   "project": "Project 1",
+   "draws_on": "TBD",
+   "milestones": "TBD",
+   "presentation": "TBD"
+  },
+  {
+   "project": "Project 2",
+   "draws_on": "TBD",
+   "milestones": "TBD",
+   "presentation": "TBD"
+  },
+  {
+   "project": "Project 3",
+   "draws_on": "TBD",
+   "milestones": "TBD",
+   "presentation": "TBD"
+  },
+  {
    "project": "Capstone project",
    "draws_on": "The whole course (Appendix A, Capstone Project Guide)",
    "milestones": "M1 project idea Mon Feb 1 · M2 proposal and data inventory Fri Feb 12 · M3 first analysis Wed Mar 3 · M4 draft results Mon Mar 29 · M5 full draft and peer review in class Fri Apr 9, written reviews Mon Apr 12 · M6 final files at the start of the final exam slot, Thu May 6",
    "presentation": "Sessions 1 to 3: Wed Apr 21, Fri Apr 23, Mon Apr 26"
   }
  ],
- "exams": [],
+ "exams": [
+  {
+   "exam": "Exam 1",
+   "day": "TBD",
+   "covers": "TBD"
+  },
+  {
+   "exam": "Exam 2",
+   "day": "TBD",
+   "covers": "TBD"
+  },
+  {
+   "exam": "Exam 3",
+   "day": "TBD",
+   "covers": "TBD"
+  },
+  {
+   "exam": "Exam 4",
+   "day": "TBD",
+   "covers": "TBD"
+  },
+  {
+   "exam": "Exam 5",
+   "day": "TBD",
+   "covers": "TBD"
+  }
+ ],
  "recitation_weeks": [
   {
    "week": "2",

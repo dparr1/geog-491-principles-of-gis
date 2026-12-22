@@ -15,8 +15,9 @@ Ported from GEOG 491's scripts/make-schedule.py (December 2026). As in
 GEOG 491, each student is in one recitation section, so each section gets its
 own calendar with every class and due date plus only its own recitation.
 GEOG 491 differences: Monday (601) and Thursday (602) recitations, no laptop
-tags, no in-class exams, one capstone project, and a final exam slot that is
-already published. The data file is made by plan491.py (kept out of the repo).
+tags, a capstone project on top of the quad projects, and a final exam slot
+that is already published. An exam or project whose dates are still "TBD" in
+the JSON is announced as to come, and left out of the tables and calendars. The data file is made by plan491.py (kept out of the repo).
 Recitations without a start time in the JSON are all-day events until the
 times are set. While "draft" is true, the page says so at the top.
 
@@ -58,6 +59,9 @@ def parse_day(s):
     """'Wed Jan 6' -> date, or None for 'TBD' / 'none'."""
     m = re.match(r"\w{3} (\w{3}) (\d{1,2})", (s or "").strip())
     return dt.date(YEAR, MONTHS[m.group(1)], int(m.group(2))) if m else None
+
+
+NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 
 def hm(s):
@@ -199,30 +203,40 @@ Downloading the .ics file and importing it adds a copy that **won't** update whe
 """)
 
 w("## At a glance {#sec-glance}\n")
-w("### Capstone project and presentations\n")
+dated = [p for p in d["projects"] if p["milestones"] != "TBD"]
+n_projects = sum(p["project"].startswith("Project ") for p in d["projects"])
+w("### Projects, capstone, and presentations\n")
+w(f"You do **{NUMBER[n_projects]} projects** with the support of your [quad](syllabus.qmd#your-quad)."
+  + ("" if len(dated) == len(d["projects"]) else
+     " Their topics, milestones, and presentation dates are still to be announced and will be "
+     "posted here.")
+  + "\n")
 w("The capstone is your own project, built in six milestones across the semester (see the "
   "[Capstone Project Guide](capstone.qmd)). Everyone presents in one of the three presentation "
   "sessions at the end of classes.\n")
 w("| Project | Draws on | Milestones | Presentations |")
 w("|:--|:--|:--|:--|")
-for p in d["projects"]:
+for p in dated:
     w(f"| **{md_cell(p['project'])}** | {md_cell(p['draws_on'])} | "
       f"{md_cell(p['milestones'])} | {md_cell(p['presentation'])} |")
 w("")
-if d["exams"]:
-    w("### Exams\n")
+w("### Exams and the final exam slot\n")
+exams = [e for e in d["exams"] if parse_day(e["day"])]
+w(f"There are **{NUMBER[len(d['exams'])]} short exams**, on paper and in class."
+  + ("" if len(exams) == len(d["exams"]) else
+     " Their dates and what each one covers are still to be announced and will be posted here.")
+  + "\n")
+if exams:
     w("| Exam | Date | Covers |")
     w("|:--|:--|:--|")
-    for e in d["exams"]:
+    for e in exams:
         w(f"| **{e['exam']}** | {long_day(parse_day(e['day']))} | {e['covers']} |")
     w("")
-else:
-    fsl = d["final_slot"]
-    w("### Quizzes and the final exam slot\n")
-    w("There are no in-class exams. Each unit ends with an online unit quiz, and all unit quizzes "
-      "are due by the last day of classes. There is no written final exam: the capstone's final "
-      f"files are due at the start of our final exam slot, **{long_day(parse_day(fsl['day']))}, "
-      f"{clock(hm(fsl['start']))} to {clock(hm(fsl['end']))}** ({fsl['location']}).\n")
+fsl = d["final_slot"]
+w("Each unit also ends with an online unit quiz, and all unit quizzes are due by the last day "
+  "of classes. There is no written final exam: the capstone's final "
+  f"files are due at the start of our final exam slot, **{long_day(parse_day(fsl['day']))}, "
+  f"{clock(hm(fsl['start']))} to {clock(hm(fsl['end']))}** ({fsl['location']}).\n")
 
 w("## Recitations and exercises {#sec-recitations}\n")
 w("You are in **one** recitation section, and both sections do the same lab each week. "
@@ -272,8 +286,9 @@ for wk in d["weeks"]:
 
 w("## Exercise due dates {#sec-exercises}\n")
 w("Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise "
-  "has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens "
-  "(see the [syllabus](syllabus.qmd#tokens)).\n")
+  "has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. "
+  "Projects and capstone milestones follow the same late policy "
+  "(see the [syllabus](syllabus.qmd#late-and-early-work)).\n")
 w("| # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |")
 w("|:-:|:--|:--|:--|:--|:--|")
 for x in d["exercises"]:
