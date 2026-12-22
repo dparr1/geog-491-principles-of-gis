@@ -528,7 +528,7 @@ for wi, (title, anchor, wk) in enumerate(weeks):
 h = doc.add_paragraph(style="Heading 2")
 run(h, "Any time", bold=True, size=12, color=NAVY)
 for line in [
-    "Resubmissions: up to 4 weeks after you first turned the work in (2 tokens each).",
+    "Resubmissions: up to 4 weeks after the work was first due, and no later than the last day of class (2 tokens each).",
     "Late work: the first 4 days late are free; after that it costs tokens. After 13 days late it can't be turned in for the first time.",
     "Stuck? Try for 15 to 30 minutes, then ask: office hours or a classmate.",
 ]:
