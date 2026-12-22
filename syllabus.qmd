@@ -7,7 +7,7 @@ University of North Carolina at Chapel Hill
 <!--
   Draft for Spring 2027. Grading follows the specifications grading of
   geog370.org (ESRN marks, grade bundles, tokens), with this course's
-  components: 20 exercises, 7 unit quizzes, 5 exams, 3 projects, the capstone,
+  components: 20 exercises, 5 exams, 3 projects, the capstone,
   and a reflection essay. The bundle numbers are a proposal for Dr. Parr to
   set, and the exams and projects still need theirs. The course videos are the
   source for the exams, projects, quads, tokens, and late policy (December 2026).
@@ -114,7 +114,7 @@ These principles are a promise that goes both ways. What I expect from you, what
 
 ## Units and modules
 
-The course has seven units, 20 chapters, five short exams, three projects, and a capstone project that runs through all of the units. Each chapter has a graded lab exercise and a short quiz, some chapters add optional extra labs for practice, and each unit ends with a unit quiz.
+The course has seven units, 20 chapters, five short exams, three projects, and a capstone project that runs through all of the units. Each chapter has a graded lab exercise and a short quiz, some chapters add optional extra labs for practice, and each unit ends with a practice quiz.
 
 | Unit | Chapter | Lab and quiz |
 |:--|:--|:--|
@@ -238,7 +238,6 @@ This course uses ***specifications grading***, as in GEOG 370. Instead of points
 | Component | Total | Assessed |
 |:--|:-:|:--|
 | Lab exercises | 20 | ESRN, from the exercise's 15 points (see [Lab exercises](#lab-exercises)) |
-| Unit quizzes | 7 | Pass at 100%; retake once a day |
 | Exams | 5 | Short, on paper, in class |
 | Projects | 3 | ESRN |
 | Capstone milestones (M1 to M5) | 5 | ESRN, against the [capstone guide](capstone.qmd) |
@@ -259,16 +258,16 @@ You must meet **every** requirement in a row to earn that grade.
 :::
 
 ::: grade-bundles
-| Final grade | Reflection essay (1) | Unit quizzes (7) | Exercises scored S or E (20) | Absences allowed | Capstone milestones scored S or E (5) | Capstone final (M6) | Capstone presentation |
-|:------:|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
-| A | 1 | 7 | 18 | 3 | 5 | E | 1 |
-| A- | 1 | 7 | 17 | 4 | 5 | S | 1 |
-| B+ | 1 | 6 | 16 | 5 | 4 | S | 1 |
-| B | 1 | 6 | 15 | 6 | 4 | S | 1 |
-| C+ | 1 | 5 | 13 | 7 | 3 | – | 0 |
-| C | 1 | 5 | 11 | – | 2 | – | 0 |
-| D | 1 | 4 | 8 | – | 0 | – | 0 |
-| F | 0 | 0 | 0 | – | 0 | – | 0 |
+| Final grade | Reflection essay (1) | Exercises scored S or E (20) | Absences allowed | Capstone milestones scored S or E (5) | Capstone final (M6) | Capstone presentation |
+|:------:|:------:|:------:|:------:|:------:|:------:|:------:|
+| A | 1 | 18 | 3 | 5 | E | 1 |
+| A- | 1 | 17 | 4 | 5 | S | 1 |
+| B+ | 1 | 16 | 5 | 4 | S | 1 |
+| B | 1 | 15 | 6 | 4 | S | 1 |
+| C+ | 1 | 13 | 7 | 3 | – | 0 |
+| C | 1 | 11 | – | 2 | – | 0 |
+| D | 1 | 8 | – | 0 | – | 0 |
+| F | 0 | 0 | – | 0 | – | 0 |
 :::
 
 Exercises, projects, capstone milestones, and the capstone final are assessed on this scale (the number is how each mark appears in the Canvas gradebook):
@@ -286,13 +285,9 @@ Each of the 20 chapters has a graded lab exercise, in ArcGIS Pro (the Chapter 19
 
 Some chapters also have optional extra labs (listed in [Units and modules](#units-and-modules)). They are for practice and are not among the 20 graded exercises.
 
-### Unit quizzes
-
-There are 7 online **unit quizzes**, one at the end of each unit, each with 20 questions drawn from that unit's chapter quizzes. They are untimed, and you may retake a quiz once a day. To pass a quiz, you need 100% correct. Every unit quiz is due by the last day of class, **Monday, April 26**. The short chapter quizzes are for practice and don't count toward your grade.
-
 ### Exams
 
-There are five short exams, on paper and in class. There is no written final exam. The date of each exam and what it covers will be posted on the [Schedule](schedule.qmd).
+There are five short exams, on paper and in class. There is no written final exam. To practice, use the short quiz at the end of each chapter and the longer quiz at the end of each unit. They are on this site, you can take them as many times as you like, and they don't count toward your grade. The date of each exam and what it covers will be posted on the [Schedule](schedule.qmd).
 
 ### Projects
 
@@ -375,7 +370,6 @@ Every student starts the course with **1 token** that can be exchanged for some 
 **Earn tokens by:**
 
 - Being in the course: everyone starts with 1.
-- Turning in an exercise or capstone milestone at least 3 days before it is due.
 - Getting an Excellent mark on a project (projects only, not exercises or other smaller work).
 - Coming to class and taking part in class activities, including Poll Everywhere questions.
 - At the instructor's discretion: for example, asking good questions, helping classmates, or sharing relevant, cool class-related things.
@@ -386,7 +380,7 @@ Every student starts the course with **1 token** that can be exchanged for some 
 - Revise and resubmit an exercise, project, or capstone milestone (2 tokens per resubmission).
 - Replace an absence from class (3 tokens).
 
-### Late and early work
+### Late work
 
 ```{=html}
 <figure class="course-video">

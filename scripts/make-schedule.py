@@ -154,7 +154,7 @@ w(f"This is the day-by-day plan for GEOG 491 in {d['term']}. We meet "
 w("Dates can change. Changes are announced in class and on Canvas, and this page and the "
   "calendars below are updated to match.\n")
 w("Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every reading "
-  "(with about how long it takes), exercise, quiz, and capstone task in order, with boxes to "
+  "(with about how long it takes), exercise, exam, and capstone task in order, with boxes to "
   "tick off and a printable PDF.\n")
 
 cal_rows = "\n".join(
@@ -233,8 +233,8 @@ if exams:
         w(f"| **{e['exam']}** | {long_day(parse_day(e['day']))} | {e['covers']} |")
     w("")
 fsl = d["final_slot"]
-w("Each unit also ends with an online unit quiz, and all unit quizzes are due by the last day "
-  "of classes. There is no written final exam: the capstone's final "
+w("The chapter and unit quizzes on this site are practice for the exams and don't count toward "
+  "your grade. There is no written final exam: the capstone's final "
   f"files are due at the start of our final exam slot, **{long_day(parse_day(fsl['day']))}, "
   f"{clock(hm(fsl['start']))} to {clock(hm(fsl['end']))}** ({fsl['location']}).\n")
 
@@ -288,7 +288,7 @@ w("## Exercise due dates {#sec-exercises}\n")
 w("Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise "
   "has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. "
   "Projects and capstone milestones follow the same late policy "
-  "(see the [syllabus](syllabus.qmd#late-and-early-work)).\n")
+  "(see the [syllabus](syllabus.qmd#late-work)).\n")
 w("| # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |")
 w("|:-:|:--|:--|:--|:--|:--|")
 for x in d["exercises"]:

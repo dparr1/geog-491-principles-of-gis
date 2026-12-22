@@ -5,7 +5,7 @@
 
 Reads  data/schedule-spring-2027.json   (readings, exercises, capstone
                                           milestones, presentations)
-       data/checklist-spring-2027.json  (setup, unit quiz and other
+       data/checklist-spring-2027.json  (setup and other
                                           course tasks)
        chapters/*.qmd                   (the "Estimated reading time" line)
 Writes checklist.qmd                              (Course > Checklist page)
@@ -313,7 +313,7 @@ w(f"""# Semester Checklist {{.unnumbered}}
 -->
 ```
 
-Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, unit quizzes, capstone milestones, and presentations. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
+Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, exams, capstone milestones, and presentations. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
 
 Everything is due at **5 pm Eastern** unless it says otherwise, and exercises and capstone milestones are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
 
@@ -345,8 +345,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 
 - **Readings:** {n_read} chapters, about {round(total_read / 60)} hours of reading in all (about {round(total_read / max(n_read, 1))} minutes a chapter). Reading times are estimates for a typical reader; yours may be shorter or longer.
 - **Exercises:** {n_ex} lab exercises, about an hour each, done in your weekly recitation or on your own, usually due on Mondays. Each has a free 4-day extension (shown with the task).
-- **Unit quizzes:** 7 online quizzes, one per unit, all due by the last day of classes.
-- **Exams:** {n_exams} short exams, on paper and in class. No written final exam.{' Dates are still to be announced and will be added to this list.' if exams_to_come else ''}
+- **Exams:** {n_exams} short exams, on paper and in class. No written final exam. The chapter and unit quizzes are practice and don't count toward your grade.{' Exam dates are still to be announced and will be added to this list.' if exams_to_come else ''}
 - **Projects:** {n_projects} projects with your quad's support.{' Topics and dates are still to be announced and will be added to this list.' if projects_to_come else ''}
 - **Capstone:** one project in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
 
@@ -475,7 +474,7 @@ run(p, " unless it says otherwise; exercises and projects go on Canvas. Read eac
 p = doc.add_paragraph()
 run(p, "At a glance: ", bold=True)
 run(p, f"{n_read} chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
-       "(about an hour each, free 4-day extension), 7 unit quizzes, "
+       "(about an hour each, free 4-day extension), "
        f"{n_exams} short in-class exams, {n_projects} projects, and a capstone "
        "project in six milestones with a talk in one of 3 presentation sessions."
        + (" Exam and project dates are still to be announced."

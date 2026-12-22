@@ -45,65 +45,10 @@
    "order": 0
   },
   {
-   "day": "Fri Jan 15",
-   "cat": "course",
-   "text": "Unit 1 quiz: Foundations, coordinates, and data models",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-1-quiz.html"
-  },
-  {
-   "day": "Fri Jan 29",
-   "cat": "course",
-   "text": "Unit 2 quiz: Spatial databases and data acquisition",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-2-quiz.html"
-  },
-  {
-   "day": "Fri Feb 12",
-   "cat": "course",
-   "text": "Unit 3 quiz: Vector, raster, and cost distance analysis",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-3-quiz.html"
-  },
-  {
-   "day": "Fri Feb 26",
-   "cat": "course",
-   "text": "Unit 4 quiz: Surfaces: terrain, 3D, and interpolation",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-4-quiz.html"
-  },
-  {
-   "day": "Wed Mar 17",
-   "cat": "course",
-   "text": "Unit 5 quiz: Spatial statistics and networks",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-5-quiz.html"
-  },
-  {
-   "day": "Fri Apr 2",
-   "cat": "course",
-   "text": "Unit 6 quiz: Modeling processes and remote sensing",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-6-quiz.html"
-  },
-  {
-   "day": "Mon Apr 19",
-   "cat": "course",
-   "text": "Unit 7 quiz: Automation, communication, and ethics",
-   "detail": "Recommended now, while the unit is fresh. All unit quizzes are due by Mon Apr 26. To pass, get every question right; you can retake it once a day.",
-   "link": "units/unit-7-quiz.html"
-  },
-  {
    "day": "Mon Apr 26",
    "cat": "course",
    "text": "Fill out the course evaluation",
    "detail": "Last day of classes. Your feedback shapes the next version of this course."
-  },
-  {
-   "day": "Mon Apr 26",
-   "cat": "course",
-   "text": "Last day for all unit quizzes",
-   "detail": "Every unit quiz you want to count must be passed by today."
   }
  ]
 }
