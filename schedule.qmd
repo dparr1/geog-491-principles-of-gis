@@ -17,7 +17,7 @@ This is the day-by-day plan for GEOG 491 in Spring 2027. We meet **Mondays, Wedn
 
 Dates can change. Changes are announced in class and on Canvas, and this page and the calendars below are updated to match.
 
-Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every reading (with about how long it takes), exercise, quiz, and capstone task in order, with boxes to tick off and a printable PDF.
+Want a to-do list instead? The [Semester Checklist](checklist.qmd) lists every reading (with about how long it takes), exercise, exam, and capstone task in order, with boxes to tick off and a printable PDF.
 
 ## Add the schedule to your calendar {#sec-calendar}
 
@@ -75,7 +75,7 @@ The capstone is your own project, built in six milestones across the semester (s
 
 There are **five short exams**, on paper and in class. Their dates and what each one covers are still to be announced and will be posted here.
 
-Each unit also ends with an online unit quiz, and all unit quizzes are due by the last day of classes. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
+The chapter and unit quizzes on this site are practice for the exams and don't count toward your grade. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
 
 ## Recitations and exercises {#sec-recitations}
 
@@ -547,7 +547,7 @@ No class and nothing due.
 
 ## Exercise due dates {#sec-exercises}
 
-Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. Projects and capstone milestones follow the same late policy (see the [syllabus](syllabus.qmd#late-and-early-work)).
+Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. Projects and capstone milestones follow the same late policy (see the [syllabus](syllabus.qmd#late-work)).
 
 | # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |
 |:-:|:--|:--|:--|:--|:--|
