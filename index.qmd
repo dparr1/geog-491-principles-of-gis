@@ -25,6 +25,36 @@ I'm here to support you every step of the way. Please reach out with any questio
 
 *Dr. Parr*
 
+```{=html}
+<figure class="course-video">
+<video controls preload="none" playsinline poster="videos/course/meet-rastie.jpg" aria-label="Video: Meet Rastie, your guide to GEOG 491" style="width: 100%; height: auto; aspect-ratio: 16 / 9;">
+<source src="videos/course/meet-rastie.mp4" type="video/mp4">
+Your browser can't play this video. <a href="videos/course/meet-rastie.mp4">Download the video</a> instead.
+</video>
+<figcaption>Meet Rastie, your guide to GEOG 491 (1:45). The transcript is below the video.</figcaption>
+</figure>
+```
+
+::: {.callout-note .video-transcript collapse="true" appearance="simple" icon=false}
+## Transcript: Meet Rastie
+
+Every great adventure starts with a book. This one is Principles of GIS, built for GEOG 491.
+
+Meet Rastie, your guide. And if it all feels like a lot at first? Even dragons hide under the textbook sometimes.
+
+But you won't do this alone. Rastie and friends work through the code and the labs together.
+
+Out in the world, spatial data is everywhere. Every tree, every trail, every place has a location. Because everything happens somewhere, and where it happens matters.
+
+And when the ideas finally click, it feels a little like magic. Rastie will be right there, pointing the way, chapter by chapter.
+
+In class, we ask questions, try things out, and learn by doing. Together, we turn data into maps that tell real stories. We celebrate the wins, big and small.
+
+And at the end of the day, rest up. Tomorrow, there's more to explore.
+
+*On screen at the end:* Welcome to GEOG 491, Principles of GIS. Dr. Parr, Geography and Environment, UNC Chapel Hill. See you in class!
+:::
+
 ## On this site
 
 | | |
