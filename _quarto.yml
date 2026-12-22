@@ -15,6 +15,9 @@ project:
     - assets/quiz/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
+    # Rastie pictures the course tutor shows when a student asks about Rastie
+    # (assets/tutor.html).
+    - assets/tutor/
     # Lab exercise handouts (Word) and the data posted for them. The
     # chapters/*-exercise.qmd pages link here (the same layout as geog370.org).
     - exercises/*.docx
