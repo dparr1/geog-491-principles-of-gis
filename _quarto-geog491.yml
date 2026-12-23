@@ -22,7 +22,7 @@ format:
       # Video viewing: which parts of embedded YouTube videos each signed-in
       # student played (admin page, Videos tab).
       - assets/video-tracking.html
-      # "Ask the tutor": the AI course tutor chat (supabase/functions/tutor/ in
+      # "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/ in
       # the GEOG 215 repo, which runs it for all three courses).
       - assets/tutor.html
 
