@@ -25,7 +25,7 @@ the course code and names changed:
 | `assets/quiz/` | The chapter quiz engine (results go to `record_chapter_quiz_answer`; the weekly top-ten leaderboard after each quiz comes from `quiz_week_leaderboard`; the daily quiz streak shown after the first quiz of the day comes from `quiz_day_streak`, section 15 of the GEOG 215 `setup.sql`). |
 | `assets/notifications.html` | The students' **Notifications** button (announcements as push notifications). |
 | `assets/video-tracking.html` | Video viewing: for signed-in students, records which parts of each embedded YouTube video they played on the site (`record_video_watch`, section 13 of `setup.sql`). The admin page's **Videos** tab shows it per video and per student. See *Video viewing* in the GEOG 215 repo's `supabase/README.md`. |
-| `assets/tutor.html` | **Ask the tutor**, the AI course tutor chat (see [Course tutor](#course-tutor)). |
+| `assets/tutor.html` | **Ask Rastie**, the AI course tutor chat (see [Course tutor](#course-tutor)). |
 | `scripts/build-tutor-index.py` | Splits this site's pages into passages and loads them into the tutor's search table as course `geog491` (run by `.github/workflows/tutor-index.yml`). |
 | `admin/index.html` | The admin page at https://geog491.org/admin/. It's the same page as geog215.org/admin/ (both show every course you teach); this copy shows GEOG 491's page titles and lists its quizzes in book order (`BOOK_ORDER`). It also has a **Weekly quizzes** tab (`admin_quiz_week`) that geog215.org/admin/ doesn't have yet. |
 
@@ -84,7 +84,7 @@ not under GEOG 215. Delete the test student afterwards.
 
 ## Course tutor
 
-**Ask the tutor** is the same AI tutor as geog215.org's (Claude Haiku 5.5),
+**Ask Rastie** is the same AI tutor as geog215.org's (Claude Haiku 5.5),
 answering from this site's pages. The `tutor` Edge Function, its rules
 (`supabase/functions/tutor/prompt.ts`) and the database (section 16 of
 `setup.sql`) live in the GEOG 215 repo and serve all three courses; see
@@ -99,7 +99,7 @@ Setting it up for GEOG 491 (once):
 2. **Load the pages:** run **Actions > Refresh the tutor's search index >
    Run workflow** once. After that it runs on every push to `main` that
    changes a page.
-3. **Test:** as an instructor you always see **Ask the tutor**. The admin
+3. **Test:** as an instructor you always see **Ask Rastie**. The admin
    page's **Tutor** tab (with GEOG 491 picked) shows the passage count,
    on/off for students, the daily limit and every conversation.
 4. **Privacy:** this repo's privacy page is version 1.2 with the tutor
