@@ -83,8 +83,8 @@ There are **five short exams**, on paper and in class, one on each of Units 2 th
 | **Exam 1** | Wednesday, February 3 | Unit 2, Ch 4 and 5 |
 | **Exam 2** | Wednesday, February 24 | Unit 3, Ch 6 to 8 |
 | **Exam 3** | Friday, March 5 | Unit 4, Ch 9 to 11 |
-| **Exam 4** | Monday, April 5 | Unit 5, Ch 12 and 13 |
-| **Exam 5** | Monday, April 19 | Unit 6, Ch 14 to 16 |
+| **Exam 4** | Wednesday, March 24 | Unit 5, Ch 12 and 13 |
+| **Exam 5** | Monday, April 5 | Unit 6, Ch 14 to 16 |
 
 The chapter and unit quizzes on this site are practice for the exams and don't count toward your grade. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
 
@@ -429,7 +429,7 @@ No class and nothing due.
 ::: {.sds-class}
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
 
-**In class:** Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.
+**In class:** **Project 3 check-in** with your quad. Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.
 
 **Laptop day:** bring your laptop to class.
 
@@ -439,10 +439,10 @@ No class and nothing due.
 
 :::
 
-::: {.sds-class}
+::: {.sds-class .sds-exam}
 [Wednesday, March 24]{.sds-class-day} [Class 29]{.sds-class-n}
 
-**In class:** Run Schelling's model by hand with coins on a checkerboard: how mild can preferences be and still sort the board?
+**In class:** **EXAM 4** (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Run Schelling's model by hand with coins on a checkerboard: how mild can preferences be and still sort the board?
 
 **Read before class:** [Ch 15 Agent-Based Modeling](chapters/agent-based-modeling.qmd) (first half)
 
@@ -490,7 +490,7 @@ No class and nothing due.
 ::: {.sds-class .sds-exam}
 [Monday, April 5]{.sds-class-day} [Class 33]{.sds-class-n}
 
-**In class:** **EXAM 4** (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.
+**In class:** **EXAM 5** (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.
 
 **Read before class:** [Ch 17 Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) (first half)
 
@@ -555,10 +555,10 @@ No class and nothing due.
 
 ### Week 15 · Apr 19 to 23
 
-::: {.sds-class .sds-exam}
+::: {.sds-class}
 [Monday, April 19]{.sds-class-day} [Class 39]{.sds-class-n}
 
-**In class:** **EXAM 5** (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
+**In class:** Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
 
 **Laptop day:** bring your laptop to class.
 

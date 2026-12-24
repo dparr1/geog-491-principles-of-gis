@@ -103,12 +103,12 @@
   },
   {
    "exam": "Exam 4",
-   "day": "Mon Apr 5",
+   "day": "Wed Mar 24",
    "covers": "Unit 5, Ch 12 and 13"
   },
   {
    "exam": "Exam 5",
-   "day": "Mon Apr 19",
+   "day": "Mon Apr 5",
    "covers": "Unit 6, Ch 14 to 16"
   }
  ],
@@ -566,7 +566,7 @@
      "class": "28",
      "day": "Mon Mar 22",
      "title": "Fronts, Curves, and Epidemics",
-     "in_class": "Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.",
+     "in_class": "**Project 3 check-in** with your quad. Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.",
      "read": "Ch 14 Spatial Diffusion and Spread Modeling (second half)",
      "due": [
       "Ex: Who Lives Far from a Clinic in Person, Caswell, and Orange? (Ch 13)",
@@ -578,7 +578,7 @@
      "class": "29",
      "day": "Wed Mar 24",
      "title": "Simple Rules, Surprising Patterns",
-     "in_class": "Run Schelling's model by hand with coins on a checkerboard: how mild can preferences be and still sort the board?",
+     "in_class": "EXAM 4 (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Run Schelling's model by hand with coins on a checkerboard: how mild can preferences be and still sort the board?",
      "read": "Ch 15 Agent-Based Modeling (first half)",
      "due": [
       "P3 Milestone 1: one-page claim and test plan"
@@ -628,7 +628,7 @@
      "class": "33",
      "day": "Mon Apr 5",
      "title": "What Makes an Analysis Reproducible?",
-     "in_class": "EXAM 4 (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.",
+     "in_class": "EXAM 5 (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.",
      "read": "Ch 17 Automation, Scripting, and Reproducible GIS (first half)",
      "due": [
       "Ex: Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro (Ch 15)"
@@ -697,7 +697,7 @@
      "class": "39",
      "day": "Mon Apr 19",
      "title": "Privacy and Location",
-     "in_class": "EXAM 5 (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.",
+     "in_class": "Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.",
      "read": "Ch 20 Ethics, Privacy, and Critical GIS",
      "due": [
       "Ex: Automating Food Access Across the Triangle (Ch 17)",

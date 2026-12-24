@@ -29,7 +29,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:class-20270106@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270106T122000
 DTEND;TZID=America/New_York:20270106T131000
 SUMMARY:GEOG 491: Why the Buttons Aren't Enough
@@ -42,7 +42,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270108@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270108T122000
 DTEND;TZID=America/New_York:20270108T131000
 SUMMARY:GEOG 491: Fields\, Objects\, and Scale
@@ -56,7 +56,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270111@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270111T122000
 DTEND;TZID=America/New_York:20270111T131000
 SUMMARY:GEOG 491: Where Is Anything\, Really?
@@ -70,7 +70,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270113@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270113T122000
 DTEND;TZID=America/New_York:20270113T131000
 SUMMARY:GEOG 491: Distortion You Can Measure
@@ -84,7 +84,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270115@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270115T122000
 DTEND;TZID=America/New_York:20270115T131000
 SUMMARY:GEOG 491: Geometry That Breaks
@@ -98,7 +98,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270120@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270120T122000
 DTEND;TZID=America/New_York:20270120T131000
 SUMMARY:GEOG 491: Asking a Geodatabase Questions
@@ -112,7 +112,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-recap-and-representation-ch-1-20270120@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270120T163000
 DTEND;TZID=America/New_York:20270120T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Recap and Representation (Ch 1)
@@ -125,7 +125,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-a-datum-and-projection-audit-of-north-carolina-ch-2-20270120@geo
  g491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270120T163000
 DTEND;TZID=America/New_York:20270120T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: A Datum and Projection Audit of North 
@@ -138,7 +138,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270122@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270122T122000
 DTEND;TZID=America/New_York:20270122T131000
 SUMMARY:GEOG 491: Is This Data Good Enough?
@@ -153,7 +153,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p1-milestone-1-question-and-data-inventory-20270122@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270122T163000
 DTEND;TZID=America/New_York:20270122T170000
 SUMMARY:GEOG 491 due 5 pm: Project 1 Milestone 1: question and data invento
@@ -165,7 +165,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270125@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270125T122000
 DTEND;TZID=America/New_York:20270125T131000
 SUMMARY:GEOG 491: Where Data Comes From
@@ -181,7 +181,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-fixing-a-broken-parcel-layer-ch-3-20270125@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270125T163000
 DTEND;TZID=America/New_York:20270125T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Fixing a Broken Parcel Layer (Ch 3)
@@ -194,7 +194,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-who-can-walk-to-frequent-transit-in-durham-ch-4-20270125@geog491
  .org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270125T163000
 DTEND;TZID=America/New_York:20270125T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Who Can Walk to Frequent Transit in Du
@@ -207,7 +207,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270127@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270127T122000
 DTEND;TZID=America/New_York:20270127T131000
 SUMMARY:GEOG 491: Addresses\, GPS\, and the Crowd
@@ -220,7 +220,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270129@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270129T122000
 DTEND;TZID=America/New_York:20270129T131000
 SUMMARY:GEOG 491: Lineage and the Data Inventory
@@ -235,7 +235,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-p1-milestone-2-draft-report-with-gap-table-and-draft-map-for-peer-r
  eview-20270129@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270129T163000
 DTEND;TZID=America/New_York:20270129T170000
 SUMMARY:GEOG 491 due 5 pm: Project 1 Milestone 2: draft report with gap tab
@@ -247,7 +247,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270201@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270201T122000
 DTEND;TZID=America/New_York:20270201T131000
 SUMMARY:GEOG 491: Overlay Is Set Logic
@@ -262,7 +262,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m1-project-idea-20270201@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270201T163000
 DTEND;TZID=America/New_York:20270201T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M1: Project idea
@@ -274,7 +274,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-old-chapel-hill-on-today-s-map-ch-5-20270201@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270201T163000
 DTEND;TZID=America/New_York:20270201T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Old Chapel Hill on Today's Map (Ch 5)
@@ -286,7 +286,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270203@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270203T122000
 DTEND;TZID=America/New_York:20270203T131000
 SUMMARY:GEOG 491: Exam 1 (first 30 min\, on paper)\; Map Algebra
@@ -300,7 +300,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270205@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270205T122000
 DTEND;TZID=America/New_York:20270205T131000
 SUMMARY:GEOG 491: Weighing Criteria
@@ -313,7 +313,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-1-final-20270205@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270205T163000
 DTEND;TZID=America/New_York:20270205T170000
 SUMMARY:GEOG 491 due 5 pm: Project 1 final
@@ -324,7 +324,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270210@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270210T122000
 DTEND;TZID=America/New_York:20270210T131000
 SUMMARY:GEOG 491: Project 1 talks\; The Cheapest Way Across
@@ -339,7 +339,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-households-by-watershed-and-a-rain-garden-site-ch-6-20270210@geo
  g491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270210T163000
 DTEND;TZID=America/New_York:20270210T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Households by Watershed and a Rain Gar
@@ -352,7 +352,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270212@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270212T122000
 DTEND;TZID=America/New_York:20270212T131000
 SUMMARY:GEOG 491: Corridors\, Not Just Paths
@@ -367,7 +367,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m2-proposal-and-data-inventory-20270212@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270212T163000
 DTEND;TZID=America/New_York:20270212T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M2: Proposal and data inventory
@@ -379,7 +379,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p1-peer-evaluation-form-e-20270212@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270212T163000
 DTEND;TZID=America/New_York:20270212T170000
 SUMMARY:GEOG 491 due 5 pm: Project 1 peer evaluation (Form E)
@@ -390,7 +390,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270215@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270215T122000
 DTEND;TZID=America/New_York:20270215T131000
 SUMMARY:GEOG 491: Surfaces from Lidar
@@ -406,7 +406,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-where-could-solar-farms-go-in-person-county-ch-7-20270215@geog49
  1.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270215T163000
 DTEND;TZID=America/New_York:20270215T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Where Could Solar Farms Go in Person C
@@ -419,7 +419,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270217@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270217T122000
 DTEND;TZID=America/New_York:20270217T131000
 SUMMARY:GEOG 491: Where Does the Water Go?
@@ -432,7 +432,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270219@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270219T122000
 DTEND;TZID=America/New_York:20270219T131000
 SUMMARY:GEOG 491: Streams\, Watersheds\, and Flood Maps
@@ -445,7 +445,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p2-milestone-1-one-page-decision-brief-20270219@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270219T163000
 DTEND;TZID=America/New_York:20270219T170000
 SUMMARY:GEOG 491 due 5 pm: Project 2 Milestone 1: one-page decision brief
@@ -456,7 +456,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270222@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270222T122000
 DTEND;TZID=America/New_York:20270222T131000
 SUMMARY:GEOG 491: Two and a Half Dimensions\, and Three
@@ -471,7 +471,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-a-least-cost-greenway-corridor-in-the-triangle-ch-8-20270222@geo
  g491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270222T163000
 DTEND;TZID=America/New_York:20270222T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: A Least-Cost Greenway Corridor in the 
@@ -484,7 +484,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270224@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270224T122000
 DTEND;TZID=America/New_York:20270224T131000
 SUMMARY:GEOG 491: Exam 2 (first 30 min\, on paper)\; Seeing in 3D
@@ -498,7 +498,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270226@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270226T122000
 DTEND;TZID=America/New_York:20270226T131000
 SUMMARY:GEOG 491: Filling In the Gaps
@@ -514,7 +514,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-p2-milestone-2-working-modelbuilder-model-and-printed-draft-map-for
  -peer-review-20270226@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270226T163000
 DTEND;TZID=America/New_York:20270226T170000
 SUMMARY:GEOG 491 due 5 pm: Project 2 Milestone 2: working ModelBuilder mode
@@ -526,7 +526,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270301@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270301T122000
 DTEND;TZID=America/New_York:20270301T131000
 SUMMARY:GEOG 491: Patterns in Points
@@ -543,7 +543,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-which-buildings-along-ellerbe-creek-sit-low-enough-to-flood-ch-9
  -20270301@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270301T163000
 DTEND;TZID=America/New_York:20270301T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Which Buildings Along Ellerbe Creek Si
@@ -556,7 +556,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-a-3d-model-of-downtown-chapel-hill-ch-10-20270301@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270301T163000
 DTEND;TZID=America/New_York:20270301T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: A 3D Model of Downtown Chapel Hill (Ch
@@ -569,7 +569,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270303@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270303T122000
 DTEND;TZID=America/New_York:20270303T131000
 SUMMARY:GEOG 491: Is It Clustered\, and Where?
@@ -583,7 +583,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m3-first-analysis-20270303@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270303T163000
 DTEND;TZID=America/New_York:20270303T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M3: First analysis
@@ -595,7 +595,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270305@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270305T122000
 DTEND;TZID=America/New_York:20270305T131000
 SUMMARY:GEOG 491: Exam 3 (first 30 min\, on paper)\; How Many Hot Spots Are
@@ -609,7 +609,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270315@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270315T122000
 DTEND;TZID=America/New_York:20270315T131000
 SUMMARY:GEOG 491: Networks Are Graphs
@@ -624,7 +624,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-how-hot-did-the-triangle-get-ch-11-20270315@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270315T163000
 DTEND;TZID=America/New_York:20270315T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: How Hot Did the Triangle Get? (Ch 11)
@@ -637,7 +637,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-where-are-the-diabetes-hot-spots-in-the-triangle-ch-12-20270315@
  geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270315T163000
 DTEND;TZID=America/New_York:20270315T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Where Are the Diabetes Hot Spots in th
@@ -650,7 +650,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270317@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270317T122000
 DTEND;TZID=America/New_York:20270317T131000
 SUMMARY:GEOG 491: Access Is More Than Distance
@@ -664,7 +664,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-2-final-20270317@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270317T163000
 DTEND;TZID=America/New_York:20270317T170000
 SUMMARY:GEOG 491 due 5 pm: Project 2 final
@@ -675,7 +675,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270319@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270319T122000
 DTEND;TZID=America/New_York:20270319T131000
 SUMMARY:GEOG 491: Project 2 talks\; How Ideas Spread
@@ -689,24 +689,24 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270322@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270322T122000
 DTEND;TZID=America/New_York:20270322T131000
 SUMMARY:GEOG 491: Fronts\, Curves\, and Epidemics
 LOCATION:Carolina Hall 220
-DESCRIPTION:In class: Plot the class game's adopters over time: find the S-
- curve and the moving front. Then compare a simple epidemic model with obse
- rved spread.\n\nLaptop day: bring your laptop to class.\n\nRead before cla
- ss: Ch 14 Spatial Diffusion and Spread Modeling (second half)\n\nDue today
-  by 5 pm: Ex: Who Lives Far from a Clinic in Person\, Caswell\, and Orange
- ? (Ch 13)\; Project 2 peer evaluation (Form E)\n\nFull schedule: https://g
- eog491.org/schedule.html
+DESCRIPTION:In class: Project 3 check-in with your quad. Plot the class gam
+ e's adopters over time: find the S-curve and the moving front. Then compar
+ e a simple epidemic model with observed spread.\n\nLaptop day: bring your 
+ laptop to class.\n\nRead before class: Ch 14 Spatial Diffusion and Spread 
+ Modeling (second half)\n\nDue today by 5 pm: Ex: Who Lives Far from a Clin
+ ic in Person\, Caswell\, and Orange? (Ch 13)\; Project 2 peer evaluation (
+ Form E)\n\nFull schedule: https://geog491.org/schedule.html
 URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-who-lives-far-from-a-clinic-in-person-caswell-and-orange-ch-13-2
  0270322@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270322T163000
 DTEND;TZID=America/New_York:20270322T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Who Lives Far from a Clinic in Person\
@@ -719,7 +719,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p2-peer-evaluation-form-e-20270322@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270322T163000
 DTEND;TZID=America/New_York:20270322T170000
 SUMMARY:GEOG 491 due 5 pm: Project 2 peer evaluation (Form E)
@@ -730,21 +730,23 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270324@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270324T122000
 DTEND;TZID=America/New_York:20270324T131000
-SUMMARY:GEOG 491: Simple Rules\, Surprising Patterns
+SUMMARY:GEOG 491: Exam 4 (first 30 min\, on paper)\; Simple Rules\, Surpris
+ ing Patterns
 LOCATION:Carolina Hall 220
-DESCRIPTION:In class: Run Schelling's model by hand with coins on a checker
- board: how mild can preferences be and still sort the board?\n\nRead befor
- e class: Ch 15 Agent-Based Modeling (first half)\n\nDue today by 5 pm: Pro
- ject 3 Milestone 1: one-page claim and test plan\n\nFull schedule: https:/
- /geog491.org/schedule.html
+DESCRIPTION:In class: EXAM 4 (first 30 minutes\, on paper): Unit 5\, Ch 12 
+ and 13. Then: Run Schelling's model by hand with coins on a checkerboard: 
+ how mild can preferences be and still sort the board?\n\nRead before class
+ : Ch 15 Agent-Based Modeling (first half)\n\nDue today by 5 pm: Project 3 
+ Milestone 1: one-page claim and test plan\n\nFull schedule: https://geog49
+ 1.org/schedule.html
 URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p3-milestone-1-one-page-claim-and-test-plan-20270324@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270324T163000
 DTEND;TZID=America/New_York:20270324T170000
 SUMMARY:GEOG 491 due 5 pm: Project 3 Milestone 1: one-page claim and test p
@@ -756,7 +758,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270329@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270329T122000
 DTEND;TZID=America/New_York:20270329T131000
 SUMMARY:GEOG 491: Is the Model Right?
@@ -771,7 +773,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m4-draft-results-20270329@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270329T163000
 DTEND;TZID=America/New_York:20270329T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M4: Draft results
@@ -784,7 +786,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-how-would-word-of-mouth-spread-rooftop-solar-ch-14-20270329@geog
  491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270329T163000
 DTEND;TZID=America/New_York:20270329T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: How Would Word of Mouth Spread Rooftop
@@ -797,7 +799,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270331@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270331T122000
 DTEND;TZID=America/New_York:20270331T131000
 SUMMARY:GEOG 491: Reading Imagery
@@ -810,7 +812,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270402@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270402T122000
 DTEND;TZID=America/New_York:20270402T131000
 SUMMARY:GEOG 491: How Accurate Is a Land Cover Map?
@@ -826,7 +828,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-p3-milestone-2-main-result-comparison-and-printed-draft-map-for-pee
  r-review-20270402@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270402T163000
 DTEND;TZID=America/New_York:20270402T170000
 SUMMARY:GEOG 491 due 5 pm: Project 3 Milestone 2: main result\, comparison\
@@ -838,25 +840,25 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270405@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270405T122000
 DTEND;TZID=America/New_York:20270405T131000
-SUMMARY:GEOG 491: Exam 4 (first 30 min\, on paper)\; What Makes an Analysis
+SUMMARY:GEOG 491: Exam 5 (first 30 min\, on paper)\; What Makes an Analysis
   Reproducible?
 LOCATION:Carolina Hall 220
-DESCRIPTION:In class: EXAM 4 (first 30 minutes\, on paper): Unit 5\, Ch 12 
- and 13. Then: Swap and rerun: try to repeat a classmate's short analysis f
- rom their notes alone. What was missing? Then sketch a food access model i
- n ModelBuilder together.\n\nRead before class: Ch 17 Automation\, Scriptin
- g\, and Reproducible GIS (first half)\n\nDue today by 5 pm: Ex: Mild Prefe
- rences\, Sharp Divides: Schelling's Model in ArcGIS Pro (Ch 15)\n\nFull sc
- hedule: https://geog491.org/schedule.html
+DESCRIPTION:In class: EXAM 5 (first 30 minutes\, on paper): Unit 6\, Ch 14 
+ to 16. Then: Swap and rerun: try to repeat a classmate's short analysis fr
+ om their notes alone. What was missing? Then sketch a food access model in
+  ModelBuilder together.\n\nRead before class: Ch 17 Automation\, Scripting
+ \, and Reproducible GIS (first half)\n\nDue today by 5 pm: Ex: Mild Prefer
+ ences\, Sharp Divides: Schelling's Model in ArcGIS Pro (Ch 15)\n\nFull sch
+ edule: https://geog491.org/schedule.html
 URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-mild-preferences-sharp-divides-schelling-s-model-in-arcgis-pro-c
  h-15-20270405@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270405T163000
 DTEND;TZID=America/New_York:20270405T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Mild Preferences\, Sharp Divides: Sche
@@ -869,7 +871,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270407@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270407T122000
 DTEND;TZID=America/New_York:20270407T131000
 SUMMARY:GEOG 491: From Model to Script
@@ -884,7 +886,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270409@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270409T122000
 DTEND;TZID=America/New_York:20270409T131000
 SUMMARY:GEOG 491: Capstone Peer Review Workshop
@@ -898,7 +900,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m5-full-draft-bring-it-to-the-workshop-and-post-it-on-canv
  as-by-5-pm-20270409@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270409T163000
 DTEND;TZID=America/New_York:20270409T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M5: Full draft (bring it to the worksho
@@ -911,7 +913,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270412@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270412T122000
 DTEND;TZID=America/New_York:20270412T131000
 SUMMARY:GEOG 491: Maps That Say What You Mean
@@ -927,7 +929,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m5-peer-reviews-of-two-classmates-drafts-20270412@geog491.
  org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270412T163000
 DTEND;TZID=America/New_York:20270412T170000
 SUMMARY:GEOG 491 due 5 pm: Capstone M5: Peer reviews of two classmates' dra
@@ -941,7 +943,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-how-much-of-the-new-hope-creek-watershed-has-been-paved-ch-16-20
  270412@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270412T163000
 DTEND;TZID=America/New_York:20270412T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: How Much of the New Hope Creek Watersh
@@ -954,7 +956,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270414@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270414T122000
 DTEND;TZID=America/New_York:20270414T131000
 SUMMARY:GEOG 491: From Analysis to Web Map
@@ -967,7 +969,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-project-3-final-20270414@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270414T163000
 DTEND;TZID=America/New_York:20270414T170000
 SUMMARY:GEOG 491 due 5 pm: Project 3 final
@@ -978,7 +980,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270416@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270416T122000
 DTEND;TZID=America/New_York:20270416T131000
 SUMMARY:GEOG 491: Project 3 talks\; Checking GeoAI
@@ -991,25 +993,24 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270419@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270419T122000
 DTEND;TZID=America/New_York:20270419T131000
-SUMMARY:GEOG 491: Exam 5 (first 30 min\, on paper)\; Privacy and Location
+SUMMARY:GEOG 491: Privacy and Location
 LOCATION:Carolina Hall 220
-DESCRIPTION:In class: EXAM 5 (first 30 minutes\, on paper): Unit 6\, Ch 14 
- to 16. Then: Could you find the person? A re-identification exercise with 
- geomasked points. Then read Durham's 1930s HOLC map beside today's data.\n
- \nLaptop day: bring your laptop to class.\n\nRead before class: Ch 20 Ethi
- cs\, Privacy\, and Critical GIS\n\nDue today by 5 pm: Ex: Automating Food 
- Access Across the Triangle (Ch 17)\; Ex: Mapping Broadband Gaps and Redesi
- gning a Poor Map (Ch 18)\; Project 3 peer evaluation (Form E)\n\nFull sche
- dule: https://geog491.org/schedule.html
+DESCRIPTION:In class: Could you find the person? A re-identification exerci
+ se with geomasked points. Then read Durham's 1930s HOLC map beside today's
+  data.\n\nLaptop day: bring your laptop to class.\n\nRead before class: Ch
+  20 Ethics\, Privacy\, and Critical GIS\n\nDue today by 5 pm: Ex: Automati
+ ng Food Access Across the Triangle (Ch 17)\; Ex: Mapping Broadband Gaps an
+ d Redesigning a Poor Map (Ch 18)\; Project 3 peer evaluation (Form E)\n\nF
+ ull schedule: https://geog491.org/schedule.html
 URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-automating-food-access-across-the-triangle-ch-17-20270419@geog49
  1.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270419T163000
 DTEND;TZID=America/New_York:20270419T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Automating Food Access Across the Tria
@@ -1023,7 +1024,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-mapping-broadband-gaps-and-redesigning-a-poor-map-ch-18-20270419
  @geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270419T163000
 DTEND;TZID=America/New_York:20270419T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Mapping Broadband Gaps and Redesigning
@@ -1036,7 +1037,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-p3-peer-evaluation-form-e-20270419@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270419T163000
 DTEND;TZID=America/New_York:20270419T170000
 SUMMARY:GEOG 491 due 5 pm: Project 3 peer evaluation (Form E)
@@ -1047,7 +1048,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270421@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270421T122000
 DTEND;TZID=America/New_York:20270421T131000
 SUMMARY:GEOG 491: Capstone Presentation Session 1
@@ -1058,7 +1059,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270423@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270423T122000
 DTEND;TZID=America/New_York:20270423T131000
 SUMMARY:GEOG 491: Capstone Presentation Session 2
@@ -1069,7 +1070,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270426@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270426T122000
 DTEND;TZID=America/New_York:20270426T131000
 SUMMARY:GEOG 491: Capstone Presentation Session 3
@@ -1084,7 +1085,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-a-clinic-access-dashboard-for-the-health-council-ch-19-20270426@
  geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270426T163000
 DTEND;TZID=America/New_York:20270426T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: A Clinic Access Dashboard for the Heal
@@ -1098,7 +1099,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-ex-hidden-homes-and-old-lines-geomasking-and-durham-s-redlining-map
  -ch-20-20270426@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270426T163000
 DTEND;TZID=America/New_York:20270426T170000
 SUMMARY:GEOG 491 due 5 pm: Exercise: Hidden Homes and Old Lines: Geomasking
@@ -1111,7 +1112,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:class-20270506@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270506T120000
 DTEND;TZID=America/New_York:20270506T150000
 SUMMARY:GEOG 491: Final exam slot (capstone final files due)
@@ -1126,7 +1127,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:due-capstone-m6-final-report-memo-web-map-and-project-package-20270506@
  geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270506T113000
 DTEND;TZID=America/New_York:20270506T120000
 SUMMARY:GEOG 491 due 12 pm: Capstone M6: Final report\, memo\, web map\, an
@@ -1139,7 +1140,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:due-reflection-essay-20270506@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270506T113000
 DTEND;TZID=America/New_York:20270506T120000
 SUMMARY:GEOG 491 due 12 pm: Reflection essay
@@ -1150,7 +1151,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270111@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270111T153500
 DTEND;TZID=America/New_York:20270111T162500
 SUMMARY:GEOG 491 recitation 601: Recap and Representation (Ch 1)
@@ -1165,7 +1166,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270125@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270125T153500
 DTEND;TZID=America/New_York:20270125T162500
 SUMMARY:GEOG 491 recitation 601: Old Chapel Hill on Today's Map (Ch 5)
@@ -1177,7 +1178,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270201@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270201T153500
 DTEND;TZID=America/New_York:20270201T162500
 SUMMARY:GEOG 491 recitation 601: Households by Watershed and a Rain Garden 
@@ -1191,7 +1192,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270215@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270215T153500
 DTEND;TZID=America/New_York:20270215T162500
 SUMMARY:GEOG 491 recitation 601: A Least-Cost Greenway Corridor in the Tria
@@ -1205,7 +1206,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270222@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270222T153500
 DTEND;TZID=America/New_York:20270222T162500
 SUMMARY:GEOG 491 recitation 601: Which Buildings Along Ellerbe Creek Sit Lo
@@ -1220,7 +1221,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270301@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270301T153500
 DTEND;TZID=America/New_York:20270301T162500
 SUMMARY:GEOG 491 recitation 601: How Hot Did the Triangle Get? (Ch 11)
@@ -1233,7 +1234,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270315@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270315T153500
 DTEND;TZID=America/New_York:20270315T162500
 SUMMARY:GEOG 491 recitation 601: Who Lives Far from a Clinic in Person\, Ca
@@ -1247,7 +1248,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270322@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270322T153500
 DTEND;TZID=America/New_York:20270322T162500
 SUMMARY:GEOG 491 recitation 601: How Would Word of Mouth Spread Rooftop Sol
@@ -1262,7 +1263,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270329@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270329T153500
 DTEND;TZID=America/New_York:20270329T162500
 SUMMARY:GEOG 491 recitation 601: Mild Preferences\, Sharp Divides: Schellin
@@ -1276,7 +1277,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270405@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270405T153500
 DTEND;TZID=America/New_York:20270405T162500
 SUMMARY:GEOG 491 recitation 601: How Much of the New Hope Creek Watershed H
@@ -1290,7 +1291,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270412@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270412T153500
 DTEND;TZID=America/New_York:20270412T162500
 SUMMARY:GEOG 491 recitation 601: Automating Food Access Across the Triangle
@@ -1305,7 +1306,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:rec601-20270419@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;TZID=America/New_York:20270419T153500
 DTEND;TZID=America/New_York:20270419T162500
 SUMMARY:GEOG 491 recitation 601: A Clinic Access Dashboard for the Health C
@@ -1320,7 +1321,7 @@ URL:https://geog491.org/schedule.html
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270118@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:GEOG 491: Martin Luther King Jr. Day\, no class (no Monday recitati
@@ -1331,7 +1332,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270208@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;VALUE=DATE:20270208
 DTEND;VALUE=DATE:20270209
 SUMMARY:GEOG 491: Well-Being Day\, no class (no Monday recitation)
@@ -1341,7 +1342,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270308@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;VALUE=DATE:20270308
 DTEND;VALUE=DATE:20270313
 SUMMARY:GEOG 491: Spring break\, no class
@@ -1351,7 +1352,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270325@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
 SUMMARY:GEOG 491: Well-Being Day\, no classes at UNC (no Thursday recitatio
@@ -1362,7 +1363,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:noclass-20270326@geog491.org
-DTSTAMP:20261224T025333Z
+DTSTAMP:20261224T025442Z
 DTSTART;VALUE=DATE:20270326
 DTEND;VALUE=DATE:20270327
 SUMMARY:GEOG 491: University holiday\, no class
