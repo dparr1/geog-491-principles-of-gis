@@ -508,6 +508,7 @@
     if (!user || !storedConsent()) return false;   // agreed to the privacy policy on this device
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("offline", null, SDS_COURSE);   // assets/exercise-release.html
     if (!$("sds-corner")) {
       const corner = document.createElement("div");
       corner.id = "sds-corner";
@@ -527,6 +528,7 @@
     demoCode.set("");   // a real sign-in replaces any class demo on this device
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("user", sb, SDS_COURSE);   // assets/exercise-release.html
     if (!$("sds-signout")) {
       const corner = document.createElement("div");
       corner.id = "sds-corner";
@@ -678,6 +680,7 @@
   function unlockDemo() {
     $("sds-gate").hidden = true;
     document.documentElement.classList.remove("sds-locked");
+    if (window.sdsExerciseRelease) window.sdsExerciseRelease("demo", sb, SDS_COURSE);   // assets/exercise-release.html
     if ($("sds-corner")) return;
     const corner = document.createElement("div");
     corner.id = "sds-corner";
