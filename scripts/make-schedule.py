@@ -265,7 +265,7 @@ for r in d["recitation_weeks"]:
 w("")
 
 w("## Day by day {#sec-days}\n")
-w("Exams, project talks, and capstone presentation sessions are highlighted. One class a week is a "
+w("Exams, project presentations, and capstone presentation sessions are highlighted. One class a week is a "
   "**laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.\n")
 for wk in d["weeks"]:
     w(f"### {wk['title']}\n")
@@ -275,7 +275,7 @@ for wk in d["weeks"]:
         day = parse_day(c["day"])
         inc = c["in_class"]
         kind = (" .sds-exam" if re.match(r"EXAM \d", inc)
-                else " .sds-present" if re.match(r"PRESENTATION|\*\*Project \d talks", inc)
+                else " .sds-present" if re.match(r"PRESENTATION|\*\*Project \d (talks|showcase)", inc)
                 else "")
         inc = re.sub(r"^(EXAM \d|PRESENTATION SESSION \d)", r"**\1**", inc)
         final = c["class"] == "final"
@@ -377,7 +377,7 @@ def short_summary(c):
     m = re.match(r"PRESENTATION SESSION (\d)", t)
     if m:
         return f"GEOG 491: Capstone Presentation Session {m.group(1)}"
-    m = re.match(r"\*\*(Project \d talks)", t)
+    m = re.match(r"\*\*(Project \d (?:talks|showcase))", t)
     if m:
         return f"GEOG 491: {m.group(1)}; {c['title']}"
     if c["class"] == "final":

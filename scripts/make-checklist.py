@@ -198,12 +198,13 @@ for wi, (title, anchor, w) in enumerate(weeks):
                 "Everyone comes. If you present today, have your talk and slides ready "
                 "before class (Appendix A, Milestone 6).", "capstone.html#sec-capstone-m6",
                 time="in class")
-        # Project talks and the Project 3 repeat test
-        m = re.match(r"\*\*Project (\d) talks", ic)
+        # Project talks (Project 1: a showcase) and the Project 3 repeat test
+        m = re.match(r"\*\*Project (\d) (talks|showcase)", ic)
         if m:
-            add(day, "present", f"Project {m.group(1)} talks",
+            add(day, "present", f"Project {m.group(1)} {m.group(2)}",
                 "Everyone comes. When it's your quad's turn, one member is drawn at random to "
-                "present, so have your talk and slides ready.", "quad-handbook.html", time="in class")
+                "present, so have your "
+                + ("talk and slides" if m.group(2) == "talks" else "showcase file") + " ready.", "quad-handbook.html", time="in class")
         m = re.match(r"\*\*Project (\d) repeat test", ic)
         if m:
             add(day, "project", f"Project {m.group(1)} repeat test",

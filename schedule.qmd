@@ -69,7 +69,7 @@ The capstone is your own project, built in six milestones across the semester (s
 
 | Project | Draws on | Milestones | Presentations |
 |:--|:--|:--|:--|
-| **Project 1: One Place, Two Answers** | Ch 1 to 5 | Kickoff Fri Jan 15 · M1 question and data inventory Fri Jan 22 · M2 draft report with gap table and draft map, peer review in class Fri Jan 29 · Final Fri Feb 5 · Peer evaluation Fri Feb 12 | Wed Feb 10 |
+| **Project 1: Teach It Your Way** | Ch 1 to 5 | Kickoff Fri Jan 15 · M1 pitch (one page) Fri Jan 22 · M2 rough cut, peer review in class Fri Jan 29 · Final Fri Feb 5 · Peer evaluation Fri Feb 12 | Showcase Wed Feb 10 |
 | **Project 2: A Decision You Can Defend** | Ch 6 to 11 | Kickoff Fri Feb 12 · M1 one-page decision brief Fri Feb 19 · M2 working ModelBuilder model and printed draft map, peer review in class Fri Feb 26 · Final Wed Mar 17 · Peer evaluation Mon Mar 22 | Fri Mar 19 |
 | **Project 3: Pattern or Chance?** | Ch 12 to 17 | Kickoff Fri Mar 19 · M1 one-page claim and test plan Wed Mar 24 · M2 main result, comparison, and printed draft map, peer review in class Fri Apr 2 · Repeat test in class Wed Apr 7 · Final Wed Apr 14 · Peer evaluation Mon Apr 19 | Fri Apr 16 |
 | **Capstone project** | The whole course (Appendix A, Capstone Project Guide) | M1 project idea Mon Feb 1 · M2 proposal and data inventory Fri Feb 12 · M3 first analysis Wed Mar 3 · M4 draft results Mon Mar 29 · M5 full draft and peer review in class Fri Apr 9, written reviews Mon Apr 12 · M6 final files at the start of the final exam slot, Thu May 6 | Sessions 1 to 3: Wed Apr 21, Fri Apr 23, Mon Apr 26 |
@@ -111,7 +111,7 @@ You are in **one** recitation section, and both sections do the same lab each we
 
 ## Day by day {#sec-days}
 
-Exams, project talks, and capstone presentation sessions are highlighted. One class a week is a **laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.
+Exams, project presentations, and capstone presentation sessions are highlighted. One class a week is a **laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.
 
 ### Week 1 · Jan 4 to 8 · Unit 1: Foundations, coordinates, and data models
 
@@ -186,7 +186,7 @@ Exams, project talks, and capstone presentation sessions are highlighted. One cl
 
 **Read before class:** [Ch 4 Spatial Databases and Data Management](chapters/geodatabases-sql.qmd) (second half)
 
-**Due by 5 pm:** Project 1 Milestone 1: question and data inventory
+**Due by 5 pm:** Project 1 Milestone 1: pitch (one page)
 
 :::
 
@@ -219,7 +219,7 @@ Exams, project talks, and capstone presentation sessions are highlighted. One cl
 
 **In class:** **Project 1 peer review** in your quad. Build a lineage table for your capstone data, and sharpen your project idea into a question the data can answer. Unit 2 wrap-up.
 
-**Due by 5 pm:** Project 1 Milestone 2: draft report with gap table and draft map, for peer review
+**Due by 5 pm:** Project 1 Milestone 2: rough cut (bring it to class for peer review)
 
 :::
 
@@ -263,7 +263,7 @@ Exams, project talks, and capstone presentation sessions are highlighted. One cl
 ::: {.sds-class .sds-present}
 [Wednesday, February 10]{.sds-class-day} [Class 14]{.sds-class-n}
 
-**In class:** **Project 1 talks.** Build a cost surface for a greenway on a printed grid, then trace accumulated cost and the least-cost path by hand.
+**In class:** **Project 1 showcase.** Build a cost surface for a greenway on a printed grid, then trace accumulated cost and the least-cost path by hand.
 
 **Read before class:** [Ch 8 Cost Distance Modeling](chapters/cost-distance.qmd) (first half)
 
