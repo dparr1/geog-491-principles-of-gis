@@ -7,6 +7,9 @@ format:
       # Google Tag Manager (GTM-N7TTC9J4), first so it loads early.
       - assets/google-tag-head.html
       - assets/auth-gate.html
+      # Exercise pages stay "coming soon" for students until released on the
+      # admin page's Exercises tab (setup.sql section 17).
+      - assets/exercise-release.html
       # Home-screen app: manifest, icons, iPhone tags, offline service worker.
       - assets/pwa-head.html
     # Google Tag Manager's noscript iframe, right after <body>.
