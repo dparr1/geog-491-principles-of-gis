@@ -115,6 +115,14 @@ def link_exercise(text, prefix="Exercise: "):
     return f"{prefix}{m.group(1)} (Ch {n})"
 
 
+def due_text(text):
+    """'P1 Milestone 1: ...', 'PROJECT 1 FINAL' and 'P1 peer evaluation (Form E)'
+    in the JSON, written out in full for the page and the calendars."""
+    text = re.sub(r"^P(\d) Milestone (\d)", r"Project \1 Milestone \2", text)
+    text = re.sub(r"^PROJECT (\d) FINAL$", r"Project \1 final", text)
+    return re.sub(r"^P(\d) peer evaluation", r"Project \1 peer evaluation", text)
+
+
 def md_cell(s):
     return s.replace("|", "\\|")
 
@@ -257,7 +265,7 @@ for r in d["recitation_weeks"]:
 w("")
 
 w("## Day by day {#sec-days}\n")
-w("Capstone presentation sessions are highlighted.\n")
+w("Exams, project talks, and capstone presentation sessions are highlighted.\n")
 for wk in d["weeks"]:
     w(f"### {wk['title']}\n")
     if not wk["classes"]:
@@ -266,7 +274,8 @@ for wk in d["weeks"]:
         day = parse_day(c["day"])
         inc = c["in_class"]
         kind = (" .sds-exam" if re.match(r"EXAM \d", inc)
-                else " .sds-present" if inc.startswith("PRESENTATION") else "")
+                else " .sds-present" if re.match(r"PRESENTATION|\*\*Project \d talks", inc)
+                else "")
         inc = re.sub(r"^(EXAM \d|PRESENTATION SESSION \d)", r"**\1**", inc)
         final = c["class"] == "final"
         fsl = d["final_slot"]
@@ -280,7 +289,7 @@ for wk in d["weeks"]:
         if c["read"]:
             w(f"**Read before class:** {link_chapters(c['read'])}\n")
         if c["due"]:
-            items = "; ".join(link_exercise(x) for x in c["due"])
+            items = "; ".join(link_exercise(due_text(x)) for x in c["due"])
             w(f"**{'Due at the start' if final else 'Due by 5 pm'}:** {items}\n")
         w(":::\n")
 
@@ -361,10 +370,13 @@ def short_summary(c):
     t = c["in_class"]
     m = re.match(r"EXAM (\d)", t)
     if m:
-        return f"GEOG 491: Exam {m.group(1)} (first 30 min, on paper)"
+        return f"GEOG 491: Exam {m.group(1)} (first 30 min, on paper); {c['title']}"
     m = re.match(r"PRESENTATION SESSION (\d)", t)
     if m:
         return f"GEOG 491: Capstone Presentation Session {m.group(1)}"
+    m = re.match(r"\*\*(Project \d talks)", t)
+    if m:
+        return f"GEOG 491: {m.group(1)}; {c['title']}"
     if c["class"] == "final":
         return "GEOG 491: Final exam slot (capstone final files due)"
     return f"GEOG 491: {c['title']}"
@@ -397,7 +409,7 @@ def build_ics(sec):
             what = item
             more = f"See the Capstone Project Guide: {SITE}/capstone.html"
         else:
-            what = item
+            what = due_text(item)
             more = "See the Schedule page."
         event(f"due-{slug(item)}-{day:%Y%m%d}", f"GEOG 491 due {clock(at)}: {what}",
               "DTSTART;" + local(day, start_t), "DTEND;" + local(day, at),
@@ -413,7 +425,7 @@ def build_ics(sec):
             if c["read"]:
                 desc.append(f"Read before class: {c['read']}")
             if c["due"]:
-                desc.append("Due today by 5 pm: " + "; ".join(c["due"]))
+                desc.append("Due today by 5 pm: " + "; ".join(due_text(x) for x in c["due"]))
             desc.append(f"Full schedule: {PAGE_URL}")
             summary = short_summary(c)
             if c["class"] == "final":

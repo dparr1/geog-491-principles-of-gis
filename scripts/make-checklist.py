@@ -130,7 +130,7 @@ unit_quiz = {i: f"units/unit-{i}-quiz.html" for i in range(1, 8)
 for i, p in enumerate(SCHED["projects"], 1):
     m = re.search(r"Kickoff (\w{3} \w{3} \d{1,2})", p["milestones"])
     if m:
-        title = re.sub(r"^P\d ", "", p["project"])
+        title = re.sub(r"^Project \d: ", "", p["project"])
         add(parse_day(m.group(1)), "project",
             f"Project {i} kickoff: {title}",
             f"In class. Read the Project {i} sheet and note every milestone date. "
@@ -182,12 +182,13 @@ for wi, (title, anchor, w) in enumerate(weeks):
         # Exam
         if day in exams:
             e = exams[day]
-            unit = re.match(r"Unit (\d+)", e["covers"])
-            q = unit_quiz.get(int(unit.group(1))) if unit else None
+            units = re.findall(r"\d+", re.match(r"Units? ([\d and]+)", e["covers"]).group(1))
+            # One unit links to its quiz; an exam on two units has no single page to link.
+            q = unit_quiz.get(int(units[0])) if len(units) == 1 else None
+            quizzes = " and ".join(f"Unit {u}" for u in units) + (" quiz" if len(units) == 1 else " quizzes")
             add(day, "exam", f"{e['exam']} in class ({e['covers']})",
                 "30 minutes, at the start of class. "
-                + (f"Practice with the Unit {unit.group(1)} quiz and the chapter quizzes."
-                   if unit else ""), q or "", time="in class")
+                f"Practice with the {quizzes} and the chapter quizzes.", q or "", time="in class")
         # Presentation sessions
         ic = c.get("in_class", "")
         m = re.match(r"PRESENTATION SESSION (\d)", ic)
@@ -197,6 +198,16 @@ for wi, (title, anchor, w) in enumerate(weeks):
                 "Everyone comes. If you present today, have your talk and slides ready "
                 "before class (Appendix A, Milestone 6).", "capstone.html#sec-capstone-m6",
                 time="in class")
+        # Project talks and the Project 3 repeat test
+        m = re.match(r"\*\*Project (\d) talks", ic)
+        if m:
+            add(day, "present", f"Project {m.group(1)} talks",
+                "Everyone comes. When it's your quad's turn, one member is drawn at random to "
+                "present, so have your talk and slides ready.", "quad-handbook.html", time="in class")
+        m = re.match(r"\*\*Project (\d) repeat test", ic)
+        if m:
+            add(day, "project", f"Project {m.group(1)} repeat test",
+                "See the project sheet for what to bring.", time="in class")
         # Due items
         for due in c.get("due", []):
             m = re.match(r"Ex: (.+) \(Ch (\d+)\)$", due)
@@ -230,7 +241,7 @@ for wi, (title, anchor, w) in enumerate(weeks):
             m = re.match(r"PROJECT (\d) FINAL", due)
             if m:
                 add(day, "project", f"Project {m.group(1)} final due",
-                    "Turn in everything the project sheet lists on Canvas (map layout as PDF, write-up, and slides).",
+                    "Turn in everything the project sheet lists on Canvas.",
                     time="5 pm")
                 continue
             m = re.match(r"P(\d) peer evaluation", due)
@@ -313,7 +324,7 @@ w(f"""# Semester Checklist {{.unnumbered}}
 -->
 ```
 
-Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, exams, capstone milestones, and presentations. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
+Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, exams, project and capstone milestones, and presentations. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
 
 Everything is due at **5 pm Eastern** unless it says otherwise, and exercises and capstone milestones are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
 
@@ -330,7 +341,8 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
     <button type="button" class="ck-filter" data-filter="all" aria-pressed="true">All</button>
     <button type="button" class="ck-filter" data-filter="read" aria-pressed="false">Readings</button>
     <button type="button" class="ck-filter" data-filter="exercise" aria-pressed="false">Exercises</button>
-    <button type="button" class="ck-filter" data-filter="project present" aria-pressed="false">Capstone &amp; presentations</button>
+    <button type="button" class="ck-filter" data-filter="exam" aria-pressed="false">Exams</button>
+    <button type="button" class="ck-filter" data-filter="project present quad" aria-pressed="false">Projects &amp; presentations</button>
     <button type="button" class="ck-filter" data-filter="setup course" aria-pressed="false">Setup &amp; course</button>
   </div>
   <div class="ck-actions">

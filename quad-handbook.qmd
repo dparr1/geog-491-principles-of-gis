@@ -16,7 +16,7 @@
 In this course you do **three individual projects**, and you do them inside a **quad**: a support team of four (sometimes three) classmates. Your quad gives you feedback at every milestone, helps you get unstuck, and presents with you. This handbook explains how quads work. The forms it mentions (A to E) are handed out separately, and each project's instructions say which form is due when. The [Start Here](start-here.qmd#your-quad) page has a short video about quads.
 
 ::: {.callout-note appearance="simple"}
-**Still to come:** project topics, milestone dates, and presentation days. They will be posted on the [Schedule](schedule.qmd) and announced in class and on Canvas.
+Project topics, milestone dates, and presentation days are on the [Schedule](schedule.qmd#sec-glance).
 :::
 
 ## Purpose
