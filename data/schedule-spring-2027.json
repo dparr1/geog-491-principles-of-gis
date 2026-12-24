@@ -61,10 +61,10 @@
  ],
  "projects": [
   {
-   "project": "Project 1: One Place, Two Answers",
+   "project": "Project 1: Teach It Your Way",
    "draws_on": "Ch 1 to 5",
-   "milestones": "Kickoff Fri Jan 15 · M1 question and data inventory Fri Jan 22 · M2 draft report with gap table and draft map, peer review in class Fri Jan 29 · Final Fri Feb 5 · Peer evaluation Fri Feb 12",
-   "presentation": "Wed Feb 10"
+   "milestones": "Kickoff Fri Jan 15 · M1 pitch (one page) Fri Jan 22 · M2 rough cut, peer review in class Fri Jan 29 · Final Fri Feb 5 · Peer evaluation Fri Feb 12",
+   "presentation": "Showcase Wed Feb 10"
   },
   {
    "project": "Project 2: A Decision You Can Defend",
@@ -314,7 +314,7 @@
      "in_class": "Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support.",
      "read": "Ch 4 Spatial Databases and Data Management (second half)",
      "due": [
-      "P1 Milestone 1: question and data inventory"
+      "P1 Milestone 1: pitch (one page)"
      ],
      "laptop": true
     }
@@ -350,7 +350,7 @@
      "in_class": "**Project 1 peer review** in your quad. Build a lineage table for your capstone data, and sharpen your project idea into a question the data can answer. Unit 2 wrap-up.",
      "read": "",
      "due": [
-      "P1 Milestone 2: draft report with gap table and draft map, for peer review"
+      "P1 Milestone 2: rough cut (bring it to class for peer review)"
      ]
     }
    ]
@@ -397,7 +397,7 @@
      "class": "14",
      "day": "Wed Feb 10",
      "title": "The Cheapest Way Across",
-     "in_class": "**Project 1 talks.** Build a cost surface for a greenway on a printed grid, then trace accumulated cost and the least-cost path by hand.",
+     "in_class": "**Project 1 showcase.** Build a cost surface for a greenway on a printed grid, then trace accumulated cost and the least-cost path by hand.",
      "read": "Ch 8 Cost Distance Modeling (first half)",
      "due": [
       "Ex: Households by Watershed and a Rain Garden Site (Ch 6)"
