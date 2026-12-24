@@ -10,16 +10,16 @@ Office hours are for everyone: come for help with an assignment or project, ques
 
 <!-- Staff emails and office hours appear only on geog491.org, behind the
      sign-in. The public copy on daveparr.com leaves them out.
-     TO FILL IN (David): GEOG 491's office hours, and the TA's office hours and room.
+     TO FILL IN (David): the TA's office hours and room.
      The layout matches geog370.org's Office Hours page. -->
 ::: {.content-visible when-profile="geog491"}
 | Who | Email | Office hours | Where |
 |:--|:--|:--|:--|
-| **Dr. David Parr**, instructor | <daveparr@unc.edu> | To be announced | 317B Carolina Hall |
+| **Dr. David Parr**, instructor | <daveparr@unc.edu> | Mondays, 10:00-11:00 am<br>Tuesdays, 4:00-5:00 pm (Zoom)<br>Wednesdays, 1:30-2:15 pm | 317B Carolina Hall (Mondays and Wednesdays)<br>[Zoom](https://unc.zoom.us/my/daveparr) (Tuesdays) |
 | **Braulio Lahauatte**, teaching assistant | <braucli@ad.unc.edu> | To be announced | To be announced |
 
 ::: {.callout-warning appearance="simple"}
-**Office hours: to be announced.** GEOG 491 office hours will be posted here before classes start.
+**TA office hours: to be announced.** They will be posted here before classes start.
 :::
 
 You can also message Dr. Parr on [Teams](https://teams.microsoft.com/l/chat/0/0?users=daveparr@ad.unc.edu).
