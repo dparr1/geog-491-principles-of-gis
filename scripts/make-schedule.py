@@ -14,8 +14,8 @@ scripts/make-checklist.py) from the repository root. Standard library only.
 Ported from GEOG 491's scripts/make-schedule.py (December 2026). As in
 GEOG 491, each student is in one recitation section, so each section gets its
 own calendar with every class and due date plus only its own recitation.
-GEOG 491 differences: Monday (601) and Thursday (602) recitations, no laptop
-tags, a capstone project on top of the quad projects, and a final exam slot
+GEOG 491 differences: Monday (601) and Thursday (602) recitations, one laptop
+day a week ("laptop": true on a class), a capstone project on top of the quad projects, and a final exam slot
 that is already published. An exam or project whose dates are still "TBD" in
 the JSON is announced as to come, and left out of the tables and calendars. The data file is made by plan491.py (kept out of the repo).
 Recitations without a start time in the JSON are all-day events until the
@@ -230,7 +230,7 @@ for p in dated:
 w("")
 w("### Exams and the final exam slot\n")
 exams = [e for e in d["exams"] if parse_day(e["day"])]
-w(f"There are **{NUMBER[len(d['exams'])]} short exams**, on paper and in class."
+w(f"There are **{NUMBER[len(d['exams'])]} short exams**, on paper and in class, one on each of Units 2 through 6."
   + ("" if len(exams) == len(d["exams"]) else
      " Their dates and what each one covers are still to be announced and will be posted here.")
   + "\n")
@@ -265,7 +265,8 @@ for r in d["recitation_weeks"]:
 w("")
 
 w("## Day by day {#sec-days}\n")
-w("Exams, project talks, and capstone presentation sessions are highlighted.\n")
+w("Exams, project talks, and capstone presentation sessions are highlighted. One class a week is a "
+  "**laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.\n")
 for wk in d["weeks"]:
     w(f"### {wk['title']}\n")
     if not wk["classes"]:
@@ -286,6 +287,8 @@ for wk in d["weeks"]:
         w(f"::: {{.sds-class{kind}}}")
         w(f"[{when}]{{.sds-class-day}} [{sub}]{{.sds-class-n}}\n")
         w(f"**{'In the slot' if final else 'In class'}:** {inc}\n")
+        if c.get("laptop"):
+            w("**Laptop day:** bring your laptop to class.\n")
         if c["read"]:
             w(f"**Read before class:** {link_chapters(c['read'])}\n")
         if c["due"]:
@@ -422,6 +425,8 @@ def build_ics(sec):
             if not day:          # final exam slot: added once UNC publishes it
                 continue
             desc = [f"In class: {plain(c['in_class'])}"]
+            if c.get("laptop"):
+                desc.append("Laptop day: bring your laptop to class.")
             if c["read"]:
                 desc.append(f"Read before class: {c['read']}")
             if c["due"]:

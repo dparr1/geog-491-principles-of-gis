@@ -76,15 +76,15 @@ The capstone is your own project, built in six milestones across the semester (s
 
 ### Exams and the final exam slot
 
-There are **five short exams**, on paper and in class.
+There are **five short exams**, on paper and in class, one on each of Units 2 through 6.
 
 | Exam | Date | Covers |
 |:--|:--|:--|
-| **Exam 1** | Wednesday, February 3 | Units 1 and 2, Ch 1 to 5 |
+| **Exam 1** | Wednesday, February 3 | Unit 2, Ch 4 and 5 |
 | **Exam 2** | Wednesday, February 24 | Unit 3, Ch 6 to 8 |
 | **Exam 3** | Friday, March 5 | Unit 4, Ch 9 to 11 |
-| **Exam 4** | Monday, April 5 | Units 5 and 6, Ch 12 to 16 |
-| **Exam 5** | Monday, April 19 | Unit 7, Ch 17 to 19 |
+| **Exam 4** | Monday, April 5 | Unit 5, Ch 12 and 13 |
+| **Exam 5** | Monday, April 19 | Unit 6, Ch 14 to 16 |
 
 The chapter and unit quizzes on this site are practice for the exams and don't count toward your grade. There is no written final exam: the capstone's final files are due at the start of our final exam slot, **Thursday, May 6, 12 pm to 3 pm** (Carolina Hall 220).
 
@@ -111,7 +111,7 @@ You are in **one** recitation section, and both sections do the same lab each we
 
 ## Day by day {#sec-days}
 
-Exams, project talks, and capstone presentation sessions are highlighted.
+Exams, project talks, and capstone presentation sessions are highlighted. One class a week is a **laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.
 
 ### Week 1 · Jan 4 to 8 · Unit 1: Foundations, coordinates, and data models
 
@@ -127,6 +127,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 
 **In class:** Fields or objects? Sort a stack of everyday layers, then measure the same coastline at three resolutions and watch its length change.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 1 Foundations: Geographic Information Science](chapters/giscience-foundations.qmd)
 
 :::
@@ -137,6 +139,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 [Monday, January 11]{.sds-class-day} [Class 3]{.sds-class-n}
 
 **In class:** Datum detective: the same Chapel Hill landmark in NAD27, NAD83, and WGS 84. Which transformation would you pick, and how far off is the wrong one?
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 2 Coordinate Systems, Projections, and Geodesy](chapters/geodesy-datums-projections.qmd) (first half)
 
@@ -178,6 +182,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 
 **In class:** Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 4 Spatial Databases and Data Management](chapters/geodatabases-sql.qmd) (second half)
 
 **Due by 5 pm:** Project 1 Milestone 1: question and data inventory
@@ -190,6 +196,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 [Monday, January 25]{.sds-class-day} [Class 8]{.sds-class-n}
 
 **In class:** Data scavenger hunt: Living Atlas, the Census API, NC OneMap, and a county open data site. Read each license, then pick control points to georeference a scanned map of old Chapel Hill.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 5 Data Acquisition and Creation](chapters/data-acquisition.qmd) (first half)
 
@@ -222,6 +230,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 
 **In class:** Union, intersect, and erase on transparencies. Then estimate households by watershed with areal weighting on paper and check it against the tool. Capstone idea pitches in small groups.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 6 Vector Analysis](chapters/vector-analysis.qmd)
 
 **Due by 5 pm:** [Capstone Milestone 1](capstone.qmd#sec-capstone-m1): Project idea; Exercise: [Old Chapel Hill on Today's Map](chapters/data-acquisition-exercise.qmd) (Ch 5)
@@ -231,7 +241,7 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 ::: {.sds-class .sds-exam}
 [Wednesday, February 3]{.sds-class-day} [Class 12]{.sds-class-n}
 
-**In class:** **EXAM 1** (first 30 minutes, on paper): Units 1 and 2, Ch 1 to 5. Then: Local, focal, zonal, and global operations on small grids by hand, and how cell size, snapping, and resampling change the answer.
+**In class:** **EXAM 1** (first 30 minutes, on paper): Unit 2, Ch 4 and 5. Then: Local, focal, zonal, and global operations on small grids by hand, and how cell size, snapping, and resampling change the answer.
 
 **Read before class:** [Ch 7 Raster Analysis and Map Algebra](chapters/raster-analysis.qmd) (first half)
 
@@ -266,6 +276,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 
 **In class:** **Project 2 kickoff.** Compare a least-cost path with a least-cost corridor, and decide whose values the cost surface encodes. Unit 3 wrap-up.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 8 Cost Distance Modeling](chapters/cost-distance.qmd) (second half)
 
 **Due by 5 pm:** [Capstone Milestone 2](capstone.qmd#sec-capstone-m2): Proposal and data inventory; Project 1 peer evaluation (Form E)
@@ -278,6 +290,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 [Monday, February 15]{.sds-class-day} [Class 16]{.sds-class-n}
 
 **In class:** Read a DEM, a DSM, and a hillshade; slope, aspect, and curvature on a contour map by hand. Plan a viewshed: observer height, target height, and earth curvature.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 9 Terrain and Surface Analysis](chapters/terrain-analysis.qmd) (first half)
 
@@ -309,6 +323,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 [Monday, February 22]{.sds-class-day} [Class 19]{.sds-class-n}
 
 **In class:** Sort a list of city questions into 2D, 2.5D, and true 3D, and sketch the data each one would need.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 10 3D Modeling and Visualization](chapters/modeling-3d.qmd) (first half)
 
@@ -342,6 +358,8 @@ Exams, project talks, and capstone presentation sessions are highlighted.
 [Monday, March 1]{.sds-class-day} [Class 22]{.sds-class-n}
 
 **In class:** Nearest neighbor and Ripley's K with a scatter of points on the floor. Then draw contiguity, distance, and k-nearest neighbor weights for a few tracts by hand.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 12 Spatial Statistics and Pattern Analysis](chapters/spatial-statistics.qmd) (first half)
 
@@ -378,6 +396,8 @@ No class and nothing due.
 
 **In class:** Shortest paths on a paper network; impedance, turns, and one-way streets.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 13 Network Analysis and Accessibility](chapters/network-analysis.qmd) (first half)
 
 **Due by 5 pm:** Exercise: [How Hot Did the Triangle Get?](chapters/interpolation-exercise.qmd) (Ch 11); Exercise: [Where Are the Diabetes Hot Spots in the Triangle?](chapters/spatial-statistics-exercise.qmd) (Ch 12)
@@ -411,6 +431,8 @@ No class and nothing due.
 
 **In class:** Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.
 
+**Laptop day:** bring your laptop to class.
+
 **Read before class:** [Ch 14 Spatial Diffusion and Spread Modeling](chapters/spatial-diffusion.qmd) (second half)
 
 **Due by 5 pm:** Exercise: [Who Lives Far from a Clinic in Person, Caswell, and Orange?](chapters/network-analysis-exercise.qmd) (Ch 13); Project 2 peer evaluation (Form E)
@@ -434,6 +456,8 @@ No class and nothing due.
 [Monday, March 29]{.sds-class-day} [Class 30]{.sds-class-n}
 
 **In class:** Write an ODD description of the class model, then decide how many runs you need and how you would check it against real data.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 15 Agent-Based Modeling](chapters/agent-based-modeling.qmd) (second half)
 
@@ -466,7 +490,7 @@ No class and nothing due.
 ::: {.sds-class .sds-exam}
 [Monday, April 5]{.sds-class-day} [Class 33]{.sds-class-n}
 
-**In class:** **EXAM 4** (first 30 minutes, on paper): Units 5 and 6, Ch 12 to 16. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.
+**In class:** **EXAM 4** (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.
 
 **Read before class:** [Ch 17 Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) (first half)
 
@@ -478,6 +502,8 @@ No class and nothing due.
 [Wednesday, April 7]{.sds-class-day} [Class 34]{.sds-class-n}
 
 **In class:** **Project 3 repeat test.** Read a Python script line by line, then export the food access model to Python and compare. Plan a script that runs it for every Triangle county.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 17 Automation, Scripting, and Reproducible GIS](chapters/automation-reproducibility.qmd) (second half)
 
@@ -498,6 +524,8 @@ No class and nothing due.
 [Monday, April 12]{.sds-class-day} [Class 36]{.sds-class-n}
 
 **In class:** Redesign a bad map: classification, color, and showing uncertainty.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 18 Cartography and Geovisualization: Beyond the Basics](chapters/cartography.qmd)
 
@@ -530,7 +558,9 @@ No class and nothing due.
 ::: {.sds-class .sds-exam}
 [Monday, April 19]{.sds-class-day} [Class 39]{.sds-class-n}
 
-**In class:** **EXAM 5** (first 30 minutes, on paper): Unit 7, Ch 17 to 19. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
+**In class:** **EXAM 5** (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
+
+**Laptop day:** bring your laptop to class.
 
 **Read before class:** [Ch 20 Ethics, Privacy, and Critical GIS](chapters/ethics-geoai.qmd)
 
@@ -558,6 +588,8 @@ No class and nothing due.
 [Monday, April 26]{.sds-class-day} [Class 42]{.sds-class-n}
 
 **In class:** **PRESENTATION SESSION 3**: capstone talks. Last day of classes.
+
+**Laptop day:** bring your laptop to class.
 
 **Due by 5 pm:** Exercise: [A Clinic Access Dashboard for the Health Council](chapters/web-gis-exercise.qmd) (Ch 19); Exercise: [Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map](chapters/ethics-geoai-exercise.qmd) (Ch 20)
 

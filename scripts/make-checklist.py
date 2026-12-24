@@ -357,7 +357,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 
 - **Readings:** {n_read} chapters, about {round(total_read / 60)} hours of reading in all (about {round(total_read / max(n_read, 1))} minutes a chapter). Reading times are estimates for a typical reader; yours may be shorter or longer.
 - **Exercises:** {n_ex} lab exercises, about an hour each, done in your weekly recitation or on your own, usually due on Mondays. Each has a free 4-day extension (shown with the task).
-- **Exams:** {n_exams} short exams, on paper and in class. No written final exam. The chapter and unit quizzes are practice and don't count toward your grade.{' Exam dates are still to be announced and will be added to this list.' if exams_to_come else ''}
+- **Exams:** {n_exams} short exams, on paper and in class, one on each of Units 2 through 6. No written final exam. The chapter and unit quizzes are practice and don't count toward your grade.{' Exam dates are still to be announced and will be added to this list.' if exams_to_come else ''}
 - **Projects:** {n_projects} projects with your quad's support.{' Topics and dates are still to be announced and will be added to this list.' if projects_to_come else ''}
 - **Capstone:** one project in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
 

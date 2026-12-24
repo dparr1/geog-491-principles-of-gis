@@ -76,7 +76,7 @@ Some chapters also have optional extra labs (listed in [Units and modules](sylla
 
 ### Exams
 
-There are five short exams, on paper and in class. There is no written final exam. To practice, use the short quiz at the end of each chapter and the longer quiz at the end of each unit. They are on this site, you can take them as many times as you like, and they don't count toward your grade. The date of each exam and what it covers are on the [Schedule](schedule.qmd#sec-glance).
+There are five short exams, on paper and in class, one on each of Units 2 through 6. There is no written final exam. To practice, use the short quiz at the end of each chapter and the longer quiz at the end of each unit. They are on this site, you can take them as many times as you like, and they don't count toward your grade. The date of each exam and the chapters it covers are on the [Schedule](schedule.qmd#sec-glance).
 
 ### Projects
 

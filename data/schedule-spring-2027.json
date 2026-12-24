@@ -89,7 +89,7 @@
   {
    "exam": "Exam 1",
    "day": "Wed Feb 3",
-   "covers": "Units 1 and 2, Ch 1 to 5"
+   "covers": "Unit 2, Ch 4 and 5"
   },
   {
    "exam": "Exam 2",
@@ -104,12 +104,12 @@
   {
    "exam": "Exam 4",
    "day": "Mon Apr 5",
-   "covers": "Units 5 and 6, Ch 12 to 16"
+   "covers": "Unit 5, Ch 12 and 13"
   },
   {
    "exam": "Exam 5",
    "day": "Mon Apr 19",
-   "covers": "Unit 7, Ch 17 to 19"
+   "covers": "Unit 6, Ch 14 to 16"
   }
  ],
  "recitation_weeks": [
@@ -258,7 +258,8 @@
      "title": "Fields, Objects, and Scale",
      "in_class": "Fields or objects? Sort a stack of everyday layers, then measure the same coastline at three resolutions and watch its length change.",
      "read": "Ch 1 Foundations: Geographic Information Science",
-     "due": []
+     "due": [],
+     "laptop": true
     }
    ]
   },
@@ -271,7 +272,8 @@
      "title": "Where Is Anything, Really?",
      "in_class": "Datum detective: the same Chapel Hill landmark in NAD27, NAD83, and WGS 84. Which transformation would you pick, and how far off is the wrong one?",
      "read": "Ch 2 Coordinate Systems, Projections, and Geodesy (first half)",
-     "due": []
+     "due": [],
+     "laptop": true
     },
     {
      "class": "4",
@@ -313,7 +315,8 @@
      "read": "Ch 4 Spatial Databases and Data Management (second half)",
      "due": [
       "P1 Milestone 1: question and data inventory"
-     ]
+     ],
+     "laptop": true
     }
    ]
   },
@@ -329,7 +332,8 @@
      "due": [
       "Ex: Fixing a Broken Parcel Layer (Ch 3)",
       "Ex: Who Can Walk to Frequent Transit in Durham? (Ch 4)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "9",
@@ -363,13 +367,14 @@
      "due": [
       "Capstone M1: Project idea",
       "Ex: Old Chapel Hill on Today's Map (Ch 5)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "12",
      "day": "Wed Feb 3",
      "title": "Map Algebra",
-     "in_class": "EXAM 1 (first 30 minutes, on paper): Units 1 and 2, Ch 1 to 5. Then: Local, focal, zonal, and global operations on small grids by hand, and how cell size, snapping, and resampling change the answer.",
+     "in_class": "EXAM 1 (first 30 minutes, on paper): Unit 2, Ch 4 and 5. Then: Local, focal, zonal, and global operations on small grids by hand, and how cell size, snapping, and resampling change the answer.",
      "read": "Ch 7 Raster Analysis and Map Algebra (first half)",
      "due": []
     },
@@ -407,7 +412,8 @@
      "due": [
       "Capstone M2: Proposal and data inventory",
       "P1 peer evaluation (Form E)"
-     ]
+     ],
+     "laptop": true
     }
    ]
   },
@@ -422,7 +428,8 @@
      "read": "Ch 9 Terrain and Surface Analysis (first half)",
      "due": [
       "Ex: Where Could Solar Farms Go in Person County? (Ch 7)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "17",
@@ -455,7 +462,8 @@
      "read": "Ch 10 3D Modeling and Visualization (first half)",
      "due": [
       "Ex: A Least-Cost Greenway Corridor in the Triangle (Ch 8)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "20",
@@ -489,7 +497,8 @@
      "due": [
       "Ex: Which Buildings Along Ellerbe Creek Sit Low Enough to Flood? (Ch 9)",
       "Ex: A 3D Model of Downtown Chapel Hill (Ch 10)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "23",
@@ -527,7 +536,8 @@
      "due": [
       "Ex: How Hot Did the Triangle Get? (Ch 11)",
       "Ex: Where Are the Diabetes Hot Spots in the Triangle? (Ch 12)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "26",
@@ -561,7 +571,8 @@
      "due": [
       "Ex: Who Lives Far from a Clinic in Person, Caswell, and Orange? (Ch 13)",
       "P2 peer evaluation (Form E)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "29",
@@ -587,7 +598,8 @@
      "due": [
       "Capstone M4: Draft results",
       "Ex: How Would Word of Mouth Spread Rooftop Solar? (Ch 14)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "31",
@@ -616,7 +628,7 @@
      "class": "33",
      "day": "Mon Apr 5",
      "title": "What Makes an Analysis Reproducible?",
-     "in_class": "EXAM 4 (first 30 minutes, on paper): Units 5 and 6, Ch 12 to 16. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.",
+     "in_class": "EXAM 4 (first 30 minutes, on paper): Unit 5, Ch 12 and 13. Then: Swap and rerun: try to repeat a classmate's short analysis from their notes alone. What was missing? Then sketch a food access model in ModelBuilder together.",
      "read": "Ch 17 Automation, Scripting, and Reproducible GIS (first half)",
      "due": [
       "Ex: Mild Preferences, Sharp Divides: Schelling's Model in ArcGIS Pro (Ch 15)"
@@ -628,7 +640,8 @@
      "title": "From Model to Script",
      "in_class": "**Project 3 repeat test.** Read a Python script line by line, then export the food access model to Python and compare. Plan a script that runs it for every Triangle county.",
      "read": "Ch 17 Automation, Scripting, and Reproducible GIS (second half)",
-     "due": []
+     "due": [],
+     "laptop": true
     },
     {
      "class": "35",
@@ -654,7 +667,8 @@
      "due": [
       "Capstone M5: Peer reviews of two classmates' drafts",
       "Ex: How Much of the New Hope Creek Watershed Has Been Paved? (Ch 16)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "37",
@@ -683,13 +697,14 @@
      "class": "39",
      "day": "Mon Apr 19",
      "title": "Privacy and Location",
-     "in_class": "EXAM 5 (first 30 minutes, on paper): Unit 7, Ch 17 to 19. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.",
+     "in_class": "EXAM 5 (first 30 minutes, on paper): Unit 6, Ch 14 to 16. Then: Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.",
      "read": "Ch 20 Ethics, Privacy, and Critical GIS",
      "due": [
       "Ex: Automating Food Access Across the Triangle (Ch 17)",
       "Ex: Mapping Broadband Gaps and Redesigning a Poor Map (Ch 18)",
       "P3 peer evaluation (Form E)"
-     ]
+     ],
+     "laptop": true
     },
     {
      "class": "40",
@@ -721,7 +736,8 @@
      "due": [
       "Ex: A Clinic Access Dashboard for the Health Council (Ch 19)",
       "Ex: Hidden Homes and Old Lines: Geomasking and Durham's Redlining Map (Ch 20)"
-     ]
+     ],
+     "laptop": true
     }
    ]
   },
