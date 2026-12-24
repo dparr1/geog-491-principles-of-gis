@@ -148,7 +148,7 @@ This course uses ***specifications grading***, as in GEOG 370. Instead of points
 | Component | Total | Assessed |
 |:--|:-:|:--|
 | Lab exercises | 20 | ESRN, from the exercise's 15 points (see [Lab exercises](grading.qmd#lab-exercises)) |
-| Exams | 5 | Short, on paper, in class |
+| Exams | 5 | Short, on paper, in class; one on each of Units 2 through 6 |
 | Projects | 3 | ESRN |
 | Capstone milestones (M1 to M5) | 5 | ESRN, against the [capstone guide](capstone.qmd) |
 | Capstone final report and package (M6) | 1 | ESRN |

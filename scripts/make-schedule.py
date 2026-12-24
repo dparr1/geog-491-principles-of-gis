@@ -14,8 +14,8 @@ scripts/make-checklist.py) from the repository root. Standard library only.
 Ported from GEOG 491's scripts/make-schedule.py (December 2026). As in
 GEOG 491, each student is in one recitation section, so each section gets its
 own calendar with every class and due date plus only its own recitation.
-GEOG 491 differences: Monday (601) and Thursday (602) recitations, no laptop
-tags, a capstone project on top of the quad projects, and a final exam slot
+GEOG 491 differences: Monday (601) and Thursday (602) recitations, one laptop
+day a week ("laptop": true on a class), a capstone project on top of the quad projects, and a final exam slot
 that is already published. An exam or project whose dates are still "TBD" in
 the JSON is announced as to come, and left out of the tables and calendars. The data file is made by plan491.py (kept out of the repo).
 Recitations without a start time in the JSON are all-day events until the
@@ -113,6 +113,14 @@ def link_exercise(text, prefix="Exercise: "):
         page = CHAPTER[n].replace(".qmd", "-exercise.qmd")
         return f"{prefix}[{m.group(1)}]({page}) (Ch {n})"
     return f"{prefix}{m.group(1)} (Ch {n})"
+
+
+def due_text(text):
+    """'P1 Milestone 1: ...', 'PROJECT 1 FINAL' and 'P1 peer evaluation (Form E)'
+    in the JSON, written out in full for the page and the calendars."""
+    text = re.sub(r"^P(\d) Milestone (\d)", r"Project \1 Milestone \2", text)
+    text = re.sub(r"^PROJECT (\d) FINAL$", r"Project \1 final", text)
+    return re.sub(r"^P(\d) peer evaluation", r"Project \1 peer evaluation", text)
 
 
 def md_cell(s):
@@ -222,7 +230,7 @@ for p in dated:
 w("")
 w("### Exams and the final exam slot\n")
 exams = [e for e in d["exams"] if parse_day(e["day"])]
-w(f"There are **{NUMBER[len(d['exams'])]} short exams**, on paper and in class."
+w(f"There are **{NUMBER[len(d['exams'])]} short exams**, on paper and in class, one on each of Units 2 through 6."
   + ("" if len(exams) == len(d["exams"]) else
      " Their dates and what each one covers are still to be announced and will be posted here.")
   + "\n")
@@ -257,7 +265,8 @@ for r in d["recitation_weeks"]:
 w("")
 
 w("## Day by day {#sec-days}\n")
-w("Capstone presentation sessions are highlighted.\n")
+w("Exams, project talks, and capstone presentation sessions are highlighted. One class a week is a "
+  "**laptop day**: usually Monday, or another day when there is no Monday class or it has an exam.\n")
 for wk in d["weeks"]:
     w(f"### {wk['title']}\n")
     if not wk["classes"]:
@@ -266,7 +275,8 @@ for wk in d["weeks"]:
         day = parse_day(c["day"])
         inc = c["in_class"]
         kind = (" .sds-exam" if re.match(r"EXAM \d", inc)
-                else " .sds-present" if inc.startswith("PRESENTATION") else "")
+                else " .sds-present" if re.match(r"PRESENTATION|\*\*Project \d talks", inc)
+                else "")
         inc = re.sub(r"^(EXAM \d|PRESENTATION SESSION \d)", r"**\1**", inc)
         final = c["class"] == "final"
         fsl = d["final_slot"]
@@ -277,10 +287,12 @@ for wk in d["weeks"]:
         w(f"::: {{.sds-class{kind}}}")
         w(f"[{when}]{{.sds-class-day}} [{sub}]{{.sds-class-n}}\n")
         w(f"**{'In the slot' if final else 'In class'}:** {inc}\n")
+        if c.get("laptop"):
+            w("**Laptop day:** bring your laptop to class.\n")
         if c["read"]:
             w(f"**Read before class:** {link_chapters(c['read'])}\n")
         if c["due"]:
-            items = "; ".join(link_exercise(x) for x in c["due"])
+            items = "; ".join(link_exercise(due_text(x)) for x in c["due"])
             w(f"**{'Due at the start' if final else 'Due by 5 pm'}:** {items}\n")
         w(":::\n")
 
@@ -361,10 +373,13 @@ def short_summary(c):
     t = c["in_class"]
     m = re.match(r"EXAM (\d)", t)
     if m:
-        return f"GEOG 491: Exam {m.group(1)} (first 30 min, on paper)"
+        return f"GEOG 491: Exam {m.group(1)} (first 30 min, on paper); {c['title']}"
     m = re.match(r"PRESENTATION SESSION (\d)", t)
     if m:
         return f"GEOG 491: Capstone Presentation Session {m.group(1)}"
+    m = re.match(r"\*\*(Project \d talks)", t)
+    if m:
+        return f"GEOG 491: {m.group(1)}; {c['title']}"
     if c["class"] == "final":
         return "GEOG 491: Final exam slot (capstone final files due)"
     return f"GEOG 491: {c['title']}"
@@ -397,7 +412,7 @@ def build_ics(sec):
             what = item
             more = f"See the Capstone Project Guide: {SITE}/capstone.html"
         else:
-            what = item
+            what = due_text(item)
             more = "See the Schedule page."
         event(f"due-{slug(item)}-{day:%Y%m%d}", f"GEOG 491 due {clock(at)}: {what}",
               "DTSTART;" + local(day, start_t), "DTEND;" + local(day, at),
@@ -410,10 +425,12 @@ def build_ics(sec):
             if not day:          # final exam slot: added once UNC publishes it
                 continue
             desc = [f"In class: {plain(c['in_class'])}"]
+            if c.get("laptop"):
+                desc.append("Laptop day: bring your laptop to class.")
             if c["read"]:
                 desc.append(f"Read before class: {c['read']}")
             if c["due"]:
-                desc.append("Due today by 5 pm: " + "; ".join(c["due"]))
+                desc.append("Due today by 5 pm: " + "; ".join(due_text(x) for x in c["due"]))
             desc.append(f"Full schedule: {PAGE_URL}")
             summary = short_summary(c)
             if c["class"] == "final":

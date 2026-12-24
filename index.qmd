@@ -63,7 +63,7 @@ And at the end of the day, rest up. Tomorrow, there's more to explore.
 | [**Syllabus**](syllabus.qmd) | The official course document: units and modules, learning objectives, grade bundles, and the AI rules. |
 | [**How Grading Works**](grading.qmd) | Specifications grading, how each kind of work is marked, revising, tokens, and late work. |
 | [**Textbook**](preface.qmd) | The course textbook, with self-check questions and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Principles-of-GIS.pdf). |
-| [**Schedule**](schedule.qmd) | The day-by-day plan: what to read before each class, projects, and exams (to be posted before the semester starts). |
+| [**Schedule**](schedule.qmd) | The day-by-day plan: what to read before each class, projects, and exams. |
 | [**Checklist**](checklist.qmd) | Everything to do this semester, in order, with boxes to tick off. |
 | [**Office Hours**](office-hours.qmd) | When and where to find Dr. Parr. Students sign in with the email on the class list. |
 | [**Quad Handbook**](quad-handbook.qmd) | How your project support team works: roles, feedback, presentations, and what to do when something goes wrong. |
@@ -88,7 +88,7 @@ Sign in inside the app by typing the 6-digit code from the sign-in email (the li
 
 - **Meets:** Mondays, Wednesdays, and Fridays, 12:20–1:10 pm, Carolina Hall 220 (Section 006)
 - **Recitations:** Carolina Hall 322. Section 601, Mondays 3:35–4:25 pm; Section 602, Thursdays 11:15 am–12:05 pm
-- **Exams:** five short exams, on paper and in class; no written final exam
+- **Exams:** five short exams, on paper and in class, one on each of Units 2 through 6; no written final exam
 - **Final exam slot:** Thursday, May 6, 12–3 pm, in our classroom (capstone files due)
 - **Credit hours:** 3
 - **Prerequisite:** an introductory GIS course (such as GEOG 370), or permission of the instructor
