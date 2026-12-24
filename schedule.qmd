@@ -63,7 +63,7 @@ Downloading the .ics file and importing it adds a copy that **won't** update whe
 
 ### Projects, capstone, and presentations
 
-You do **three projects** with the support of your [quad](syllabus.qmd#your-quad). Their topics, milestones, and presentation dates are still to be announced and will be posted here.
+You do **three projects** with the support of your [quad](quad-handbook.qmd). Their topics, milestones, and presentation dates are still to be announced and will be posted here.
 
 The capstone is your own project, built in six milestones across the semester (see the [Capstone Project Guide](capstone.qmd)). Everyone presents in one of the three presentation sessions at the end of classes.
 
@@ -547,7 +547,7 @@ No class and nothing due.
 
 ## Exercise due dates {#sec-exercises}
 
-Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. Projects and capstone milestones follow the same late policy (see the [syllabus](syllabus.qmd#late-work)).
+Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. Projects and capstone milestones follow the same late policy (see [Late work](grading.qmd#late-work)).
 
 | # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |
 |:-:|:--|:--|:--|:--|:--|

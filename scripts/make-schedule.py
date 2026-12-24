@@ -206,7 +206,7 @@ w("## At a glance {#sec-glance}\n")
 dated = [p for p in d["projects"] if p["milestones"] != "TBD"]
 n_projects = sum(p["project"].startswith("Project ") for p in d["projects"])
 w("### Projects, capstone, and presentations\n")
-w(f"You do **{NUMBER[n_projects]} projects** with the support of your [quad](syllabus.qmd#your-quad)."
+w(f"You do **{NUMBER[n_projects]} projects** with the support of your [quad](quad-handbook.qmd)."
   + ("" if len(dated) == len(d["projects"]) else
      " Their topics, milestones, and presentation dates are still to be announced and will be "
      "posted here.")
@@ -288,7 +288,7 @@ w("## Exercise due dates {#sec-exercises}\n")
 w("Each exercise takes about an hour and is due at **5 pm** on the date below. Every exercise "
   "has a free, no-penalty **4-day extension**; after that, late work costs 2, 4, then 8 tokens. "
   "Projects and capstone milestones follow the same late policy "
-  "(see the [syllabus](syllabus.qmd#late-work)).\n")
+  "(see [Late work](grading.qmd#late-work)).\n")
 w("| # | Exercise | Chapter | Where | Due (5 pm) | Free extension until (5 pm) |")
 w("|:-:|:--|:--|:--|:--|:--|")
 for x in d["exercises"]:

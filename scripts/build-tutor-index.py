@@ -196,6 +196,10 @@ def split_paragraphs(body):
 
 def chunk_page(qmd):
     raw = (ROOT / qmd).read_text(encoding="utf-8")
+    # Partials such as _grade-bundles.qmd (index.qmd's preface include is
+    # skipped: that text is for the PDF, and preface.qmd is its own page).
+    raw = re.sub(r"\{\{<\s*include\s+(_[\w-]+\.qmd)\s*>\}\}",
+                 lambda m: ((ROOT / qmd).parent / m.group(1)).read_text(encoding="utf-8"), raw)
     front = re.match(r"^---\n(.*?)\n---\n", raw, re.S)
     m = (front and re.search(r'^title:\s*"?(.*?)"?\s*$', front.group(1), re.M)) or \
         re.search(r"^# (.+?)(\s*\{.*\})?$", raw[front.end() if front else 0:], re.M)

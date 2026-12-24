@@ -90,16 +90,23 @@ when the page loads (full site only). The course pages are in the same order as 
 | Page | File | Sign-in on geog491.org |
 |---|---|---|
 | Welcome (home page) | `index.qmd` | Public |
-| Syllabus (units and modules, class meetings, objectives, grading, AI rules) | `syllabus.qmd` | Public |
+| Start Here: welcome, principles, quads, and AI videos | `start-here.qmd` | Public |
+| Syllabus (units and modules, class meetings, objectives, grade bundles, AI rules) | `syllabus.qmd` | Public |
+| How Grading Works: marks, revising, tokens, late work, grading videos | `grading.qmd` | Public |
 | Schedule (week by week) | `schedule.qmd` | Public |
 | Semester Checklist (tick boxes saved in the browser; `assets/checklist.js`) | `checklist.qmd` | Public |
 | Office Hours: course staff and office hours (old `materials.html` redirects here) | `office-hours.qmd` | Students only |
 | Policies: course and University policies | `policies.qmd` | Public |
 | AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
 | Student services (linked from the syllabus) | `student-services.qmd` | Public |
+| Quad Handbook: support roles, feedback, presentations | `quad-handbook.qmd` | Public |
 | Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
 | About | `about.qmd` | Public |
 | Textbook: preface, units, chapters, chapter quizzes, glossary, references | `preface.qmd`, `units/`, `chapters/`, `glossary.qmd`, `references.qmd` | Students only |
+
+The grade bundles table is in `_grade-bundles.qmd`, which the Syllabus and How Grading Works pages
+both include. The "Version / Beta (testing)" note under each page title on geog491.org is
+`assets/version-note.html`: change `VERSION_DATE` there when the site changes.
 
 The public pages are listed in `PUBLIC_PAGES` in `assets/auth-gate.html`; keep that list in step
 with the menu in `_quarto-site.yml`.

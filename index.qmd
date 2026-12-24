@@ -59,11 +59,14 @@ And at the end of the day, rest up. Tomorrow, there's more to explore.
 
 | | |
 |:--|:--|
-| [**Syllabus**](syllabus.qmd) | How the course works: units and modules, learning objectives, grading, and the AI rules. |
+| [**Start Here**](start-here.qmd) | Short videos to watch before the first week: welcome, our core principles, quads, and AI. |
+| [**Syllabus**](syllabus.qmd) | The official course document: units and modules, learning objectives, grade bundles, and the AI rules. |
+| [**How Grading Works**](grading.qmd) | Specifications grading, how each kind of work is marked, revising, tokens, and late work. |
 | [**Textbook**](preface.qmd) | The course textbook, with self-check questions and a quiz for each chapter. Students sign in with the email on the class list. Also available as a [PDF](Principles-of-GIS.pdf). |
 | [**Schedule**](schedule.qmd) | The day-by-day plan: what to read before each class, projects, and exams (to be posted before the semester starts). |
 | [**Checklist**](checklist.qmd) | Everything to do this semester, in order, with boxes to tick off. |
 | [**Office Hours**](office-hours.qmd) | When and where to find Dr. Parr. Students sign in with the email on the class list. |
+| [**Quad Handbook**](quad-handbook.qmd) | How your project support team works: roles, feedback, presentations, and what to do when something goes wrong. |
 | [**Policies**](policies.qmd) and [**AI policy**](ai-policy.qmd) | Course and University policies, and how you may and may not use generative AI in this class. |
 | [**About**](about.qmd) | About the instructor and author, and about this book. |
 

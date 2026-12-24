@@ -25,6 +25,9 @@ format:
       # "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/ in
       # the GEOG 215 repo, which runs it for all three courses).
       - assets/tutor.html
+      # The "Version / Beta (testing)" note under each page title. Change the
+      # date in that file; remove this line when the site leaves beta.
+      - assets/version-note.html
 
 book:
   # GA4 (gtag.js) for geog491.org only (daveparr.com/principles-of-gis/
