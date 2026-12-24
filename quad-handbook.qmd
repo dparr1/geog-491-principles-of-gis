@@ -5,13 +5,12 @@
   Adapted in December 2026 from Dr. Parr's GEOG 370 Quad Handbook (Google Doc
   1CzkjGPvMvEb9heP9c6rVosHt1uDYXifm7ZI3-XhvNOo) and geog215.org/quad-handbook,
   changed for this course: three projects, the support roles named in the
-  "Your Quad" video, and no project dates yet. Still to come from Dr. Parr:
-  dates, which quads present which project, and how many projects each grade
-  needs. Public on geog491.org (PUBLIC_PAGES in assets/auth-gate.html).
+  "Your Quad" video, and dates on the schedule page. Still to come from Dr. Parr:
+  which quads present which project. Public on geog491.org (PUBLIC_PAGES in assets/auth-gate.html).
 -->
 ```
 
-**For all three projects.** Spring 2027 · Dr. David Parr
+**For Projects 1 to 3.** Spring 2027 · Dr. David Parr
 
 In this course you do **three individual projects**, and you do them inside a **quad**: a support team of four (sometimes three) classmates. Your quad gives you feedback at every milestone, helps you get unstuck, and presents with you. This handbook explains how quads work. The forms it mentions (A to E) are handed out separately, and each project's instructions say which form is due when. The [Start Here](start-here.qmd#your-quad) page has a short video about quads.
 
@@ -38,7 +37,7 @@ Project topics, milestone dates, and presentation days are on the [Schedule](sch
 
 ### Support roles rotate
 
-Each member takes one support role per project. Your **roster number** is your place in your quad's alphabetical list of first names, written on the team contract. The roles rotate, so you hold a different one for each of the three projects. **In a three-person quad, the Facilitator also covers the extra role.**
+Each member takes one support role per project. Your **roster number** is your place in your quad's alphabetical list of first names, written on the team contract. The roles rotate, so you hold a different one for each of Projects 1 to 3. **In a three-person quad, the Facilitator also covers the extra role.**
 
 | Roster number | Project 1 | Project 2 | Project 3 |
 | :---- | :---- | :---- | :---- |

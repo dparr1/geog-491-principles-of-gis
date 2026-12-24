@@ -360,7 +360,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 - **Exercises:** {n_ex} lab exercises, about an hour each, done in your weekly recitation or on your own, usually due on Mondays. Each has a free 4-day extension (shown with the task).
 - **Exams:** {n_exams} short exams, on paper and in class, one on each of Units 2 through 6. No written final exam. The chapter and unit quizzes are practice and don't count toward your grade.{' Exam dates are still to be announced and will be added to this list.' if exams_to_come else ''}
 - **Projects:** {n_projects} projects with your quad's support.{' Topics and dates are still to be announced and will be added to this list.' if projects_to_come else ''}
-- **Capstone:** one project in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
+- **Capstone:** your fourth project, in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
 
 """)
 
@@ -489,7 +489,7 @@ run(p, "At a glance: ", bold=True)
 run(p, f"{n_read} chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
        "(about an hour each, free 4-day extension), "
        f"{n_exams} short in-class exams, {n_projects} projects, and a capstone "
-       "project in six milestones with a talk in one of 3 presentation sessions."
+       "(the fourth project) in six milestones with a talk in one of 3 presentation sessions."
        + (" Exam and project dates are still to be announced."
           if exams_to_come or projects_to_come else ""))
 

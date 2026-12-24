@@ -7,9 +7,9 @@ University of North Carolina at Chapel Hill
 <!--
   Draft for Spring 2027. Grading follows the specifications grading of
   geog370.org (ESRN marks, grade bundles, tokens), with this course's
-  components: 20 exercises, 5 exams, 3 projects, the capstone,
-  and a reflection essay. The bundle numbers are a proposal for Dr. Parr to
-  set, and the exams and projects still need theirs. The course videos are the
+  components: 20 exercises, 5 exams, and 4 projects (Projects 1 to 3 and the
+  capstone, which includes a reflection essay). The bundle numbers are GEOG
+  370's (Dr. Parr's decision, December 2026). The course videos are the
   source for the exams, projects, quads, tokens, and late policy (December 2026).
   Laid out like the geog370.org syllabus: the units
   and modules and class meetings moved here from the old Course resources
@@ -58,7 +58,7 @@ Four principles shape how this class runs: **learning** over grades, **process**
 
 ## Units and modules
 
-The course has seven units, 20 chapters, five short exams, three projects, and a capstone project that runs through all of the units. Each chapter has a graded lab exercise and a short quiz, some chapters add optional extra labs for practice, and each unit ends with a practice quiz.
+The course has seven units, 20 chapters, five short exams, and four projects. The fourth project is the capstone, which runs through all of the units. Each chapter has a graded lab exercise and a short quiz, some chapters add optional extra labs for practice, and each unit ends with a practice quiz.
 
 | Unit | Chapter | Lab and quiz |
 |:--|:--|:--|
@@ -148,18 +148,15 @@ This course uses ***specifications grading***, as in GEOG 370. Instead of points
 | Component | Total | Assessed |
 |:--|:-:|:--|
 | Lab exercises | 20 | ESRN, from the exercise's 15 points (see [Lab exercises](grading.qmd#lab-exercises)) |
-| Exams | 5 | Short, on paper, in class; one on each of Units 2 through 6 |
-| Projects | 3 | ESRN |
-| Capstone milestones (M1 to M5) | 5 | ESRN, against the [capstone guide](capstone.qmd) |
-| Capstone final report and package (M6) | 1 | ESRN |
-| Capstone presentation | 1 | Complete or not |
-| Reflection essay | 1 | Complete or not |
+| Exams | 5 | Percent score; short, on paper, in class; one on each of Units 2 through 6 |
+| Projects | 4 | ESRN; Projects 1 to 3 and the capstone, which has six milestones and a reflection essay (see the [capstone guide](capstone.qmd)) |
+| Presentations | 2 | Complete or not; one of Projects 1 to 3 with your quad, and your capstone |
 
 There is no written final exam. Our final exam slot (Thursday, May 6, 12–3 pm) is when the capstone files are due, and we meet then only if the presentations need more time. You do not need to complete every component to pass this class.
 
 ### Grade bundles
 
-You choose how much to take on. You might decide that a C is enough for your goals, and that is a reasonable choice, especially if it frees time for other things. If you aim for an A, know that you are taking on the capstone at an *Excellent* level, nearly every exercise, and the exams and projects, and make sure your semester leaves room for that.
+You choose how much to take on. You might decide that a C is enough for your goals, and that is a reasonable choice, especially if it frees time for other things. If you aim for an A, know that you are taking on nearly every exercise, all four projects (the capstone is the fourth) with at least two at an *Excellent* level, and the exams, and make sure your semester leaves room for that.
 
 {{< include _grade-bundles.qmd >}}
 

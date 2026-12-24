@@ -51,7 +51,7 @@ Why grade this way? Because I care much more about what you learn than points. P
 
 This course uses ***specifications grading***, as in GEOG 370. Instead of points, each piece of work is assessed with the [ESRN scale](#how-work-is-marked), based on whether it meets the specifications in its instructions. Work is grouped into bundles, and your final grade is the highest bundle whose requirements you meet. The grades are not the goal of the course: they show which learning goals you have shown that you reached.
 
-You choose how much to take on. You might decide that a C is enough for your goals, and that is a reasonable choice, especially if it frees time for other things. If you aim for an A, know that you are taking on the capstone at an *Excellent* level, nearly every exercise, and the exams and projects, and make sure your semester leaves room for that.
+You choose how much to take on. You might decide that a C is enough for your goals, and that is a reasonable choice, especially if it frees time for other things. If you aim for an A, know that you are taking on nearly every exercise, all four projects (the capstone is the fourth) with at least two at an *Excellent* level, and the exams, and make sure your semester leaves room for that.
 
 ## Grade bundles {#grade-bundles}
 
@@ -76,19 +76,23 @@ Some chapters also have optional extra labs (listed in [Units and modules](sylla
 
 ### Exams
 
-There are five short exams, on paper and in class, one on each of Units 2 through 6. There is no written final exam. To practice, use the short quiz at the end of each chapter and the longer quiz at the end of each unit. They are on this site, you can take them as many times as you like, and they don't count toward your grade. The date of each exam and the chapters it covers are on the [Schedule](schedule.qmd#sec-glance).
+There are five short exams, on paper and in class, one on each of Units 2 through 6. There is no written final exam. Each exam gets a percent score, and the grade bundles use the average of your best scores. A missed exam scores 0. To practice, use the short quiz at the end of each chapter and the longer quiz at the end of each unit. They are on this site, you can take them as many times as you like, and they don't count toward your grade. The date of each exam and the chapters it covers are on the [Schedule](schedule.qmd#sec-glance).
 
 ### Projects
 
-You do three projects during the semester. Each one is your own: your question, your analysis, and your writing. Your [quad](quad-handbook.qmd) gives you feedback at every milestone. When it's your quad's turn to present, I draw one member at random to present their own project, and everyone else in the quad is ready to answer questions about it. Project topics and dates are on the [Schedule](schedule.qmd#sec-glance).
+There are four projects: Projects 1 to 3 and the capstone. All four count the same in the grade bundles.
 
-### Capstone project
+You do Projects 1 to 3 with your quad's support. Each one is your own: your question, your analysis, and your writing. Your [quad](quad-handbook.qmd) gives you feedback at every milestone. When it's your quad's turn to present, I draw one member at random to present their own project, and everyone else in the quad is ready to answer questions about it. Project topics and dates are on the [Schedule](schedule.qmd#sec-glance).
 
-The capstone is an analysis of your own, built in six milestones across the semester (see [Appendix A: Capstone Project Guide](capstone.qmd)): a project idea, a proposal and data inventory, a first analysis, draft results, a full draft that classmates review in a workshop, and the final report, memo, web map, and project package. You present your project in one of the three presentation sessions in the last week of class.
+### Capstone project {#capstone-project}
+
+The capstone is your fourth project. It is an analysis of your own, built in six milestones across the semester (see [Appendix A: Capstone Project Guide](capstone.qmd)): a project idea, a proposal and data inventory, a first analysis, draft results, a full draft that classmates review in a workshop, and the final report, memo, web map, and project package. You present your project in one of the three presentation sessions in the last week of class.
+
+Milestones 1 to 5 each get a mark, so you know where you stand and can revise. The capstone counts as **one project** with one overall mark, based on the final. A *Satisfactory* capstone also needs at least four of the five milestones at *Satisfactory* or better, and an *Excellent* one needs all five and a complete reflection essay.
 
 ### Reflection essay
 
-A short essay on what you learned and how you worked, due with the capstone final in the final exam slot. Instructions are on Canvas.
+A short essay on what you learned and how you worked. It is part of the capstone, marked complete or not, and due with the capstone final in the final exam slot. Instructions are on Canvas.
 
 ## Revising work {#revising-work}
 

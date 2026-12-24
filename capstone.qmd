@@ -14,7 +14,7 @@ By the end of the semester you will have:
 5.  Shared the result with a non-GIS reader in a memo, a map they can open, and a short talk.
 :::
 
-The labs in this book each answer a question someone handed you. The capstone asks you to choose the question. It runs through the whole semester in six milestones, each timed to come right after the chapters it uses, so the project grows as the course does (@tbl-capstone-milestones). The exact due dates are on the course schedule, and how each milestone is graded is in the syllabus.
+The labs in this book each answer a question someone handed you. The capstone asks you to choose the question. It runs through the whole semester in six milestones, each timed to come right after the chapters it uses, so the project grows as the course does (@tbl-capstone-milestones). The capstone is the fourth of your four projects. The exact due dates are on the [course schedule](schedule.qmd), and how the milestones and the final become one project mark is in [How Grading Works](grading.qmd#capstone-project).
 
 | Milestone | Session | What you turn in | Chapters it draws on |
 |---|---|---|---|
