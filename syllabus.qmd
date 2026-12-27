@@ -32,6 +32,8 @@ Assignments, slides, readings, and quizzes are on **Canvas**.
 
 ## Instructor
 
+![](images/dave-parr-instructor.jpg){fig-alt="Photo of Dr. David Parr: a smiling man with a gray beard and a ball cap, with the ocean and a rocky coastline behind him." width="160" style="float: right; margin: 0 0 1rem 1.5rem; border-radius: 50%;"}
+
 **Dr. David Parr** (please call me Dr. Parr or Professor Parr)\
 **Office:** 317B Carolina Hall\
 **Email:** [daveparr\@unc.edu](mailto:daveparr@unc.edu){.email}\
