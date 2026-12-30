@@ -325,7 +325,7 @@ w(f"""# Semester Checklist {{.unnumbered}}
 -->
 ```
 
-Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, exams, project and capstone milestones, and presentations. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
+Everything you need to do in GEOG 491 this semester, in order: what to read (and about how long it takes), what is due, exams, project and capstone milestones, presentations, and learning experiments. Recitation exercises are listed by their due dates; your recitation day (Monday or Thursday) is on the [Schedule](schedule.qmd#sec-recitations). Tick each task off as you finish it. Your ticks are saved in this browser on this device only; nothing is sent to the course.
 
 Everything is due at **5 pm Eastern** unless it says otherwise, and exercises and capstone milestones are turned in on Canvas. Read each chapter **before** the class it is listed for. Dates can change: changes are announced in class and on Canvas, and this page and the [Schedule](schedule.qmd) are updated to match.
 
@@ -344,6 +344,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
     <button type="button" class="ck-filter" data-filter="exercise" aria-pressed="false">Exercises</button>
     <button type="button" class="ck-filter" data-filter="exam" aria-pressed="false">Exams</button>
     <button type="button" class="ck-filter" data-filter="project present quad" aria-pressed="false">Projects &amp; presentations</button>
+    <button type="button" class="ck-filter" data-filter="experiment" aria-pressed="false">Experiments</button>
     <button type="button" class="ck-filter" data-filter="setup course" aria-pressed="false">Setup &amp; course</button>
   </div>
   <div class="ck-actions">
@@ -361,6 +362,7 @@ Everything is due at **5 pm Eastern** unless it says otherwise, and exercises an
 - **Exams:** {n_exams} short exams, on paper and in class, one on each of Units 2 through 6. No written final exam. The chapter and unit quizzes are practice and don't count toward your grade.{' Exam dates are still to be announced and will be added to this list.' if exams_to_come else ''}
 - **Projects:** {n_projects} projects with your quad's support.{' Topics and dates are still to be announced and will be added to this list.' if projects_to_come else ''}
 - **Capstone:** your fourth project, in six milestones (Appendix A), with a talk in one of the 3 presentation sessions and the final files due at the start of the final exam slot.
+- **Learning experiments:** three times this semester you design your own 4-week [learning experiment](learning-experiments.qmd), share it with your quad, and report back about four weeks later. Not graded.
 
 """)
 
@@ -489,7 +491,8 @@ run(p, "At a glance: ", bold=True)
 run(p, f"{n_read} chapters (about {round(total_read / 60)} hours of reading), {n_ex} exercises "
        "(about an hour each, free 4-day extension), "
        f"{n_exams} short in-class exams, {n_projects} projects, and a capstone "
-       "(the fourth project) in six milestones with a talk in one of 3 presentation sessions."
+       "(the fourth project) in six milestones with a talk in one of 3 presentation sessions. "
+       "You also design three 4-week learning experiments and share them with your quad."
        + (" Exam and project dates are still to be announced."
           if exams_to_come or projects_to_come else ""))
 

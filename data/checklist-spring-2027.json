@@ -45,6 +45,41 @@
    "order": 0
   },
   {
+   "day": "Fri Jan 22",
+   "cat": "experiment",
+   "text": "Learning experiments start: design your Experiment 1",
+   "detail": "In class. There are three 4-week experiments this semester. Fill in a design card: one study strategy, a prediction, and one number to track with its baseline. The guide has ten ideas, the design steps, and the design card.",
+   "link": "learning-experiments.html"
+  },
+  {
+   "day": "Mon Jan 25",
+   "cat": "experiment",
+   "text": "Post your Experiment 1 design card in your quad's group chat",
+   "detail": "A quadmate does the quad check and initials it. Then use your strategy at least 6 times before Fri Feb 19 and log your number each time.",
+   "link": "learning-experiments.html"
+  },
+  {
+   "day": "Fri Feb 19",
+   "cat": "experiment",
+   "text": "Report back on Experiment 1; share your Experiment 2 design",
+   "detail": "In class. Report back in 1 minute: what you tried, your prediction, your number before and after, and keep, tweak or drop. Bring your Experiment 2 design card for the quad check. This round includes spring break.",
+   "link": "learning-experiments.html"
+  },
+  {
+   "day": "Mon Mar 22",
+   "cat": "experiment",
+   "text": "Report back on Experiment 2; share your Experiment 3 design",
+   "detail": "In class. Bring your Experiment 3 design card. Try a different strategy from your first two.",
+   "link": "learning-experiments.html"
+  },
+  {
+   "day": "Mon Apr 19",
+   "cat": "experiment",
+   "text": "Report back on Experiment 3, then the look-back: which strategy will you keep?",
+   "detail": "In class. Look back at your three design cards and write a one-sentence plan for next semester.",
+   "link": "learning-experiments.html"
+  },
+  {
    "day": "Mon Apr 26",
    "cat": "course",
    "text": "Fill out the course evaluation",

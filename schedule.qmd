@@ -180,7 +180,7 @@ Exams, project presentations, and capstone presentation sessions are highlighted
 ::: {.sds-class}
 [Friday, January 22]{.sds-class-day} [Class 7]{.sds-class-n}
 
-**In class:** Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support.
+**In class:** Fitness-for-use debate: three datasets, one question. Read a metadata record and decide what it can and can't support. Learning experiments launch: design your first one (three 4-week experiments this semester).
 
 **Laptop day:** bring your laptop to class.
 
@@ -311,7 +311,7 @@ Exams, project presentations, and capstone presentation sessions are highlighted
 ::: {.sds-class}
 [Friday, February 19]{.sds-class-day} [Class 18]{.sds-class-n}
 
-**In class:** Pick a stream threshold, delineate a watershed, and compare HAND with the FEMA floodplain.
+**In class:** Pick a stream threshold, delineate a watershed, and compare HAND with the FEMA floodplain. Also: learning experiment share (first 8 minutes).
 
 **Due by 5 pm:** Project 2 Milestone 1: one-page decision brief
 
@@ -429,7 +429,7 @@ No class and nothing due.
 ::: {.sds-class}
 [Monday, March 22]{.sds-class-day} [Class 28]{.sds-class-n}
 
-**In class:** **Project 3 check-in** with your quad. Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread.
+**In class:** **Project 3 check-in** with your quad. Plot the class game's adopters over time: find the S-curve and the moving front. Then compare a simple epidemic model with observed spread. Also: learning experiment share (first 8 minutes).
 
 **Laptop day:** bring your laptop to class.
 
@@ -558,7 +558,7 @@ No class and nothing due.
 ::: {.sds-class}
 [Monday, April 19]{.sds-class-day} [Class 39]{.sds-class-n}
 
-**In class:** Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data.
+**In class:** Could you find the person? A re-identification exercise with geomasked points. Then read Durham's 1930s HOLC map beside today's data. Also: learning experiment 3 report-back and look-back (first 10 minutes).
 
 **Laptop day:** bring your laptop to class.
 

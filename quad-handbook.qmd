@@ -85,6 +85,12 @@ End every project write-up with a feedback log like this example. Add rows as yo
 5. Questions can go to **any** member of the quad about the presented project, for example: what feedback did you give, and what changed?
 6. If you have to miss your quad's presentation because of an illness, University-approved travel, or an emergency, tell the instructor and your quad as early as you can.
 
+### Learning experiments
+
+Three times this semester you also design a small 4-week learning experiment of your own: one study strategy, a prediction, and one number to track. The [Learning Experiments Guide](learning-experiments.qmd) has ten ideas, the steps for designing your own, and the design card.
+
+On share days (the first 8 minutes of class on Fri Feb 19 and Mon Mar 22, and the first 10 minutes on Mon Apr 19, with the look-back) your quad runs a quick round: each member reports back for 1 minute, then pairs swap their next design cards and check them with the four quad-check questions. The Facilitator keeps time and posts the quad's best tip on Poll Everywhere. If someone misses a share day, they post their report and next design card in the quad's group chat within three days, and a quadmate does the quad check there. Experiments are not graded and don't count toward quad support.
+
 ### How projects and quad support are graded
 
 Each project gets one mark: *Excellent*, *Satisfactory*, *Revision needed*, or *Not assessable* (see [How each kind of work is marked](grading.qmd#how-work-is-marked)). **A teammate's project never changes your project grade.** Quad support is the feedback you gave, your feedback log, and your teammates' peer evaluations of you (Form E); each project's instructions say how it counts. An *Excellent* project earns a token. Your course grade comes from the [grade bundles](grading.qmd#grade-bundles).
