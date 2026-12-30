@@ -35,6 +35,7 @@
 .ck-exam .ck-tag { background: #FDECEC; }
 .ck-quad .ck-tag { background: #F6E9F2; }
 .ck-experiment .ck-tag { background: #FFF2DF; }
+.ck-experiment .ck-tag { background: #FFF2DF; }
 .ck-exam { border-left: 4px solid #b3261e; }
 .ck-present { border-left: 4px solid #2e7d32; }
 .ck-item.ck-done .ck-text, .ck-item.ck-done .ck-when { text-decoration: line-through; color: #5B6670; }
