@@ -99,6 +99,7 @@ when the page loads (full site only). The course pages are in the same order as 
 | Policies: course and University policies | `policies.qmd` | Public |
 | AI policy (linked from the syllabus) | `ai-policy.qmd` | Public |
 | Student services (linked from the syllabus) | `student-services.qmd` | Public |
+| Learning Experiments Guide: 4-week study experiments and the design card (share days to be announced) | `learning-experiments.qmd` | Public |
 | Quad Handbook: support roles, feedback, presentations | `quad-handbook.qmd` | Public |
 | Privacy policy (linked from the sign-in screen and page footer) | `privacy.qmd` | Public |
 | About | `about.qmd` | Public |
