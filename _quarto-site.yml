@@ -11,7 +11,8 @@ project:
     - videos/course/*.jpg
 
 book:
-  # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, and Textbook
+  # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, My Progress,
+  # and Textbook (My Progress needs sign-in on geog491.org)
   # (the same layout as geog370.org and geog215.org).
   # Welcome, Start Here, Syllabus, How Grading Works, Schedule, Checklist, Policies,
   # AI policy, Student Services, Learning Experiments Guide, Quad Handbook, Privacy policy, and About are public on geog491.org; every other page
@@ -27,6 +28,8 @@ book:
         text: Schedule
       - href: checklist.qmd
         text: Checklist
+      - href: progress.qmd
+        text: My Progress
       - href: preface.qmd
         text: Textbook
 
@@ -40,12 +43,18 @@ book:
         - grading.qmd
         - schedule.qmd
         - checklist.qmd
+        - progress.qmd
+        - my-tokens.qmd
         - office-hours.qmd
+        - puzzle.qmd
         - policies.qmd
         - ai-policy.qmd
         - student-services.qmd
         - learning-experiments.qmd
         - quad-handbook.qmd
+        # Class map gallery: hidden in the sidebar until turned on at
+        # /admin/gallery.html (assets/gallery-link.html; geog491.org only).
+        - gallery.qmd
         - privacy.qmd
         - about.qmd
     - preface.qmd
@@ -57,6 +66,9 @@ book:
         - chapters/geodesy-datums-projections.qmd
         - chapters/geodesy-datums-projections-exercise.qmd
         - chapters/geodesy-datums-projections-quiz.qmd
+        # Drag countries around and watch projections distort them
+        # (assets/projection-playground/). geog491.org only, not the PDF.
+        - chapters/projection-playground.qmd
         - chapters/data-models-topology.qmd
         - chapters/data-models-topology-exercise.qmd
         - chapters/data-models-topology-quiz.qmd

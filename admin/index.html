@@ -239,6 +239,41 @@
   .pq .scale-row { display: grid; grid-template-columns: 5em 5em 1fr 1fr; gap: 8px; }
   @media (max-width: 640px) { .pq .scale-row { grid-template-columns: 1fr 1fr; } }
   .td-answer { min-width: 140px; max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+
+  /* Stuck points tab: heat map of chapters, then the list to reteach. */
+  /* --heat at full strength still keeps 4.5:1 with the dark text; in dark
+     mode, hot cells switch to dark text. */
+  :root { --heat: #e8590c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --heat: #ff9a5c; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  table.heat th[scope="row"] { font-size: 0.9rem; color: var(--text); background: var(--surface); white-space: normal;
+    min-width: 200px; font-weight: 600; }
+  table.heat td.heat-cell { padding: 0; min-width: 88px; border: 2px solid var(--surface); }
+  table.heat td.heat-none { color: var(--muted); text-align: center; padding: 8px; background: var(--surface-2); }
+  table.heat td.heat-cell:not(.heat-none) .heat-s { color: inherit; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) table.heat td.hot,
+    :root:not([data-theme="light"]) table.heat td.hot .heat-btn { color: #12171c; }
+  }
+  table.heat .heat-btn { display: block; width: 100%; padding: 6px 10px; border: 0; background: none; color: inherit;
+    text-align: right; cursor: pointer; font: inherit; }
+  table.heat .heat-btn:hover, table.heat .heat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table.heat .heat-n { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table.heat .heat-s { display: block; font-size: 0.75rem; color: var(--muted); }
+  table.heat td.heat-score { padding: 6px 10px; }
+  table.heat tr.heat-picked th[scope="row"] { box-shadow: inset 4px 0 0 var(--accent); }
+  .heat-legend { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 0.8rem; color: var(--muted); }
+  .heat-ramp { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+  .heat-ramp i { width: 28px; height: 12px; }
+  ul.stuck-ans { margin: 0; padding-left: 18px; font-size: 0.86rem; }
+  ul.stuck-ans li { margin: 2px 0; overflow-wrap: anywhere; }
+  .stuck-wrong { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.84rem; }
+  .stuck-right { margin-top: 4px; font-size: 0.86rem; color: var(--ok); font-weight: 600; overflow-wrap: anywhere; }
+  .stuck-explain { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }
+  .stuck-q { margin: 0 0 8px; font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
+  span.muted { color: var(--muted); font-size: 0.8rem; }
+  .muted-note { margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
 </style>
 </head>
 <body>
@@ -294,6 +329,7 @@
     <div class="actions">
       <button class="btn secondary small" type="button" id="refresh">Refresh</button>
       <a class="btn secondary small" href="/admin/live.html">Live polls</a>
+      <a class="btn secondary small" href="/admin/gallery.html">Map gallery</a>
       <a class="btn secondary small" id="open-site" href="/" target="_blank" rel="noopener">Open textbook</a>
       <button class="btn secondary small" type="button" id="signout">Sign out</button>
     </div>
@@ -311,9 +347,11 @@
 
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="students" aria-selected="true">Students</button>
+      <button role="tab" data-tab="tokens" aria-selected="false">Tokens<span class="count" id="tokens-count" hidden></span></button>
       <button role="tab" data-tab="consent" aria-selected="false">Consent<span class="count" id="consent-count" hidden></span></button>
       <button role="tab" data-tab="questions" aria-selected="false">Questions<span class="count" id="questions-count" hidden></span></button>
       <button role="tab" data-tab="tutor" aria-selected="false">Tutor<span class="count" id="tutor-count" hidden></span></button>
+      <button role="tab" data-tab="stuck" aria-selected="false">Stuck points</button>
       <button role="tab" data-tab="polls" aria-selected="false">Polls<span class="count info" id="polls-count" hidden></span></button>
       <button role="tab" data-tab="announce" aria-selected="false">Announcements</button>
       <button role="tab" data-tab="add" aria-selected="false">Add students</button>
@@ -321,10 +359,12 @@
       <button role="tab" data-tab="pages" aria-selected="false">Pages</button>
       <button role="tab" data-tab="scores" aria-selected="false">Quiz scores</button>
       <button role="tab" data-tab="week" aria-selected="false">Weekly quizzes</button>
+      <button role="tab" data-tab="puzzle" aria-selected="false">Map puzzle</button>
       <button role="tab" data-tab="cq" aria-selected="false">Chapter quizzes</button>
       <button role="tab" data-tab="quiz" aria-selected="false">Self-checks</button>
       <button role="tab" data-tab="code" aria-selected="false">Code</button>
       <button role="tab" data-tab="videos" aria-selected="false">Videos</button>
+      <button role="tab" data-tab="badges" aria-selected="false">Badges</button>
       <button role="tab" data-tab="exercises" aria-selected="false">Exercises<span class="count" id="exercises-count" hidden></span></button>
       <button role="tab" data-tab="demo" aria-selected="false">Class demo<span class="count info" id="demo-count" hidden></span></button>
     </div>
@@ -494,6 +534,113 @@
         <table>
           <thead id="week-head"></thead>
           <tbody id="week-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Stuck points -->
+    <div class="panel" data-panel="stuck" hidden>
+      <div class="toolbar">
+        <div>
+          <label for="stuck-chapter">Chapter</label>
+          <select id="stuck-chapter"><option value="">All chapters</option></select>
+        </div>
+        <div>
+          <label for="stuck-kind">Kind</label>
+          <select id="stuck-kind">
+            <option value="">Everything</option>
+            <option value="quiz">Chapter quiz questions</option>
+            <option value="check">Self-check questions</option>
+            <option value="passage">Highlighted passages</option>
+            <option value="tutor">Tutor questions</option>
+          </select>
+        </div>
+        <div>
+          <label for="stuck-min">Tripped up at least</label>
+          <select id="stuck-min">
+            <option value="1">1 student</option>
+            <option value="2">2 students</option>
+            <option value="3" selected>3 students</option>
+            <option value="5">5 students</option>
+            <option value="10">10 students</option>
+          </select>
+        </div>
+        <div>
+          <label for="stuck-order">Heat map order</label>
+          <select id="stuck-order">
+            <option value="book">Book order</option>
+            <option value="hot">Most stuck first</option>
+          </select>
+        </div>
+        <div class="toolbar-action">
+          <button class="btn secondary" type="button" id="stuck-csv"
+            title="Download the list below (with the current filters) as a CSV file">Export to CSV</button>
+        </div>
+      </div>
+      <p class="hint">Where students get stuck, so you know what to reteach. Each row of the heat map is a chapter
+        (its exercise and quiz pages count toward it), and the darker the cell, the more students tripped up there
+        compared with the other chapters. <strong>Quiz</strong> and <strong>Self-checks</strong>: share of
+        questions answered wrong the first time. <strong>Highlights</strong>: questions asked about highlighted text. <strong>Tutor</strong>:
+        messages students sent the course tutor from the chapter. <strong>Stuck score</strong> averages the
+        four columns (0 to 100). Click a cell to see what is behind it.</p>
+      <p class="hint" id="stuck-msg" hidden></p>
+      <div id="stuck-body">
+        <div class="table-wrap">
+          <table class="heat" id="stuck-heat">
+            <caption class="sr-only">Stuck points by chapter</caption>
+            <thead><tr><th>Chapter</th>
+              <th class="num" title="Chapter and unit quiz questions answered wrong the first time they were asked">Quiz</th>
+              <th class="num" title="Self-check questions in the chapter not right on the first try">Self-checks</th>
+              <th class="num" title="Questions students asked about highlighted text">Highlights</th>
+              <th class="num" title="Messages students sent the course tutor from the chapter's pages">Tutor</th>
+              <th class="num" title="Average of the four columns, each scaled against the hottest chapter">Stuck score</th></tr></thead>
+            <tbody id="stuck-heat-body"></tbody>
+          </table>
+        </div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>Fewer stuck</span><span class="heat-ramp"><i style="background: color-mix(in srgb, var(--heat) 10%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 25%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 42%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 68%, var(--surface))"></i><i style="background: color-mix(in srgb, var(--heat) 85%, var(--surface))"></i></span><span>More stuck</span>
+        </div>
+
+        <h3 class="section-title" id="stuck-list-title">What to reteach</h3>
+        <p class="hint">The questions and passages that tripped up the most students, most first.
+          <strong>Tripped up</strong> counts students who missed a question the first time or asked about it;
+          <strong>Still stuck</strong> counts students who never got the question right, or whose highlight
+          question is still open. Wrong answers on chapter quizzes
+          are saved from the day this tab was added.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>Where</th><th>Question or passage</th>
+              <th class="num" title="Students who answered the question or ran the code">Students</th>
+              <th class="num">Tripped up</th><th class="num">Still stuck</th>
+              <th>Most common wrong answers and details</th><th>Last</th></tr></thead>
+            <tbody id="stuck-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Map Puzzle (puzzle.html; setup.sql section 20) -->
+    <div class="panel" data-panel="puzzle" hidden>
+      <p class="hint">The <a href="/puzzle.html" target="_blank" rel="noopener">Daily Map Puzzle</a>: one puzzle a
+        day (Eastern time) for the whole class, in three rounds: name the place, name the projection, and spot the
+        map mistake. Only each student's first try at each round is kept. A <strong>puzzle day</strong> counts when
+        all three rounds were played; the streak is puzzle days in a row. Practice only: nothing here is a grade.</p>
+      <p class="hint" id="puzzle-msg" hidden></p>
+      <h3 style="margin:1rem 0 0.4rem">Last 14 days</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Day</th><th class="num">Students</th><th>Place</th><th class="num">Solved</th>
+            <th>Projection</th><th class="num">Solved</th><th>Map mistake</th><th class="num">Solved</th></tr></thead>
+          <tbody id="puzzle-days"></tbody>
+        </table>
+      </div>
+      <h3 style="margin:1.2rem 0 0.4rem">Students</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Group</th><th class="num">Puzzle days</th><th class="num">Streak</th>
+            <th class="num">Best streak</th><th class="num">Rounds played</th><th class="num">Rounds solved</th>
+            <th>Last played</th></tr></thead>
+          <tbody id="puzzle-students"></tbody>
         </table>
       </div>
     </div>
@@ -828,6 +975,178 @@
       </div>
     </div>
 
+    <!-- Tokens (section 24 of setup.sql) -->
+    <div class="panel" data-panel="tokens" hidden>
+      <p class="hint">Each student's token balance: the tokens everyone starts with, plus what they earn, minus what they
+        spend. Give or take tokens below (for one student or everyone you check), or import a spreadsheet. Students see
+        their own balance and its history on the site's <strong>My Tokens</strong> page once you turn that on, and
+        never anyone else's.</p>
+      <p class="msg" id="tok-msg"></p>
+      <div id="tok-main">
+        <div class="stats" id="tok-stats"></div>
+
+        <div class="toolbar">
+          <div>
+            <label for="tok-start">Everyone starts with</label>
+            <input id="tok-start" type="number" min="-100" max="100" step="1" style="width:7em">
+          </div>
+          <div>
+            <label for="tok-visible">Students can see their balance</label>
+            <select id="tok-visible">
+              <option value="false">No, not yet (My Tokens says to check Canvas)</option>
+              <option value="true">Yes, on the My Tokens page</option>
+            </select>
+          </div>
+          <div class="toolbar-action">
+            <button class="btn secondary" type="button" id="tok-settings-save">Save</button>
+          </div>
+        </div>
+
+        <h3 class="section-title">Give or take tokens</h3>
+        <p class="hint">Check students in the table below (or use the checkbox in its heading for everyone shown), then
+          pick a reason. <strong>Set balance to</strong> makes each checked student's balance that number, whatever it
+          was.</p>
+        <form id="tok-form" class="toolbar" autocomplete="off">
+          <div>
+            <label for="tok-preset">Reason</label>
+            <select id="tok-preset"></select>
+          </div>
+          <div style="flex:0 1 9em">
+            <label for="tok-mode">How</label>
+            <select id="tok-mode">
+              <option value="add">Change by</option>
+              <option value="set">Set balance to</option>
+            </select>
+          </div>
+          <div style="flex:0 1 7em">
+            <label for="tok-amount">Tokens</label>
+            <input id="tok-amount" type="number" min="-1000" max="1000" step="1" required>
+          </div>
+          <div>
+            <label for="tok-reason">Note students see</label>
+            <input id="tok-reason" maxlength="300" placeholder="e.g. Project 1 Excellent">
+          </div>
+          <div style="flex:0 1 11em">
+            <label for="tok-date">Date</label>
+            <input id="tok-date" type="date">
+          </div>
+          <div class="toolbar-action">
+            <button class="btn" type="submit" id="tok-apply">Apply to checked students</button>
+          </div>
+        </form>
+
+        <h3 class="section-title">Import from a spreadsheet</h3>
+        <p class="hint">A CSV or Excel (.xlsx) file, such as a Canvas gradebook export or a Google Sheet downloaded as
+          CSV or .xlsx, or cells copied from a spreadsheet and pasted below. It needs a column that names each student
+          (email, name, onyen or whatever is in the Group column) and a column of tokens. Pick the term at the top
+          first. You see every row before anything changes, and you can undo an import.</p>
+        <div class="toolbar">
+          <div>
+            <label for="tok-file">Spreadsheet file</label>
+            <input id="tok-file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          </div>
+        </div>
+        <details id="tok-paste-box">
+          <summary>Or paste cells from a spreadsheet</summary>
+          <label for="tok-paste" style="margin-top:8px">Cells, with the heading row first</label>
+          <textarea id="tok-paste" style="min-height:110px" spellcheck="false"
+            placeholder="Student&#9;Tokens&#10;Adams, Amy&#9;3&#10;Brown, Bob&#9;-1"></textarea>
+          <div class="row-gap"><button class="btn secondary" type="button" id="tok-paste-read">Read pasted cells</button></div>
+        </details>
+
+        <div id="tok-import" hidden>
+          <div class="toolbar" style="margin-top:12px">
+            <div>
+              <label for="tok-col-who">Column that names the student</label>
+              <select id="tok-col-who"></select>
+            </div>
+            <div>
+              <label for="tok-col-val">Column of tokens</label>
+              <select id="tok-col-val"></select>
+            </div>
+            <div>
+              <label for="tok-imp-mode">The numbers are</label>
+              <select id="tok-imp-mode">
+                <option value="set">Each student's balance (set it)</option>
+                <option value="add">Changes to add (+2, -3)</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div>
+              <label for="tok-col-reason">Note column (optional)</label>
+              <select id="tok-col-reason"></select>
+            </div>
+            <div>
+              <label for="tok-col-date">Date column (optional)</label>
+              <select id="tok-col-date"></select>
+            </div>
+            <div>
+              <label for="tok-imp-reason">Note for rows without one</label>
+              <input id="tok-imp-reason" maxlength="300">
+            </div>
+          </div>
+          <div class="stats" id="tok-imp-stats"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="num" data-nosort>Row</th><th data-nosort>In the spreadsheet</th><th data-nosort>Student</th>
+                <th class="num" data-nosort>Number</th><th class="num" data-nosort>Now</th><th class="num" data-nosort>After</th>
+                <th data-nosort>Note</th><th data-nosort>Status</th></tr></thead>
+              <tbody id="tok-imp-body"></tbody>
+            </table>
+          </div>
+          <div class="row-gap">
+            <button class="btn" type="button" id="tok-imp-apply">Import</button>
+            <button class="btn secondary" type="button" id="tok-imp-cancel">Cancel</button>
+          </div>
+        </div>
+        <div id="tok-imports"></div>
+
+        <h3 class="section-title">Balances</h3>
+        <div class="toolbar">
+          <div>
+            <label for="tok-search">Search</label>
+            <input id="tok-search" type="search" placeholder="Name, email or group">
+          </div>
+          <div>
+            <label for="tok-filter">Show</label>
+            <select id="tok-filter">
+              <option value="">Everyone</option>
+              <option value="neg">Negative balance</option>
+              <option value="zero">Zero</option>
+              <option value="pos">Above zero</option>
+            </select>
+          </div>
+          <div class="toolbar-action row-gap" style="margin:0">
+            <button class="btn secondary" type="button" id="tok-csv">Export to CSV</button>
+            <button class="btn secondary" type="button" id="tok-xlsx">Export to Excel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th data-nosort><input type="checkbox" id="tok-check-all" aria-label="Check every student shown" style="width:auto"></th>
+              <th>Name</th><th>Email</th><th>Group</th><th>Term</th>
+              <th class="num">Earned</th><th class="num">Spent</th><th class="num">Balance</th><th>Last change</th>
+              <th data-nosort></th>
+            </tr></thead>
+            <tbody id="tok-body"></tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title" id="tok-hist-title">Recent changes</h3>
+        <div class="row-gap" id="tok-hist-actions" hidden>
+          <button class="btn secondary small" type="button" id="tok-hist-all">Show everyone's changes</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Student</th><th class="num">Change</th><th>Note</th><th>How</th><th>By</th><th data-nosort></th></tr></thead>
+            <tbody id="tok-hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Course tutor (section 16 of setup.sql and supabase/functions/tutor/, both in the GEOG 215 repo) -->
     <div class="panel" data-panel="tutor" hidden>
       <p class="hint">The <strong>Ask Rastie</strong> chat on the textbook pages. It answers with Claude Haiku from
@@ -916,6 +1235,44 @@
         practice, not a grade.</p>
     </div>
 
+    <!-- Rastie badges (section 21 of setup.sql; assets/badges.html) -->
+    <div class="panel" data-panel="badges" hidden>
+      <p class="hint">Students earn Rastie badges for milestones on the textbook site: opening it, finishing chapter
+        and unit quizzes, daily quiz streaks, watching videos, asking a question and answering a poll. Rastie pops up with each new badge, and students see all of them under
+        <strong>Badges</strong> in the bottom-right corner. They're worked out from what the site already records, and
+        don't count toward grades.</p>
+      <p class="msg" id="badges-msg"></p>
+      <div id="badges-main">
+        <div class="stats" id="badges-stats"></div>
+        <h3 class="section-title">By badge</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Badge</th><th>How to earn it</th><th>Earned by</th><th>First earned</th></tr></thead>
+            <tbody id="badges-by-badge"></tbody>
+          </table>
+        </div>
+        <h3 class="section-title">By student</h3>
+        <div class="toolbar">
+          <div>
+            <label for="badges-note">Group</label>
+            <select id="badges-note"><option value="">All</option></select>
+          </div>
+          <div>
+            <button class="btn secondary" type="button" id="badges-csv"
+              title="Download every student's badges (one column per badge, with the date earned) as a CSV file">Export to CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Group</th><th class="num">Badges</th><th>Latest</th><th>Earned</th></tr></thead>
+            <tbody id="badges-by-student"></tbody>
+          </table>
+        </div>
+        <p class="hint">A badge counts as earned as soon as the student reaches it; the date fills in the next time they
+          open a page (that's when Rastie tells them).</p>
+      </div>
+    </div>
+
     <!-- Exercises: hide each one until it's released (setup.sql section 17) -->
     <div class="panel" data-panel="exercises" hidden>
       <p class="hint">Exercise pages stay hidden from students until you release them here. Students who open a
@@ -946,6 +1303,8 @@
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<!-- Badge names and descriptions for the Badges tab (shared with the site). -->
+<script src="/assets/badges/catalog.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1060,7 +1419,7 @@
     $("who").textContent = "Signed in as " + session.user.email;
     show("dashboard");
     // geog215.org/admin/#exercises (the link on a hidden exercise page).
-    if (location.hash === "#exercises") selectTab("exercises");
+    if (location.hash === "#exercises" || location.hash === "#tokens") selectTab(location.hash.slice(1));
     try {
       await loadCourses();
     } catch (e) {
@@ -1133,7 +1492,9 @@
     $("refresh").disabled = true;
     loadDemo();
     loadExercises();
+    loadTokens();
     loadTutor();
+    loadStuck();
     try {
       const [roster, activity, pages, quiz, code, cq, cqQuestions, questions, polls, pushSummary, pushSent,
         videos, videoViews, consents, consentVersion, dayStreaks] = await Promise.all([
@@ -1187,7 +1548,8 @@
       state.quizFor = null;
       state.codeFor = null;
       renderAll();
-      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeek()]);
+      // Badges (section 21) need the roster above.
+      await Promise.all([loadQuizFor(), loadCodeFor(), loadWeek(), loadPuzzle(), loadBadges()]);
     } catch (e) {
       banner("Couldn't load data: " + e.message, true);
     }
@@ -1214,6 +1576,7 @@
       renderPush();
       renderCode();
       renderVideos();
+      renderStuck();
     } catch (_) { /* titles are optional */ }
   }
 
@@ -1366,6 +1729,14 @@
       (!status || statusOf(s).key === status));
   }
 
+  // The student's My Progress page (progress.qmd, setup.sql section 19), as
+  // they see it. Only geog491.org's own course has that page here.
+  function progressLink(s) {
+    if ((s.course || scope.course) !== "geog491") return "";
+    return `<a class="btn secondary small" href="/progress.html?student=${encodeURIComponent(s.code)}"
+      target="_blank" rel="noopener" title="See ${esc(s.student_name)}'s My Progress page">Progress</a> `;
+  }
+
   function renderStudents() {
     const rows = filteredStudents();
 
@@ -1386,7 +1757,7 @@
         <td class="num">${Number(s.quiz_answered) ? Number(s.quiz_correct) + " of " + Number(s.quiz_answered) : "0"}</td>
         <td class="num" title="${Number(s.code_errors)} ended in an error">${Number(s.code_runs)}</td>
         <td>${when(s.last_active)}</td>
-        <td class="actions">${lock}
+        <td class="actions">${progressLink(s)}${lock}
           <button class="btn danger small" data-act="delete" data-code="${esc(s.code)}">Delete</button></td>
       </tr>`;
     }).join("") : `<tr><td colspan="12" class="empty">${state.roster.length
@@ -2319,6 +2690,50 @@
     a.remove();
   }
 
+  // ---- Daily Map Puzzle (setup.sql section 20) -------------------------------
+  // "2026-12-31" -> "Thu, Dec 31" (or with the year).
+  const fmtDay = (d, year) => new Date(d + "T12:00:00").toLocaleDateString("en-US",
+    { weekday: "short", month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) });
+
+  async function loadPuzzle() {
+    if (!scope.course) return;
+    const msg = $("puzzle-msg");
+    msg.hidden = true;
+    let days = [], students = [];
+    try {
+      [days, students] = await Promise.all([
+        rpc("admin_puzzle_days", { p_course: scope.course, p_term: scope.term || null, p_days: 14 }),
+        rpc("admin_puzzle_students", { p_course: scope.course, p_term: scope.term || null }),
+      ]);
+    } catch (e) {
+      msg.hidden = false;
+      msg.textContent = /admin_puzzle/.test(e.message)
+        ? "The Map puzzle needs section 20 of supabase/setup.sql. Run it in the Supabase SQL Editor, then Refresh."
+        : "Couldn't load the Map puzzle: " + e.message;
+    }
+    const pct = (s, n) => (n ? `${s} of ${n} (${Math.round((100 * s) / n)}%)` : "\u2013");
+    $("puzzle-days").innerHTML = (days || []).map((d) => `<tr>
+      <td>${esc(fmtDay(d.puzzle_day, true))}</td><td class="num">${Number(d.players)}</td>
+      <td>${esc(d.place_answer || "")}</td><td class="num">${pct(Number(d.place_solved), Number(d.place_played))}</td>
+      <td>${esc(d.projection_answer || "")}</td><td class="num">${pct(Number(d.projection_solved), Number(d.projection_played))}</td>
+      <td>${esc(d.map_answer || "")}</td><td class="num">${pct(Number(d.map_solved), Number(d.map_played))}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No puzzles played yet.</td></tr>`;
+    const byCode = new Map((students || []).map((r) => [r.code, r]));
+    const rows = (state.roster || []).map((s) => ({ s, r: byCode.get(s.code) }))
+      .sort((a, b) => (b.r ? b.r.days_played : -1) - (a.r ? a.r.days_played : -1)
+        || String(a.s.student_name).localeCompare(String(b.s.student_name)));
+    $("puzzle-students").innerHTML = rows.map(({ s, r }) => `<tr>
+      <td>${esc(s.student_name)}${s.active === false ? ' <span class="badge danger">Locked out</span>' : ""}</td>
+      <td>${esc(s.note || "")}</td>
+      <td class="num">${r ? Number(r.days_played) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.best_day_streak) : "\u2013"}</td>
+      <td class="num">${r ? Number(r.rounds_played) : "\u2013"}</td>
+      <td class="num">${r ? pct(Number(r.rounds_solved), Number(r.rounds_played)) : "\u2013"}</td>
+      <td>${r && r.last_day ? esc(fmtDay(r.last_day)) : '<span class="muted-dash">\u2013</span>'}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No students yet.</td></tr>`;
+  }
+
   // ---- Self-checks and code ------------------------------------------------
   // "n of total" with a bar, as on the Pages tab.
   function share(n, total) {
@@ -2739,6 +3154,123 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
+  // ---- Badges ------------------------------------------------------------------
+  // Rastie badges (setup.sql section 21): admin_badges gives one row per
+  // student and badge, with progress and whether it's earned. Names and
+  // descriptions come from /assets/badges/catalog.js.
+  const BADGE_LIST = (window.sdsBadgeCatalog && window.sdsBadgeCatalog.BADGES) || [];
+  const TIER_LABEL = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
+  let badgeRows = [], badgeError = "";
+
+  async function loadBadges() {
+    try {
+      badgeRows = (await rpc("admin_badges", scopeArgs())) || [];
+      badgeError = "";
+    } catch (e) {
+      badgeRows = [];
+      badgeError = e.message;
+    }
+    renderBadges();
+  }
+
+  function badgeMsg(text, isError) {
+    $("badges-msg").className = "msg" + (isError ? " error" : "");
+    $("badges-msg").textContent = text || "";
+  }
+
+  // Each roster student (in the Group filter) with their earned badges.
+  function badgeStudents() {
+    const note = $("badges-note").value;
+    const byCode = {};
+    badgeRows.forEach((r) => { (byCode[r.code] = byCode[r.code] || []).push(r); });
+    return (state.roster || []).filter((s) => !note || s.note === note).map((s) => {
+      const list = byCode[s.code] || [];
+      const earned = list.filter((r) => r.earned);
+      const latest = earned.filter((r) => r.earned_at)
+        .sort((a, b) => new Date(b.earned_at) - new Date(a.earned_at))[0] || null;
+      return { s, list, earned, latest };
+    });
+  }
+
+  function renderBadges() {
+    if (!$("badges-main")) return;
+    const notes = [...new Set((state.roster || []).map((s) => s.note).filter(Boolean))].sort();
+    fillSelect($("badges-note"), notes.map((n) => [n, n]), '<option value="">All</option>');
+    if (badgeError) {
+      $("badges-main").hidden = true;
+      badgeMsg("Badges aren't set up yet: run section 21 of supabase/setup.sql in the Supabase SQL Editor (" +
+        badgeError + ").", true);
+      return;
+    }
+    $("badges-main").hidden = false;
+    badgeMsg(BADGE_LIST.length ? "" : "Couldn't load the badge names (/assets/badges/catalog.js).", !BADGE_LIST.length);
+    const students = badgeStudents();
+    const total = students.length;
+    const earnedCount = (id) => students.filter((x) => x.earned.some((r) => r.badge === id)).length;
+    const awarded = students.reduce((n, x) => n + x.earned.length, 0);
+    const withAny = students.filter((x) => x.earned.length).length;
+    const top = BADGE_LIST.map((b) => [b, earnedCount(b.id)]).sort((a, b) => b[1] - a[1])[0];
+    $("badges-stats").innerHTML = [
+      [awarded, "Badges earned"],
+      [withAny + " of " + total, "Students with a badge"],
+      [total ? (awarded / total).toFixed(1) : "0", "Badges per student"],
+      [top && top[1] ? top[0].title : "–", "Most earned"],
+    ].map(([v, l]) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+    $("badges-by-badge").innerHTML = BADGE_LIST.map((b) => {
+      const n = earnedCount(b.id);
+      const pct = total ? Math.round((n / total) * 100) : 0;
+      const first = badgeRows.filter((r) => r.badge === b.id && r.earned_at)
+        .sort((x, y) => new Date(x.earned_at) - new Date(y.earned_at))[0];
+      return `<tr>
+        <td><strong>${esc(b.title)}</strong> <span class="badge neutral">${TIER_LABEL[b.tier] || ""}</span></td>
+        <td>${esc(b.how)}</td>
+        <td data-sort="${n}"><div style="display:flex;align-items:center;gap:8px">
+          <div class="bar" style="flex:1"><span style="width:${pct}%"></span></div>
+          <span style="white-space:nowrap">${n} of ${total}</span></div></td>
+        <td data-sort="${first ? new Date(first.earned_at).getTime() : ""}">${first ? when(first.earned_at) : "–"}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4" class="empty">No badges.</td></tr>`;
+
+    const title = (id) => (BADGE_LIST.find((b) => b.id === id) || { title: id }).title;
+    $("badges-by-student").innerHTML = students.map(({ s, earned, latest }) => `<tr${s.active ? "" : ' class="muted"'}>
+        <td>${esc(s.student_name)}${scope.term ? "" : " · " + esc(s.term)}${s.signed_in ? "" : ' <span class="hint">(not signed in yet)</span>'}</td>
+        <td>${esc(s.note || "")}</td>
+        <td class="num" data-sort="${earned.length}">${earned.length}</td>
+        <td data-sort="${latest ? new Date(latest.earned_at).getTime() : ""}">${latest ? esc(title(latest.badge)) + " · " + when(latest.earned_at) : "–"}</td>
+        <td>${earned.map((r) => esc(title(r.badge))).join(", ") || "–"}</td>
+      </tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${(state.roster || []).length ? "No students match." : "No students on the roster."}</td></tr>`;
+  }
+
+  function exportBadgesCsv() {
+    const students = badgeStudents();
+    if (!students.length) { banner("No students to export.", true); return; }
+    const head = ["Name", "Email", "Group", "Term", "Badges earned", ...BADGE_LIST.map((b) => b.title)];
+    const lines = students.map(({ s, list, earned }) => [s.student_name, s.email || "", s.note || "", s.term,
+      earned.length, ...BADGE_LIST.map((b) => {
+        const r = list.find((x) => x.badge === b.id);
+        if (!r) return "";
+        if (r.earned) return r.earned_at ? localStamp(r.earned_at) : "Yes";
+        return r.goal > 1 && r.progress > 0 ? Math.min(r.progress, r.goal) + " of " + r.goal : "";
+      })]);
+    const csv = "\ufeff" + [head, ...lines].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, scope.term, "badges"].filter(Boolean).join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + lines.length + (lines.length === 1 ? " row." : " rows."));
+  }
+
+  function wireBadges() {
+    $("badges-note").addEventListener("input", renderBadges);
+    $("badges-csv").addEventListener("click", exportBadgesCsv);
   }
 
   // ---- Sortable columns ------------------------------------------------------
@@ -3423,6 +3955,1003 @@
     });
   }
 
+  // ---- Stuck points ----------------------------------------------------------
+  // A heat map of the chapters by where students trip up, and a list of the
+  // single questions, code cells and passages behind it (admin_stuck_points,
+  // section 23 of setup.sql). Chapter order and the right answers to quiz
+  // questions come from the quiz banks (/quizzes/*.json) of this site.
+  const STUCK_KINDS = {
+    quiz: { label: "Quiz", badge: "warn" },
+    check: { label: "Self-check", badge: "neutral" },
+    code: { label: "Code", badge: "danger" },
+    passage: { label: "Highlight", badge: "ok" },
+    tutor: { label: "Tutor", badge: "neutral" },
+  };
+  // Heat map columns: what each one measures for a chapter's rows.
+  const STUCK_COLS = [
+    { kind: "quiz", rate: true },
+    { kind: "check", rate: true },
+    { kind: "passage", rate: false },
+    { kind: "tutor", rate: false },
+  ];
+  // A rate column is scaled against its hottest chapter, but never against
+  // less than this (so 4% wrong in every chapter doesn't look red).
+  const STUCK_RATE_FLOOR = 0.25;
+  const STUCK_COUNT_FLOOR = 3;
+  let stuckRows = [], stuckError = "", stuckClass = 0;
+  // Quiz banks: chapter order and titles from the unit banks, and each
+  // chapter bank's questions (for the right answer), loaded once.
+  const stuckBanks = { order: null, titles: {}, questions: {}, loading: null };
+
+  function stuckMsg(text, isError) {
+    const el = $("stuck-msg");
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.style.color = isError ? "var(--danger)" : "";
+  }
+
+  // Banks only exist on this site's own origin, like the page titles.
+  async function loadStuckBanks() {
+    if (stuckBanks.loading) return stuckBanks.loading;
+    stuckBanks.loading = (async () => {
+      const get = (name) => fetch("/quizzes/" + name + ".json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      // Units 1-9 (a unit bank that doesn't exist just comes back empty).
+      const units = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => get("unit-" + n)));
+      const order = [];
+      units.forEach((u) => (u && u.chapters || []).forEach((c) => { if (!order.includes(c)) order.push(c); }));
+      stuckBanks.order = order;
+      const banks = await Promise.all(order.map(get));
+      banks.forEach((b, i) => {
+        if (!b) return;
+        stuckBanks.titles[order[i]] = b.title || order[i];
+        const qs = {};
+        (b.questions || []).forEach((q) => { qs[q.id] = q; });
+        stuckBanks.questions[order[i]] = qs;
+      });
+    })();
+    return stuckBanks.loading;
+  }
+
+  async function loadStuck() {
+    if (!scope.course) return;
+    try {
+      const rows = await rpc("admin_stuck_points", scopeArgs());
+      stuckError = "";
+      stuckRows = (rows || []).filter((r) => r.kind !== "class");
+      stuckClass = (rows || []).filter((r) => r.kind === "class" && r.course === scope.course)
+        .reduce((n, r) => n + Number(r.students || 0), 0);
+    } catch (e) {
+      stuckRows = [];
+      stuckError = /admin_stuck_points/.test(e.message)
+        ? "Stuck points aren't set up yet. Run section 23 of supabase/setup.sql in the Supabase SQL Editor."
+        : "Couldn't load stuck points: " + e.message;
+    }
+    if (siteUrl().replace(/\/+$/, "") === location.origin) {
+      try { await loadStuckBanks(); } catch (_) { /* the banks are optional */ }
+    }
+    renderStuck();
+  }
+
+  // "/chapters/joins-exercise" -> "joins": exercise and quiz pages count toward
+  // their chapter. Other pages keep their own path.
+  function stuckChapterOf(r) {
+    if (r.chapter) return r.chapter;
+    const m = /^\/chapters\/(.+?)(-exercise|-quiz)?$/.exec(r.page || "");
+    return m ? m[1] : (r.page || "/");
+  }
+  function stuckChapterTitle(ch) {
+    if (ch.startsWith("/")) return pageTitle(ch);
+    return state.titles["/chapters/" + ch] || stuckBanks.titles[ch] || ch;
+  }
+  // Rows for the heat map, in book order (chapters from the unit banks, then
+  // any other chapters, then other pages).
+  function stuckChapters() {
+    const seen = new Set(stuckRows.map(stuckChapterOf));
+    const order = (stuckBanks.order || []).filter((c) => seen.has(c));
+    const rest = [...seen].filter((c) => !order.includes(c));
+    rest.sort((a, b) => (a.startsWith("/") - b.startsWith("/")) || a.localeCompare(b));
+    return order.concat(rest);
+  }
+
+  function stuckCell(rows, col) {
+    const these = rows.filter((r) => r.kind === col.kind);
+    if (!these.length) return null;
+    const sum = (k) => these.reduce((n, r) => n + Number(r[k] || 0), 0);
+    if (col.rate) {
+      const tries = sum("tries"), misses = sum("misses");
+      if (!tries) return null;
+      return { value: misses / tries, tries, misses, struggled: sum("struggled") };
+    }
+    // Highlights and tutor: a count, and how many different students.
+    return { value: sum("tries"), students: sum("struggled") };
+  }
+
+  function stuckHeat() {
+    const chapters = stuckChapters();
+    const table = chapters.map((ch) => {
+      const rows = stuckRows.filter((r) => stuckChapterOf(r) === ch);
+      return { ch, cells: STUCK_COLS.map((col) => stuckCell(rows, col)) };
+    });
+    // Scale each column against its hottest chapter.
+    const max = STUCK_COLS.map((col, i) => Math.max(col.rate ? STUCK_RATE_FLOOR : STUCK_COUNT_FLOOR,
+      ...table.map((t) => (t.cells[i] ? t.cells[i].value : 0))));
+    table.forEach((t) => {
+      const heats = [];
+      t.cells.forEach((c, i) => { if (c) { c.heat = Math.min(1, c.value / max[i]); heats.push(c.heat); } });
+      t.score = heats.length ? Math.round((100 * heats.reduce((a, b) => a + b, 0)) / STUCK_COLS.length) : 0;
+    });
+    return table;
+  }
+
+  // Five shades, from almost none to strong. Steps instead of a smooth ramp,
+  // so every shade keeps readable text in light and dark mode.
+  const HEAT_STEPS = [10, 25, 42, 68, 85];
+  function heatStyle(heat) {
+    const h = Math.max(0, Math.min(1, heat));
+    const step = h <= 0 ? -1 : Math.min(4, Math.floor(h * 5 - 1e-9));
+    if (step < 0) return { style: "", hot: false };
+    const pct = HEAT_STEPS[step];
+    return { style: `background: color-mix(in srgb, var(--heat) ${pct}%, var(--surface))`, hot: step >= 3 };
+  }
+
+  function renderStuck() {
+    const msg = stuckError || (!stuckRows.length
+      ? "Nothing yet: once students answer quizzes and self-checks, run code, highlight text or use the tutor, it shows up here."
+      : "");
+    stuckMsg(msg, !!stuckError);
+    $("stuck-body").hidden = !!stuckError;
+    const heat = stuckHeat();
+    fillSelect($("stuck-chapter"), heat.map((t) => [t.ch, stuckChapterTitle(t.ch)]), '<option value="">All chapters</option>');
+    if ($("stuck-order").value === "hot") heat.sort((a, b) => b.score - a.score);
+    const pick = $("stuck-chapter").value;
+    $("stuck-heat-body").innerHTML = heat.length ? heat.map((t) => {
+      const cells = t.cells.map((c, i) => {
+        const col = STUCK_COLS[i];
+        if (!c) return '<td class="num heat-cell heat-none">–</td>';
+        const { style, hot } = heatStyle(c.heat);
+        const big = col.rate ? Math.round(100 * c.value) + "%" : String(c.value);
+        const small = col.rate
+          ? `${c.misses} of ${c.tries}`
+          : `${c.students} ${c.students === 1 ? "student" : "students"}`;
+        const what = col.rate
+          ? `${big} wrong or errors: ${c.misses} of ${c.tries}`
+          : `${c.value} from ${small}`;
+        return `<td class="num heat-cell${hot ? " hot" : ""}" style="${style}">
+          <button type="button" class="heat-btn" data-stuck-ch="${esc(t.ch)}" data-stuck-kind="${col.kind}"
+            title="${esc(STUCK_KINDS[col.kind].label + ": " + what)}"><span class="heat-n">${esc(big)}</span><span class="heat-s">${esc(small)}</span></button></td>`;
+      }).join("");
+      const s = heatStyle(t.score / 100);
+      return `<tr${pick === t.ch ? ' class="heat-picked"' : ""}>
+        <th scope="row"><button type="button" class="linkish" data-stuck-ch="${esc(t.ch)}">${esc(stuckChapterTitle(t.ch))}</button></th>
+        ${cells}
+        <td class="num heat-cell heat-score${s.hot ? " hot" : ""}" style="${s.style}"><span class="heat-n">${t.score}</span></td></tr>`;
+    }).join("") : '<tr><td colspan="7" class="empty">No data yet.</td></tr>';
+    renderStuckList();
+  }
+
+  // The list under the heat map, with the current filters, most students first.
+  function stuckListRows() {
+    const ch = $("stuck-chapter").value, kind = $("stuck-kind").value;
+    const min = Number($("stuck-min").value) || 1;
+    return stuckRows
+      .filter((r) => (!ch || stuckChapterOf(r) === ch) && (!kind || r.kind === kind)
+        && Number(r.struggled || 0) >= min)
+      .sort((a, b) => Number(b.struggled) - Number(a.struggled)
+        || Number(b.struggled) / Number(b.students || 1) - Number(a.struggled) / Number(a.students || 1)
+        || Number(b.still_stuck || 0) - Number(a.still_stuck || 0));
+  }
+
+  function stuckBankQuestion(r) {
+    return r.kind === "quiz" ? ((stuckBanks.questions[r.chapter] || {})[r.item] || null) : null;
+  }
+  function stuckRightAnswer(q) {
+    if (!q) return "";
+    switch (q.type) {
+      case "choice": return (q.choices || [])[q.answer] ?? "";
+      case "truefalse": return q.answer ? "True" : "False";
+      case "fill": return (q.answers || [])[0] || "";
+      case "order": return (q.answer || []).join(" ");
+      default: return "";
+    }
+  }
+  function stuckLink(r) {
+    const base = siteUrl().replace(/\/+$/, "");
+    if (r.kind === "quiz") return base + "/chapters/" + r.chapter + "-quiz.html";
+    const page = r.page === "/" ? "/index" : r.page;
+    return base + page + ".html" + (r.kind === "passage" && r.anchor ? "#" + r.anchor : "");
+  }
+  function stuckWhat(r) {
+    switch (r.kind) {
+      case "quiz": return r.label || r.item;
+      case "check": return r.label || r.item;
+      case "code": return r.label || "Code box";
+      case "passage": return r.section ? "Section: " + r.section : "Top of the page";
+      default: return "Questions to the tutor from this page";
+    }
+  }
+  function stuckDetails(r) {
+    const d = Array.isArray(r.details) ? r.details : [];
+    const parts = [];
+    if (r.kind === "quiz" || r.kind === "check") {
+      const right = stuckRightAnswer(stuckBankQuestion(r));
+      if (d.length) {
+        parts.push('<ul class="stuck-ans">' + d.map((a) =>
+          `<li><span class="stuck-wrong">${esc(a.answer)}</span> <span class="muted">${Number(a.students)} ${Number(a.students) === 1 ? "student" : "students"}</span></li>`).join("") + "</ul>");
+      }
+      if (right) parts.push(`<div class="stuck-right">Right answer: ${esc(right)}</div>`);
+      const q = stuckBankQuestion(r);
+      if (q && q.explain) parts.push(`<details><summary>Explanation</summary><div class="stuck-explain">${esc(q.explain)}</div></details>`);
+    } else if (r.kind === "code") {
+      const runs = Number(r.tries || 0), errs = Number(r.misses || 0);
+      parts.push(`${errs} of ${runs} runs ended in an error (${runs ? Math.round((100 * errs) / runs) : 0}%).`);
+    } else if (r.kind === "passage" || r.kind === "tutor") {
+      // The latest two, and the rest (up to five) behind "more".
+      const one = r.kind === "passage"
+        ? (x) => `<div class="q-quote">${esc(x.highlighted)}</div><div class="stuck-q">${esc(x.question)}</div>`
+        : (x) => `<div class="t-msg student">${esc(x.message)}</div>`;
+      parts.push(d.slice(0, 2).map(one).join(""));
+      if (d.length > 2) parts.push(`<details><summary>${d.length - 2} more</summary>${d.slice(2).map(one).join("")}</details>`);
+      if (r.kind === "passage") parts.push(`<div class="muted-note">Answer them on the Questions tab.</div>`);
+      else parts.push(`<div class="muted-note">Read the chats on the Tutor tab.</div>`);
+    }
+    return parts.join("");
+  }
+
+  function renderStuckList() {
+    const rows = stuckListRows();
+    const ch = $("stuck-chapter").value;
+    $("stuck-list-title").textContent = "What to reteach" + (ch ? ": " + stuckChapterTitle(ch) : "");
+    const pct = (n, of) => (of ? Math.round((100 * n) / of) + "%" : "");
+    $("stuck-list").innerHTML = rows.length ? rows.slice(0, 200).map((r) => {
+      const k = STUCK_KINDS[r.kind];
+      const students = Number(r.students || 0), struggled = Number(r.struggled || 0);
+      const still = r.still_stuck == null ? "" : Number(r.still_stuck);
+      // Everyone counted for a highlight or tutor row asked, so its share is
+      // of the class (students who have signed in), not of those who tried.
+      const asked = r.kind === "passage" || r.kind === "tutor";
+      const share = asked
+        ? (stuckClass ? pct(struggled, stuckClass) + " of class" : "")
+        : pct(struggled, students);
+      return `<tr>
+        <td><span class="badge ${k.badge}">${esc(k.label)}</span></td>
+        <td><a href="${esc(stuckLink(r))}" target="_blank" rel="noopener">${esc(stuckChapterTitle(stuckChapterOf(r)))}</a></td>
+        <td class="wrap">${esc(stuckWhat(r))}</td>
+        <td class="num">${asked ? "–" : students}</td>
+        <td class="num"><strong>${struggled}</strong><br><span class="muted">${share}</span></td>
+        <td class="num">${still}</td>
+        <td class="wrap">${stuckDetails(r)}</td>
+        <td>${when(r.last_at)}</td></tr>`;
+    }).join("") : `<tr><td colspan="8" class="empty">Nothing here with at least ${esc($("stuck-min").value)} ${$("stuck-min").value === "1" ? "student" : "students"}. Try fewer students or another chapter.</td></tr>`;
+    if (rows.length > 200) {
+      $("stuck-list").insertAdjacentHTML("beforeend",
+        `<tr><td colspan="8" class="empty">Showing the top 200 of ${rows.length}. Pick a chapter or kind to see the rest, or export to CSV.</td></tr>`);
+    }
+  }
+
+  function exportStuckCsv() {
+    const rows = stuckListRows();
+    if (!rows.length) { banner("Nothing to export with these filters.", true); return; }
+    const head = ["Kind", "Chapter or page", "Link", "Question or passage", "Students", "Tripped up", "Tripped up (%)",
+      "Still stuck", "Tries", "Misses or errors", "Most common wrong answers", "Right answer", "Last"];
+    const lines = rows.map((r) => {
+      const d = Array.isArray(r.details) ? r.details : [];
+      const detail = r.kind === "quiz" || r.kind === "check"
+        ? d.map((a) => `${a.answer} (${a.students})`).join("; ")
+        : r.kind === "passage" ? d.map((x) => `"${x.highlighted}": ${x.question}`).join(" | ")
+          : r.kind === "tutor" ? d.map((x) => x.message).join(" | ") : "";
+      const students = Number(r.students || 0), struggled = Number(r.struggled || 0);
+      return [STUCK_KINDS[r.kind].label, stuckChapterTitle(stuckChapterOf(r)), stuckLink(r), stuckWhat(r),
+        students, struggled, students ? Math.round((100 * struggled) / students) : "",
+        r.still_stuck == null ? "" : Number(r.still_stuck), Number(r.tries || 0), Number(r.misses || 0),
+        detail, stuckRightAnswer(stuckBankQuestion(r)), localStamp(r.last_at)];
+    });
+    const csv = "\ufeff" + [head, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = [scope.course, "stuck-points", scope.term || "all-terms"].join("-").replace(/\s+/g, "-") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner("Exported " + rows.length + (rows.length === 1 ? " row." : " rows."));
+  }
+
+  function wireStuck() {
+    ["stuck-kind", "stuck-min"].forEach((id) => $(id).addEventListener("input", renderStuckList));
+    $("stuck-chapter").addEventListener("input", renderStuck);
+    $("stuck-order").addEventListener("input", renderStuck);
+    $("stuck-csv").addEventListener("click", exportStuckCsv);
+    // A chapter name picks the chapter; a cell picks the chapter and that kind.
+    $("stuck-heat-body").addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-stuck-ch]");
+      if (!btn) return;
+      const ch = btn.dataset.stuckCh;
+      const kind = btn.dataset.stuckKind || "";
+      const same = $("stuck-chapter").value === ch && $("stuck-kind").value === kind;
+      $("stuck-chapter").value = same ? "" : ch;
+      $("stuck-kind").value = same ? "" : kind;
+      renderStuck();
+      if (!same) $("stuck-list-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  // ---- Tokens (section 24 of setup.sql) ------------------------------------
+  // Balances are the course's starting tokens plus every change. Changes come
+  // from the form (checked students), or from a spreadsheet import that is
+  // previewed here first and sent as one admin_add_tokens call.
+  const tok = {
+    rows: [], entries: [], settings: null, error: "",
+    checked: new Set(), historyFor: "",
+    sheet: null,       // { name, head: [...], rows: [[...]] } while importing
+    preview: [],       // one per spreadsheet row
+    picks: {},         // spreadsheet row index -> roster code picked by hand
+  };
+  const TOKEN_PRESETS = [
+    ["", "", "Pick a reason, or type one"],
+    ["Excellent project", 1],
+    ["Took part in class", 1],
+    ["Went above and beyond", 1],
+    ["University Approved Absence", 3],
+    ["Late work, days 5 to 7", -2],
+    ["Late work, days 8 to 10", -4],
+    ["Late work, days 11 to 13", -8],
+    ["Resubmission", -2],
+    ["Replaced an absence", -3],
+  ];
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s"));
+  const signed = (n) => (n > 0 ? "+" + n : String(n));
+  const todayEastern = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+
+  function tokMsg(text, isError) {
+    $("tok-msg").className = isError ? "msg error" : "msg";
+    $("tok-msg").textContent = text || "";
+  }
+
+  async function loadTokens() {
+    if (!scope.course) return;
+    try {
+      const [rows, entries, settings] = await Promise.all([
+        rpc("admin_tokens", scopeArgs()),
+        rpc("admin_token_entries", scopeArgs()),
+        rpc("admin_token_settings", { p_course: scope.course }),
+      ]);
+      tok.rows = (rows || []).filter((r) => r.course === scope.course);
+      tok.entries = entries || [];
+      tok.settings = settings || { start_tokens: 1, show_students: false };
+      if (tok.error) tokMsg("");   // setup was run since the last load
+      tok.error = "";
+    } catch (e) {
+      tok.rows = []; tok.entries = []; tok.settings = null;
+      tok.error = /admin_tokens|admin_token_/.test(e.message)
+        ? "Tokens aren't set up yet. Run section 24 of supabase/setup.sql (GEOG 215 repo) in the Supabase SQL Editor."
+        : "Couldn't load tokens: " + e.message;
+      tokMsg(tok.error, true);
+    }
+    const codes = new Set(tok.rows.map((r) => r.code));
+    [...tok.checked].forEach((c) => { if (!codes.has(c)) tok.checked.delete(c); });
+    if (tok.historyFor && !codes.has(tok.historyFor)) tok.historyFor = "";
+    renderTokens();
+    if (tok.sheet) buildPreview();
+  }
+
+  function renderTokens() {
+    $("tok-main").hidden = !!tok.error;
+    const s = tok.settings || { start_tokens: 1, show_students: false };
+    if (document.activeElement !== $("tok-start")) $("tok-start").value = s.start_tokens;
+    $("tok-visible").value = String(!!s.show_students);
+    const neg = tok.rows.filter((r) => r.balance < 0).length;
+    $("tokens-count").hidden = !neg;
+    $("tokens-count").textContent = neg ? String(neg) : "";
+    $("tokens-count").title = plural(neg, "student") + " below zero";
+    const n = tok.rows.length;
+    const total = tok.rows.reduce((a, r) => a + r.balance, 0);
+    const stat = (v, l) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`;
+    $("tok-stats").innerHTML = [
+      stat(n, "Students"),
+      stat(n ? (total / n).toFixed(1) : "–", "Average balance"),
+      stat(neg, "Below zero"),
+      stat(tok.rows.reduce((a, r) => a + Number(r.earned), 0), "Tokens earned"),
+      stat(tok.rows.reduce((a, r) => a + Number(r.spent), 0), "Tokens spent"),
+      stat(s.show_students ? "Yes" : "No", "Students can see it"),
+    ].join("");
+    renderTokenTable();
+    renderTokenHistory();
+    renderImports();
+  }
+
+  function tokenRowsShown() {
+    const q = $("tok-search").value.trim().toLowerCase();
+    const f = $("tok-filter").value;
+    return tok.rows.filter((r) =>
+      (!q || [r.student_name, r.email, r.note].some((v) => (v || "").toLowerCase().includes(q))) &&
+      (!f || (f === "neg" ? r.balance < 0 : f === "zero" ? r.balance === 0 : r.balance > 0)));
+  }
+
+  function renderTokenTable() {
+    const rows = tokenRowsShown();
+    $("tok-body").innerHTML = rows.length ? rows.map((r) => `<tr class="${r.active ? "" : "muted"}">
+      <td><input type="checkbox" data-tokcheck="${esc(r.code)}" style="width:auto" ${tok.checked.has(r.code) ? "checked" : ""}
+        aria-label="Check ${esc(r.student_name)}"></td>
+      <td><button class="linkish" type="button" data-tokhist="${esc(r.code)}">${esc(r.student_name)}</button></td>
+      <td>${esc(r.email || "")}</td>
+      <td>${esc(r.note || "")}</td>
+      <td>${esc(r.term)}</td>
+      <td class="num">${Number(r.earned)}</td>
+      <td class="num">${Number(r.spent)}</td>
+      <td class="num"><strong${r.balance < 0 ? ' style="color:var(--danger)"' : ""}>${r.balance}</strong></td>
+      <td>${r.last_change ? when(r.last_change) : ""}</td>
+      <td class="actions"><button class="btn secondary small" type="button" data-tokhist="${esc(r.code)}">History</button></td>
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">${tok.rows.length ? "Nobody matches." : "No students on the roster for this course and term."}</td></tr>`;
+    const shown = rows.map((r) => r.code);
+    const nChecked = shown.filter((c) => tok.checked.has(c)).length;
+    $("tok-check-all").checked = !!shown.length && nChecked === shown.length;
+    $("tok-check-all").indeterminate = nChecked > 0 && nChecked < shown.length;
+    $("tok-apply").textContent = tok.checked.size
+      ? "Apply to " + plural(tok.checked.size, "checked student")
+      : "Apply to checked students";
+  }
+
+  function renderTokenHistory() {
+    const r = tok.historyFor && tok.rows.find((x) => x.code === tok.historyFor);
+    const list = r ? tok.entries.filter((e) => e.code === r.code) : tok.entries.slice(0, 300);
+    $("tok-hist-title").textContent = r
+      ? `${r.student_name}: ${plural(r.balance, "token")} (started with ${r.start_tokens})`
+      : "Recent changes";
+    $("tok-hist-actions").hidden = !r;
+    $("tok-hist-body").innerHTML = list.length ? list.map((e) => `<tr>
+      <td>${esc(e.entry_date)}</td>
+      <td>${esc(e.student_name)}</td>
+      <td class="num"><strong>${esc(signed(e.delta))}</strong></td>
+      <td class="wrap">${esc(e.reason)}</td>
+      <td>${e.source === "import" ? "Import" + (e.import_name ? ": " + esc(e.import_name) : "") : "By hand"}</td>
+      <td>${esc(e.created_by || "")} <small>${when(e.created_at)}</small></td>
+      <td class="actions"><button class="btn danger small" type="button" data-tokdel="${e.id}">Delete</button></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">${r ? "No changes yet: " + esc(r.student_name) + " has the starting tokens." : "No changes yet."}</td></tr>`;
+  }
+
+  // Imports still in the list of changes, newest first, each with Undo.
+  function renderImports() {
+    const by = new Map();
+    tok.entries.forEach((e) => {
+      if (!e.import_id) return;
+      const g = by.get(e.import_id) || { id: e.import_id, name: e.import_name, at: e.created_at, n: 0 };
+      g.n++;
+      by.set(e.import_id, g);
+    });
+    const list = [...by.values()].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5);
+    $("tok-imports").innerHTML = list.length ? `<p class="hint" style="margin-top:12px">Recent imports:</p>` + list.map((g) =>
+      `<div class="row-gap" style="margin:4px 0;align-items:center">${esc(g.name || "Import")} · ${plural(g.n, "change")} · ${when(g.at)}
+        <button class="btn danger small" type="button" data-tokundo="${esc(g.id)}">Undo import</button></div>`).join("") : "";
+  }
+
+  async function saveTokenSettings() {
+    const start = Number($("tok-start").value);
+    if (!Number.isInteger(start) || start < -100 || start > 100) {
+      tokMsg("Starting tokens must be a whole number from -100 to 100.", true);
+      return;
+    }
+    const show = $("tok-visible").value === "true";
+    const was = tok.settings || {};
+    if (show && !was.show_students &&
+        !confirm("Show every student their token balance and its history on the My Tokens page?")) return;
+    $("tok-settings-save").disabled = true;
+    try {
+      tok.settings = await rpc("admin_set_token_settings",
+        { p_course: scope.course, p_start_tokens: start, p_show_students: show });
+      tokMsg(show ? "Saved. Students can see their balance on My Tokens." : "Saved. Students can't see their balance yet.");
+    } catch (e) {
+      tokMsg("Couldn't save: " + e.message, true);
+    }
+    $("tok-settings-save").disabled = false;
+    await loadTokens();
+  }
+
+  async function applyTokenForm(event) {
+    event.preventDefault();
+    const codes = tok.rows.filter((r) => tok.checked.has(r.code)).map((r) => r.code);
+    const mode = $("tok-mode").value;
+    const amount = Number($("tok-amount").value);
+    const reason = $("tok-reason").value.trim();
+    const date = $("tok-date").value || todayEastern();
+    if (!codes.length) { tokMsg("Check at least one student in the Balances table first.", true); return; }
+    if ($("tok-amount").value === "" || !Number.isInteger(amount) || Math.abs(amount) > 1000) {
+      tokMsg("Tokens must be a whole number (use a minus sign to take tokens away).", true); return;
+    }
+    if (mode === "add" && amount === 0) { tokMsg("A change of 0 tokens does nothing.", true); return; }
+    const what = mode === "set" ? `set the balance to ${amount} for` : `${amount > 0 ? "give" : "take"} ${plural(Math.abs(amount), "token")} ${amount > 0 ? "to" : "from"}`;
+    if (codes.length > 1 && !confirm(`${what[0].toUpperCase() + what.slice(1)} ${plural(codes.length, "student")}?`)) return;
+    $("tok-apply").disabled = true;
+    try {
+      const res = await rpc("admin_add_tokens", {
+        p_course: scope.course, p_mode: mode,
+        p_rows: codes.map((code) => ({ code, value: amount, reason, date })),
+        p_reason: reason || null,
+      });
+      tokMsg(`Done: ${plural(res.added, "change")} saved` + (res.unchanged ? `, ${res.unchanged} already at that balance.` : "."));
+      tok.checked.clear();
+      $("tok-amount").value = ""; $("tok-reason").value = ""; $("tok-preset").value = "";
+    } catch (e) {
+      tokMsg("Couldn't save: " + e.message, true);
+    }
+    $("tok-apply").disabled = false;
+    await loadTokens();
+  }
+
+  async function deleteTokenEntry(id) {
+    const e = tok.entries.find((x) => String(x.id) === String(id));
+    if (!e || !confirm(`Delete ${signed(e.delta)} for ${e.student_name} (${e.reason || "no note"})? Their balance changes back.`)) return;
+    try {
+      await rpc("admin_delete_token_entry", { p_id: e.id });
+      tokMsg("Deleted.");
+    } catch (err) {
+      tokMsg("Couldn't delete: " + err.message, true);
+    }
+    await loadTokens();
+  }
+
+  async function undoTokenImport(id) {
+    const n = tok.entries.filter((e) => e.import_id === id).length;
+    if (!confirm(`Undo this import? Its ${plural(n, "change")} will be deleted.`)) return;
+    try {
+      const removed = await rpc("admin_undo_token_import", { p_import_id: id });
+      tokMsg(`Import undone: ${plural(removed, "change")} deleted.`);
+    } catch (e) {
+      tokMsg("Couldn't undo: " + e.message, true);
+    }
+    await loadTokens();
+  }
+
+  function exportTokens(kind) {
+    const head = ["Name", "Email", "Group", "Term", "Starting tokens", "Earned", "Spent", "Balance"];
+    const rows = tokenRowsShown().map((r) => [r.student_name, r.email || "", r.note || "", r.term,
+      r.start_tokens, Number(r.earned), Number(r.spent), r.balance]);
+    const base = `${scope.course}-tokens-${(scope.term || "all-terms").replace(/\s+/g, "-").toLowerCase()}`;
+    const blob = kind === "csv"
+      ? new Blob(["\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" })
+      : xlsxBlob([{ name: "Tokens", rows: [head, ...rows], widths: [26, 28, 14, 14, 10, 10, 10, 10] }]);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = base + (kind === "csv" ? ".csv" : ".xlsx");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    banner(`Downloaded ${plural(rows.length, "student")}.`);
+  }
+
+  // ---- Reading spreadsheets ----
+  // CSV / TSV / pasted cells: quoted fields, "" escapes, line breaks in quotes.
+  function parseDelimited(text) {
+    text = text.replace(/^\ufeff/, "");
+    const first = text.split(/\r?\n/, 1)[0] || "";
+    const count = (ch) => first.split(ch).length - 1;
+    const delim = count("\t") > 0 ? "\t" : count(";") > count(",") ? ";" : ",";
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === "") q = true;
+      else if (c === delim) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // .xlsx: a zip of XML files. Read the zip's directory, inflate the parts we
+  // need with the browser's DecompressionStream, and take the first sheet.
+  async function readXlsx(buf) {
+    const bytes = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("this isn't an .xlsx file. Save it as .xlsx or CSV and try again.");
+    const files = new Map();
+    let p = dv.getUint32(eocd + 16, true);
+    const total = dv.getUint16(eocd + 10, true);
+    const dec = new TextDecoder();
+    for (let k = 0; k < total; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true), extra = dv.getUint16(p + 30, true), comment = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      files.set(name, { method, size, local });
+      p += 46 + nameLen + extra + comment;
+    }
+    async function text(name) {
+      const f = files.get(name);
+      if (!f) return null;
+      const start = f.local + 30 + dv.getUint16(f.local + 26, true) + dv.getUint16(f.local + 28, true);
+      const data = bytes.subarray(start, start + f.size);
+      if (f.method === 0) return dec.decode(data);
+      if (f.method !== 8) throw new Error("this .xlsx file uses a compression the page can't read.");
+      if (typeof DecompressionStream === "undefined") throw new Error("this browser can't open .xlsx files. Save the sheet as CSV instead.");
+      const out = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(out).text();
+    }
+    const xml = (s) => new DOMParser().parseFromString(s, "application/xml");
+    const kids = (el, tag) => [...el.getElementsByTagName("*")].filter((n) => n.localName === tag);
+    // The first sheet in the workbook's order.
+    let sheetPath = "xl/worksheets/sheet1.xml";
+    const wb = await text("xl/workbook.xml"), rels = await text("xl/_rels/workbook.xml.rels");
+    if (wb && rels) {
+      const sheet = kids(xml(wb), "sheet")[0];
+      const rid = sheet && [...sheet.attributes].find((a) => a.localName === "id" && /relationships/.test(a.namespaceURI || a.name));
+      const rel = rid && kids(xml(rels), "Relationship").find((r) => r.getAttribute("Id") === rid.value);
+      if (rel) {
+        const t = rel.getAttribute("Target");
+        sheetPath = t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, "");
+      }
+    }
+    const sheetXml = await text(sheetPath);
+    if (!sheetXml) throw new Error("couldn't find a sheet in this file.");
+    const sstXml = await text("xl/sharedStrings.xml");
+    const strings = sstXml ? kids(xml(sstXml), "si").map((si) => kids(si, "t").map((t) => t.textContent).join("")) : [];
+    const colIndex = (ref) => {
+      const m = /^([A-Z]+)/.exec(ref || "");
+      if (!m) return -1;
+      return [...m[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    };
+    const rows = [];
+    kids(xml(sheetXml), "row").forEach((rowEl) => {
+      const r = Number(rowEl.getAttribute("r")) - 1;
+      const row = [];
+      let next = 0;
+      kids(rowEl, "c").forEach((c) => {
+        const ci = c.getAttribute("r") ? colIndex(c.getAttribute("r")) : next;
+        next = ci + 1;
+        const type = c.getAttribute("t");
+        const v = kids(c, "v")[0], is = kids(c, "is")[0];
+        let val = "";
+        if (type === "s") val = strings[Number(v && v.textContent)] ?? "";
+        else if (type === "inlineStr") val = is ? kids(is, "t").map((t) => t.textContent).join("") : "";
+        else if (type === "b") val = v && v.textContent === "1" ? "TRUE" : "FALSE";
+        else val = v ? v.textContent : "";
+        row[ci] = val;
+      });
+      rows[r >= 0 ? r : rows.length] = [...row].map((x) => x ?? "");
+    });
+    return [...rows].map((r) => r || []);
+  }
+
+  // Excel stores dates as days since 1899-12-30.
+  function cellDate(v) {
+    const t = String(v || "").trim();
+    if (!t) return "";
+    if (/^\d{5}(\.\d+)?$/.test(t)) {
+      const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * DAY);
+      return d.toISOString().slice(0, 10);
+    }
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(t);
+    if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+    return "";
+  }
+
+  // "5", "5.00", "+2", "−3" (Unicode minus), "(3)" -> numbers; else null.
+  function cellNumber(v) {
+    let t = String(v ?? "").trim().replace(/[\u2212\u2013]/g, "-").replace(/,/g, "");
+    if (!t) return null;
+    const paren = /^\((.*)\)$/.exec(t);
+    if (paren) t = "-" + paren[1];
+    if (!/^[+-]?\d+(\.\d+)?$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  // ---- Matching spreadsheet rows to students ----
+  const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+  // "Brown, Bob Lee" -> "Bob Lee Brown"
+  const displayOrder = (s) => { const i = String(s).indexOf(","); return i < 0 ? String(s) : s.slice(i + 1) + " " + s.slice(0, i); };
+  function nameKeys(name) {
+    const w = words(displayOrder(name));
+    if (!w.length) return [];
+    const keys = ["n:" + [...w].sort().join(" ")];
+    if (w.length > 2) keys.push("fl:" + w[0] + " " + w[w.length - 1]);
+    return keys;
+  }
+
+  function tokenIndex() {
+    const idx = new Map();
+    const add = (k, code) => { if (!k) return; const s = idx.get(k) || new Set(); s.add(code); idx.set(k, s); };
+    tok.rows.forEach((r) => {
+      const email = fold(r.email);
+      if (email) { add("e:" + email, r.code); add("id:" + email.split("@")[0], r.code); }
+      words(r.note).forEach((w) => add("id:" + w, r.code));
+      nameKeys(r.student_name).forEach((k) => add(k, r.code));
+      const w = words(r.student_name);
+      if (w.length > 2) add("fl:" + w[0] + " " + w[w.length - 1], r.code);
+    });
+    return idx;
+  }
+
+  // The roster codes a spreadsheet cell could mean.
+  function matchCell(idx, v) {
+    const t = fold(v);
+    if (!t) return [];
+    const tries = [];
+    if (t.includes("@")) tries.push("e:" + t, "id:" + t.split("@")[0]);
+    else {
+      if (/^[a-z0-9._-]+$/.test(t)) tries.push("id:" + t);
+      tries.push(...nameKeys(v));
+    }
+    for (const k of tries) {
+      const s = idx.get(k);
+      if (s && s.size) return [...s];
+    }
+    return [];
+  }
+
+  const skipRow = (cell) => /^\s*$|points possible|^\s*test student\s*$|^\s*student,\s*test\s*$/i.test(String(cell || ""));
+
+  function guessColumns() {
+    const { head, rows } = tok.sheet;
+    const idx = tokenIndex();
+    const ncol = Math.max(head.length, ...rows.map((r) => r.length));
+    let who = 0, best = -1;
+    for (let c = 0; c < ncol; c++) {
+      const n = rows.filter((r) => matchCell(idx, r[c]).length === 1).length;
+      if (n > best) { best = n; who = c; }
+    }
+    const h = (c) => String(head[c] || "");
+    const numericShare = (c) => {
+      const vals = rows.filter((r) => !skipRow(r[who])).map((r) => r[c]).filter((v) => String(v ?? "").trim() !== "");
+      return vals.length ? vals.filter((v) => Number.isFinite(cellNumber(v))).length / vals.length : 0;
+    };
+    const cols = [...Array(ncol).keys()].filter((c) => c !== who);
+    let val = cols.find((c) => /token/i.test(h(c)) && numericShare(c) > 0.5);
+    if (val == null) val = cols.find((c) => /balance|change|amount/i.test(h(c)) && numericShare(c) > 0.5);
+    if (val == null) val = [...cols].reverse().find((c) => numericShare(c) > 0.8 && !/(^|\b)(id|sis|pid)\b/i.test(h(c)));
+    const reason = cols.find((c) => c !== val && /reason|note|comment|why|description/i.test(h(c)));
+    const date = cols.find((c) => c !== val && /date|when/i.test(h(c)));
+    const mode = /change|delta|add|earn|spent|\+/i.test(h(val)) ? "add" : "set";
+    return { who, val: val ?? -1, reason: reason ?? -1, date: date ?? -1, mode };
+  }
+
+  function fillColumnPickers(g) {
+    const { head } = tok.sheet;
+    const ncol = Math.max(head.length, ...tok.sheet.rows.map((r) => r.length));
+    const opts = [...Array(ncol).keys()].map((c) => [String(c), (head[c] && String(head[c]).trim()) || "Column " + (c + 1)]);
+    const fill = (id, v, none) => {
+      $(id).innerHTML = (none ? `<option value="-1">${esc(none)}</option>` : "") +
+        opts.map(([c, l]) => `<option value="${c}">${esc(l)}</option>`).join("");
+      $(id).value = String(v);
+    };
+    fill("tok-col-who", g.who);
+    fill("tok-col-val", g.val, g.val < 0 ? "Pick the column of tokens" : null);
+    fill("tok-col-reason", g.reason, "None");
+    fill("tok-col-date", g.date, "None (today)");
+    $("tok-imp-mode").value = g.mode;
+  }
+
+  async function startImport(name, grid) {
+    grid = grid.filter((r) => r.some((v) => String(v ?? "").trim() !== ""));
+    if (grid.length < 2) { tokMsg("The spreadsheet needs a heading row and at least one student.", true); return; }
+    if (!scope.term) { tokMsg("Pick a term at the top of the page first, so each row matches one enrollment.", true); return; }
+    if (!tok.rows.length) { tokMsg("There are no students on the roster for this course and term to match.", true); return; }
+    tok.sheet = { name, head: grid[0].map((v) => String(v ?? "")), rows: grid.slice(1).map((r) => r.map((v) => String(v ?? ""))) };
+    tok.picks = {};
+    fillColumnPickers(guessColumns());
+    $("tok-imp-reason").value = "";
+    $("tok-import").hidden = false;
+    tokMsg("");
+    buildPreview();
+    $("tok-import").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function buildPreview() {
+    const s = tok.sheet;
+    if (!s) return;
+    const col = (id) => Number($(id).value);
+    const who = col("tok-col-who"), val = col("tok-col-val"), rc = col("tok-col-reason"), dc = col("tok-col-date");
+    const mode = $("tok-imp-mode").value;
+    const idx = tokenIndex();
+    const byCode = new Map(tok.rows.map((r) => [r.code, r]));
+    const seen = new Map();
+    const plannedAdd = new Map();
+    tok.preview = s.rows.map((r, i) => {
+      const p = { i, sheetRow: i + 2, label: r[who] || "", status: "", ok: false };
+      if (skipRow(r[who])) { p.status = "skip"; return p; }
+      const codes = tok.picks[i] != null ? (tok.picks[i] ? [tok.picks[i]] : []) : matchCell(idx, r[who]);
+      p.options = codes.length > 1 ? codes : null;
+      p.code = codes.length === 1 ? codes[0] : "";
+      p.raw = val >= 0 ? r[val] : "";
+      p.num = val >= 0 ? cellNumber(r[val]) : null;
+      p.reason = rc >= 0 ? String(r[rc] || "").trim().slice(0, 300) : "";
+      p.date = dc >= 0 ? cellDate(r[dc]) : "";
+      if (!p.code) { p.status = codes.length > 1 ? "ambiguous" : "nomatch"; return p; }
+      if (p.num == null) { p.status = "blank"; return p; }
+      if (!Number.isInteger(p.num) || Math.abs(p.num) > 1000) { p.status = "badnum"; return p; }
+      const st = byCode.get(p.code);
+      if (mode === "set") {
+        if (seen.has(p.code)) { p.status = "dup"; return p; }
+        seen.set(p.code, i);
+        p.now = st.balance; p.after = p.num;
+      } else {
+        const before = st.balance + (plannedAdd.get(p.code) || 0);
+        if (p.num === 0) { p.status = "same"; p.now = before; p.after = before; return p; }
+        plannedAdd.set(p.code, (plannedAdd.get(p.code) || 0) + p.num);
+        p.now = before; p.after = before + p.num;
+      }
+      p.status = p.after === p.now ? "same" : "ok";
+      p.ok = p.status === "ok";
+      return p;
+    });
+    renderPreview();
+  }
+
+  const PREVIEW_STATUS = {
+    ok: ['<span class="badge ok">Will change</span>', ""],
+    same: ['<span class="badge neutral">No change</span>', ""],
+    skip: ['<span class="badge neutral">Skipped</span>', ""],
+    nomatch: ['<span class="badge warn">No match: pick the student</span>', ""],
+    ambiguous: ['<span class="badge warn">More than one match: pick</span>', ""],
+    blank: ['<span class="badge neutral">No number, skipped</span>', ""],
+    badnum: ['<span class="badge danger">Not a whole number</span>', ""],
+    dup: ['<span class="badge danger">Student is in the sheet twice; only the first counts</span>', ""],
+  };
+
+  function renderPreview() {
+    const list = tok.preview.filter((p) => p.status !== "skip");
+    const byCode = new Map(tok.rows.map((r) => [r.code, r]));
+    const rosterOpts = (sel) => `<option value="">Pick a student…</option>` +
+      ([...tok.rows].sort((a, b) => a.student_name.localeCompare(b.student_name)))
+        .map((r) => `<option value="${esc(r.code)}" ${r.code === sel ? "selected" : ""}>${esc(r.student_name)}${r.email ? " (" + esc(r.email) + ")" : ""}</option>`).join("");
+    const mode = $("tok-imp-mode").value;
+    const fallback = $("tok-imp-reason").value.trim() || defaultImportReason();
+    $("tok-imp-body").innerHTML = list.length ? list.map((p) => {
+      const st = p.code && byCode.get(p.code);
+      const pickable = p.status === "nomatch" || p.status === "ambiguous" || tok.picks[p.i] != null;
+      const who = pickable
+        ? `<select data-tokpick="${p.i}" aria-label="Student for spreadsheet row ${p.sheetRow}" style="min-width:14em">${rosterOpts(p.code)}</select>`
+        : st ? esc(st.student_name) + (st.email ? ` <small>${esc(st.email)}</small>` : "") : "";
+      const change = p.ok ? ` <small>(${esc(signed(p.after - p.now))})</small>` : "";
+      return `<tr class="${p.ok ? "" : "muted"}">
+        <td class="num">${p.sheetRow}</td>
+        <td>${esc(p.label)}</td>
+        <td>${who}</td>
+        <td class="num">${esc(p.raw ?? "")}</td>
+        <td class="num">${p.now ?? ""}</td>
+        <td class="num">${p.after != null ? "<strong>" + p.after + "</strong>" + change : ""}</td>
+        <td class="wrap">${p.ok ? esc(p.reason || fallback) : ""}</td>
+        <td>${PREVIEW_STATUS[p.status][0]}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="8" class="empty">No student rows in the spreadsheet.</td></tr>`;
+    const n = (k) => tok.preview.filter((p) => p.status === k).length;
+    const matched = new Set(tok.preview.filter((p) => p.code).map((p) => p.code));
+    const missing = tok.rows.filter((r) => !matched.has(r.code)).length;
+    const stat = (v, l) => `<div class="stat"><div class="n">${esc(v)}</div><div class="l">${esc(l)}</div></div>`;
+    $("tok-imp-stats").innerHTML = [
+      stat(n("ok"), mode === "set" ? "Balances that change" : "Changes to add"),
+      stat(n("same"), "Already right / zero"),
+      stat(n("nomatch") + n("ambiguous"), "Rows to match by hand"),
+      stat(n("badnum") + n("dup") + n("blank"), "Rows skipped"),
+      stat(missing, "Students not in the sheet (unchanged)"),
+    ].join("");
+    $("tok-imp-apply").disabled = !n("ok") || Number($("tok-col-val").value) < 0;
+    $("tok-imp-apply").textContent = n("ok") ? "Import " + plural(n("ok"), "change") : "Nothing to import";
+  }
+
+  function defaultImportReason() {
+    const name = tok.sheet ? tok.sheet.name : "spreadsheet";
+    return $("tok-imp-mode").value === "set" ? "Balance from " + name : "From " + name;
+  }
+
+  function cancelImport() {
+    tok.sheet = null; tok.preview = []; tok.picks = {};
+    $("tok-import").hidden = true;
+    $("tok-file").value = "";
+  }
+
+  async function applyImport() {
+    const ok = tok.preview.filter((p) => p.ok);
+    if (!ok.length) return;
+    const unmatched = tok.preview.filter((p) => p.status === "nomatch" || p.status === "ambiguous").length;
+    if (unmatched && !confirm(`${plural(unmatched, "row")} still ${unmatched === 1 ? "has" : "have"} no student and will be skipped. Import the other ${plural(ok.length, "change")}?`)) return;
+    const mode = $("tok-imp-mode").value;
+    const reason = $("tok-imp-reason").value.trim() || defaultImportReason();
+    $("tok-imp-apply").disabled = true;
+    try {
+      const res = await rpc("admin_add_tokens", {
+        p_course: scope.course, p_mode: mode,
+        p_rows: ok.map((p) => ({ code: p.code, value: p.num, reason: p.reason || reason, date: p.date || null })),
+        p_reason: reason, p_import_name: tok.sheet.name.slice(0, 200),
+      });
+      cancelImport();
+      tokMsg(`Imported ${plural(res.added, "change")}` + (res.unchanged ? ` (${res.unchanged} already right)` : "") +
+        ". Use Undo import below if something looks wrong.");
+    } catch (e) {
+      tokMsg("Couldn't import: " + e.message, true);
+      $("tok-imp-apply").disabled = false;
+    }
+    await loadTokens();
+  }
+
+  async function onTokenFile() {
+    const f = $("tok-file").files[0];
+    if (!f) return;
+    try {
+      if (/\.xls$/i.test(f.name)) throw new Error("old .xls files can't be read. Save it as .xlsx or CSV.");
+      const grid = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseDelimited(await f.text());
+      await startImport(f.name, grid);
+    } catch (e) {
+      tokMsg("Couldn't read " + f.name + ": " + e.message, true);
+    }
+  }
+
+  function wireTokens() {
+    $("tok-preset").innerHTML = TOKEN_PRESETS.map(([label, n, text], i) =>
+      `<option value="${i ? i : ""}">${esc(text || label + " (" + signed(n) + ")")}</option>`).join("");
+    $("tok-preset").addEventListener("change", () => {
+      const p = TOKEN_PRESETS[Number($("tok-preset").value) || 0];
+      if (!p[0]) return;
+      $("tok-mode").value = "add";
+      $("tok-amount").value = p[1];
+      $("tok-reason").value = p[0];
+    });
+    $("tok-date").value = todayEastern();
+    $("tok-settings-save").addEventListener("click", saveTokenSettings);
+    $("tok-form").addEventListener("submit", applyTokenForm);
+    ["tok-search", "tok-filter"].forEach((id) => $(id).addEventListener("input", renderTokenTable));
+    $("tok-check-all").addEventListener("change", () => {
+      tokenRowsShown().forEach((r) => ($("tok-check-all").checked ? tok.checked.add(r.code) : tok.checked.delete(r.code)));
+      renderTokenTable();
+    });
+    $("tok-body").addEventListener("change", (e) => {
+      const cb = e.target.closest("input[data-tokcheck]");
+      if (!cb) return;
+      if (cb.checked) tok.checked.add(cb.dataset.tokcheck); else tok.checked.delete(cb.dataset.tokcheck);
+      renderTokenTable();
+    });
+    $("tok-body").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tokhist]");
+      if (!b) return;
+      tok.historyFor = b.dataset.tokhist;
+      renderTokenHistory();
+      $("tok-hist-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("tok-hist-all").addEventListener("click", () => { tok.historyFor = ""; renderTokenHistory(); });
+    $("tok-hist-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tokdel]");
+      if (b) deleteTokenEntry(b.dataset.tokdel);
+    });
+    $("tok-imports").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tokundo]");
+      if (b) undoTokenImport(b.dataset.tokundo);
+    });
+    $("tok-csv").addEventListener("click", () => exportTokens("csv"));
+    $("tok-xlsx").addEventListener("click", () => exportTokens("xlsx"));
+    $("tok-file").addEventListener("change", onTokenFile);
+    $("tok-paste-read").addEventListener("click", () => {
+      const t = $("tok-paste").value;
+      if (!t.trim()) { tokMsg("Paste some cells first.", true); return; }
+      startImport("Pasted cells", parseDelimited(t));
+    });
+    ["tok-col-who", "tok-col-val", "tok-col-reason", "tok-col-date", "tok-imp-mode"].forEach((id) =>
+      $(id).addEventListener("change", () => { if (id === "tok-col-who") tok.picks = {}; buildPreview(); }));
+    $("tok-imp-reason").addEventListener("input", renderPreview);
+    $("tok-imp-body").addEventListener("change", (e) => {
+      const s = e.target.closest("select[data-tokpick]");
+      if (!s) return;
+      tok.picks[Number(s.dataset.tokpick)] = s.value;
+      buildPreview();
+    });
+    $("tok-imp-apply").addEventListener("click", applyImport);
+    $("tok-imp-cancel").addEventListener("click", cancelImport);
+  }
+
   // ---- Tabs ----------------------------------------------------------------
   function selectTab(tab) {
     document.querySelectorAll(".tabs button").forEach((b) =>
@@ -3550,8 +5079,11 @@
     wirePolls();
     wireDemo();
     wireExercises();
+    wireTokens();
     wireTutor();
     wirePush();
+    wireBadges();
+    wireStuck();
     ["questions-status", "questions-search"].forEach((id) => $(id).addEventListener("input", renderQuestions));
     initSorting();
   }

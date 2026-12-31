@@ -13,6 +13,8 @@ project:
   resources:
     - quizzes/*.json
     - assets/quiz/
+    # Daily Map Puzzle (puzzle.qmd): script, map data and d3 libraries.
+    - assets/puzzle/
     # OpenDyslexic for the reading settings menu (assets/reader-settings.css).
     - assets/fonts/
     # Rastie pictures the course tutor shows when a student asks about Rastie
@@ -29,6 +31,13 @@ project:
     - downloads/*.docx
     - downloads/*.pdf
     - assets/checklist.js
+    # My Progress page script (progress.qmd).
+    - assets/progress.js
+    # Rastie's face on the badges (assets/badges.html).
+    - assets/badges/
+    # Projection playground (chapters/projection-playground.qmd): its script,
+    # styles, and vendored D3 + world map, loaded from raw HTML.
+    - assets/projection-playground/
     # Chapter intro and muddiest points videos and their title cards. The
     # chapters play them with an HTML <video> tag, which Quarto doesn't scan
     # for files to copy.
@@ -75,6 +84,8 @@ format:
       - assets/schedule.css
       # Semester Checklist page (checklist.qmd).
       - assets/checklist.css
+      # My Progress page (progress.qmd).
+      - assets/progress.css
       # Reader-chosen font and text size ("Aa" menu by search).
       - assets/reader-settings.css
       # Tables wrap only between words and size their own columns.
