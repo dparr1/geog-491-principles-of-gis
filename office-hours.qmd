@@ -16,7 +16,7 @@ Office hours are for everyone: come for help with an assignment or project, ques
 | Who | Email | Office hours | Where |
 |:--|:--|:--|:--|
 | **Dr. David Parr**, instructor | <daveparr@unc.edu> | Mondays, 10:00-11:00 am<br>Tuesdays, 4:00-5:00 pm (Zoom)<br>Wednesdays, 1:30-2:15 pm | 317B Carolina Hall (Mondays and Wednesdays)<br>[Zoom](https://unc.zoom.us/my/daveparr) (Tuesdays) |
-| **Braulio Lahauatte**, teaching assistant | <braucli@ad.unc.edu> | To be announced | To be announced |
+| **Braulio Lahuatte**, teaching assistant | <braucli@ad.unc.edu> | To be announced | To be announced |
 
 ::: {.callout-warning appearance="simple"}
 **TA office hours: to be announced.** They will be posted here before classes start.
