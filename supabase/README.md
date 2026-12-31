@@ -28,6 +28,7 @@ the course code and names changed:
 | `assets/tutor.html` | **Ask Rastie**, the AI course tutor chat (see [Course tutor](#course-tutor)). |
 | `scripts/build-tutor-index.py` | Splits this site's pages into passages and loads them into the tutor's search table as course `geog491` (run by `.github/workflows/tutor-index.yml`). |
 | `assets/exercise-release.html` | Exercise release: every exercise page stays a **Coming soon** page for students (check Canvas for the data and details) until you release it on the admin page's **Exercises** tab; you always see the whole page with a banner. Uses section 17 of the GEOG 215 `setup.sql`; see *Exercise release* in the GEOG 215 repo's `supabase/README.md`. |
+| `admin/live.html` and `live/index.html` | Live polls in class: you write and present them at https://geog491.org/admin/live.html (or **Live polls** on the admin page), and students answer on their phones at **geog491.org/live**. Uses section 18 of the GEOG 215 `setup.sql` (already run Dec 31 2026); see *Live polls (in class)* in the GEOG 215 repo's `supabase/README.md`. |
 | `admin/index.html` | The admin page at https://geog491.org/admin/. It's the same page as geog215.org/admin/ (both show every course you teach); this copy shows GEOG 491's page titles and lists its quizzes in book order (`BOOK_ORDER`). It also has a **Weekly quizzes** tab (`admin_quiz_week`) that geog215.org/admin/ doesn't have yet. |
 
 Announcements (push notifications) are sent from the admin page's
