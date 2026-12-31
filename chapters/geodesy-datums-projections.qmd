@@ -193,6 +193,14 @@ The 19th-century French mathematician Nicolas Auguste Tissot showed that a tiny 
 
 ![Tissot's indicatrix over North America. Each ellipse is a circle with a 150 km radius on the GRS 80 ellipsoid, computed with geodesics and projected point by point. Mercator keeps every circle round but enlarges it toward the pole; Albers keeps every area the same but stretches shapes away from its standard parallels; the equirectangular projection keeps north-south scale and lets east-west scale grow.](../images/geodesy-datums-projections/tissot.png){#fig-geo-tissot fig-alt="Three panels of a 10-degree graticule from 20 to 70 degrees north and 130 to 60 degrees west, with an ellipse at each intersection. In the Mercator panel all ellipses are circles, small at 20 degrees north and very large at 70 degrees north, with labels area times 1.33 at 30 degrees and area times 3.98 at 60 degrees. In the Albers equal-area panel the graticule fans out like a cone and the ellipses are all about the same size, slightly flattened at the top and bottom, with labels area times 1.00. In the equirectangular panel the graticule is a rectangular grid and the ellipses get wider but not taller toward the north, with labels area times 1.15 at 30 degrees and 1.99 at 60 degrees."}
 
+:::: {.content-visible when-profile="site"}
+::: {.callout-tip appearance="simple"}
+## Try it: the projection playground
+
+Open the [Projection playground](projection-playground.qmd) and drag Greenland down to the Equator. Watch it shrink on Mercator, then switch to an equal-area projection and try again.
+:::
+::::
+
 Projection software can compute these factors for you; @tbl-old-well lists them at the Old Well in Chapel Hill.
 
 | CRS | EPSG | Scale factor | Areal scale | What it means |

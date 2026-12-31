@@ -28,9 +28,17 @@ format:
       # "Ask Rastie": the AI course tutor chat (supabase/functions/tutor/ in
       # the GEOG 215 repo, which runs it for all three courses).
       - assets/tutor.html
+      # Rastie badges for milestones ("Badges" button and "New badge!").
+      - assets/badges.html
+      # The class map gallery's sidebar link, shown only while the gallery is
+      # on (assets/gallery-link.html).
+      - assets/gallery-link.html
       # The "Version / Beta (testing)" note under each page title. Change the
       # date in that file; remove this line when the site leaves beta.
       - assets/version-note.html
+      # "Read" marks for the My Progress page: a student reached the end of
+      # a chapter after time on the page (setup.sql section 19, GEOG 215 repo).
+      - assets/progress-read.html
 
 book:
   # GA4 (gtag.js) for geog491.org only (daveparr.com/principles-of-gis/
