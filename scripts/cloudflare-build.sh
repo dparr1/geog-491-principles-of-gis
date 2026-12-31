@@ -28,6 +28,11 @@ quarto render --to html --profile geog491
 rm -rf _book/admin
 cp -R admin _book/admin
 
+# Live polls, the phone side (geog491.org/live/): students answer the
+# questions you present from /admin/live.html. geog491.org only.
+rm -rf _book/live
+cp -R live _book/live
+
 # Home-screen app files (manifest, icons, splash screens, offline page,
 # service worker) go in the site root, where assets/pwa-head.html links to
 # them. geog491.org only.
