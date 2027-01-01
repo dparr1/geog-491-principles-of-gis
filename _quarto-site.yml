@@ -3,12 +3,11 @@
 project:
   resources:
     # Course policy videos and their title cards, played on the Start Here and
-    # How Grading Works pages, and the Rastie video on the Welcome page.
+    # How Grading Works pages.
     # Listed here, not in _quarto.yml, because the public daveparr.com copy
     # has no course pages.
     - videos/course/*.mp4
     - videos/course/*.png
-    - videos/course/*.jpg
 
 book:
   # Top menu on every page: Welcome, Syllabus, Schedule, Checklist, My Progress,
